@@ -1,0 +1,32 @@
+# Duitsland: climate, landscape, soil, rivers and causes.
+
+factors:
+  main: {kind: river, name: Main, article: de}
+  neckar: {kind: river, name: Neckar, article: de, in_scope: false}
+  northern-limit: {kind: location, name: ligging aan de noordgrens van de wijnbouw, article: een}
+  heat-from-slate: {kind: trait, name: "warmte die de bodem overdag opslaat en 's nachts afgeeft"}
+  ripe-despite-cool: {kind: trait, name: goed rijpe druiven ondanks het koele klimaat}
+  lively-acidity: {kind: trait, name: levendig zuur in de riesling, article: een}
+
+edges:
+  # --- Mosel ---
+  - {id: de-soil-mosel, type: Terroir, roles: {area: mosel, factor: [slate, steep-slopes]},
+     explanation: "De wijngaarden van de Mosel liggen op steile hellingen van leisteen."}
+  - {id: de-climate-mosel, type: Terroir, roles: {area: mosel, factor: [cool-climate, northern-limit]},
+     explanation: "De Mosel ligt koel, aan de noordgrens van waar wijnbouw mogelijk is."}
+  - {id: de-cause-mosel-slate-1, type: Causation, roles: {cause: slate, effect: heat-from-slate, context: mosel},
+     misconceptions: ["Het lichte gesteente weerkaatst het zonlicht naar de druiven.", "De bodem houdt veel water vast, zodat de stokken in de zomer genoeg vocht hebben."], explanation: "De donkere leisteen neemt overdag zonnewarmte op en straalt die 's nachts weer uit naar de stokken."}
+  - {id: de-cause-mosel-slate-2, type: Causation, roles: {cause: heat-from-slate, effect: ripe-despite-cool, context: mosel},
+     explanation: "Door die extra warmte worden de druiven in het koele Moseldal toch goed rijp."}
+  - {id: de-cause-mosel-acidity, type: Causation, roles: {cause: northern-limit, effect: lively-acidity, context: mosel},
+     misconceptions: ["De hete zomers laten de druiven zo snel rijpen dat het zuur bewaard blijft.", "De leisteenbodem breekt het zuur in de druiven af."], explanation: "Aan de koele noordgrens van de wijnbouw blijft er veel zuur in de druiven, dus Moselriesling heeft een levendig zuur."}
+
+  # --- other regions ---
+  - {id: de-climate-baden, type: Terroir, roles: {area: baden, factor: warm-climate},
+     explanation: "Baden, in het uiterste zuiden tot aan de Bodensee en Bazel, is het warmste Duitse wijngebied."}
+  - {id: de-soil-kaiserstuhl, type: Terroir, roles: {area: kaiserstuhl, factor: volcanic},
+     explanation: "De Kaiserstuhl in Baden is van vulkanische oorsprong."}
+  - {id: de-river-franken, type: Terroir, roles: {area: franken, factor: main},
+     explanation: "De wijngaarden van Franken liggen langs de Main."}
+  - {id: de-river-wuerttemberg, type: Terroir, roles: {area: wuerttemberg, factor: neckar}, in_scope: false,
+     explanation: "Württemberg heeft zijn wijngaarden langs de Neckar en de dalen van haar zijrivieren."}
