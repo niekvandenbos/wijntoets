@@ -1,0 +1,49 @@
+# Bordeaux: quality pyramid, classifications and label terms.
+
+concepts:
+  fr-bordeaux-pyramid: {kind: classification, article: de, name: kwaliteitspiramide van Bordeaux}
+  fr-1855:
+    kind: classification
+    article: het
+    name: klassement van 1855
+    definition: "Rangorde van Bordeaux-châteaus op basis van hun reputatie en de prijs van hun wijn."
+  fr-saint-emilion-classification: {kind: classification, article: de, name: classificatie van Saint-Émilion}
+  fr-sauternes-1855: {kind: classification, article: het, name: Sauternes-klassement van 1855}
+  mis-en-bouteille-au-chateau:
+    kind: label_term
+    name: mis en bouteille au château
+    definition: "De wijn is gebotteld op het wijngoed waar hij gemaakt is."
+
+levels:
+  fr-bx-regional: {name: Bordeaux, classification: fr-bordeaux-pyramid, rank: 1, definition: "Wijn van druiven die overal in de streek mogen groeien."}
+  fr-bx-superieur: {name: Bordeaux Supérieur, classification: fr-bordeaux-pyramid, rank: 2, definition: "Wijn uit de hele streek, maar met strengere regels voor onder meer alcohol en opbrengst."}
+  fr-bx-district: {name: deelgebied (zoals Haut-Médoc), classification: fr-bordeaux-pyramid, rank: 3}
+  fr-bx-commune: {name: gemeente (zoals Pauillac), classification: fr-bordeaux-pyramid, rank: 4}
+  fr-bx-cru-bourgeois: {name: Cru Bourgeois, classification: fr-bordeaux-pyramid, rank: 5, definition: "Kwaliteitslabel voor châteaus uit de Médoc die niet in het klassement van 1855 staan."}
+  fr-bx-grand-cru-classe: {name: Grand Cru Classé, classification: fr-bordeaux-pyramid, rank: 6, definition: "Wijn van een château dat in het klassement van 1855 is opgenomen, onder de hoogste klasse."}
+  fr-bx-premier-grand-cru-classe: {name: Premier Grand Cru Classé, classification: fr-bordeaux-pyramid, rank: 7, definition: "Wijn van een château uit de hoogste klasse van het klassement van 1855."}
+  fr-se-saint-emilion: {name: Saint-Émilion, classification: fr-saint-emilion-classification, rank: 1}
+  fr-se-grand-cru: {name: Saint-Émilion Grand Cru, classification: fr-saint-emilion-classification, rank: 2, definition: "Wijn uit Saint-Émilion die aan strengere eisen voldoet dan de gewone AOP."}
+  fr-se-grand-cru-classe: {name: Saint-Émilion Grand Cru Classé, classification: fr-saint-emilion-classification, rank: 3, definition: "Wijn van een château dat bij de regelmatige herziening van de classificatie van Saint-Émilion is opgenomen."}
+  fr-se-premier-grand-cru-classe: {name: Saint-Émilion Premier Grand Cru Classé, classification: fr-saint-emilion-classification, rank: 4}
+  fr-sa-deuxieme-cru: {name: Deuxième cru classé, classification: fr-sauternes-1855, rank: 1}
+  fr-sa-premier-cru: {name: Premier cru classé, classification: fr-sauternes-1855, rank: 2}
+  fr-sa-premier-cru-superieur: {name: Premier cru supérieur, classification: fr-sauternes-1855, rank: 3, definition: "De hoogste trap van het Sauternes-klassement, alleen toegekend aan Château d'Yquem."}
+
+edges:
+  - {id: fr-applies-bordeaux-pyramid, type: AppliesTo, roles: {classification: fr-bordeaux-pyramid, area: bordeaux},
+     explanation: "Op Bordeaux-etiketten zie je de trappen van gewone Bordeaux tot Premier Grand Cru Classé."}
+  - {id: fr-applies-1855, type: AppliesTo, roles: {classification: fr-1855, area: [medoc, pessac-leognan, sauternes, barsac]},
+     explanation: "Het klassement van 1855 deelt châteaus uit de Médoc, Haut-Brion en de zoete-wijnchâteaus van Sauternes en Barsac in."}
+  - {id: fr-applies-saint-emilion, type: AppliesTo, roles: {classification: fr-saint-emilion-classification, area: saint-emilion},
+     explanation: "Saint-Émilion heeft een eigen classificatie, los van 1855, die regelmatig wordt herzien."}
+  - {id: fr-applies-sauternes, type: AppliesTo, roles: {classification: fr-sauternes-1855, area: [sauternes, barsac]},
+     explanation: "Het Sauternes-klassement van 1855 deelt de châteaus van Sauternes en Barsac in."}
+  - {id: fr-level-haut-medoc, type: LevelOf, roles: {wine: haut-medoc, level: fr-bx-district},
+     explanation: "Haut-Médoc is een AOP voor een deel van de Médoc."}
+  - {id: fr-level-pauillac, type: LevelOf, roles: {wine: [pauillac, saint-estephe], level: fr-bx-commune},
+     explanation: "Pauillac en Saint-Estèphe zijn gemeentelijke AOP's."}
+  - {id: fr-level-saint-emilion, type: LevelOf, roles: {wine: saint-emilion, level: fr-se-saint-emilion},
+     explanation: "Gewone Saint-Émilion is de onderste trap van de classificatie van Saint-Émilion."}
+  - {id: fr-term-mis-en-bouteille, type: LabelTerm, roles: {term: mis-en-bouteille-au-chateau, area: bordeaux},
+     explanation: "Mis en bouteille au château betekent dat de wijn op het château zelf is gebotteld."}

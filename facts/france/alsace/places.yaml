@@ -1,0 +1,6 @@
+# Elzas (Alsace).
+
+places:
+  alsace: {name: Elzas, kind: region, located_in: france, article: de, synonyms: [{name: Alsace, language: fr}], lat: 48.20, lon: 7.35}
+  alsace-grand-cru: {name: Alsace Grand Cru, kind: appellation, located_in: alsace}
+  cremant-d-alsace: {name: Crémant d'Alsace, kind: appellation, located_in: alsace}

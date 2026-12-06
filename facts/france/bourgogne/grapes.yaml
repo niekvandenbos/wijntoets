@@ -1,0 +1,44 @@
+# Bourgogne: grapes, styles and production.
+
+edges:
+  # --- grapes ---
+  - {id: fr-grapes-bourgogne, type: GrapeSet, roles: {area: bourgogne, grape: [pinot-noir, chardonnay]},
+     explanation: "De Bourgogne draait om pinot noir voor rood en chardonnay voor wit."}
+  - {id: fr-grapes-chablis, type: GrapeSet, roles: {area: chablis, grape: chardonnay},
+     explanation: "Chablis is witte wijn van uitsluitend chardonnay."}
+  - {id: fr-grapes-cote-de-nuits, type: GrapeSet, roles: {area: cote-de-nuits, grape: pinot-noir},
+     explanation: "De rode wijnen van de Côte de Nuits zijn van pinot noir."}
+  - {id: fr-grapes-cote-chalonnaise, type: GrapeSet, roles: {area: cote-chalonnaise, grape: [chardonnay, pinot-noir]},
+     explanation: "Chardonnay en pinot noir zijn de hoofddruiven van de Côte Chalonnaise."}
+  - {id: fr-grapes-maconnais, type: GrapeSet, roles: {area: maconnais, grape: [chardonnay, pinot-noir, gamay]},
+     explanation: "In de Mâconnais staan chardonnay, pinot noir en ook gamay."}
+  - {id: fr-grapes-pouilly-fuisse, type: GrapeSet, roles: {area: [pouilly-fuisse, macon-villages], grape: chardonnay},
+     explanation: "Pouilly-Fuissé en Mâcon-Villages zijn witte wijnen van chardonnay uit de Mâconnais."}
+
+  # --- styles of the village appellations ---
+  - {id: fr-style-chablis, type: AreaStyle, roles: {area: chablis, style: white-dry},
+     explanation: "Chablis is strakke, droge witte wijn."}
+  - {id: fr-style-cote-de-nuits, type: AreaStyle, roles: {area: cote-de-nuits, style: red},
+     explanation: "De Côte de Nuits is vooral bekend om rode wijn."}
+  - {id: fr-style-gevrey, type: AreaStyle, roles: {area: [gevrey-chambertin, chambolle-musigny, vougeot, vosne-romanee], style: red},
+     explanation: "Gevrey-Chambertin, Chambolle-Musigny, Vougeot en Vosne-Romanée zijn rode pinot noir uit de Côte de Nuits."}
+  - {id: fr-style-nuits-saint-georges, type: AreaStyle, roles: {area: nuits-saint-georges, style: [red, white]},
+     explanation: "Nuits-Saint-Georges is vooral rood van pinot noir, maar er is ook wat witte wijn van chardonnay."}
+  - {id: fr-style-aloxe-corton, type: AreaStyle, roles: {area: aloxe-corton, style: [red, white]},
+     explanation: "Aloxe-Corton maakt vooral rode pinot noir en daarnaast witte chardonnay, onder meer de grand cru Corton-Charlemagne."}
+  - {id: fr-style-pommard, type: AreaStyle, roles: {area: [pommard, volnay], style: red},
+     explanation: "Pommard en Volnay in de Côte de Beaune maken rode wijn van pinot noir."}
+  - {id: fr-style-meursault, type: AreaStyle, roles: {area: [meursault, puligny-montrachet], style: white},
+     explanation: "Meursault en Puligny-Montrachet zijn beroemd om witte wijn van chardonnay."}
+  - {id: fr-style-mercurey, type: AreaStyle, roles: {area: mercurey, style: red},
+     explanation: "Mercurey in de Côte Chalonnaise maakt vooral rode pinot noir."}
+  - {id: fr-style-givry, type: AreaStyle, roles: {area: givry, style: red}, in_scope: false,
+     explanation: "Givry maakt vooral rode wijn van pinot noir."}
+  - {id: fr-style-pouilly-fuisse, type: AreaStyle, roles: {area: [pouilly-fuisse, macon-villages], style: white-dry},
+     explanation: "Pouilly-Fuissé en Mâcon-Villages zijn droge witte wijnen."}
+  - {id: fr-style-cremant-de-bourgogne, type: AreaStyle, roles: {area: cremant-de-bourgogne, style: sparkling},
+     explanation: "Crémant de Bourgogne is mousserende wijn uit de hele Bourgogne."}
+
+  # --- production ---
+  - {id: fr-production-cremant-de-bourgogne, type: Production, roles: {area: cremant-de-bourgogne, method: traditional-method},
+     explanation: "Crémant de Bourgogne krijgt zijn tweede gisting in de fles, volgens de traditionele methode."}

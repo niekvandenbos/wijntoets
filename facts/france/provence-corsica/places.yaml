@@ -1,0 +1,7 @@
+# Provence and Corsica. Patrimonio (on the SDEN list) is not in the source facts yet.
+
+places:
+  provence: {name: Provence, kind: region, located_in: france, article: de, lat: 43.50, lon: 6.00}
+  cotes-de-provence: {name: Côtes de Provence, kind: appellation, located_in: provence, lat: 43.45, lon: 6.40}
+  bandol: {name: Bandol, kind: appellation, located_in: provence, lat: 43.14, lon: 5.75}
+  corsica: {name: Corsica, kind: region, located_in: france, synonyms: [{name: Corse, language: fr}], lat: 42.15, lon: 9.10}

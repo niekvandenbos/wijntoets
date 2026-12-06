@@ -1,0 +1,27 @@
+# Jura and Savoie: grapes and wine types.
+
+grapes:
+  savagnin: {style: white}
+  trousseau: {style: red}
+  poulsard: {style: red}
+  jacquere: {name: jacquère, style: white}
+  altesse: {style: white}
+  mondeuse: {style: red}
+
+concepts:
+  vin-jaune:
+    kind: wine_type
+    name: vin jaune
+    definition: "Witte wijn uit de Jura, alleen van savagnin, die jarenlang in het vat rijpt onder een laagje gist (flor)."
+  vin-de-paille:
+    kind: wine_type
+    name: vin de paille
+    definition: "Heel zoete wijn van druiven die maandenlang op stro of rekken zijn ingedroogd."
+
+edges:
+  - {id: fr-grapes-jura, type: GrapeSet, roles: {area: jura, grape: [chardonnay, savagnin, pinot-noir, trousseau, poulsard]},
+     explanation: "De Jura teelt chardonnay en savagnin voor wit en pinot noir, trousseau en poulsard voor rood."}
+  - {id: fr-grapes-savoie, type: GrapeSet, roles: {area: savoie, grape: [jacquere, altesse, gamay, mondeuse]},
+     explanation: "In de Savoie, in de Franse Alpen, groeien jacquère en altesse voor wit en gamay en mondeuse voor rood."}
+  - {id: fr-terms-jura, type: LabelTerm, roles: {term: [vin-jaune, vin-de-paille], area: jura},
+     explanation: "Vin jaune en vin de paille zijn de bijzondere wijnen van de Jura."}

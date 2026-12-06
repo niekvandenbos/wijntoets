@@ -1,0 +1,31 @@
+# Bourgogne: quality pyramids.
+
+concepts:
+  fr-bourgogne-pyramid: {kind: classification, article: de, name: kwaliteitspiramide van de Bourgogne}
+  fr-chablis-pyramid: {kind: classification, article: de, name: kwaliteitspiramide van Chablis}
+
+levels:
+  fr-bourgogne-regional: {name: regionale AOP, classification: fr-bourgogne-pyramid, rank: 1,
+                          definition: "De druiven mogen uit de hele Bourgogne komen."}
+  fr-bourgogne-subregional: {name: AOP van een deelgebied, classification: fr-bourgogne-pyramid, rank: 2,
+                             definition: "Wijn uit één deel van de Bourgogne, zoals de Côte de Nuits."}
+  fr-bourgogne-village: {name: gemeentelijke AOP, classification: fr-bourgogne-pyramid, rank: 3,
+                         definition: "Wijn uit diverse wijngaarden binnen één gemeente."}
+  fr-bourgogne-premier-cru: {name: premier cru, classification: fr-bourgogne-pyramid, rank: 4,
+                             definition: "Wijn uit een geklasseerde wijngaard binnen een gemeente; de naam van die gemeente staat op het etiket."}
+  fr-bourgogne-grand-cru: {name: grand cru, classification: fr-bourgogne-pyramid, rank: 5,
+                           definition: "Wijn uit een van de allerbeste wijngaarden, die een eigen AOP heeft."}
+  fr-petit-chablis: {name: Petit Chablis, classification: fr-chablis-pyramid, rank: 1}
+  fr-chablis: {name: Chablis, classification: fr-chablis-pyramid, rank: 2}
+  fr-chablis-premier-cru: {name: Chablis Premier Cru, classification: fr-chablis-pyramid, rank: 3}
+  fr-chablis-grand-cru: {name: Chablis Grand Cru, classification: fr-chablis-pyramid, rank: 4}
+
+edges:
+  - {id: fr-applies-bourgogne-pyramid, type: AppliesTo, roles: {classification: fr-bourgogne-pyramid, area: bourgogne},
+     explanation: "De Bourgogne deelt zijn wijnen in van regionale AOP tot grand cru."}
+  - {id: fr-applies-chablis-pyramid, type: AppliesTo, roles: {classification: fr-chablis-pyramid, area: chablis},
+     explanation: "Chablis kent een eigen piramide: Petit Chablis, Chablis, Chablis Premier Cru en Chablis Grand Cru."}
+  - {id: fr-level-cremant-de-bourgogne, type: LevelOf, roles: {wine: cremant-de-bourgogne, level: fr-bourgogne-regional},
+     explanation: "Crémant de Bourgogne is een regionale AOP die voor de hele Bourgogne geldt."}
+  - {id: fr-level-bourgogne-villages, type: LevelOf, roles: {wine: [vosne-romanee, volnay, gevrey-chambertin, meursault], level: fr-bourgogne-village},
+     explanation: "Vosne-Romanée, Volnay, Gevrey-Chambertin en Meursault zijn gemeentelijke AOP's."}
