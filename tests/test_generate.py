@@ -235,11 +235,12 @@ def test_hand_picked_distractors_and_misconceptions_go_first(tmp_path):
   - {id: at-test-flagship, type: Flagship, roles: {area: burgenland, grape: blaufraenkisch}, distractors: [merlot],
      explanation: "Test."}
   - {id: at-test-cause, type: Causation, roles: {cause: shallow-lake, effect: noble-rot, context: neusiedlersee},
-     misconceptions: ["Door de zure grond."], explanation: "Test."}
+     misconceptions: ["Door de zure grond.", "Door de droge wind."], explanation: "Test."}
 """
     qs = make(tmp_path, extra)
     assert "Merlot" in {d["text"] for d in qs["flagship:at-test-flagship"]["distractors"]}
-    assert "Door de zure grond." in {d["text"] for d in qs["cause:at-test-cause"]["distractors"]}
+    # only misconceptions, without their period (the answer has none either)
+    assert {d["text"] for d in qs["cause:at-test-cause"]["distractors"]} == {"Door de zure grond", "Door de droge wind"}
 
 
 def test_definition_never_names_the_term():
@@ -345,3 +346,20 @@ def test_region_folder_writes_nested_questions_file(tmp_path):
     assert read_previous(tmp_path) == {"x": q}
     write({"austria": [q]}, tmp_path)                           # stale nested file is removed
     assert not (tmp_path / "france" / "bordeaux.jsonl").exists()
+
+
+def test_wrong_grapes_and_climates_are_placed_far_away_in_another_country():
+    gen = Generator(Graph.load(FACTS))
+    by_name = {n.name.lower(): k for k, n in gen.g.nodes.items()}
+    for q in by_id(gen.all()).values():
+        if q["kind"] in ("grape-set", "terroir-climate"):
+            area = next(n for n in q["nodes"] if isinstance(gen.g.nodes.get(n), m.Place))
+            for d in q["distractors"]:
+                assert gen.far([area], by_name[d["text"].lower()]), (q["id"], d["text"])
+
+
+def test_chain_options_only_swap_the_order():
+    for q in by_id(Generator(Graph.load(FACTS)).all()).values():
+        if q["kind"] == "chain":
+            steps = sorted(q["answer"].lower().split(" → "))
+            assert all(sorted(d["text"].lower().split(" → ")) == steps for d in q["distractors"]), q["id"]
