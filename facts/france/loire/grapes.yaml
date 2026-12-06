@@ -1,0 +1,53 @@
+# Loire: grapes, styles and production.
+
+concepts:
+  sur-lie:
+    kind: method
+    name: sur lie
+    definition: "De wijn blijft na de gisting een tijd op zijn gistresten liggen voordat hij gebotteld wordt."
+
+synonyms:
+  cabernet-franc: [{name: breton, where: [loire]}]
+
+edges:
+  # --- grapes ---
+  - {id: fr-grapes-muscadet, type: GrapeSet, roles: {area: muscadet, grape: melon-de-bourgogne},
+     explanation: "Muscadet wordt gemaakt van melon de Bourgogne."}
+  - {id: fr-grapes-sancerre, type: GrapeSet, roles: {area: [sancerre, menetou-salon], grape: [sauvignon-blanc, pinot-noir]},
+     explanation: "Witte Sancerre en Menetou-Salon zijn sauvignon blanc; de rode versie is pinot noir."}
+  - {id: fr-grapes-pouilly-fume, type: GrapeSet, roles: {area: pouilly-fume, grape: sauvignon-blanc},
+     explanation: "Pouilly-Fumé, vlak bij Sancerre, is witte sauvignon blanc."}
+  - {id: fr-grapes-chenin-anjou, type: GrapeSet, roles: {area: [savennieres, coteaux-du-layon, vouvray], grape: chenin-blanc},
+     explanation: "Savennières, Coteaux du Layon en Vouvray zijn wijnen van chenin blanc."}
+  - {id: fr-grapes-vouvray-sparkling, type: GrapeSet, roles: {area: vouvray, grape: [chardonnay, sauvignon-blanc]}, in_scope: false,
+     explanation: "Mousserende Vouvray mag naast chenin blanc ook chardonnay en sauvignon blanc bevatten."}
+  - {id: fr-grapes-chinon, type: GrapeSet, roles: {area: [chinon, bourgueil], grape: cabernet-franc},
+     explanation: "Chinon en Bourgueil zijn vooral rode wijn van cabernet franc, die hier breton heet."}
+  - {id: fr-grapes-chinon-minor, type: GrapeSet, roles: {area: [chinon, bourgueil, saumur], grape: cabernet-sauvignon}, in_scope: false,
+     explanation: "Naast cabernet franc mag er ook wat cabernet sauvignon in."}
+  - {id: fr-grapes-saumur, type: GrapeSet, roles: {area: saumur, grape: [chenin-blanc, sauvignon-blanc, cabernet-franc]},
+     explanation: "Witte Saumur is chenin blanc en sauvignon blanc, rode Saumur is cabernet franc."}
+  - {id: fr-grapes-saumur-sparkling, type: GrapeSet, roles: {area: saumur, grape: chardonnay}, in_scope: false,
+     explanation: "Voor mousserende Saumur wordt naast chenin blanc ook chardonnay gebruikt."}
+  - {id: fr-grapes-touraine, type: GrapeSet, roles: {area: touraine, grape: [sauvignon-blanc, chenin-blanc, malbec, cabernet-franc, gamay]},
+     explanation: "In de Touraine maakt men wit van sauvignon blanc en chenin blanc, en rood van côt (malbec), cabernet franc en gamay."}
+
+  # --- styles ---
+  - {id: fr-style-muscadet, type: AreaStyle, roles: {area: muscadet, style: white-dry},
+     explanation: "Muscadet is lichte, frisse en droge witte wijn."}
+  - {id: fr-style-sancerre, type: AreaStyle, roles: {area: [sancerre, menetou-salon], style: [white, red]},
+     explanation: "Sancerre en Menetou-Salon zijn vooral wit, met een kleine hoeveelheid rood."}
+  - {id: fr-style-pouilly-fume, type: AreaStyle, roles: {area: pouilly-fume, style: white-dry},
+     explanation: "Pouilly-Fumé is droge witte wijn."}
+  - {id: fr-style-savennieres, type: AreaStyle, roles: {area: savennieres, style: white-dry},
+     explanation: "Savennières in de Anjou is droge chenin blanc."}
+  - {id: fr-style-coteaux-du-layon, type: AreaStyle, roles: {area: coteaux-du-layon, style: white-sweet},
+     explanation: "Coteaux du Layon levert zoete witte wijn van chenin blanc."}
+  - {id: fr-style-vouvray, type: AreaStyle, roles: {area: vouvray, style: [white, sparkling]},
+     explanation: "Vouvray maakt stille en mousserende witte wijn."}
+  - {id: fr-style-chinon, type: AreaStyle, roles: {area: [chinon, bourgueil], style: red},
+     explanation: "Chinon en Bourgueil zijn de bekende rode wijnen van de Loire."}
+
+  # --- production ---
+  - {id: fr-production-muscadet, type: Production, roles: {area: muscadet, style: white, method: sur-lie},
+     explanation: "Muscadet sur lie heeft na de gisting op zijn gistresten gelegen en wordt daar voller en frisser van."}

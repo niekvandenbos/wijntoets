@@ -1,0 +1,18 @@
+# Loire. Anjou and Touraine are both a district and an AOP; one node each.
+# Sancerre, Pouilly-Fumé and Menetou-Salon lie in the Centre, upstream.
+
+places:
+  loire: {name: Loire, kind: region, located_in: france, article: de, lat: 47.30, lon: 0.50}
+  pays-nantais: {name: Pays Nantais, kind: subregion, located_in: loire, article: het, lat: 47.20, lon: -1.40}
+  anjou: {name: Anjou, kind: subregion, located_in: loire, lat: 47.35, lon: -0.40}
+  touraine: {name: Touraine, kind: subregion, located_in: loire, article: de, lat: 47.40, lon: 1.00}
+  muscadet: {name: Muscadet, kind: appellation, located_in: pays-nantais, lat: 47.15, lon: -1.30}
+  savennieres: {name: Savennières, kind: appellation, located_in: anjou, lat: 47.41, lon: -0.66}
+  coteaux-du-layon: {name: Coteaux du Layon, kind: appellation, located_in: anjou, lat: 47.25, lon: -0.50}
+  saumur: {name: Saumur, kind: appellation, located_in: anjou, lat: 47.26, lon: -0.08}
+  vouvray: {name: Vouvray, kind: appellation, located_in: touraine, lat: 47.41, lon: 0.80}
+  chinon: {name: Chinon, kind: appellation, located_in: touraine, lat: 47.16, lon: 0.24}
+  bourgueil: {name: Bourgueil, kind: appellation, located_in: touraine, lat: 47.28, lon: 0.17}
+  sancerre: {name: Sancerre, kind: appellation, located_in: loire, lat: 47.33, lon: 2.84}
+  pouilly-fume: {name: Pouilly-Fumé, kind: appellation, located_in: loire, lat: 47.28, lon: 2.95}
+  menetou-salon: {name: Menetou-Salon, kind: appellation, located_in: loire, lat: 47.23, lon: 2.49}

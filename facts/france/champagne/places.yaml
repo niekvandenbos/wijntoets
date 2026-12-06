@@ -1,0 +1,8 @@
+# Champagne. The Côte des Bar is not on the SDEN list but supports the grape facts.
+
+places:
+  champagne: {name: Champagne, kind: region, located_in: france, article: de, lat: 49.05, lon: 4.00}
+  montagne-de-reims: {name: Montagne de Reims, kind: subregion, located_in: champagne, article: de, lat: 49.15, lon: 4.05}
+  vallee-de-la-marne: {name: Vallée de la Marne, kind: subregion, located_in: champagne, article: de, lat: 49.05, lon: 3.90}
+  cote-des-blancs: {name: Côte des Blancs, kind: subregion, located_in: champagne, article: de, lat: 48.95, lon: 4.00}
+  cote-des-bar: {name: Côte des Bar, kind: subregion, located_in: champagne, article: de, lat: 48.10, lon: 4.40}

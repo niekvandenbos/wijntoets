@@ -1,0 +1,28 @@
+# Champagne: label terms.
+
+concepts:
+  non-vintage:
+    kind: label_term
+    name: non-vintage
+    synonyms: [{name: champagne zonder jaartal}]
+    definition: "Champagne van wijnen uit meerdere oogstjaren, aangevuld met reservewijn zodat de huisstijl gelijk blijft; rijpt minstens 15 maanden."
+  millesime:
+    kind: label_term
+    name: millésime
+    synonyms: [{name: champagne met jaartal}]
+    definition: "Champagne van wijn uit één oogstjaar, dat op het etiket staat; rijpt minstens 36 maanden."
+  blanc-de-blancs: {kind: label_term, name: blanc de blancs, definition: "Witte champagne die alleen van witte druiven is gemaakt."}
+  blanc-de-noirs: {kind: label_term, name: blanc de noirs, definition: "Witte champagne gemaakt van blauwe druiven (pinot noir en/of meunier), zonder witte druiven."}
+  brut-nature: {kind: label_term, name: brut nature, definition: "Champagne waaraan bijna geen suiker is toegevoegd."}
+  extra-brut: {kind: label_term, name: extra brut, definition: "Heel droge champagne met ten hoogste 6 gram suiker per liter."}
+  brut: {kind: label_term, name: brut, definition: "Droge champagne met minder dan 12 gram suiker per liter."}
+  demi-sec: {kind: label_term, name: demi-sec, definition: "Halfdroge, wat zoete champagne met 32 tot 50 gram suiker per liter."}
+  champagne-grand-cru: {kind: label_term, name: Champagne grand cru, definition: "Champagne van druiven uit de dorpen met de hoogste indeling van de streek."}
+
+edges:
+  - {id: fr-term-brut, type: LabelTerm, roles: {term: brut, area: champagne, style: dry},
+     explanation: "Brut op het etiket betekent dat de champagne droog is."}
+  - {id: fr-term-demi-sec, type: LabelTerm, roles: {term: demi-sec, area: champagne, style: off-dry},
+     explanation: "Demi-sec is halfdroge champagne, met 32 tot 50 gram suiker per liter."}
+  - {id: fr-terms-champagne, type: LabelTerm,
+     roles: {term: [non-vintage, millesime, blanc-de-blancs, blanc-de-noirs, brut-nature, extra-brut, champagne-grand-cru], area: champagne}, explanation: "Op champagne-etiketten staan termen voor oogstjaar, druiven, suikergehalte en de indeling van de dorpen."}

@@ -1,0 +1,45 @@
+# Bordeaux: soils, banks, causes.
+
+factors:
+  cabernet-on-gravel: {kind: trait, name: vooral cabernet sauvignon in de wijngaarden}
+  uneven-noble-rot: {kind: trait, name: edelrot die niet alle druiven tegelijk aantast}
+  several-picking-rounds: {kind: trait, name: oogst in meerdere plukrondes}
+  concentrated-sweet-wine: {kind: trait, name: geconcentreerde zoete wijn}
+  cabernet-tannin-acidity: {kind: trait, name: veel tannine en zuur uit cabernet sauvignon}
+  ageing-potential: {kind: trait, name: groot bewaarpotentieel, article: een}
+  merlot-in-blend: {kind: trait, name: merlot in de assemblage}
+  rounder-wine: {kind: trait, name: rondere en zachtere wijn}
+
+synonyms:
+  gravel: [{name: grind}]
+  noble-rot: [{name: pourriture noble, language: fr}, {name: Botrytis cinerea}]
+
+edges:
+  # --- banks ---
+  - {id: fr-left-bank, type: ZoneMember,
+     roles: {zone: left-bank, area: [medoc, haut-medoc, margaux, pauillac, saint-julien, saint-estephe, listrac, moulis, graves, pessac-leognan, sauternes, barsac]}, explanation: "De Médoc en de Graves met hun AOP's liggen op de linkeroever (rive gauche)."}
+  - {id: fr-right-bank, type: ZoneMember,
+     roles: {zone: right-bank, area: [pomerol, saint-emilion, lalande-de-pomerol, fronsac, bourg, blaye, cotes-de-bordeaux, premieres-cotes-de-bordeaux]}, explanation: "Pomerol, Saint-Émilion en de andere AOP's ten oosten van de rivieren liggen op de rechteroever (rive droite)."}
+
+  # --- soils ---
+  - {id: fr-soil-graves, type: Terroir, roles: {area: graves, factor: gravel},
+     explanation: "De Graves heet naar zijn grindbodems (graves)."}
+  - {id: fr-soil-medoc, type: Terroir, roles: {area: medoc, factor: gravel},
+     explanation: "De Médoc ligt op warme, goed afwaterende grindbodems."}
+  - {id: fr-soil-pomerol, type: Terroir, roles: {area: pomerol, factor: clay},
+     explanation: "Pomerol ligt op klei, waar merlot het goed doet."}
+  # context only (general wine knowledge, not in the source facts): never a wrong option
+  - {id: fr-soil-pomerol-other, type: Terroir, roles: {area: pomerol, factor: [gravel, sand]}, in_scope: false,
+     explanation: "In Pomerol komen naast klei ook grind en zand voor."}
+
+  # --- causes ---
+  - {id: fr-cause-medoc-gravel, type: Causation, roles: {cause: gravel, effect: cabernet-on-gravel, context: medoc},
+     misconceptions: ["Kleibodem", "Koel klimaat"], explanation: "Cabernet sauvignon rijpt laat en heeft baat bij de warme, goed afwaterende grindbodems van de Médoc."}
+  - {id: fr-cause-medoc-ageing, type: Causation, roles: {cause: cabernet-tannin-acidity, effect: ageing-potential, context: medoc},
+     misconceptions: ["Een hoog aandeel merlot", "Veel suiker in de druiven"], explanation: "Cabernet sauvignon geeft veel tannine en zuur, en daardoor kunnen de rode wijnen uit de Médoc lang rijpen."}
+  - {id: fr-cause-bordeaux-merlot, type: Causation, roles: {cause: merlot-in-blend, effect: rounder-wine, context: bordeaux},
+     misconceptions: ["Meer cabernet sauvignon in de assemblage", "Rijping in roestvrij staal"], explanation: "Merlot maakt een rode Bordeaux met veel cabernet sauvignon ronder en zachter."}
+  - {id: fr-cause-sauternes-rounds, type: Causation, roles: {cause: uneven-noble-rot, effect: several-picking-rounds, context: sauternes},
+     misconceptions: ["Veel verschillende druivenrassen in één wijngaard", "Oogstmachines die maar een deel per dag aankunnen"], explanation: "Edelrot slaat niet overal tegelijk toe, dus de plukkers gaan meerdere keren door de wijngaard en kiezen telkens de aangetaste druiven."}
+  - {id: fr-cause-sauternes-noble-rot, type: Causation, roles: {cause: noble-rot, effect: concentrated-sweet-wine, context: sauternes},
+     misconceptions: ["Valse meeldauw", "Echte meeldauw (oïdium)", "Grauwe rot"], explanation: "Edelrot (pourriture noble, Botrytis cinerea) laat de druiven indrogen, waardoor suiker en smaak geconcentreerd raken."}

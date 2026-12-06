@@ -1,0 +1,21 @@
+# Rhône: wind, soils, slopes and causes.
+
+factors:
+  mistral: {kind: climate, name: mistral, article: de}
+  less-rot: {kind: trait, name: minder kans op rot en schimmel}
+  galets: {kind: soil, name: grote ronde kiezels (galets), similar: [gravel]}
+  warmth-at-night: {kind: trait, name: warmte die 's nachts weer vrijkomt}
+
+edges:
+  - {id: fr-wind-rhone, type: Terroir, roles: {area: rhone, factor: mistral},
+     explanation: "Door het Rhônedal waait de mistral, een sterke en droge wind uit het noorden."}
+  - {id: fr-slopes-northern-rhone, type: Terroir, roles: {area: northern-rhone, factor: steep-slopes}, distractors: [shallow-lake, sheltered-plains],
+     explanation: "In de noordelijke Rhône liggen de wijngaarden op steile hellingen langs de rivier."}
+  - {id: fr-soil-chateauneuf, type: Terroir, roles: {area: chateauneuf-du-pape, factor: galets},
+     explanation: "Châteauneuf-du-Pape is bekend om de grote ronde kiezels (galets) in de wijngaarden."}
+  - {id: fr-cause-northern-rhone-slopes, type: Causation, roles: {cause: steep-slopes, effect: [much-sun, good-drainage], context: northern-rhone},
+     misconceptions: ["Een vlakke ligging in het rivierdal", "Vruchtbare, vochtige grond"], explanation: "Op de steile hellingen vangen de druiven veel zon en loopt overtollig water snel weg."}
+  - {id: fr-cause-rhone-mistral, type: Causation, roles: {cause: mistral, effect: less-rot, context: rhone}, distractors: [high-acidity, noble-rot],
+     misconceptions: ["Een vochtige zeewind", "Veel herfstmist"], explanation: "De droge mistral houdt druiven en bladeren droog, zodat rot en schimmel minder kans krijgen."}
+  - {id: fr-cause-chateauneuf-galets, type: Causation, roles: {cause: galets, effect: warmth-at-night, context: chateauneuf-du-pape},
+     misconceptions: ["Een kalkrijke bodem", "Een koele, vochtige bodem"], explanation: "De kiezels nemen overdag zonnewarmte op en geven die 's nachts weer af, wat de rijping helpt."}

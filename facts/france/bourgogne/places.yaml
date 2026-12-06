@@ -1,0 +1,30 @@
+# Bourgogne. Côte de Nuits and Côte de Beaune together form the Côte d'Or.
+# Givry is only context (not in the SDEN term list).
+
+places:
+  bourgogne: {name: Bourgogne, kind: region, located_in: france, article: de, lat: 47.05, lon: 4.38}
+  chablis: {name: Chablis, kind: subregion, located_in: bourgogne, lat: 47.81, lon: 3.80}
+  cote-d-or: {name: Côte d'Or, kind: subregion, located_in: bourgogne, article: de, lat: 47.10, lon: 4.85}
+  cote-de-nuits: {name: Côte de Nuits, kind: subregion, located_in: cote-d-or, article: de, lat: 47.20, lon: 4.97}
+  cote-de-beaune: {name: Côte de Beaune, kind: subregion, located_in: cote-d-or, article: de, synonyms: [{name: Côtes de Beaune}], lat: 47.01, lon: 4.80}
+  cote-chalonnaise: {name: Côte Chalonnaise, kind: subregion, located_in: bourgogne, article: de, lat: 46.85, lon: 4.72}
+  maconnais: {name: Mâconnais, kind: subregion, located_in: bourgogne, article: de, lat: 46.30, lon: 4.78}
+  # Côte de Nuits
+  gevrey-chambertin: {name: Gevrey-Chambertin, kind: appellation, located_in: cote-de-nuits, lat: 47.23, lon: 4.97}
+  chambolle-musigny: {name: Chambolle-Musigny, kind: appellation, located_in: cote-de-nuits, lat: 47.18, lon: 4.95}
+  vougeot: {name: Vougeot, kind: appellation, located_in: cote-de-nuits, lat: 47.18, lon: 4.96}
+  vosne-romanee: {name: Vosne-Romanée, kind: appellation, located_in: cote-de-nuits, lat: 47.15, lon: 4.95}
+  nuits-saint-georges: {name: Nuits-Saint-Georges, kind: appellation, located_in: cote-de-nuits, lat: 47.14, lon: 4.95}
+  # Côte de Beaune
+  aloxe-corton: {name: Aloxe-Corton, kind: appellation, located_in: cote-de-beaune, lat: 47.06, lon: 4.86}
+  pommard: {name: Pommard, kind: appellation, located_in: cote-de-beaune, lat: 46.99, lon: 4.79}
+  volnay: {name: Volnay, kind: appellation, located_in: cote-de-beaune, lat: 46.99, lon: 4.78}
+  meursault: {name: Meursault, kind: appellation, located_in: cote-de-beaune, lat: 46.98, lon: 4.77}
+  puligny-montrachet: {name: Puligny-Montrachet, kind: appellation, located_in: cote-de-beaune, lat: 46.94, lon: 4.75}
+  # Côte Chalonnaise and Mâconnais
+  mercurey: {name: Mercurey, kind: appellation, located_in: cote-chalonnaise, lat: 46.95, lon: 4.73}
+  givry: {name: Givry, kind: appellation, located_in: cote-chalonnaise, lat: 46.78, lon: 4.72, in_scope: false}
+  pouilly-fuisse: {name: Pouilly-Fuissé, kind: appellation, located_in: maconnais, lat: 46.30, lon: 4.73}
+  macon-villages: {name: Mâcon-Villages, kind: appellation, located_in: maconnais, lat: 46.31, lon: 4.78}
+  # regional
+  cremant-de-bourgogne: {name: Crémant de Bourgogne, kind: appellation, located_in: bourgogne}

@@ -1,0 +1,5 @@
+# Jura and Savoie.
+
+places:
+  jura: {name: Jura, kind: region, located_in: france, article: de, lat: 46.80, lon: 5.70}
+  savoie: {name: Savoie, kind: region, located_in: france, lat: 45.60, lon: 6.00}

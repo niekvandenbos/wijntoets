@@ -1,0 +1,22 @@
+# Rhône: quality pyramid.
+
+concepts:
+  fr-rhone-pyramid: {kind: classification, article: de, name: kwaliteitspiramide van de Rhône}
+
+levels:
+  fr-rhone-igp: {name: IGP, classification: fr-rhone-pyramid, rank: 1}
+  fr-rhone-cotes-du-rhone: {name: Côtes du Rhône, classification: fr-rhone-pyramid, rank: 2}
+  fr-rhone-villages: {name: Côtes du Rhône Villages, classification: fr-rhone-pyramid, rank: 3}
+  fr-rhone-villages-named: {name: Côtes du Rhône Villages met gemeentenaam, classification: fr-rhone-pyramid, rank: 4,
+                            definition: "Côtes du Rhône Villages uit één gemeente, waarvan de naam op het etiket staat (zoals Séguret)."}
+  fr-rhone-cru: {name: cru van de Rhône, classification: fr-rhone-pyramid, rank: 5}
+
+edges:
+  - {id: fr-applies-rhone-pyramid, type: AppliesTo, roles: {classification: fr-rhone-pyramid, area: rhone},
+     explanation: "De Rhône deelt zijn wijnen in van IGP tot cru."}
+  - {id: fr-level-cotes-du-rhone, type: LevelOf, roles: {wine: cotes-du-rhone, level: fr-rhone-cotes-du-rhone},
+     explanation: "Côtes du Rhône is de regionale AOP van de Rhône."}
+  - {id: fr-level-cotes-du-rhone-villages, type: LevelOf, roles: {wine: cotes-du-rhone-villages, level: fr-rhone-villages},
+     explanation: "Côtes du Rhône Villages is de trap boven Côtes du Rhône."}
+  - {id: fr-level-rhone-crus, type: LevelOf, roles: {wine: [gigondas, chateauneuf-du-pape, hermitage], level: fr-rhone-cru},
+     explanation: "Gigondas, Châteauneuf-du-Pape en Hermitage zijn crus van de Rhône."}

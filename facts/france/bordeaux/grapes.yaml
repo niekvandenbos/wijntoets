@@ -1,0 +1,61 @@
+# Bordeaux: grapes and styles per appellation.
+
+edges:
+  # --- grapes ---
+  - {id: fr-grapes-bordeaux, type: GrapeSet, roles: {area: bordeaux, grape: [merlot, cabernet-sauvignon, cabernet-franc]},
+     explanation: "Rode Bordeaux is van oudsher een mengeling van merlot, cabernet sauvignon en cabernet franc."}
+  - {id: fr-most-planted-medoc, type: MostPlanted, roles: {area: medoc, grape: cabernet-sauvignon},
+     explanation: "Op de grindbodems van de Médoc, op de linkeroever, is cabernet sauvignon de hoofddruif."}
+  - {id: fr-most-planted-pomerol, type: MostPlanted, roles: {area: pomerol, grape: merlot},
+     explanation: "Pomerol, op de kleibodems van de rechteroever, draait vooral om merlot."}
+  - {id: fr-most-planted-saint-emilion, type: MostPlanted, roles: {area: saint-emilion, grape: merlot},
+     explanation: "In Saint-Émilion is merlot de hoofddruif, aangevuld met cabernet franc."}
+  - {id: fr-grapes-pomerol, type: GrapeSet, roles: {area: pomerol, grape: [merlot, cabernet-franc]},
+     explanation: "Pomerol is merlot met daarnaast wat cabernet franc."}
+  - {id: fr-grapes-saint-emilion, type: GrapeSet, roles: {area: saint-emilion, grape: [merlot, cabernet-franc]},
+     explanation: "Saint-Émilion maakt rode wijn van merlot en cabernet franc."}
+  - {id: fr-grapes-graves, type: GrapeSet, roles: {area: graves, grape: [cabernet-sauvignon, merlot, sauvignon-blanc, semillon]},
+     explanation: "Voor rode Graves zijn cabernet sauvignon en merlot de basis; witte Graves komt van sauvignon blanc en sémillon."}
+  - {id: fr-grapes-pessac-leognan, type: GrapeSet, roles: {area: pessac-leognan, grape: [cabernet-sauvignon, merlot, cabernet-franc, sauvignon-blanc, semillon]},
+     explanation: "Pessac-Léognan maakt rood van cabernet sauvignon en merlot en wit van sauvignon blanc en sémillon."}
+  - {id: fr-grapes-sauternes, type: GrapeSet, roles: {area: [sauternes, barsac], grape: [semillon, sauvignon-blanc]},
+     explanation: "Sauternes en Barsac worden gemaakt van sémillon en sauvignon blanc, soms met een beetje muscadelle."}
+  - {id: fr-grapes-entre-deux-mers, type: GrapeSet, roles: {area: entre-deux-mers, grape: sauvignon-blanc},
+     explanation: "Entre-Deux-Mers is droge witte wijn, vooral van sauvignon blanc."}
+  - {id: fr-grapes-fronsac, type: GrapeSet, roles: {area: fronsac, grape: [merlot, cabernet-franc, cabernet-sauvignon]},
+     explanation: "Rode Fronsac is vooral merlot, aangevuld met cabernet franc en cabernet sauvignon."}
+  - {id: fr-grapes-lalande-de-pomerol, type: GrapeSet, roles: {area: lalande-de-pomerol, grape: [merlot, cabernet-franc]},
+     explanation: "Lalande-de-Pomerol is net als Pomerol vooral merlot, met cabernet franc."}
+  - {id: fr-grapes-bourg, type: GrapeSet, roles: {area: bourg, grape: [merlot, cabernet-franc]},
+     explanation: "Rode Bourg is vooral merlot en cabernet franc."}
+  - {id: fr-grapes-blaye, type: GrapeSet, roles: {area: blaye, grape: [merlot, cabernet-sauvignon, cabernet-franc]},
+     explanation: "Rode Blaye is een Bordeaux-mengeling van merlot, cabernet sauvignon en cabernet franc."}
+  - {id: fr-grapes-blaye-white, type: GrapeSet, in_scope: false, roles: {area: blaye, grape: [colombard, trebbiano-toscano, sauvignon-blanc, semillon, muscadelle]},
+     explanation: "Witte Blaye mag van colombard, ugni blanc, sauvignon blanc, sémillon en muscadelle zijn."}
+  - {id: fr-grapes-premieres-cotes, type: GrapeSet, roles: {area: premieres-cotes-de-bordeaux, grape: [semillon, sauvignon-blanc, muscadelle]},
+     explanation: "Premières Côtes de Bordeaux is zoete witte wijn van sémillon, sauvignon blanc en muscadelle."}
+  # allowed but minor: context only, so they never show up as a wrong option
+  - {id: fr-grapes-bordeaux-minor, type: GrapeSet, in_scope: false,
+     roles: {area: [sauternes, barsac, entre-deux-mers], grape: [semillon, muscadelle]}, explanation: "Sauternes, Barsac en Entre-Deux-Mers gebruiken ook wat sémillon en muscadelle."}
+  - {id: fr-grapes-bourg-minor, type: GrapeSet, in_scope: false, roles: {area: bourg, grape: cabernet-sauvignon},
+     explanation: "In Bourg komt ook cabernet sauvignon voor."}
+  - {id: fr-grapes-bordeaux-malbec, type: GrapeSet, in_scope: false, roles: {area: bordeaux, grape: malbec},
+     explanation: "Malbec is in heel Bordeaux toegestaan als bijdruif, onder meer in Bourg."}
+
+  # --- styles ---
+  - {id: fr-style-medoc, type: AreaStyle, roles: {area: medoc, style: red},
+     explanation: "De Médoc staat bekend om rode wijn."}
+  - {id: fr-style-pomerol, type: AreaStyle, roles: {area: pomerol, style: red}, explanation: "Pomerol maakt rode wijn."}
+  - {id: fr-style-saint-emilion, type: AreaStyle, roles: {area: saint-emilion, style: red}, explanation: "Saint-Émilion maakt rode wijn."}
+  - {id: fr-style-graves, type: AreaStyle, roles: {area: graves, style: [red, white-dry]},
+     explanation: "De Graves maakt zowel rode als droge witte wijn."}
+  - {id: fr-style-pessac-leognan, type: AreaStyle, roles: {area: pessac-leognan, style: [red, white-dry]},
+     explanation: "Pessac-Léognan levert rode en droge witte wijn."}
+  - {id: fr-style-sauternes, type: AreaStyle, roles: {area: sauternes, style: white-noble-sweet},
+     explanation: "Sauternes is edelzoete witte wijn van druiven met edelrot."}
+  - {id: fr-style-barsac, type: AreaStyle, roles: {area: barsac, style: white-noble-sweet},
+     explanation: "Barsac maakt, net als buurman Sauternes, edelzoete witte wijn."}
+  - {id: fr-style-entre-deux-mers, type: AreaStyle, roles: {area: entre-deux-mers, style: white-dry},
+     explanation: "De AOP Entre-Deux-Mers is alleen voor droge witte wijn; rode wijn uit dit gebied heet gewoon Bordeaux."}
+  - {id: fr-style-premieres-cotes, type: AreaStyle, roles: {area: premieres-cotes-de-bordeaux, style: white-sweet},
+     explanation: "Premières Côtes de Bordeaux is een AOP voor zoete witte wijn."}

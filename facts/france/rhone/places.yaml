@@ -1,0 +1,18 @@
+# Rhône: northern and southern Rhône as subregions. Côtes du Rhône (-Villages) cover the whole region.
+# TODO: coordinates of the two subregions are the middle of their appellations, check them
+
+places:
+  rhone: {name: Rhône, kind: region, located_in: france, article: de, lat: 44.50, lon: 4.80}
+  northern-rhone: {name: Noordelijke Rhône, kind: subregion, located_in: rhone, article: de, lat: 45.28, lon: 4.81}
+  southern-rhone: {name: Zuidelijke Rhône, kind: subregion, located_in: rhone, article: de, lat: 44.09, lon: 4.88}
+  condrieu: {name: Condrieu, kind: appellation, located_in: northern-rhone, lat: 45.47, lon: 4.75}
+  cote-rotie: {name: Côte-Rôtie, kind: appellation, located_in: northern-rhone, lat: 45.49, lon: 4.80}
+  hermitage: {name: Hermitage, kind: appellation, located_in: northern-rhone, lat: 45.07, lon: 4.84}
+  crozes-hermitage: {name: Crozes-Hermitage, kind: appellation, located_in: northern-rhone, lat: 45.09, lon: 4.85}
+  chateauneuf-du-pape: {name: Châteauneuf-du-Pape, kind: appellation, located_in: southern-rhone, lat: 44.06, lon: 4.83}
+  gigondas: {name: Gigondas, kind: appellation, located_in: southern-rhone, lat: 44.17, lon: 5.00}
+  muscat-de-beaumes-de-venise: {name: Muscat de Beaumes-de-Venise, kind: appellation, located_in: southern-rhone, lat: 44.12, lon: 5.01}
+  beaumes-de-venise: {name: Beaumes-de-Venise, kind: appellation, located_in: southern-rhone, lat: 44.12, lon: 5.01}
+  tavel: {name: Tavel, kind: appellation, located_in: southern-rhone, lat: 44.01, lon: 4.70}
+  cotes-du-rhone: {name: Côtes du Rhône, kind: appellation, located_in: rhone, lat: 44.30, lon: 4.80}
+  cotes-du-rhone-villages: {name: Côtes du Rhône Villages, kind: appellation, located_in: rhone}
