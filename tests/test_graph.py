@@ -98,3 +98,9 @@ def test_region_folder_inside_country(tmp_path):
     graph = load(tmp_path)
     assert graph.country("france") == "france"
     assert graph.country("bordeaux") == "france/bordeaux"
+
+
+def test_duplicate_key_in_one_file_is_rejected(tmp_path):
+    (tmp_path / "a.yaml").write_text("grapes:\n  gamay: {style: red}\n  gamay: {style: white}\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="duplicate key"):
+        load(tmp_path)
