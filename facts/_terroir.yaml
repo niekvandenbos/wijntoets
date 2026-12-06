@@ -36,5 +36,5 @@ factors:
   dry-climate: {kind: climate, name: droog klimaat, similar: [steppe-climate]}
   warm-dry-summers: {kind: climate, name: "warme, droge zomers", similar: [dry-climate, warm-climate]}
   humid-climate: {kind: climate, name: vochtig klimaat}
-  harsh-winters: {kind: climate, name: strenge winters}
+  harsh-winters: {kind: climate, name: strenge winters, similar: [continental-climate, steppe-climate]}
   rain-shadow: {kind: location, name: regenschaduw van een gebergte, article: de}
