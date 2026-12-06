@@ -1,0 +1,11 @@
+# Verenigde Staten: origin and label terms.
+
+concepts:
+  ava: {kind: designation, name: AVA, synonyms: [{name: American Viticultural Area}], definition: "Een afgebakend Amerikaans herkomstgebied, zonder regels voor druivenrassen of opbrengst; minstens 85 procent van de druiven moet uit dat gebied komen. Een AVA kan kleinere AVA's omvatten."}
+  us-varietal: {kind: label_term, name: varietal, definition: "Een wijn met een druivenras op het Amerikaanse etiket: minstens 75 procent van de wijn moet van dat ras zijn."}
+  white-zinfandel: {kind: label_term, name: White Zinfandel, definition: "Een lichtroze, vaak licht zoete wijn van blauwe zinfandeldruiven die maar kort met de schillen in contact zijn geweest."}
+
+edges:
+  - {id: us-term-ava, type: LabelTerm, roles: {term: ava, area: usa}, explanation: "AVA staat voor American Viticultural Area: een herkomstgebied, zoals Napa Valley."}
+  - {id: us-term-varietal, type: LabelTerm, roles: {term: us-varietal, area: usa}, explanation: "Een Amerikaanse wijn met een druivenras op het etiket bevat minstens 75 procent van dat ras."}
+  - {id: us-term-white-zinfandel, type: LabelTerm, roles: {term: white-zinfandel, area: california, style: rose}, explanation: "White Zinfandel is rosé: de blauwe zinfandeldruiven hebben maar kort schilcontact gehad."}

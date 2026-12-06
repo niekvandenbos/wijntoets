@@ -1,0 +1,19 @@
+# Chili: zones, climate and causes.
+
+factors:
+  humboldt-current: {kind: climate, name: koude Humboldtstroom, article: de}
+  coastal-range: {kind: location, name: Kustketen die de koele zeelucht tegenhoudt, article: de}
+  warmer-than-coast: {kind: trait, name: hogere temperatuur dan aan de kust, article: een}
+  few-fungal-diseases: {kind: trait, name: weinig schimmelziekten}
+
+edges:
+  # --- zones ---
+  - {id: cl-zone-costa, type: ZoneMember, roles: {zone: costa, area: [casablanca, leyda, san-antonio]}, explanation: "Casablanca, Leyda en San Antonio liggen in de Costa, de koele zone langs de kust."}
+
+  # --- country ---
+  - {id: cl-climate-chile, type: Terroir, roles: {area: chile, factor: warm-dry-summers}, distractors: [humid-climate, continental-climate], explanation: "In de meeste Chileense wijngebieden zijn de zomers warm en droog."}
+  - {id: cl-cause-fungal, type: Causation, roles: {cause: warm-dry-summers, effect: few-fungal-diseases, context: chile}, misconceptions: ["De kalkbodem", "Druiven die van nature immuun zijn"], explanation: "Schimmels als meeldauw en grijze rot hebben vocht nodig; in de droge Chileense zomer krijgen ze weinig kans."}
+
+  # --- zones: climate ---
+  - {id: cl-cause-costa, type: Causation, roles: {cause: humboldt-current, effect: cool-climate, context: costa}, misconceptions: ["Regen tijdens de oogst", "Een hoge ligging in de Andes"], explanation: "De koude Humboldtstroom en de ochtendmist houden de kustdalen koel; daar gedijen sauvignon blanc en chardonnay."}
+  - {id: cl-cause-entre-cordilleras, type: Causation, roles: {cause: coastal-range, effect: warmer-than-coast, context: entre-cordilleras}, misconceptions: ["Een sterkere Humboldtstroom", "Warme lucht uit de Andes"], explanation: "Entre Cordilleras ligt tussen de Kustketen en de Andes; de Kustketen houdt de koele zeelucht tegen, dus het is er warmer dan aan de kust."}

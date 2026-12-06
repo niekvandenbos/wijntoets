@@ -1,0 +1,27 @@
+# Portugal: climate, landscape, soil and causes.
+
+factors:
+  atlantic-mediterranean-climate: {kind: climate, name: mediterraan klimaat met invloed van de Atlantische Oceaan, article: een}
+  hot-dry-summers: {kind: climate, name: "warme, droge zomers"}
+  ripe-full-reds: {kind: trait, name: "rijpe, volle rode wijnen"}
+
+edges:
+  # --- Vinho Verde ---
+  - {id: pt-climate-vinho-verde, type: Terroir, roles: {area: vinho-verde, factor: atlantic-mediterranean-climate},
+     distractors: [continental-climate, night-frost], explanation: "Vinho Verde heeft een aangenaam warm, mediterraan klimaat met invloed van de Atlantische Oceaan; het is er minder vochtig dan in Galicië."}
+  - {id: pt-soil-vinho-verde, type: Terroir, roles: {area: vinho-verde, factor: granite}, distractors: [clay, limestone],
+     explanation: "De bodems van Vinho Verde bestaan meestal uit graniet en granietzand."}
+
+  # --- Douro, Dão, Bairrada ---
+  - {id: pt-landscape-douro, type: Terroir, roles: {area: douro, factor: [steep-slopes, terraces]},
+     explanation: "De wijngaarden van de Douro liggen op zeer steile hellingen, in terrassen die de grond vasthouden."}
+  - {id: pt-soil-dao, type: Terroir, roles: {area: dao, factor: granite}, distractors: [clay, limestone],
+     explanation: "De wijngaarden van de Dão liggen vooral op graniet."}
+  - {id: pt-soil-bairrada, type: Terroir, roles: {area: bairrada, factor: clay}, distractors: [granite, slate],
+     explanation: "De Bairrada heeft zware kleibodems, die goed passen bij baga."}
+
+  # --- Alentejo ---
+  - {id: pt-climate-alentejo, type: Terroir, roles: {area: alentejo, factor: hot-dry-summers}, distractors: [cool-climate, autumn-mist],
+     explanation: "Alentejo, in het zuiden van Portugal, heeft warme en droge zomers."}
+  - {id: pt-cause-alentejo, type: Causation, roles: {cause: hot-dry-summers, effect: ripe-full-reds, context: alentejo},
+     distractors: [noble-rot, autumn-mist], misconceptions: ["Koele, regenrijke zomers.", "Mist vanaf de Atlantische Oceaan."], explanation: "De warme, droge zomers van Alentejo geven rijpe, volle rode wijnen."}

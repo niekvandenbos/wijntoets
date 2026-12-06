@@ -1,0 +1,22 @@
+# Australië: grapes, wines and styles.
+
+wines:
+  semillon-sauvignon-blanc: {name: sémillon met sauvignon blanc, styles: [white], definition: "De bekende witte blend van Margaret River."}
+
+# Names used in Australië for grapes defined in _shared.yaml
+synonyms:
+  syrah: [{name: shiraz, where: [australia]}]
+  grenache-noir: [{name: grenache, where: [australia]}]
+
+edges:
+  - {id: au-grapes-south-australia, type: GrapeSet, distractors: [blaufraenkisch, nebbiolo, gruener-veltliner, albarino], roles: {area: south-australia, grape: [syrah, grenache-noir, cabernet-sauvignon]}, explanation: "South Australia, met de Barossa Valley voorop, maakt vooral rood van shiraz, grenache en cabernet sauvignon."}
+  - {id: au-grapes-barossa-valley, type: GrapeSet, roles: {area: barossa-valley, grape: [syrah, grenache-noir]}, explanation: "In de Barossa Valley staan oude stokken van shiraz en grenache."}
+  - {id: au-grapes-victoria, type: GrapeSet, distractors: [blaufraenkisch, nebbiolo, gruener-veltliner, albarino], roles: {area: victoria, grape: [pinot-noir, chardonnay]}, explanation: "Victoria is vooral bekend om pinot noir en chardonnay."}
+  - {id: au-grapes-yarra-valley, type: GrapeSet, roles: {area: yarra-valley, grape: [chardonnay, pinot-noir]}, explanation: "De koele Yarra Valley staat bekend om chardonnay en pinot noir."}
+  - {id: au-grapes-new-south-wales, type: GrapeSet, distractors: [gruener-veltliner, albarino, blaufraenkisch, nebbiolo], roles: {area: new-south-wales, grape: [syrah, semillon]}, explanation: "New South Wales is vooral bekend om shiraz en sémillon."}
+  - {id: au-flagship-hunter-valley, type: Flagship, roles: {area: hunter-valley, grape: semillon}, distractors: [riesling, chenin-blanc], explanation: "Sémillon is de kenmerkende witte druif van de Hunter Valley."}
+  - {id: au-grapes-western-australia, type: GrapeSet, roles: {area: western-australia, grape: [cabernet-sauvignon, syrah, chardonnay, semillon, sauvignon-blanc]}, explanation: "In West-Australië (Margaret River) zijn cabernet sauvignon, shiraz, chardonnay, sémillon en sauvignon blanc belangrijk."}
+  - {id: au-flagship-margaret-river, type: Flagship, roles: {area: margaret-river, grape: cabernet-sauvignon}, explanation: "Margaret River is vooral bekend om cabernet sauvignon."}
+  # context only: merlot grows there (Bordeaux blend), so it is never a wrong option for Margaret River
+  - {id: au-grapes-margaret-river, type: GrapeSet, roles: {area: margaret-river, grape: [cabernet-sauvignon, merlot]}, in_scope: false, explanation: "In Margaret River wordt cabernet sauvignon vaak met merlot gemengd, zoals in Bordeaux."}
+  - {id: au-wine-margaret-river-blend, type: WineContains, roles: {wine: semillon-sauvignon-blanc, grape: [semillon, sauvignon-blanc], area: margaret-river}, explanation: "Sémillon met sauvignon blanc is de bekende witte blend van Margaret River."}

@@ -1,0 +1,13 @@
+# Piemonte: quality levels and food pairings.
+
+dishes:
+  fruit-tart: {name: vruchtentaart}
+
+edges:
+  # --- quality level and food ---
+  - {id: it-docg-piemonte, type: LevelOf, roles: {wine: [barolo, barbaresco, asti, moscato-dasti], level: it-docg, region: piemonte},
+     explanation: "Barolo, Barbaresco, Asti en Moscato d'Asti zijn DOCG-wijnen uit Piemonte."}
+  - {id: it-doc-piemonte, type: LevelOf, roles: {wine: [barbera-dalba, nebbiolo-dalba], level: it-doc, region: piemonte},
+     explanation: "Barbera d'Alba en Nebbiolo d'Alba zijn DOC-wijnen uit Piemonte."}
+  - {id: it-pairing-moscato-dasti, type: Pairing, roles: {wine: moscato-dasti, dish: fruit-tart},
+     explanation: "Lichte, zoete en frisse Moscato d'Asti houdt de zoetheid van een fruitdessert in evenwicht."}
