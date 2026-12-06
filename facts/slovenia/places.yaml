@@ -1,0 +1,4 @@
+# Slovenië.
+
+places:
+  slovenia: {name: Slovenië, kind: country, lat: 46.1, lon: 14.8}

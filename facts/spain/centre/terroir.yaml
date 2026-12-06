@@ -1,0 +1,8 @@
+# Centraal-Spanje: landscape.
+
+factors:
+  high-plateau: {kind: location, name: ligging op een hoogvlakte, article: een, similar: [high-elevation]}
+
+edges:
+  - {id: es-location-la-mancha, type: Terroir, roles: {area: la-mancha, factor: high-plateau},
+     explanation: "La Mancha is een uitgestrekte hoogvlakte midden in Spanje."}

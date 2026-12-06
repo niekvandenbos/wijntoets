@@ -1,0 +1,38 @@
+# Noordoost-Spanje: grapes, styles, cava and origin levels.
+
+grapes:
+  parellada: {style: white}
+  xarel-lo: {name: xarel·lo, style: white}
+
+wines:
+  cava: {name: Cava, styles: [sparkling]}
+
+synonyms:
+  carignan: [{name: cariñena, where: [priorat]}, {name: samsó, where: [priorat]}]
+  tempranillo: [{name: ull de llebre, where: [penedes]}]
+
+edges:
+  # --- Penedès and cava ---
+  - {id: es-grapes-penedes, type: GrapeSet, roles: {area: penedes, grape: [tempranillo, grenache-noir, macabeo, parellada, xarel-lo]},
+     explanation: "Penedès maakt rood van tempranillo (ull de llebre) en garnacha, en wit van macabeo, parellada en xarel·lo."}
+  - {id: es-grapes-cava, type: WineContains, roles: {wine: cava, grape: [macabeo, parellada, xarel-lo, chardonnay, pinot-noir], area: penedes},
+     explanation: "Cava wordt klassiek gemaakt van macabeo, parellada en xarel·lo; chardonnay en pinot noir mogen ook."}
+  - {id: es-production-cava, type: Production, roles: {wine: cava, method: traditional-method},
+     explanation: "Cava wordt alleen volgens de traditionele methode gemaakt: de tweede gisting gebeurt in de fles."}
+  - {id: es-cava-penedes, type: Claim, roles: {subject: penedes, trait: cava-heartland, within: spain},
+     explanation: "Het grootste deel van alle cava komt uit Penedès in Catalunya."}
+
+  # --- Priorat ---
+  - {id: es-grapes-priorat, type: GrapeSet, roles: {area: priorat, grape: [carignan, grenache-noir, syrah]},
+     distractors: [graciano, zweigelt], explanation: "De Priorat maakt rode wijn van cariñena (carignan), garnacha en syrah."}
+  - {id: es-style-priorat, type: AreaStyle, roles: {area: priorat, style: red},
+     explanation: "De Priorat is vooral bekend om krachtige rode wijn."}
+  - {id: es-level-priorat, type: LevelOf, roles: {wine: priorat, level: es-doca},
+     explanation: "De Priorat is, net als Rioja, een DOCa."}
+
+  # --- Somontano: the grape list is not SDEN 3 material, kept for context ---
+  - {id: es-grapes-somontano, type: GrapeSet, roles: {area: somontano, grape: [cabernet-sauvignon, merlot, grenache-noir, syrah, chardonnay]},
+     in_scope: false, explanation: "Somontano maakt rood van cabernet sauvignon, merlot, garnacha en syrah, en wit van chardonnay."}
+
+factors:
+  cava-heartland: {kind: reputation, name: herkomstgebied van de meeste cava}
