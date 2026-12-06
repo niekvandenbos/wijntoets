@@ -1,0 +1,20 @@
+# Noordoost-Spanje: soil, landscape and their consequences.
+
+factors:
+  llicorella: {kind: soil, name: arme llicorella-bodem, article: de, similar: [slate]}
+  little-water: {kind: trait, name: weinig water voor de wijnstokken}
+  concentrated-grapes: {kind: trait, name: "weinig, maar geconcentreerde druiven"}
+  pyrenees-foothills: {kind: location, name: ligging aan de voet van de Pyreneeën, article: een}
+
+edges:
+  # --- Priorat ---
+  - {id: es-soil-priorat, type: Terroir, roles: {area: priorat, factor: slate},
+     explanation: "De Priorat heeft arme, steenachtige leisteenbodems, daar llicorella genoemd."}
+  - {id: es-cause-priorat-1, type: Causation, roles: {cause: llicorella, effect: little-water, context: priorat},
+     distractors: [stores-rainwater, autumn-mist], explanation: "De arme, steenachtige llicorella houdt weinig water vast."}
+  - {id: es-cause-priorat-2, type: Causation, roles: {cause: little-water, effect: concentrated-grapes, context: priorat},
+     distractors: [noble-rot, high-training], misconceptions: ["Een zware kleibodem die veel water vasthoudt.", "Koele lucht van de Atlantische Oceaan."], explanation: "Met weinig water geven de stokken een kleine oogst van geconcentreerde druiven."}
+
+  # --- Somontano ---
+  - {id: es-location-somontano, type: Terroir, roles: {area: somontano, factor: pyrenees-foothills},
+     distractors: [shallow-lake, high-plateau], explanation: "Somontano betekent 'aan de voet van de berg': het ligt in Aragón, onder de Pyreneeën."}

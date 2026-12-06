@@ -1,0 +1,10 @@
+# Roemenië: grapes.
+
+grapes:
+  feteasca-alba: {name: fetească albă, style: white}
+  feteasca-neagra: {name: fetească neagră, style: red}
+  babeasca-neagra: {name: băbească neagră, style: red}
+
+edges:
+  - {id: ro-grapes-romania, type: GrapeSet, roles: {area: romania, grape: [feteasca-alba, feteasca-neagra, babeasca-neagra]},
+     explanation: "Typisch Roemeense rassen zijn de witte fetească albă en de blauwe fetească neagră en băbească neagră."}
