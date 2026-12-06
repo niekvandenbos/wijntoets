@@ -1,0 +1,9 @@
+# Argentinië. Provinces = province, Luján de Cuyo and Valle de Uco = subregion.
+
+places:
+  argentina: {name: Argentinië, kind: country, lat: -33.0, lon: -68.8}
+  mendoza: {name: Mendoza, kind: province, located_in: argentina, lat: -33.00, lon: -68.80}
+  salta: {name: Salta, kind: province, located_in: argentina, lat: -25.90, lon: -66.05}
+  # TODO: coordinates below are approximate, check them
+  lujan-de-cuyo: {name: Luján de Cuyo, kind: subregion, located_in: mendoza, lat: -33.03, lon: -68.88}
+  valle-de-uco: {name: Valle de Uco, kind: subregion, located_in: mendoza, synonyms: [{name: Uco Valley}], lat: -33.60, lon: -69.15}

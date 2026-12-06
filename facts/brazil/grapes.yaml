@@ -1,0 +1,8 @@
+# Brazilië: grapes per area.
+
+# Names used in Brazilië for grapes defined in _shared.yaml
+synonyms:
+  muscat: [{name: moscatel, where: [brazil]}]
+
+edges:
+  - {id: br-grapes-brazil, type: GrapeSet, distractors: [nebbiolo, blaufraenkisch, gruener-veltliner, albarino], roles: {area: brazil, grape: [merlot, sauvignon-blanc, muscat]}, explanation: "In Brazilië groeien onder meer merlot, sauvignon blanc en moscatel (muscat)."}

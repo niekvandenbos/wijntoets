@@ -1,0 +1,19 @@
+# Chili. Valleys from north to south = region; Costa, Entre Cordilleras and Andes are east-west zones
+# (ZoneMember edges in terroir.yaml).
+
+places:
+  chile: {name: Chili, kind: country, lat: -34.7, lon: -71.0}
+  costa: {name: Costa, kind: zone, article: de, lat: -33.30, lon: -71.50}
+  entre-cordilleras: {name: Entre Cordilleras, kind: zone, lat: -34.30, lon: -71.00}
+  andes: {name: Andes, kind: zone, article: de, lat: -33.60, lon: -70.30}
+  # TODO: coordinates below are approximate, check them
+  aconcagua: {name: Aconcagua, kind: region, located_in: chile, synonyms: [{name: Aconcagua Valley}], lat: -32.85, lon: -70.80}
+  maipo: {name: Maipo, kind: region, located_in: chile, synonyms: [{name: Maipo Valley}], lat: -33.75, lon: -70.75}
+  rapel: {name: Rapel, kind: region, located_in: chile, synonyms: [{name: Rapel Valley}], lat: -34.30, lon: -71.30}
+  curico: {name: Curicó, kind: region, located_in: chile, synonyms: [{name: Curicó Valley}], lat: -35.00, lon: -71.25}
+  maule: {name: Maule, kind: region, located_in: chile, synonyms: [{name: Maule Valley}], lat: -35.60, lon: -71.50}
+  casablanca: {name: Casablanca, kind: valley, located_in: chile, lat: -33.32, lon: -71.41}
+  leyda: {name: Leyda, kind: valley, located_in: chile, lat: -33.60, lon: -71.50}
+  san-antonio: {name: San Antonio, kind: valley, located_in: chile, lat: -33.59, lon: -71.61}
+  colchagua: {name: Colchagua, kind: valley, located_in: rapel, lat: -34.60, lon: -71.30}
+  cachapoal: {name: Cachapoal, kind: valley, located_in: rapel, lat: -34.20, lon: -70.90}

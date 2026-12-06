@@ -1,0 +1,16 @@
+# Verenigde Staten. States = state, Californian regions = region, Napa Valley and Sonoma County = subregion.
+
+places:
+  usa: {name: Verenigde Staten, kind: country, article: de, lat: 37.5, lon: -121.0}
+  california: {name: Californië, kind: state, located_in: usa, lat: 37.50, lon: -121.00}
+  oregon: {name: Oregon, kind: state, located_in: usa, lat: 45.00, lon: -123.00}
+  washington-state: {name: Washington State, kind: state, located_in: usa, lat: 46.30, lon: -119.50}
+  # TODO: coordinates below are approximate, check them
+  north-coast: {name: North Coast, kind: region, located_in: california, article: de, lat: 38.60, lon: -122.90}
+  central-coast: {name: Central Coast, kind: region, located_in: california, article: de, lat: 36.50, lon: -121.50}
+  south-coast: {name: South Coast, kind: region, located_in: california, article: de, lat: 34.40, lon: -119.50}
+  sierra-foothills: {name: Sierra Foothills, kind: region, located_in: california, article: de, lat: 38.40, lon: -120.70}
+  central-valley: {name: Central Valley, kind: region, located_in: california, article: de, lat: 36.80, lon: -120.00}
+  napa-valley: {name: Napa Valley, kind: subregion, located_in: north-coast, article: de, lat: 38.50, lon: -122.31}
+  sonoma: {name: Sonoma County, kind: subregion, located_in: north-coast, synonyms: [{name: Sonoma}], lat: 38.50, lon: -122.85}
+  willamette-valley: {name: Willamette Valley, kind: region, located_in: oregon, article: de, lat: 45.10, lon: -123.10}
