@@ -88,3 +88,13 @@ def test_folder_decides_country(tmp_path):
     graph = load(tmp_path)
     assert graph.country("austria") == "austria"
     assert graph.country("riesling") is None
+
+
+def test_region_folder_inside_country(tmp_path):
+    (tmp_path / "france" / "bordeaux").mkdir(parents=True)
+    (tmp_path / "france" / "places.yaml").write_text("places:\n  france: {kind: country}\n", encoding="utf-8")
+    (tmp_path / "france" / "bordeaux" / "places.yaml").write_text(
+        "places:\n  bordeaux: {kind: region, located_in: france}\n", encoding="utf-8")
+    graph = load(tmp_path)
+    assert graph.country("france") == "france"
+    assert graph.country("bordeaux") == "france/bordeaux"

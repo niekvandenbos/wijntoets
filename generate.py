@@ -2,7 +2,7 @@
 
     uv run python generate.py                                # write questions/*.jsonl and questions/index.json
     uv run python generate.py --refresh-distractors          # re-pick all distractors and chosen members
-    uv run python generate.py --refresh-distractors austria  # only for one country file
+    uv run python generate.py --refresh-distractors austria  # only for one questions file (france/bordeaux)
 
 Every question is single-answer multiple choice with 3 options (answer + 2 distractors), like the exam. An option is
 one node, a set of nodes ("Muscat, sauvignon blanc en welschriesling"; each wrong set keeps one true member, and every
@@ -836,15 +836,16 @@ class Generator:
 
 
 def read_previous(folder: pathlib.Path) -> dict[str, dict]:
-    return {(q := json.loads(line))["id"]: q for path in folder.glob("*.jsonl")
+    return {(q := json.loads(line))["id"]: q for path in folder.rglob("*.jsonl")
             for line in path.read_text(encoding="utf-8").splitlines() if line}
 
 
 def write(files: dict[str, list[dict]], folder: pathlib.Path):
     folder.mkdir(exist_ok=True)
-    for stale in set(p.stem for p in folder.glob("*.jsonl")) - set(files):
+    for stale in {p.relative_to(folder).with_suffix("").as_posix() for p in folder.rglob("*.jsonl")} - set(files):
         (folder / f"{stale}.jsonl").unlink()
-    for name, qs in files.items():
+    for name, qs in files.items():   # name is the facts folder: "austria" or "france/bordeaux"
+        (folder / f"{name}.jsonl").parent.mkdir(parents=True, exist_ok=True)
         (folder / f"{name}.jsonl").write_text("".join(json.dumps(q, ensure_ascii=False) + "\n" for q in qs),
                                               encoding="utf-8")
     index = {name: {q["id"]: q["version"] for q in qs} for name, qs in sorted(files.items())}
