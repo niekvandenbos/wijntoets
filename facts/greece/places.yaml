@@ -1,0 +1,8 @@
+# Griekenland: the areas on the SDEN 3 list (Neméa, Santorini, Sámos) plus Naoussa.
+
+places:
+  greece: {name: Griekenland, kind: country, lat: 38.5, lon: 23.0}
+  nemea: {name: Neméa, kind: region, located_in: greece, lat: 37.82, lon: 22.66}
+  naoussa: {name: Naoussa, kind: region, located_in: greece, lat: 40.63, lon: 22.07}
+  santorini: {name: Santorini, kind: region, located_in: greece, preposition: op, lat: 36.40, lon: 25.43}
+  samos: {name: Samos, kind: region, located_in: greece, preposition: op, lat: 37.75, lon: 26.85}

@@ -1,0 +1,27 @@
+# Noordwest-Spanje: grapes, styles and origin levels.
+
+synonyms:
+  tempranillo: [{name: tinto fino, where: [ribera-del-duero]}, {name: tinta del país, where: [ribera-del-duero]}]
+
+edges:
+  # --- Rueda ---
+  - {id: es-grapes-rueda, type: GrapeSet, roles: {area: rueda, grape: [verdejo, sauvignon-blanc, macabeo]},
+     explanation: "In Rueda staan verdejo, sauvignon blanc en macabeo."}
+  - {id: es-flagship-rueda, type: Flagship, roles: {area: rueda, grape: verdejo},
+     explanation: "Rueda draait vooral om verdejo; een DO Rueda bestaat voor minstens de helft uit deze druif."}
+  - {id: es-style-rueda, type: AreaStyle, roles: {area: rueda, style: white},
+     explanation: "Rueda maakt witte wijn, meestal fris, fruitig en opwekkend."}
+  - {id: es-level-rueda, type: LevelOf, roles: {wine: rueda, level: es-do},
+     explanation: "Rueda is een DO."}
+
+  # --- Ribera del Duero ---
+  - {id: es-flagship-ribera-del-duero, type: Flagship, roles: {area: ribera-del-duero, grape: tempranillo},
+     explanation: "Tempranillo, hier tinto fino of tinta del país genoemd, is de basis van de rode wijn uit de Ribera del Duero."}
+  - {id: es-style-ribera-del-duero, type: AreaStyle, roles: {area: ribera-del-duero, style: red},
+     explanation: "De Ribera del Duero staat bekend om rode wijn."}
+
+  # --- Rías Baixas ---
+  - {id: es-flagship-rias-baixas, type: Flagship, roles: {area: rias-baixas, grape: albarino},
+     explanation: "Rías Baixas in Galicië is het thuisland van albariño."}
+  - {id: es-style-rias-baixas, type: AreaStyle, roles: {area: rias-baixas, style: white},
+     explanation: "Rías Baixas maakt witte wijn van albariño, met een mineralige toets en soms een lichte prikkel."}

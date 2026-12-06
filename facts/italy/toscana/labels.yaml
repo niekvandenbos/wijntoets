@@ -1,0 +1,8 @@
+# Toscane: quality levels and food pairings.
+
+edges:
+  # --- quality level ---
+  - {id: it-docg-toscana, type: LevelOf, roles: {wine: [chianti, chianti-classico, brunello-di-montalcino, vino-nobile-di-montepulciano], level: it-docg, region: toscana},
+     explanation: "Chianti, Chianti Classico, Brunello di Montalcino en Vino Nobile di Montepulciano zijn DOCG-wijnen uit Toscane."}
+  - {id: it-doc-toscana, type: LevelOf, roles: {wine: [bolgheri, rosso-di-montalcino], level: it-doc, region: toscana},
+     explanation: "Bolgheri en Rosso di Montalcino zijn DOC-wijnen uit Toscane."}

@@ -1,0 +1,32 @@
+# Jerez: grapes, sherry and how it is made.
+
+grapes:
+  palomino-fino: {name: palomino fino, style: white}
+  pedro-ximenez: {name: pedro ximénez, style: white}
+
+wines:
+  sherry: {name: sherry, styles: [fortified]}
+
+concepts:
+  flor: {kind: method, name: flor, definition: "Een laag gistcellen die op de wijn drijft, hem tegen zuurstof beschermt en hem een eigen smaak geeft."}
+  solera:
+    kind: method
+    name: solera
+    article: de
+    definition: "Een rijpingssysteem van rijen vaten: uit de oudste rij wordt wijn getapt, die wordt bijgevuld met jongere wijn uit de rij erboven."
+  fino: {kind: sherry_type, name: fino, definition: "Lichte, droge sherry die onder een laag flor rijpt."}
+  oloroso: {kind: sherry_type, name: oloroso, definition: "Droge sherry met een nootachtige smaak."}
+  px: {kind: sherry_type, name: PX, definition: "Stroperig zoete sherry van de druif pedro ximénez."}
+
+synonyms:
+  muscat: [{name: moscatel, where: [jerez]}]
+
+edges:
+  - {id: es-grapes-jerez, type: GrapeSet, roles: {area: jerez, grape: [palomino-fino, pedro-ximenez, muscat]},
+     explanation: "In Jerez staan palomino fino, pedro ximénez en moscatel (muscat)."}
+  - {id: es-style-jerez, type: AreaStyle, roles: {area: jerez, style: fortified},
+     explanation: "Jerez is het gebied van sherry, een versterkte wijn."}
+  - {id: es-grapes-sherry, type: WineContains, roles: {wine: sherry, grape: [palomino-fino, pedro-ximenez, muscat], area: jerez},
+     explanation: "Sherry wordt gemaakt van palomino fino, pedro ximénez en moscatel."}
+  - {id: es-production-sherry, type: Production, roles: {wine: sherry, area: jerez, method: [fortification, solera]},
+     explanation: "Sherry is versterkt met druivenbrandewijn en rijpt in een solera, waarin oudere wijn steeds wordt bijgevuld met jongere."}

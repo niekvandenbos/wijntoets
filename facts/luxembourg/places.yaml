@@ -1,0 +1,5 @@
+# Luxemburg.
+
+places:
+  luxembourg: {name: Luxemburg, kind: country, lat: 49.60, lon: 6.37}
+  moselle-luxembourgeoise: {name: Moselle Luxembourgeoise, kind: appellation, located_in: luxembourg, lat: 49.55, lon: 6.35}

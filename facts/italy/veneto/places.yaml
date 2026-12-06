@@ -1,0 +1,14 @@
+# Veneto. Amarone and recioto are their own DOCGs inside the Valpolicella area.
+# Prosecco DOC also reaches into Friuli; the book places it in Veneto.
+# TODO: coordinates approximate (Amarone and Recioto are not on the book's map)
+
+places:
+  veneto: {name: Veneto, kind: region, located_in: italy, lat: 45.50, lon: 11.50}
+  valpolicella: {name: Valpolicella, kind: appellation, located_in: veneto, article: de, lat: 45.55, lon: 10.90}
+  soave: {name: Soave, kind: appellation, located_in: veneto, lat: 45.42, lon: 11.25}
+  bardolino: {name: Bardolino, kind: appellation, located_in: veneto, lat: 45.55, lon: 10.77}
+  prosecco: {name: Prosecco, kind: appellation, located_in: veneto, lat: 45.90, lon: 12.20}
+  amarone-della-valpolicella: {name: Amarone della Valpolicella, kind: appellation, located_in: veneto, lat: 45.53, lon: 10.97,
+                               synonyms: [{name: amarone}]}
+  recioto-della-valpolicella: {name: Recioto della Valpolicella, kind: appellation, located_in: veneto, lat: 45.53, lon: 10.97,
+                               synonyms: [{name: recioto}]}
