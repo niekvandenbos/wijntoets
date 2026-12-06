@@ -45,13 +45,67 @@ enter this repo or its history: `../data/bank.json`, `../index.html`, `ingest/`,
   disclaimer that this is independent.
 - Solo maintainer; `main` protected, PR + green CI required.
 
+## Facts layout and keys
+
+- `facts/_*.yaml` hold shared nodes (styles, grapes, EU categories, terroir factors). `facts/<country>/*.yaml` hold a
+  country, split by topic (`places`, `labels`, `grapes`, `terroir`). The folder decides the country and so the
+  questions file: everything under `facts/austria/` ends up in `questions/austria.jsonl`; shared files go to
+  `questions/general.jsonl`.
+- Node keys and edge IDs are lowercase ASCII slugs (`gruener-veltliner`, `niederoesterreich`; ä/ö/ü as ae/oe/ue).
+  Display text goes in `name:`. The loader rejects anything else.
+- Country prefix (`at-`) on every edge ID and on keys whose meaning is country-specific (levels, classifications:
+  `at-kabinett`). Generic nodes (soils, traits, grapes) have no prefix, even when only one country uses them yet;
+  move them to a shared file when a second country does, the key stays.
+- `in_scope: false` = shown on the map or used as context/distractor only, no questions of its own. The SDEN exam
+  term list names headline terms only (fendant is listed, chasselas is not, yet it is asked), so keep supporting facts
+  in scope.
+- Rankings that follow from numbers (largest area) are not stored as claims; the generator computes them.
+
 ## Graph schema
 
 `graph/model.py`: one dataclass per node type (`Place`, `Grape`, `Wine`, `Style`, `Level`, `Concept`, `Factor`,
-`Aroma`, `Dish`, `Producer`) and one thin class per hyperedge type with fixed roles (`Characteristic`, `GrapeSet`,
-`Causation`, `ZoneMember`, ...). `Place` carries `lat`, `lon`, `hectares`, `hectoliters` (None = not stated) and
+`Aroma`, `Dish`, `Producer`) and one thin class per hyperedge type with fixed roles (`GrapeSet`, `Causation`,
+`ZoneMember`, ...) and its required roles. `GrapeSet` holds the important grapes of an area ("kenmerkend", "veel
+verbouwd", "aangeplant" are one relation); superlatives are `MostPlanted` and `Flagship`. `Factor.similar` lists
+factors that read as the same thing (heuvellandschap ~ glooiende hellingen); they never appear as a wrong option next
+to each other. `Place` carries `lat`, `lon`, `hectares`, `hectoliters` (None = not stated) and
 later `bbox`. Informal groupings (banks, north/middle/south) are `Place` nodes of kind `zone` linked via
 `ZoneMember` edges. Styles (white, red, sparkling, sweet, ...) are nodes, not a colour hub.
+
+## Generator
+
+`uv run python generate.py` writes `questions/<country>.jsonl` and `questions/index.json`. Every question is
+single-answer with 3 options (answer + 2 distractors), like the exam. An option is a node, a set, a table row
+"gebied – druif", a statement ("Welke bewering over X is juist?"), a cause chain ("Ondiep meer dichtbij → herfstmist →
+edelrot"), an order, or the wrong value in a NOT question ("Welke bodem hoort NIET bij de Wachau?").
+Fairness rules: a wrong set keeps one different true member and shares one wrong member with the other wrong set, so
+counting members gives nothing away (soil sets: only wrong members); a terroir fact listing several values of one kind
+gets NOT and set questions instead of "which one"; reverse questions (grape → area) only when the grape belongs to no
+other place in any fact; effects further down a cause chain (and causes further up) count as right; `within` claims
+take wrong options from inside that place. Unstated is not false: a NOT answer must be placed clearly elsewhere by
+the facts (≥ 100 km away), and soil absence (NOT, all-wrong soil sets, wrong soil rows) is only asked for subregions;
+grapes of the whole country are never wrong for one of its areas; no NOT form for location; wrong pair rows never use
+an area containing or inside another one in the question; north/south only with ≥ 0.3° latitude between options and less east-west than north-south offset; wrong soils in
+sets and rows also come from ≥ 100 km away;
+size: only "largest", no ranking; a place whose name holds its region's name is never the answer of a place question;
+multi-cause answers get wrong options with as many causes, none shared. Kinds: the `TEMPLATES` table (edge type, asked role, form) plus
+`from_statements`, `from_causes` and `from_structure` (`located-in`, `contains(-all)`, `largest`,
+`noordelijkst`/`zuidelijkst`, `highest`, `order`, `below`, `definition`, `synonym(-of)`).
+Each question carries `exam_term` (SDEN toetsterm; template default, `exam_term:` on an edge overrides), `taxonomy`
+(kennis/inzicht), `topic` and `date_sensitive`; each distractor an `explanation`. Distractors are ranked by shared
+neighbours (IDF cosine), map distance, spelling and country; synonyms and spelling variants of the answer are never
+options. `distractors:` on an edge are used first, `misconceptions:` first in cause and statement questions.
+A question is skipped when it would give the answer away or has fewer than 2 fair distractors. Wording comes from
+the facts: `article` (de/het/een) and, for places, `preposition` ("bij de Neusiedlersee").
+Private exam notes (never commit): `docs/private/sden-exam.md`.
+
+## Review
+
+- `uv run python -m graph.review [--country austria]`: duplicates and gaps in the facts (places without style,
+  grapes, hectares, hectoliters or coordinates; duplicate texts, names, edges; unused nodes).
+- Skills in `.claude/skills/`: `graph-review` (facts audit) and `question-review` (turn ratings exported from the
+  viewer into general fixes).
+- `uv run python view.py`: graph viewer and question browser with an editor that writes straight into the YAML.
 
 ## Conventions
 

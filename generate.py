@@ -1,0 +1,870 @@
+"""Generates practice questions from the knowledge graph (facts/) into questions/.
+
+    uv run python generate.py                                # write questions/*.jsonl and questions/index.json
+    uv run python generate.py --refresh-distractors          # re-pick all distractors and chosen members
+    uv run python generate.py --refresh-distractors austria  # only for one country file
+
+Every question is single-answer multiple choice with 3 options (answer + 2 distractors), like the exam. An option is
+one node, a set of nodes ("Muscat, sauvignon blanc en welschriesling"; each wrong set keeps one true member, and every
+option holds equally frequent members so counting gives nothing away), a table row ("Steiermark – sauvignon blanc",
+each wrong row pairs facts that don't belong together), a statement, a cause chain, an order, or the one wrong value
+in a NOT question ("Welke bodem hoort NIET bij de Wachau?"). Every distractor carries a short explanation of why it is wrong.
+Question ID = question kind + the edge ID or node keys it is about. Distractors and chosen members are sticky:
+they are read back from the committed questions/*.jsonl; only the ones that became invalid are re-picked.
+"""
+from __future__ import annotations
+
+import argparse
+import difflib
+import hashlib
+import json
+import math
+import pathlib
+import re
+from dataclasses import dataclass
+from itertools import combinations
+
+from graph import model as m
+from graph.loader import Graph
+
+ROOT = pathlib.Path(__file__).parent
+FACTS, OUT = ROOT / "facts", ROOT / "questions"
+GENERAL = "general"          # questions file for facts in the shared files at the top of facts/
+N_DISTRACTORS = 2
+SET_SIZE = 3                 # members shown in a set option (fewer when the fact has fewer)
+SPELLING_VARIANT = 0.92      # text this similar to the answer is a spelling variant, never a fair distractor
+GEO_KM = 300                 # closeness bonus for places on the map has dropped to 1/e at this distance
+MIN_LAT_GAP = 0.3            # "northernmost of these": every other option lies at least ~33 km further south
+OUTLIER_KM = 100             # a NOT answer must belong to places at least this far away (else it may be true here)
+KEY_ORDER = ("id", "version", "kind", "exam_term", "taxonomy", "topic", "question", "answer", "distractors",
+             "explanation", "date_sensitive", "nodes")
+GRAPE_ADJ = {"white": "witte", "red": "blauwe", "rose": "roze"}
+WINE = {"white": "witte wijn", "red": "rode wijn", "rose": "rosé"}
+
+# exam terms (SDEN toetstermen): 1.3 grapes, 2b.3 harvest/noble rot, 2c.3 climate and soil, 3a.3 winemaking,
+# 4.3 countries and regions, 5a.3 labels and terms
+GRAPES, CLIMATE, MAKING, REGIONS, LABELS = "1.3", "2c.3", "3a.3", "4.3", "5a.3"
+
+
+@dataclass(frozen=True)
+class Template:
+    kind: str
+    edge: type
+    ask: str                          # role whose value is the answer
+    text: str                         # {role} = name(s) with article, {role_name} = bare name, {in_role} = "in de
+                                      # Wachau" / "bij de Neusiedlersee", {is} = is/zijn, {style_grape}, {style_wine}
+    superlative: bool = False         # only edges of the same type make other options correct (most planted, ...)
+    needs: tuple[str, ...] = ()
+    without: tuple[str, ...] = ()
+    factor_kind: str | None = None    # only ask factors of this kind
+    pool_role: str | None = None      # distractors: values of this role in edges of the same type (all effects, ...)
+    form: str = "one"                 # one: a single node; set: all members; pair: a table row (pair role, asked role);
+                                      # not: the answer is a wrong node, the distractors are true ones
+    pair: str | None = None           # left column of a pair question
+    exam_term: str = REGIONS
+    taxonomy: str = "kennis"          # kennis or inzicht, as in the exam matrix
+    statement: str | None = None      # sentence for "welke bewering is juist" ({ask} = the asked value)
+    single: bool = False              # one: only when the fact names one value of the kind (else the not/set forms)
+    unique: str | None = None         # reverse questions: only when the node(s) in this role belong to no other place
+                                      # in any fact (welschriesling: Neusiedlersee and Steiermark, so not asked)
+    all_wrong: bool = False           # set: wrong options hold no true member (a partly right soil set reads as right)
+
+
+TEMPLATES = (
+    Template("grape-set", m.GrapeSet, "grape", "Welke druif wordt veel verbouwd {in_area}?",
+             statement="{in_area} wordt veel {ask} verbouwd."),
+    Template("grape-area", m.GrapeSet, "area", "In welk gebied {wordt} {grape} veel verbouwd?", unique="grape"),
+    Template("most-planted", m.MostPlanted, "grape", "Wat is de meest aangeplante druif van {area}?",
+             superlative=True, without=("style",), statement="{ask} is de meest aangeplante druif van {area}."),
+    Template("most-planted-style", m.MostPlanted, "grape", "Wat is de meest aangeplante {style_grape} druif van {area}?",
+             superlative=True, needs=("style",)),
+    Template("flagship", m.Flagship, "grape", "Met welke druif pronkt {area} vooral?", superlative=True,
+             statement="{area} pronkt vooral met {ask}."),
+    Template("crossing", m.Crossing, "parent", "Welke druif is een van de ouders van {child}?", exam_term=GRAPES),
+    Template("grape-style", m.GrapeStyle, "style", "Welke wijn wordt van {grape} gemaakt?", exam_term=GRAPES),
+    Template("area-style", m.AreaStyle, "style", "Welke wijn is typisch voor {area}?",
+             statement="{ask} is typisch voor {area}."),
+    Template("production", m.Production, "method", "Hoe wordt {style_wine} {in_area} vaak gemaakt?",
+             needs=("area", "style"), exam_term=MAKING),
+    Template("eu-category", m.EuCategory, "eu", "Onder welke EU-categorie valt {level}?", exam_term=LABELS),
+    Template("label-term", m.LabelTerm, "style", "Wat betekent {term} op een etiket uit {area}?", needs=("style",),
+             exam_term=LABELS),
+    Template("designation-grape", m.DesignationFor, "grape", "Voor welke druif bestaat de {designation_name} {area_name}?",
+             needs=("grape",)),
+    Template("designation-area", m.DesignationFor, "area", "Voor welk gebied bestaat er een {designation_name} voor {grape}?",
+             needs=("grape",), unique="grape"),
+    Template("terroir-soil", m.Terroir, "factor", "Op welke bodem groeien de druiven {in_area}?", factor_kind="soil",
+             exam_term=CLIMATE, statement="{in_area} groeien de druiven onder meer op {ask}.", single=True),
+    Template("terroir-climate", m.Terroir, "factor", "Wat kenmerkt het klimaat van {area}?", factor_kind="climate",
+             exam_term=CLIMATE, single=True),
+    Template("terroir-location", m.Terroir, "factor", "Wat kenmerkt de ligging van de wijngaarden {in_area}?",
+             factor_kind="location", exam_term=CLIMATE, single=True),
+    # NOT: when an area has several values of one kind, a single "which one" has too many arguably right options
+    Template("terroir-soil-not", m.Terroir, "factor", "Welke bodem hoort NIET bij {area}?", factor_kind="soil",
+             form="not", exam_term=CLIMATE),
+    Template("terroir-climate-not", m.Terroir, "factor", "Welk kenmerk hoort NIET bij het klimaat van {area}?",
+             factor_kind="climate", form="not", exam_term=CLIMATE),
+    # no NOT form for location: slopes, terraces and south-facing sites occur in most hilly areas, so "not here"
+    # can't be told from the facts
+    Template("terroir-river", m.Terroir, "factor", "Aan welke rivier ligt {area}?", factor_kind="river",
+             statement="{area} ligt aan {ask}."),
+    Template("cause-effect", m.Causation, "effect", "Wat is {in_context} het gevolg van {cause}?", needs=("context",),
+             pool_role="effect", exam_term=CLIMATE, taxonomy="inzicht"),
+    # waarom: the cause(s) as one option; misconceptions of the fact are the first distractors
+    Template("cause", m.Causation, "cause", "Wat is {in_context} de oorzaak van {effect}?", needs=("context",),
+             pool_role="cause", form="whole", exam_term=CLIMATE, taxonomy="inzicht"),
+    Template("claim-within", m.Claim, "subject", "Wat is binnen {within} het {trait_name}?", superlative=True,
+             needs=("within",)),
+    Template("claim", m.Claim, "subject", "Welk gebied staat bekend als {trait}?", without=("within", "style")),
+    Template("claim-style", m.Claim, "trait", "Wat geldt vaak voor {style_wine} uit {subject}?", needs=("style",),
+             taxonomy="inzicht"),
+    # sets: the exam's "welke druiven ..." and "in welke regel staan uitsluitend ..."
+    Template("grape-set-all", m.GrapeSet, "grape", "Welke druiven worden veel verbouwd {in_area}?", form="set"),
+    Template("crossing-parents", m.Crossing, "parent", "Uit welke druiven is {child} gekruist?", form="set",
+             exam_term=GRAPES),
+    Template("grape-styles", m.GrapeStyle, "style", "Welke wijnen worden van {grape} gemaakt?", form="set",
+             exam_term=GRAPES),
+    Template("area-styles", m.AreaStyle, "style", "Welke wijnen maakt men {in_area}?", form="set"),
+    Template("production-methods", m.Production, "method", "Hoe wordt {style_wine} {in_area} vaak gemaakt?",
+             needs=("area", "style"), form="set", exam_term=MAKING),
+    Template("terroir-soils", m.Terroir, "factor", "Op welke bodems groeien de druiven {in_area}?", factor_kind="soil",
+             form="set", exam_term=CLIMATE, all_wrong=True),
+    # table rows: "in welke regel staat de juiste combinatie van ..."
+    Template("pair-grape", m.GrapeSet, "grape", "Welke combinatie van gebied en veel verbouwde druif klopt?",
+             form="pair", pair="area"),
+    Template("pair-designation", m.DesignationFor, "grape", "Welke combinatie van {designation_name} en druif klopt?",
+             needs=("grape",), form="pair", pair="area"),
+    Template("pair-soil", m.Terroir, "factor", "Welke combinatie van gebied en bodem klopt?", factor_kind="soil",
+             form="pair", pair="area", exam_term=CLIMATE),
+)
+
+
+def cap(s: str) -> str:
+    return s[:1].upper() + s[1:]
+
+
+def join(names: list[str]) -> str:
+    return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " en " + names[-1]
+
+
+def digest(*parts: str | tuple) -> str:
+    """Stable hash; a tuple (set, row, statement option) counts as one part."""
+    flat = (p if isinstance(p, str) else "+".join(map(str, p)) for p in parts)
+    return hashlib.sha1("\x1f".join(flat).encode()).hexdigest()
+
+
+def lex(a: str, b: str) -> float:
+    """Spelling similarity 0..1 (Pouilly-Fuissé / Pouilly-Fumé ≈ 0.77)."""
+    return difflib.SequenceMatcher(None, a.lower(), b.lower()).ratio()
+
+
+def check(q: dict):
+    """Structural problems are generator bugs, so they fail loudly (fair-question checks skip instead)."""
+    options = [q["answer"], *(d["text"] for d in q["distractors"])]
+    if len({o.lower() for o in options}) != len(options):
+        raise ValueError(f"{q['id']}: options are not unique: {options}")
+    if any("{" in t or "}" in t for t in [q["question"], *options]):
+        raise ValueError(f"{q['id']}: unfilled placeholder in {q['question']!r} / {options}")
+    if len(q["distractors"]) != N_DISTRACTORS or not all(d["explanation"] for d in q["distractors"]):
+        raise ValueError(f"{q['id']}: needs {N_DISTRACTORS} distractors with an explanation")
+
+
+class Generator:
+    def __init__(self, graph: Graph, previous: dict[str, dict] | None = None, refresh: set[str] | None = None):
+        """previous: committed questions by ID (for sticky picks); refresh: files whose picks are re-made."""
+        self.g, self.previous, self.refresh = graph, previous or {}, refresh or set()
+        self.country_nodes: dict[str | None, set[str]] = {}  # nodes defined in or used by facts of each country
+        for key in graph.nodes:
+            self.country_nodes.setdefault(graph.country(key), set()).add(key)
+        for edge in graph.edges.values():
+            self.country_nodes.setdefault(graph.country(edge.id), set()).update(self.keys(edge))
+        self.vec = self.feature_vectors()
+
+    # --- naming ---
+    def name(self, key: str) -> str:
+        return self.g.nodes[key].name
+
+    def the(self, key: str) -> str:
+        node = self.g.nodes[key]
+        return f"{node.article} {node.name}" if node.article else node.name
+
+    def in_(self, key: str) -> str:
+        return f"{getattr(self.g.nodes[key], 'preposition', None) or 'in'} {self.the(key)}"
+
+    def names(self, keys) -> str:
+        """A set option: members alphabetical, first letter capital ("Muscat, sauvignon blanc en welschriesling")."""
+        return join(sorted((self.name(k) for k in keys), key=str.lower))
+
+    def all_names(self, key: str) -> set[str]:
+        node = self.g.nodes[key]
+        return {node.name.lower(), *(s.name.lower() for s in node.synonyms)}
+
+    def topic(self, nodes: list[str], country: str | None) -> str:
+        """"Oostenrijk – Burgenland" when the question is about one region, else the country, else "Algemeen"."""
+        places = {k for n in nodes if isinstance(self.g.nodes.get(n), m.Place) for k in [n, *self.g.ancestors(n)]}
+        regions = [k for k in places if self.g.place(k).kind is m.PlaceKind.REGION]
+        countries = [k for k in places if self.g.place(k).kind is m.PlaceKind.COUNTRY]
+        land = self.name(countries[0]) if countries else self.name(country) if country in self.g.nodes else None
+        if len(regions) == 1:
+            return f"{land} – {self.name(regions[0])}" if land else self.name(regions[0])
+        return land or "Algemeen"
+
+    @staticmethod
+    def keys(edge: m.Edge) -> list[str]:
+        return [k for ks in edge.roles.values() for k in ks]
+
+    # --- similarity ---
+    def feature_vectors(self) -> dict[str, dict[str, float]]:
+        """Per node: the nodes it shares a fact with, its ancestors and the nodes its fields point at, weighted by
+        IDF (sharing a rare neighbour says more than sharing the country)."""
+        feats: dict[str, set[str]] = {k: set() for k in self.g.nodes}
+        for edge in self.g.edges.values():
+            keys = self.keys(edge)
+            for k in keys:
+                feats[k].update(x for x in keys if x != k)
+        for node in self.g.nodes.values():
+            feats[node.key].update(self.g.ancestors(node.key))
+            for field in ("style", "classification", "part_of", "located_in"):
+                if getattr(node, field, None):
+                    feats[node.key].add(getattr(node, field))
+        df: dict[str, int] = {}
+        for fs in feats.values():
+            for f in fs:
+                df[f] = df.get(f, 0) + 1
+        n = len(feats)
+        return {k: {f: math.log(n / df[f]) for f in fs} for k, fs in feats.items()}
+
+    def cosine(self, a: str, b: str) -> float:
+        va, vb = self.vec.get(a, {}), self.vec.get(b, {})
+        dot = sum(w * vb[f] for f, w in va.items() if f in vb)
+        norm = math.sqrt(sum(w * w for w in va.values()) * sum(w * w for w in vb.values()))
+        return dot / norm if norm else 0.0
+
+    def km(self, a: str, b: str) -> float | None:
+        pa, pb = self.g.nodes[a], self.g.nodes[b]
+        if not all(getattr(p, "lat", None) is not None and getattr(p, "lon", None) is not None for p in (pa, pb)):
+            return None
+        dlat, dlon = math.radians(pb.lat - pa.lat), math.radians(pb.lon - pa.lon)
+        h = math.sin(dlat / 2) ** 2 + math.cos(math.radians(pa.lat)) * math.cos(math.radians(pb.lat)) * math.sin(dlon / 2) ** 2
+        return 12742 * math.asin(math.sqrt(h))
+
+    # --- relations ---
+    def related(self, key: str, given: str) -> bool:
+        """key counts as `given` in a fact: the same node, a place inside it, or a region it lies in below country
+        level (a grape of Niederösterreich is a fair answer for the Wachau; "Austria makes red wine" does not make
+        red typical for every Austrian area; grapes of the whole country are handled in country_grapes)."""
+        if key == given:
+            return True
+        if not (isinstance(self.g.nodes[key], m.Place) and isinstance(self.g.nodes[given], m.Place)):
+            return False
+        return given in self.g.ancestors(key) or (
+            key in self.g.ancestors(given) and self.g.place(key).kind is not m.PlaceKind.COUNTRY)
+
+    def country_grapes(self, places) -> set[str]:
+        """Grapes the facts give for the whole country (zweigelt, its most planted red): grown all over it, so never a
+        wrong answer for one of its areas."""
+        countries = {a for p in places if isinstance(self.g.nodes.get(p), m.Place) for a in [p, *self.g.ancestors(p)]
+                     if self.g.place(a).kind is m.PlaceKind.COUNTRY}
+        return {k for e in self.g.edges.values() if isinstance(e, (m.GrapeSet, m.MostPlanted, m.Flagship))
+                and e.in_scope and set(e.roles["area"]) & countries for k in e.roles["grape"]}
+
+    def also_correct(self, edge: m.Edge, ask: str, given: dict[str, tuple[str, ...]], superlative: bool) -> set[str]:
+        """Nodes that would also be a right answer: they share an edge with (something related to) every given node."""
+        if superlative:   # only the same claim about the same subject competes
+            return {k for e in self.g.edges.values() if type(e) is type(edge)
+                    and all(e.roles.get(r) == ks for r, ks in given.items()) for k in e.roles[ask]}
+        out = set(edge.roles[ask]) | self.country_grapes(given.get("area", ()))
+        for e in self.g.edges.values():
+            keys = self.keys(e)
+            if all(any(self.related(k, g) for k in keys) for gs in given.values() for g in gs):
+                out |= set(keys)
+        # a cause chain makes what follows an effect an effect too (ondiep meer -> herfstmist -> edelrot), and what
+        # precedes a cause a cause too
+        if isinstance(edge, m.Causation) and ask in ("cause", "effect"):
+            via = "cause" if ask == "effect" else "effect"
+            step = set(edge.roles[ask])
+            while step:
+                step = {k for e in self.g.edges.values() if isinstance(e, m.Causation) and set(e.roles[via]) & step
+                        for k in e.roles[ask]} - out
+                out |= step
+        # a right region makes the places inside it right too (grüner veltliner in Niederösterreich -> Kamptal)
+        out |= {p.key for k in out if isinstance(self.g.nodes[k], m.Place)
+                and self.g.place(k).kind is not m.PlaceKind.COUNTRY for p in self.g.descendants(k)}
+        # a right style makes its parts right (droge witte wijn -> wit, droog), styles built on it, and styles made
+        # only of its parts (edelzoete witte wijn -> zoete witte wijn, because edelzoet is a kind of zoet)
+        def parts(k):
+            node = self.g.nodes[k]
+            return {k}.union(*(parts(c) for c in getattr(node, "components", ())))
+        right = set().union(*(parts(k) for k in out if isinstance(self.g.nodes[k], m.Style)))
+        styles = [n for n in self.g.nodes.values() if isinstance(n, m.Style)]
+        return out | right | {s.key for s in styles
+                              if s.components and (parts(s.key) - {s.key} <= right or set(s.components) & out)}
+
+    def similar(self, keys) -> set[str]:
+        """Nodes that read as (nearly) the same as one of keys (Factor.similar, both directions)."""
+        keys = set(keys)
+        return {s for k in keys for s in getattr(self.g.nodes[k], "similar", ())} | {
+            n.key for n in self.g.nodes.values() if keys & set(getattr(n, "similar", ()))}
+
+    def outliers(self, areas, candidates: list[str], limit: int | None = 1 + N_DISTRACTORS) -> list[str]:
+        """Values the facts place clearly elsewhere, far from these areas: the only safe "not here" (a NOT answer, a
+        wrong soil in a set or table row). A value the facts are merely silent about here (gneis and graniet in the
+        Kamptal, next to the Wachau) may well be true. Farthest first."""
+        far = []
+        for c in candidates:
+            places = {k for e in self.g.edges.values() if e.in_scope and c in self.keys(e) for k in self.keys(e)
+                      if isinstance(self.g.nodes[k], m.Place)}
+            km = [self.km(p, a) for p in places for a in areas]
+            if places and None not in km and min(km) >= OUTLIER_KM:
+                far.append((-min(km), c))
+        return [c for _, c in sorted(far)][:limit]
+
+    def big(self, place: str) -> bool:
+        """Countries and regions are too varied for "doesn't have this soil": the facts never list all of them
+        (Burgenland: "lopen sterk uiteen"). Subregions are small enough."""
+        return self.g.place(place).kind in (m.PlaceKind.COUNTRY, m.PlaceKind.REGION)
+
+    def in_country(self, key: str, country: str | None) -> bool:
+        return key in self.country_nodes.get(country, ())
+
+    def pool(self, answer: str) -> list[str]:
+        """Candidates of the same sort as the answer (same class, and same kind/classification/style shape)."""
+        a = self.g.nodes[answer]
+        def same(c):
+            if type(c) is not type(a) or c.key == answer:
+                return False
+            if isinstance(a, (m.Place, m.Factor, m.Concept)):
+                return c.kind == a.kind
+            if isinstance(a, m.Style):
+                if a.color is None:   # a sweetness level or "sparkling": compare like with like
+                    return (c.color, c.sweetness is None, c.sparkling) == (None, a.sweetness is None, a.sparkling)
+                return c.color is not None and c.sparkling == a.sparkling   # wines with a colour: rood, droge witte wijn
+            if isinstance(a, m.Level):
+                return c.classification == a.classification
+            return True
+        return [c.key for c in self.g.nodes.values() if same(c)]
+
+    def ranked(self, qid: str, answer: str, candidates: list[str], country: str | None) -> list[str]:
+        """Most plausible first: same colour/parent/kind, then shared neighbours in the graph, closeness on the map,
+        similar spelling and the same country. Spelling variants and synonyms of the answer are dropped."""
+        a = self.g.nodes[answer]
+        taken = self.all_names(answer)
+        def ok(c):
+            names = self.all_names(c)
+            return not names & taken and max(lex(x, y) for x in names for y in taken) < SPELLING_VARIANT
+        def score(c):
+            n = self.g.nodes[c]
+            similar = (isinstance(n, m.Grape) and n.style == a.style
+                       or isinstance(n, m.Place) and n.located_in == a.located_in
+                       or isinstance(n, m.Style) and n.color == a.color
+                       or isinstance(n, m.Level) and n.classification == getattr(a, "classification", None)
+                       or isinstance(n, m.Concept) and n.kind == getattr(a, "kind", None))
+            km = self.km(answer, c)
+            near = math.exp(-km / GEO_KM) if km is not None else 0.0
+            spelling = max(0.0, lex(n.name, a.name) - 0.5)
+            s = 2 * similar + self.cosine(answer, c) + 0.5 * near + 0.5 * spelling + 0.3 * self.in_country(c, country)
+            return (-round(s, 6), digest(qid, c))
+        return sorted((c for c in candidates if ok(c)), key=score)
+
+    def distractors(self, qid: str, answer: str, candidates: list[str], country: str | None) -> list[str]:
+        return self.ranked(qid, answer, candidates, country)[:N_DISTRACTORS]
+
+    def why(self, key: str) -> str:
+        """Why a node is a wrong option here: what it does belong to."""
+        node = self.g.nodes[key]
+        if isinstance(node, m.Place) and node.located_in:
+            return f"{cap(self.the(key))} ligt in {self.the(node.located_in)}."
+        if getattr(node, "definition", None):
+            return f"{cap(node.name)}: {node.definition}"
+        # the places it belongs to (not countries); for a place, the grapes
+        want = m.Grape if isinstance(node, m.Place) else m.Place
+        partners = [k for e in self.g.edges.values() if e.in_scope and key in self.keys(e)
+                    for k in self.keys(e) if k != key and isinstance(self.g.nodes[k], want)
+                    and not (want is m.Place and self.g.place(k).kind is m.PlaceKind.COUNTRY)]
+        if partners:
+            return f"{cap(node.name)} hoort bij {join([self.name(k) for k in list(dict.fromkeys(partners))[:3]])}."
+        if isinstance(node, m.Grape) and node.style:
+            return f"{cap(node.name)} is een {GRAPE_ADJ.get(node.style, '')} druif die hier niet bij hoort.".replace("  ", " ")
+        return f"{cap(node.name)} hoort hier niet bij."
+
+    # --- one question ---
+    def question(self, qid: str, kind: str, country: str | None, text: str, members: list, exclude: set,
+                 pool, explanation: str, nodes: list[str], *, names=None, pick=None, why=None, avoid=(),
+                 together: bool = False, exam_term: str = REGIONS, taxonomy: str = "kennis",
+                 date_sensitive: bool = False):
+        """members: valid answers; one is chosen (sticky). exclude: never a distractor. pool: candidate list, a
+        function answer -> candidates, or None for nodes of the same sort. pick: how to choose among candidates.
+        why: explanation per distractor. avoid: texts no option may contain (the term a definition is about).
+        together: the distractors only work as a pair (sets), so one invalid old distractor re-picks both.
+        explanation may be a function of the chosen answer.
+        Returns (questions file, question), or None when the question can't be made fairly."""
+        names, pick, why = names or self.name, pick or self.distractors, why or self.why
+        old = self.previous.get(qid) if (country or GENERAL) not in self.refresh else None
+        by_text = {cap(names(k)): k for k in members}
+        answer = by_text.get(old["answer"]) if old else None
+        answer = answer or min(members, key=lambda k: digest(qid, k))
+        said = {names(answer).lower()} | (self.all_names(answer) if isinstance(answer, str) else set())
+        if any(re.search(rf"\b{re.escape(n)}\b", text.lower()) for n in said):
+            return None                                      # the question gives the answer (or a synonym) away
+        if any(a.lower() in names(answer).lower() for a in avoid):
+            return None                                      # the answer repeats the term it should explain
+        pool = pool(answer) if callable(pool) else pool if pool is not None else self.pool(answer)
+        candidates = [c for c in pool if c not in exclude and not any(a.lower() in names(c).lower() for a in avoid)]
+        texts = {cap(names(c)): c for c in reversed(candidates)}   # same text twice: keep the first candidate
+        texts.pop(cap(names(answer)), None)
+        # keep every old distractor that is still valid; only the invalid ones are re-picked
+        kept = [texts[t["text"]] for t in old["distractors"] if t["text"] in texts][:N_DISTRACTORS] if old else []
+        if together and len(kept) < N_DISTRACTORS:
+            kept = []
+        new = pick(qid, answer, [c for c in texts.values() if c not in kept], country) if len(kept) < N_DISTRACTORS else []
+        picked = kept + new[:N_DISTRACTORS - len(kept)]
+        if len(picked) < N_DISTRACTORS:
+            return None
+        explanation = explanation(answer) if callable(explanation) else explanation
+        q = {"id": qid, "kind": kind, "exam_term": exam_term, "taxonomy": taxonomy,
+             "topic": self.topic([n for n in nodes if n in self.g.nodes], country), "question": text,
+             "answer": cap(names(answer)),
+             "distractors": [{"text": cap(names(c)), "explanation": why(c)} for c in picked],
+             "explanation": explanation, "date_sensitive": date_sensitive, "nodes": list(dict.fromkeys(nodes))}
+        q["version"] = digest(q["question"], q["answer"])[:8]
+        q = {k: q[k] for k in KEY_ORDER}
+        check(q)
+        return country or GENERAL, q
+
+    def set_question(self, qid, kind, country, text, members, exclude, wrong, explanation, nodes, all_wrong=False,
+                     areas=(), **meta):
+        """Answer: SET_SIZE members of the fact. Each wrong set keeps one different true member, shares one wrong
+        member with the other wrong set and fills up with its own wrong members ({A, B}: {A, w} and {B, w}). Then every
+        option holds members that appear equally often, so counting members gives nothing away (one-swap sets do:
+        the answer is exactly the members seen twice). all_wrong: the wrong sets hold only wrong members, no overlap."""
+        if len(members) < 2:
+            return None
+        size = min(len(members), SET_SIZE)
+        wrong = [w for w in wrong if w not in exclude and w not in members]
+        if all_wrong and areas:   # no true member at all claims "none of these grow here": only far-away values
+            wrong = [w for w in wrong if w in set(self.outliers(areas, wrong, None))]
+        answers = [tuple(sorted(c)) for c in combinations(sorted(members), size)]
+        keep = 0 if all_wrong else 1   # true members per wrong set
+        pool = lambda ans: [tuple(sorted(t + w)) for t in combinations(ans, keep)
+                            for w in combinations(wrong, size - keep)]
+        first_wrong = lambda c: next(x for x in c if x not in members)
+
+        def pick(qid, ans, cands, country):
+            rank = self.ranked(qid, ans[0], wrong, country)
+            if all_wrong:
+                out = [rank[:size], rank[size:2 * size]]
+            else:
+                t1, t2 = sorted(ans, key=lambda k: digest(qid, k))[:2]
+                shared, rest = rank[:1], rank[1:]
+                out = [[t1, *shared, *rest[:size - 2]], [t2, *shared, *rest[size - 2:2 * size - 4]]]
+            out = [tuple(sorted(c)) for c in out if len(c) == size]
+            return out if all(c in cands for c in out) else []
+
+        return self.question(qid, kind, country, text, answers, set(), pool, explanation, nodes,
+                             names=self.names, pick=pick, why=lambda c: self.why(first_wrong(c)), together=True, **meta)
+
+    def pair_question(self, qid, kind, country, text, edge, t: Template, explanation, nodes):
+        """Answer: (left, right) from this edge. Distractors: rows made of lefts and rights of other edges of the
+        same type that don't belong together, each with a left and a right not used elsewhere in the question."""
+        def values(e, role):
+            return [k for k in e.roles.get(role, ()) if self.g.nodes[k].in_scope
+                    and (t.factor_kind is None or role != t.ask or self.g.nodes[k].kind == t.factor_kind)]
+        same = [e for e in self.g.edges.values() if type(e) is type(edge) and e.in_scope
+                and all(r in e.roles for r in t.needs) and values(e, t.ask)]
+        lefts = list(dict.fromkeys(k for e in same for k in values(e, t.pair)))
+        rights = list(dict.fromkeys(k for e in same for k in values(e, t.ask)))
+        answers = [(a, b) for a in values(edge, t.pair) for b in values(edge, t.ask)]
+        if not answers or len(lefts) < 1 + N_DISTRACTORS:
+            return None
+        partners = lambda b: [k for e in self.g.edges.values() if b in e.roles.get(t.ask, ()) for k in e.roles.get(t.pair, ())]
+        # true for a, a place in it or its region; a value that reads the same as b counts as b
+        linked = lambda a, b: (any(self.related(k, a) for x in {b} | self.similar({b}) for k in partners(x))
+                               or b in self.country_grapes([a]))
+        pool = lambda ans: [(a, b) for a in lefts for b in rights if a != ans[0] and b != ans[1] and not linked(a, b)]
+
+        def pick(qid, ans, cands, country):
+            out, used = [], {ans[0], ans[1]}
+            for a, b in sorted(cands, key=lambda c: (not self.in_country(c[0], country), digest(qid, *c))):
+                # an area that contains or lies in another area of the question shares its facts (Niederösterreich
+                # next to the Kremstal), so it never makes a wrong row
+                nested = any(self.related(a, x) or self.related(x, a) for x in used
+                             if isinstance(self.g.nodes[x], m.Place))
+                if t.factor_kind == "soil" and (self.big(a) or not self.outliers([a], [b], None)):
+                    continue   # a big region's soils are never all listed; a soil from next door may grow here too
+                if a not in used and b not in used and not nested:
+                    out.append((a, b))
+                    used |= {a, b}
+            return out[:N_DISTRACTORS]
+
+        def why(ab):
+            where = list(dict.fromkeys(partners(ab[1])))
+            return (f"{cap(self.name(ab[1]))} hoort bij {join([self.name(k) for k in where[:3]])}, niet bij {self.name(ab[0])}."
+                    if where else f"{cap(self.name(ab[1]))} hoort niet bij {self.name(ab[0])}.")
+
+        row = lambda ab: f"{cap(self.name(ab[0]))} – {self.name(ab[1])}"
+        return self.question(qid, kind, country, text, answers, set(), pool, explanation, nodes, names=row, pick=pick,
+                             why=why, exam_term=t.exam_term, taxonomy=t.taxonomy)
+
+    def whole_question(self, qid, kind, country, text, edge, t: Template, members, exclude, pool, nodes):
+        """Answer: all members as one option ("Een ligging recht op het zuiden en grote temperatuurverschillen").
+        Distractors: the fact's misconceptions first, then other values of the pool role."""
+        answer = tuple(sorted(members))
+        texts = {("misconception", s) for s in edge.misconceptions}
+        wrong = [c for c in (pool or []) if c not in exclude]
+        label = lambda c: c[1] if c[0] == "misconception" else cap(join([self.the(k) for k in c]))
+        # as many causes per wrong option as in the answer, or the one option with two causes is the answer
+        size = len(answer)
+        combos = [tuple(sorted(c)) for c in combinations(wrong, size)]
+
+        def pick(qid, ans, cands, country):
+            mis = sorted((c for c in cands if c[0] == "misconception"), key=lambda c: digest(qid, *c))
+            rank = {k: i for i, k in enumerate(self.ranked(qid, ans[0], wrong, country))}
+            out, used = [], set()
+            for c in sorted((c for c in cands if c[0] != "misconception" and all(k in rank for k in c)),
+                            key=lambda c: (sum(rank[k] for k in c), digest(qid, *c))):
+                if not used & set(c):   # a cause in both wrong options would single out the answer
+                    out.append(c)
+                    used |= set(c)
+            return (mis + out)[:N_DISTRACTORS]
+
+        why = lambda c: ("Dit is een veelgemaakte denkfout." if c[0] == "misconception"
+                         else " ".join(self.why(k) for k in c))
+        return self.question(qid, kind, country, text, [answer], set(), [*texts, *combos],
+                             edge.explanation, nodes, names=label, pick=pick, why=why,
+                             exam_term=edge.exam_term or t.exam_term, taxonomy=t.taxonomy)
+
+    # --- question sources ---
+    def from_templates(self):
+        for t in TEMPLATES:
+            for edge in self.g.edges.values():
+                roles = edge.roles
+                if (type(edge) is not t.edge or not edge.in_scope or t.ask not in roles
+                        or any(r not in roles for r in t.needs) or any(r in roles for r in t.without)):
+                    continue
+                members = [k for k in roles[t.ask] if self.g.nodes[k].in_scope
+                           and (t.factor_kind is None or self.g.nodes[k].kind == t.factor_kind)]
+                given = {r: ks for r, ks in roles.items() if r != t.ask}
+                if not members or not all(self.g.nodes[k].in_scope for ks in given.values() for k in ks):
+                    continue
+                text = t.text.format(**self.fill(given))
+                qid, country = f"{t.kind}:{edge.id}", self.g.country(edge.id)
+                nodes = [edge.id, *self.keys(edge)]
+                meta = {"exam_term": edge.exam_term or t.exam_term, "taxonomy": t.taxonomy,
+                        "date_sensitive": edge.date_sensitive}
+                if t.form == "pair":
+                    yield self.pair_question(qid, t.kind, country, text, edge, t, edge.explanation, nodes)
+                    continue
+                right = self.also_correct(edge, t.ask, given, t.superlative)
+                exclude = right | self.similar(right)
+                if t.unique and any(   # a reverse question is only fair when the given node has one place
+                        isinstance(self.g.nodes[k], m.Place)
+                        and not any(self.related(k, a) or self.related(a, k) for a in members)
+                        for e in self.g.edges.values() if e.in_scope and set(e.roles.get(t.unique, ())) & set(given[t.unique])
+                        for k in self.keys(e)):
+                    continue
+                if t.single and len(members) > 1:   # the fact itself lists several: asked in the not and set forms
+                    continue
+                pool = None
+                if t.pool_role:   # e.g. all effects; fall back to nodes of the same sort when there are too few
+                    pool = list(dict.fromkeys(k for e in self.g.edges.values() if type(e) is type(edge) and e.in_scope
+                                              for k in e.roles.get(t.pool_role, ())))
+                    if len(set(pool) - exclude) < N_DISTRACTORS:
+                        pool = None
+                if "within" in given and isinstance(self.g.nodes[members[0]], m.Place):
+                    # "the most important area of the Steiermark": only places inside it are fair wrong options
+                    inside = {p.key for w in given["within"] for p in self.g.descendants(w)}
+                    pool = [c for c in (pool or self.pool(members[0])) if c in inside]
+                if (t.form == "not" or t.all_wrong) and t.factor_kind == "soil" and any(
+                        self.big(a) for a in given.get("area", ())):
+                    continue   # absence of a soil is only fair for a small area
+                if t.form == "not":   # true options: every stated value of this kind here or in a related place
+                    stated = [k for k in right if isinstance(self.g.nodes[k], m.Factor)
+                              and self.g.nodes[k].kind == t.factor_kind and self.g.nodes[k].in_scope]
+                    if len(members) < 2 or len(stated) < N_DISTRACTORS:
+                        continue
+                    where = join([self.the(k) for k in given.get("area", ())])
+                    wrong = self.outliers(given.get("area", ()), [c for c in self.pool(stated[0]) if c not in exclude])
+                    if not wrong:
+                        continue
+                    say = lambda k, verdict, where=where: f"{cap(self.name(k))}: dit klopt {verdict} voor {where}."
+                    yield self.question(qid, t.kind, country, text, wrong, set(), stated,
+                                        lambda a, say=say, e=edge: f"{say(a, 'niet')} {e.explanation}", nodes,
+                                        pick=lambda qid, a, cands, c: sorted(cands, key=lambda k: digest(qid, k))[:N_DISTRACTORS],
+                                        why=lambda k, say=say: say(k, "wel"), **meta)
+                elif t.form == "whole":
+                    yield self.whole_question(qid, t.kind, country, text, edge, t, members, exclude,
+                                              pool or self.pool(members[0]), nodes)
+                elif t.form == "set":
+                    wrong = pool or list(dict.fromkeys(c for k in members for c in self.pool(k)))
+                    yield self.set_question(qid, t.kind, country, text, members, exclude, wrong, edge.explanation,
+                                            nodes, all_wrong=t.all_wrong, areas=given.get("area", ()), **meta)
+                else:
+                    if edge.distractors:   # hand-picked distractors of the fact go first while they are valid
+                        pool = [*edge.distractors, *(pool or self.pool(members[0]))]
+                        best = lambda qid, a, cands, c, hand=edge.distractors: (
+                            [x for x in hand if x in cands] + self.ranked(qid, a, [x for x in cands if x not in hand], c))[:N_DISTRACTORS]
+                    else:
+                        best = None
+                    yield self.question(qid, t.kind, country, text, members, exclude, pool, edge.explanation, nodes,
+                                        pick=best, **meta)
+
+    def fill(self, given: dict[str, tuple[str, ...]]) -> dict[str, str]:
+        fill = {r: join([self.the(k) for k in ks]) for r, ks in given.items()}
+        plural = any(len(ks) > 1 for ks in given.values())
+        fill |= {"is": "zijn" if plural else "is", "wordt": "worden" if plural else "wordt"}
+        fill |= {f"{r}_name": join([self.name(k) for k in ks]) for r, ks in given.items()}
+        fill |= {f"in_{r}": join([self.in_(k) for k in ks]) for r, ks in given.items()}
+        if "style" in given:
+            color = self.g.style(given["style"][0]).color
+            fill |= {"style_grape": GRAPE_ADJ.get(color, ""), "style_wine": WINE.get(color, "")}
+        return fill
+
+    def from_statements(self):
+        """"Welke bewering over X is juist?": one true sentence from a fact about X; the wrong ones take another
+        fact about X and put in a value that is wrong there. Misconceptions of X's facts go first."""
+        by_area: dict[str, list] = {}
+        for t in TEMPLATES:
+            if not t.statement:
+                continue
+            for edge in self.g.edges.values():
+                if (type(edge) is not t.edge or not edge.in_scope or len(edge.roles.get("area", ())) != 1
+                        or any(r not in edge.roles for r in t.needs) or any(r in edge.roles for r in t.without)):
+                    continue
+                area = edge.roles["area"][0]
+                given = {r: ks for r, ks in edge.roles.items() if r != t.ask}
+                values = [k for k in edge.roles[t.ask] if t.factor_kind is None or self.g.nodes[k].kind == t.factor_kind]
+                if values and self.g.nodes[area].in_scope:
+                    by_area.setdefault(area, []).append((t, edge, given, values))
+        for area, facts in by_area.items():
+            sentence, source, true, false = {}, {}, [], []
+            for t, edge, given, values in facts:
+                fill = self.fill(given)
+                say = lambda v, t=t, fill=fill: cap(t.statement.format(**fill, ask=self.the(v)))
+                exclude = self.also_correct(edge, t.ask, given, t.superlative)
+                exclude |= self.similar(exclude)
+                for v in values:
+                    key = (t.kind, edge.id, v)
+                    sentence[key], source[key] = say(v), edge
+                    true.append(key)
+                for w in self.ranked(f"statement:{area}", values[0], [c for c in self.pool(values[0]) if c not in exclude],
+                                     self.g.country(edge.id))[:4]:
+                    key = (t.kind, edge.id, w)
+                    sentence[key], source[key] = say(w), edge
+                    false.append(key)
+                for i, text in enumerate(edge.misconceptions):
+                    key = ("misconception", edge.id, str(i))
+                    sentence[key], source[key] = cap(text), edge
+                    false.insert(0, key)
+            if len({k[1] for k in true}) < 1 or len(false) < N_DISTRACTORS:
+                continue
+
+            def pick(qid, ans, cands, country):   # misconceptions first, then wrong values from different facts
+                out, used = [], {ans[1]}
+                for c in sorted(cands, key=lambda c: (c[0] != "misconception", digest(qid, *c))):
+                    if c[1] not in used or c[0] == "misconception":
+                        out.append(c)
+                        used.add(c[1])
+                return out[:N_DISTRACTORS]
+
+            why = lambda c: f"Onjuist. {source[c].explanation}"
+            nodes = [area, *dict.fromkeys(e.id for _, e, _, _ in facts)]
+            yield self.question(f"statement:{area}", "statement", self.g.country(area),
+                                f"Welke bewering over {self.the(area)} is juist?", true, set(), false,
+                                lambda k: source[k].explanation, nodes, names=lambda k: sentence[k], pick=pick, why=why, taxonomy="inzicht")
+
+    def from_causes(self):
+        """Cause chains: A leads to B, B leads to C in the same place. Wrong options swap A and B, or put in another
+        cause for A."""
+        causation = [e for e in self.g.edges.values() if isinstance(e, m.Causation) and e.in_scope]
+        for e1 in causation:
+            for e2 in causation:
+                ctx = e1.roles.get("context")
+                if e1 is e2 or ctx != e2.roles.get("context") or not set(e1.roles["effect"]) & set(e2.roles["cause"]):
+                    continue
+                a, b, c = e1.roles["cause"][0], e1.roles["effect"][0], e2.roles["effect"][0]
+                if not all(self.g.nodes[k].in_scope for k in (a, b, c, *(ctx or ()))):
+                    continue
+                say = lambda x: " → ".join([cap(self.name(x[0])), self.name(x[1]), self.name(x[2])])
+                causes = [k for e in causation for k in e.roles["cause"] if k not in (a, b, c)]
+                where = f" {self.in_(ctx[0])}" if ctx else ""
+
+                def why(x, a=a, b=b):
+                    return ("De volgorde is andersom." if x[0] == b else
+                            f"{cap(self.the(x[0]))} speelt hier geen rol; het begint met {self.the(a)}.")
+
+                yield self.question(f"chain:{e1.id}+{e2.id}", "chain", self.g.country(e1.id),
+                                    f"Welke keten van oorzaak en gevolg leidt{where} tot {self.the(c)}?", [(a, b, c)], set(),
+                                    [(b, a, c), *((w, b, c) for w in causes)], f"{e1.explanation} {e2.explanation}",
+                                    [e1.id, e2.id, a, b, c, *(ctx or ())], names=say,
+                                    pick=lambda qid, ans, cands, country, b=b: sorted(   # the swapped order first
+                                        cands, key=lambda x: (x[0] != b, digest(qid, *x)))[:N_DISTRACTORS],
+                                    why=why, exam_term=CLIMATE, taxonomy="inzicht")
+
+    def order_question(self, qid, kind, country, text, ordered: list[str], explanation, nodes, **meta):
+        """Order as one option ("Spätlese, Auslese, ..."); each wrong option swaps two neighbours."""
+        swaps = [tuple(ordered[:i] + [ordered[i + 1], ordered[i]] + ordered[i + 2:]) for i in range(len(ordered) - 1)]
+        label = lambda o: ", ".join([cap(self.name(o[0])), *(self.name(k) for k in o[1:])])
+        def why(o):
+            i = next(i for i, (x, y) in enumerate(zip(o, ordered)) if x != y)
+            return f"{cap(self.name(ordered[i]))} komt vóór {self.name(ordered[i + 1])}."
+        return self.question(qid, kind, country, text, [tuple(ordered)], set(), swaps, explanation, nodes, names=label,
+                             pick=lambda qid, ans, cands, c: sorted(cands, key=lambda o: digest(qid, *o))[:N_DISTRACTORS],
+                             why=why, **meta)
+
+    def from_structure(self):
+        # a place whose name holds its region's name (Südsteiermark, Mittelburgenland) gives the answer away in
+        # "which region / which area" questions, so it is never the answer there (as a wrong option it's fine)
+        named = lambda p: bool(p.located_in) and self.name(p.located_in).lower() in p.name.lower()
+        places = [n for n in self.g.nodes.values() if isinstance(n, m.Place)]
+        for p in places:   # in which region does this area lie (not asked when the parent is the country)
+            parent = p.located_in and self.g.place(p.located_in)
+            if not p.in_scope or not parent or parent.kind is m.PlaceKind.COUNTRY or named(p):
+                continue
+            siblings = [x.key for x in places if x.kind is parent.kind and x.key != parent.key]
+            yield self.question(f"located-in:{p.key}", "located-in", self.g.country(p.key),
+                                f"In welke regio ligt {self.the(p.key)}?", [parent.key], set(self.g.ancestors(p.key)),
+                                siblings, f"{cap(self.the(p.key))} ligt in {self.the(parent.key)}.", [p.key, parent.key],
+                                why=lambda k, child=p.key: f"{cap(self.the(child))} ligt niet in {self.the(k)}.")
+        for p in places:   # which of these areas lies in this region (exam: region -> subregions)
+            children = [c.key for c in self.g.children(p.key) if c.in_scope and not named(c)]
+            if not children or p.kind is m.PlaceKind.COUNTRY:
+                continue
+            others = [x.key for x in places if x.kind is self.g.place(children[0]).kind]
+            yield self.question(f"contains:{p.key}", "contains", self.g.country(p.key),
+                                f"Welk gebied ligt in {self.the(p.key)}?",
+                                children, {c.key for c in self.g.descendants(p.key)}, others,
+                                f"In {self.the(p.key)} liggen onder meer {join([self.name(c) for c in children])}.",
+                                [p.key, *children])
+        for p in places:   # all areas of a region (exam: "Hoe heten de drie subregio's van Rioja?")
+            children = [c.key for c in self.g.children(p.key) if c.in_scope and not named(c)]
+            if len(children) < 2 or p.kind is m.PlaceKind.COUNTRY:
+                continue
+            others = [x.key for x in places if x.kind is self.g.place(children[0]).kind]
+            yield self.set_question(f"contains-all:{p.key}", "contains-all", self.g.country(p.key),
+                                    f"Welke gebieden liggen in {self.the(p.key)}?", children,
+                                    {c.key for c in self.g.descendants(p.key)}, others,
+                                    f"In {self.the(p.key)} liggen onder meer {join([self.name(c) for c in children])}.",
+                                    [p.key, *children])
+        for p in places:   # largest by vineyard area among the children of a place (only the largest: 2nd/3rd is
+                           # too detailed)
+            sized = sorted((c for c in self.g.children(p.key) if c.hectares), key=lambda c: -c.hectares)
+            if len(sized) < 1 + N_DISTRACTORS:
+                continue
+            figures = join([f"{c.name} {c.hectares:,.0f} ha".replace(",", ".") for c in sized])
+            keys = [c.key for c in sized]
+            hectares = lambda k: f"{cap(self.name(k))}: {self.g.place(k).hectares:,.0f} ha.".replace(",", ".")
+            # "of these": children without a figure (Weinviertel) may be larger, so only compare the options
+            yield self.question(f"largest:{p.key}", "largest", self.g.country(p.key),
+                                f"Welk van deze gebieden in {self.the(p.key)} heeft de meeste wijngaarden?", [keys[0]],
+                                set(), keys, f"Wijngaardoppervlakte: {figures}.", [p.key, *keys], why=hectares,
+                                date_sensitive=True)
+        for p in places:   # northernmost / southernmost of the areas in a place (exam: "waar in het land ...")
+            located = [c for c in self.g.children(p.key) if c.in_scope and c.lat is not None]
+            for word, sign in (("noordelijkst", 1), ("zuidelijkst", -1)):
+                if len(located) < 1 + N_DISTRACTORS:
+                    break
+                top = max(located, key=lambda c: sign * c.lat)
+                # the direction must be the main difference: more north-south than east-west between the options
+                sideways = lambda c, top=top: abs(c.lon - top.lon) * math.cos(math.radians(top.lat))
+                others = [c.key for c in located if sign * (top.lat - c.lat) >= MIN_LAT_GAP
+                          and c.lon is not None and sideways(c) <= sign * (top.lat - c.lat)]
+                yield self.question(f"{word}:{p.key}", word, self.g.country(p.key),
+                                    f"Welk van deze gebieden {self.in_(p.key)} ligt het {word}?", [top.key], set(),
+                                    others, f"{cap(self.the(top.key))} ligt het {word} van deze gebieden.",
+                                    [p.key, *(c.key for c in located)],
+                                    why=lambda k, top=top.key, other="zuidelijker" if sign > 0 else "noordelijker":
+                                        f"{cap(self.the(k))} ligt {other} dan {self.the(top)}.")
+        levels = [n for n in self.g.nodes.values() if isinstance(n, m.Level) and n.rank is not None]
+        for cls in dict.fromkeys(lv.classification for lv in levels):   # levels of a classification
+            ranked = sorted((lv for lv in levels if lv.classification == cls), key=lambda lv: lv.rank)
+            if len(ranked) < 1 + N_DISTRACTORS:
+                continue
+            order = f"Van laag naar hoog: {join([lv.name for lv in ranked])}."
+            keys = [lv.key for lv in ranked]
+            yield self.question(f"highest:{cls}", "highest", self.g.country(cls),
+                                f"Wat is de hoogste trap van {self.the(cls)}?", [keys[-1]], set(), keys, order,
+                                [cls, *keys], exam_term=LABELS)
+            yield self.order_question(f"order:{cls}", "order", self.g.country(cls),
+                                      f"In welke regel staan de trappen van {self.the(cls)} van laag naar hoog?", keys, order,
+                                      [cls, *keys], exam_term=LABELS)
+            for below, level in zip(ranked, ranked[1:]):   # the level directly below
+                yield self.question(f"below:{level.key}", "below", self.g.country(level.key),
+                                    f"Welke trap komt direct onder {level.name}?", [below.key], {level.key},
+                                    keys, order, [cls, level.key, below.key], exam_term=LABELS,
+                                    why=lambda k: f"{cap(self.name(k))} is trap {self.g.nodes[k].rank} van {len(ranked)}.")
+        defined = [n for n in self.g.nodes.values()
+                   if isinstance(n, (m.Concept, m.Level)) and n.definition and n.in_scope]
+        for n in defined:  # term -> definition (exam: "Wat is / wat betekent X?")
+            yield self.question(f"definition:{n.key}", "definition", self.g.country(n.key),
+                                f"Wat betekent '{n.name}'?", [n.key], set(), [d.key for d in defined],
+                                f"{n.name}: {n.definition}", [n.key], names=lambda k: self.g.nodes[k].definition,
+                                why=lambda k: f"Dat is {self.name(k)}.", avoid=[n.name], exam_term=LABELS)
+        for grape in self.g.nodes.values():   # local grape names
+            if not isinstance(grape, m.Grape):
+                continue
+            for syn in grape.synonyms:
+                for where in syn.where:
+                    # distractors: other local names first (Morillon, Muskateller), else plain grape names
+                    same = [g for g in self.g.nodes.values() if isinstance(g, m.Grape) and g.key != grape.key
+                            and g.style == grape.style]
+                    others = [g.key for g in same if g.synonyms] or [g.key for g in same]
+                    local = {grape.key: syn.name} | {
+                        g: next((s.name for s in self.g.nodes[g].synonyms), self.name(g)) for g in others}
+                    explanation = f"In {self.the(where)} heet {grape.name} ook {syn.name}."
+                    local_why = lambda k, local=local: (f"{cap(local[k])} is een andere naam voor {self.name(k)}."
+                                                        if local[k] != self.name(k) else self.why(k))
+                    yield self.question(f"synonym:{grape.key}:{where}", "synonym", self.g.country(where),
+                                        f"Hoe heet {grape.name} {self.in_(where)}?", [grape.key], set(), others,
+                                        explanation, [grape.key, where], names=lambda k, local=local: local[k],
+                                        why=local_why, exam_term=GRAPES)
+                    # the other way round (exam: "Wat is het synoniem in Frankrijk voor spätburgunder?")
+                    yield self.question(f"synonym-of:{grape.key}:{where}", "synonym-of", self.g.country(where),
+                                        f"Welke druif heet {self.in_(where)} {syn.name}?", [grape.key], set(),
+                                        [g.key for g in same], explanation, [grape.key, where], exam_term=GRAPES)
+
+    def all(self) -> dict[str, list[dict]]:
+        files: dict[str, list[dict]] = {}
+        for made in [*self.from_templates(), *self.from_statements(), *self.from_causes(), *self.from_structure()]:
+            if made:
+                files.setdefault(made[0], []).append(made[1])
+        for qs in files.values():
+            qs.sort(key=lambda q: q["id"])
+            ids = [q["id"] for q in qs]
+            if dupes := {i for i in ids if ids.count(i) > 1}:
+                raise ValueError(f"duplicate question id(s): {sorted(dupes)}")
+        return files
+
+
+def read_previous(folder: pathlib.Path) -> dict[str, dict]:
+    return {(q := json.loads(line))["id"]: q for path in folder.glob("*.jsonl")
+            for line in path.read_text(encoding="utf-8").splitlines() if line}
+
+
+def write(files: dict[str, list[dict]], folder: pathlib.Path):
+    folder.mkdir(exist_ok=True)
+    for stale in set(p.stem for p in folder.glob("*.jsonl")) - set(files):
+        (folder / f"{stale}.jsonl").unlink()
+    for name, qs in files.items():
+        (folder / f"{name}.jsonl").write_text("".join(json.dumps(q, ensure_ascii=False) + "\n" for q in qs),
+                                              encoding="utf-8")
+    index = {name: {q["id"]: q["version"] for q in qs} for name, qs in sorted(files.items())}
+    (folder / "index.json").write_text(json.dumps(index, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--refresh-distractors", nargs="?", const="*", metavar="FILE",
+                        help="re-pick distractors and chosen members (all files, or one, e.g. austria)")
+    args = parser.parse_args()
+    graph = Graph.load(FACTS)
+    previous = read_previous(OUT)
+    files = Generator(graph, previous).all()   # first pass only to know the file names for '*'
+    refresh = set(files) if args.refresh_distractors == "*" else {args.refresh_distractors} - {None}
+    if refresh:
+        files = Generator(graph, previous, refresh).all()
+    write(files, OUT)
+    print(", ".join(f"{name}: {len(qs)}" for name, qs in sorted(files.items())))
+
+
+if __name__ == "__main__":
+    main()
