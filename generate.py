@@ -179,6 +179,12 @@ class Generator:
         for edge in graph.edges.values():
             self.country_nodes.setdefault(graph.country(edge.id), set()).update(self.keys(edge))
         self.vec = self.feature_vectors()
+        self.similar_to: dict[str, set[str]] = {}   # Factor.similar in both directions
+        for n in graph.nodes.values():
+            for s in getattr(n, "similar", ()) or ():
+                self.similar_to.setdefault(n.key, set()).add(s)
+                self.similar_to.setdefault(s, set()).add(n.key)
+        self._country_grapes: dict[frozenset, set[str]] = {}
 
     # --- naming ---
     def name(self, key: str) -> str:
@@ -264,10 +270,15 @@ class Generator:
     def country_grapes(self, places) -> set[str]:
         """Grapes the facts give for the whole country (zweigelt, its most planted red): grown all over it, so never a
         wrong answer for one of its areas."""
+        places = frozenset(places)
+        if places in self._country_grapes:
+            return self._country_grapes[places]
         countries = {a for p in places if isinstance(self.g.nodes.get(p), m.Place) for a in [p, *self.g.ancestors(p)]
                      if self.g.place(a).kind is m.PlaceKind.COUNTRY}
-        return {k for e in self.g.edges.values() if isinstance(e, (m.GrapeSet, m.MostPlanted, m.Flagship))
-                and e.in_scope and set(e.roles["area"]) & countries for k in e.roles["grape"]}
+        out = self._country_grapes[places] = {
+            k for e in self.g.edges.values() if isinstance(e, (m.GrapeSet, m.MostPlanted, m.Flagship))
+            and e.in_scope and set(e.roles["area"]) & countries for k in e.roles["grape"]}
+        return out
 
     def also_correct(self, edge: m.Edge, ask: str, given: dict[str, tuple[str, ...]], superlative: bool) -> set[str]:
         """Nodes that would also be a right answer: they share an edge with (something related to) every given node."""
@@ -303,9 +314,7 @@ class Generator:
 
     def similar(self, keys) -> set[str]:
         """Nodes that read as (nearly) the same as one of keys (Factor.similar, both directions)."""
-        keys = set(keys)
-        return {s for k in keys for s in getattr(self.g.nodes[k], "similar", ())} | {
-            n.key for n in self.g.nodes.values() if keys & set(getattr(n, "similar", ()))}
+        return {s for k in keys for s in self.similar_to.get(k, ())}
 
     def outliers(self, areas, candidates: list[str], limit: int | None = 1 + N_DISTRACTORS) -> list[str]:
         """Values the facts place clearly elsewhere, far from these areas: the only safe "not here" (a NOT answer, a
@@ -479,7 +488,11 @@ class Generator:
         answers = [(a, b) for a in values(edge, t.pair) for b in values(edge, t.ask)]
         if not answers or len(lefts) < 1 + N_DISTRACTORS:
             return None
-        partners = lambda b: [k for e in self.g.edges.values() if b in e.roles.get(t.ask, ()) for k in e.roles.get(t.pair, ())]
+        partner_map: dict[str, list[str]] = {}
+        for e in self.g.edges.values():
+            for b in e.roles.get(t.ask, ()):
+                partner_map.setdefault(b, []).extend(e.roles.get(t.pair, ()))
+        partners = lambda b: partner_map.get(b, [])
         # true for a, a place in it or its region; a value that reads the same as b counts as b
         linked = lambda a, b: (any(self.related(k, a) for x in {b} | self.similar({b}) for k in partners(x))
                                or b in self.country_grapes([a]))
