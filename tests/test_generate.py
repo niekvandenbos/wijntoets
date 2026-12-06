@@ -1,7 +1,7 @@
 import json
 import pathlib
 
-from generate import KEY_ORDER, N_DISTRACTORS, TEMPLATES, Generator, read_previous, write
+from generate import cap, KEY_ORDER, N_DISTRACTORS, TEMPLATES, Generator, read_previous, write
 from graph import model as m
 from graph.loader import Graph
 
@@ -25,9 +25,9 @@ def test_generating_from_committed_output_changes_nothing(tmp_path):
     """The CI check: running the generator on its own output is a no-op."""
     graph = Graph.load(FACTS)
     write(Generator(graph).all(), tmp_path)
-    before = {p.name: p.read_text() for p in tmp_path.iterdir()}
+    before = {p: p.read_text() for p in tmp_path.rglob("*.*")}
     write(Generator(graph, read_previous(tmp_path)).all(), tmp_path)
-    assert before == {p.name: p.read_text() for p in tmp_path.iterdir()}
+    assert before == {p: p.read_text() for p in tmp_path.rglob("*.*")}
 
 
 def test_distractors_and_chosen_member_are_sticky():
@@ -123,10 +123,17 @@ def test_place_preposition():
 def test_reverse_questions_only_when_the_place_is_unique(tmp_path):
     graph = Graph.load(FACTS)
     qs = by_id(Generator(graph).all())
-    # every grape in the Austrian facts is linked to more than one unrelated place: no reverse question at all
-    assert not [i for i in qs if i.startswith(("grape-area:", "designation-area:"))]
-    extra = """edges:
-  - {id: at-test-unique, type: GrapeSet, roles: {area: kremstal, grape: gamay}, explanation: "Test."}
+    for q in qs.values():   # the given grape is linked to the answer area only (or places inside/around it)
+        if q["kind"] == "grape-area":
+            edge = graph.edges[q["id"].split(":", 1)[1]]
+            places = {k for e in graph.edges.values() if e.in_scope and set(e.roles.get("grape", ())) & set(edge.roles["grape"])
+                      for k in Generator.keys(e) if isinstance(graph.nodes[k], m.Place)}
+            area = edge.roles["area"][0]
+            assert all(p == area or area in graph.ancestors(p) or p in graph.ancestors(area) for p in places), q["id"]
+    extra = """grapes:
+  test-grape: {style: red}
+edges:
+  - {id: at-test-unique, type: GrapeSet, roles: {area: kremstal, grape: test-grape}, explanation: "Test."}
 """
     assert make(tmp_path, extra)["grape-area:at-test-unique"]["answer"] == "Kremstal"
 
@@ -258,9 +265,12 @@ def options(q):
 
 def test_country_wide_grape_is_never_wrong_for_an_area():
     # zweigelt is the most planted red grape of all Austria: no wrong row may pair it with an Austrian area
-    for q in by_id(Generator(Graph.load(FACTS)).all()).values():
+    graph = Graph.load(FACTS)
+    austrian = {cap(n.name) for k, n in graph.nodes.items() if isinstance(n, m.Place) and "austria" in [k, *graph.ancestors(k)]}
+    for q in by_id(Generator(graph).all()).values():
         if q["kind"].startswith("pair-grape"):
-            assert not any(t.endswith("– zweigelt") for t in (d["text"] for d in q["distractors"])), q["id"]
+            rows = [d["text"].rsplit(" – ", 1) for d in q["distractors"]]
+            assert not any(area in austrian and grape == "zweigelt" for area, grape in rows), q["id"]
 
 
 def test_not_answers_belong_far_away():
@@ -293,8 +303,6 @@ def test_multi_cause_options_have_equal_size():
     for q in by_id(gen.all()).values():
         if q["kind"] == "cause" and count(q["answer"]) > 1:
             assert len({count(o) for o in options(q)}) == 1, q["id"]
-    # only three wrong causes exist for the Wachau (two causes per option, none shared): no fair question yet
-    assert "cause:at-cause-wachau-climate-2" not in by_id(gen.all())
 
 
 def test_structure_rules():

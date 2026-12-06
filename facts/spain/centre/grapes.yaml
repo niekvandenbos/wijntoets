@@ -1,0 +1,19 @@
+# Centraal-Spanje: grapes and origin levels.
+
+grapes:
+  airen: {name: airén, style: white}
+
+synonyms:
+  tempranillo: [{name: cencibel, where: [la-mancha, valdepenas]}]
+
+edges:
+  - {id: es-grapes-la-mancha, type: GrapeSet, roles: {area: la-mancha, grape: [airen, chardonnay, tempranillo, cabernet-sauvignon, syrah]},
+     explanation: "La Mancha maakt wit van airén en chardonnay, en rood van cencibel (tempranillo), cabernet sauvignon en syrah."}
+  - {id: es-most-planted-white-la-mancha, type: MostPlanted, roles: {area: la-mancha, grape: airen, style: white},
+     explanation: "Airén is al lang de meest aangeplante witte druif van La Mancha."}
+  - {id: es-grapes-valdepenas, type: GrapeSet, roles: {area: valdepenas, grape: [airen, tempranillo, cabernet-sauvignon, merlot, syrah, petit-verdot]},
+     explanation: "Valdepeñas maakt wit van airén en rood van cencibel (tempranillo), cabernet sauvignon, merlot, syrah en petit verdot."}
+  - {id: es-level-la-mancha, type: LevelOf, roles: {wine: la-mancha, level: es-do},
+     explanation: "La Mancha is een DO."}
+  - {id: es-level-valdepenas, type: LevelOf, roles: {wine: valdepenas, level: es-do},
+     explanation: "Valdepeñas is een DO."}

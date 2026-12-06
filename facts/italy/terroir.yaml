@@ -1,0 +1,25 @@
+# Italië: landscape, climate, causes and effects. The edges that use them live in the region folders.
+
+factors:
+  alps: {kind: mountains, name: Alpen, article: de}
+  apennines: {kind: mountains, name: Apennijnen, article: de}
+  adriatic-sea: {kind: sea, name: Adriatische Zee, article: de}
+  tyrrhenian-sea: {kind: sea, name: Tyrreense Zee, article: de}
+  mild-climate: {kind: climate, name: mild klimaat, article: een}
+  drought-and-wind: {kind: weather, name: droogte en wind}
+  low-disease-pressure: {kind: trait, name: weinig kans op schimmelziekten}
+  full-ripe-wines: {kind: trait, name: "volle, rijpe wijnen met veel alcohol"}
+  late-ripening-nebbiolo: {kind: trait, name: late rijping van nebbiolo, article: de}
+  late-harvest: {kind: moment, name: late oogst (vaak pas in oktober), article: een}
+  acid-tannin-nebbiolo: {kind: trait, name: hoge zuurgraad en stevige tannine van nebbiolo, article: de}
+  long-ageing: {kind: trait, name: lange bewaarpotentie, article: een}
+  tank-second-fermentation: {kind: method, name: tweede gisting in een tank, article: de}
+  little-yeast-air-contact: {kind: trait, name: weinig contact met gist en lucht}
+  fresh-fruity: {kind: trait, name: "frisse, fruitige stijl", article: een}
+  arrested-fermentation: {kind: method, name: vroegtijdig gestopte gisting, article: een}
+  sweet-low-alcohol: {kind: trait, name: zoete wijn met weinig alcohol, article: een}
+  refermentation-amarone-skins: {kind: method, name: nogmaals vergisten op de schillen van amarone, article: het}
+  more-body-colour: {kind: trait, name: "meer body, kleur en tannine"}
+  new-oak: {kind: method, name: rijping op nieuwe eikenhouten barriques, article: de}
+  vanilla-toast: {kind: trait, name: "aroma's van vanille, toast en kruiden"}
+  long-mandatory-ageing: {kind: moment, name: verplichte rijping van jaren vóór de verkoop, article: een}

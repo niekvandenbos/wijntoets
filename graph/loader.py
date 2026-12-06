@@ -17,6 +17,16 @@ NODE_SECTIONS = {
 }
 EDGE_TYPES = {e.__name__: e for e in m.Edge.__subclasses__()}
 SECTIONS = {*NODE_SECTIONS, "edges", "synonyms"}
+
+
+class StrictLoader(yaml.SafeLoader):
+    """safe_load that rejects a key written twice in one mapping (plain YAML keeps the last one silently)."""
+
+    def construct_mapping(self, node, deep=False):
+        keys = [self.construct_object(k, deep=deep) for k, _ in node.value]
+        if dupes := {k for k in keys if keys.count(k) > 1}:
+            raise ValueError(f"line {node.start_mark.line + 1}: duplicate key(s) {sorted(map(str, dupes))}")
+        return super().construct_mapping(node, deep)
 SLUG = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
 # node fields that hold the key of another node, and the node class that key must have.
 # Keys stay plain strings (YAML-friendly, frozen); the loader checks them.
@@ -75,7 +85,10 @@ class Graph:
         nodes, edges, files, extra = {}, {}, {}, []
         for path in sorted(folder.rglob("*.yaml")):
             rel = path.relative_to(folder).as_posix()
-            data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+            try:
+                data = yaml.load(path.read_text(encoding="utf-8"), Loader=StrictLoader) or {}
+            except ValueError as e:
+                raise ValueError(f"{rel}: {e}") from None
             if unknown := set(data) - SECTIONS:
                 raise ValueError(f"{rel}: unknown section(s) {sorted(unknown)}; expected one of {sorted(SECTIONS)}")
             for section, node_class in NODE_SECTIONS.items():

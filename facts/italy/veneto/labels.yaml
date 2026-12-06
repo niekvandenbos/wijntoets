@@ -1,0 +1,8 @@
+# Veneto: quality levels and food pairings.
+
+edges:
+  # --- quality level ---
+  - {id: it-docg-veneto, type: LevelOf, roles: {wine: [amarone-della-valpolicella, recioto-della-valpolicella], level: it-docg, region: veneto},
+     explanation: "Amarone en Recioto della Valpolicella zijn DOCG-wijnen uit Veneto."}
+  - {id: it-doc-veneto, type: LevelOf, roles: {wine: [soave, valpolicella, bardolino, prosecco], level: it-doc, region: veneto},
+     explanation: "Soave, Valpolicella, Bardolino en Prosecco zijn DOC-wijnen."}

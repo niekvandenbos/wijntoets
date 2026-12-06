@@ -1,0 +1,8 @@
+# Slovenië: grapes.
+
+grapes:
+  rebula: {style: white}
+
+edges:
+  - {id: si-grapes-slovenia, type: GrapeSet, roles: {area: slovenia, grape: [rebula, welschriesling, cabernet-sauvignon, merlot]},
+     explanation: "Slovenië kent vooral rebula en welschriesling voor wit en cabernet sauvignon en merlot voor rood."}

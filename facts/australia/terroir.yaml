@@ -1,0 +1,27 @@
+# Australië: climate, causes and claims.
+
+factors:
+  ocean-nearby: {kind: location, name: oceaan dichtbij, article: de}
+  moderate-climate: {kind: climate, name: gematigd klimaat, article: een}
+  later-harvest: {kind: trait, name: latere oogst, article: een}
+  coolest-area: {kind: reputation, name: koelste wijngebied}
+
+edges:
+  - {id: au-coolest-tasmania, type: Claim, roles: {subject: tasmania, trait: coolest-area, within: australia}, explanation: "Tasmanië ligt het zuidelijkst en is het koelste wijngebied van Australië."}
+  - {id: au-climate-tasmania, type: Terroir, roles: {area: tasmania, factor: cool-climate}, explanation: "Tasmanië heeft een koel klimaat."}
+
+  # --- South Australia ---
+  - {id: au-climate-barossa-valley, type: Terroir, roles: {area: barossa-valley, factor: warm-climate}, explanation: "De Barossa Valley is een warm gebied."}
+  - {id: au-cause-barossa-valley, type: Causation, roles: {cause: warm-climate, effect: more-powerful-wines, context: barossa-valley}, misconceptions: ["Koele nachten", "Veel regen voor de oogst"], explanation: "Door de warmte rijpen de druiven goed: Barossa-shiraz is vol en krachtig, met rijp donker fruit."}
+  - {id: au-bush-vines-barossa-valley, type: Claim, roles: {subject: barossa-valley, trait: old-bush-vines}, distractors: [yarra-valley, margaret-river], explanation: "In de Barossa Valley staan oude struikstokken (bush vines) van shiraz en grenache."}
+
+  # --- Victoria ---
+  - {id: au-climate-yarra-valley, type: Terroir, roles: {area: yarra-valley, factor: cool-climate}, explanation: "De Yarra Valley heeft een koel klimaat."}
+  - {id: au-cause-yarra-valley, type: Causation, roles: {cause: cool-climate, effect: later-harvest, context: yarra-valley}, misconceptions: ["Een vruchtbaardere bodem", "Strengere wetten"], explanation: "In het koele klimaat rijpen de druiven trager, dus de oogst valt later dan in de warme Barossa Valley."}
+
+  # --- Western Australia ---
+  - {id: au-cause-margaret-river, type: Causation, roles: {cause: ocean-nearby, effect: moderate-climate, context: margaret-river}, misconceptions: ["Een hoge ligging in de bergen", "Een ligging diep in het binnenland"], explanation: "Margaret River ligt vlak bij de oceaan, die de temperaturen gematigd houdt."}
+
+  # --- New South Wales ---
+  - {id: au-climate-hunter-valley, type: Terroir, roles: {area: hunter-valley, factor: [warm-climate, humid-climate]}, explanation: "De Hunter Valley is warm en vochtig, met regen rond de oogst."}
+  - {id: au-cause-hunter-valley, type: Causation, roles: {cause: humid-climate, effect: rot-risk, context: hunter-valley}, misconceptions: ["Felle zon en droogte", "Nachtvorst en wind"], explanation: "Warmte, regen en vocht geven in de Hunter Valley vlak voor de oogst kans op schimmel en rot."}

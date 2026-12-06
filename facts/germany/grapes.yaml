@@ -1,0 +1,38 @@
+# Duitsland: grapes and styles.
+
+grapes:
+  dornfelder: {style: red, definition: "Een vrij recente Duitse kruising die donker gekleurde rode wijn oplevert."}
+  silvaner: {style: white, definition: "Een witte druif met een lange traditie in Franken."}
+  madeleine-royale: {name: madeleine royale, style: white}
+
+# Names used only in Duitsland for grapes defined in _shared.yaml
+synonyms:
+  pinot-noir: [{name: spätburgunder, where: [germany]}]
+  pinot-blanc: [{name: weißburgunder, where: [germany]}]
+  pinot-gris: [{name: grauburgunder, where: [germany]}]
+  blaufraenkisch: [{name: lemberger, where: [germany]}]
+
+edges:
+  # --- grapes per area ---
+  - {id: de-grapes-mosel, type: GrapeSet, roles: {area: mosel, grape: riesling},
+     explanation: "De Mosel draait om riesling, bij voorkeur op leisteen."}
+  - {id: de-grapes-rheingau, type: GrapeSet, roles: {area: rheingau, grape: riesling},
+     explanation: "Riesling is in de Rheingau met afstand de belangrijkste druif."}
+  - {id: de-grapes-nahe, type: GrapeSet, roles: {area: nahe, grape: riesling},
+     explanation: "Ook in de Nahe is riesling de voornaamste druif."}
+  - {id: de-grapes-rheinhessen, type: GrapeSet, roles: {area: rheinhessen, grape: [riesling, mueller-thurgau, silvaner, dornfelder]},
+     explanation: "Rheinhessen teelt vooral riesling, müller-thurgau en silvaner, en de blauwe dornfelder."}
+  - {id: de-grapes-pfalz, type: GrapeSet, roles: {area: pfalz, grape: [riesling, dornfelder, pinot-noir]},
+     explanation: "In de Pfalz zijn veel rassen toegestaan; riesling, dornfelder en spätburgunder vallen het meest op, naast allerlei andere witte druiven."}
+  - {id: de-grapes-baden, type: GrapeSet, roles: {area: baden, grape: [pinot-noir, pinot-blanc, pinot-gris]},
+     explanation: "Het warme Baden is het land van de burgunders: spätburgunder, weißburgunder en grauburgunder."}
+  - {id: de-grapes-franken, type: GrapeSet, roles: {area: franken, grape: [silvaner, mueller-thurgau, riesling]},
+     explanation: "Franken kent vooral silvaner en müller-thurgau, met daarnaast riesling."}
+  - {id: de-most-planted-ahr, type: MostPlanted, roles: {area: ahr, grape: pinot-noir},
+     explanation: "In de kleine Ahr overheerst spätburgunder (pinot noir)."}
+  - {id: de-crossing-mueller-thurgau, type: Crossing, roles: {child: mueller-thurgau, parent: [riesling, madeleine-royale]},
+     explanation: "Müller-thurgau is ontstaan uit een kruising van riesling met madeleine royale."}
+
+  # --- styles per area ---
+  - {id: de-style-ahr, type: AreaStyle, roles: {area: ahr, style: red},
+     explanation: "De Ahr is een van de weinige Duitse gebieden waar rode wijn de hoofdrol speelt."}

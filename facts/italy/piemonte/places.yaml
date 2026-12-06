@@ -1,0 +1,17 @@
+# Piemonte. The Langhe is an informal area (zone) holding Barolo and Barbaresco.
+# TODO: coordinates approximate (Moscato d'Asti is not on the book's map)
+
+places:
+  piemonte: {name: Piemonte, kind: region, located_in: italy, lat: 44.60, lon: 8.00}
+  langhe: {name: Langhe, kind: zone, article: de, lat: 44.60, lon: 8.00}
+  barolo: {name: Barolo, kind: appellation, located_in: piemonte, lat: 44.61, lon: 7.94}
+  barbaresco: {name: Barbaresco, kind: appellation, located_in: piemonte, lat: 44.73, lon: 8.08}
+  barbera-dalba: {name: Barbera d'Alba, kind: appellation, located_in: piemonte, lat: 44.70, lon: 8.03}
+  nebbiolo-dalba: {name: Nebbiolo d'Alba, kind: appellation, located_in: piemonte, lat: 44.70, lon: 8.03}
+  asti: {name: Asti, kind: appellation, located_in: piemonte, lat: 44.90, lon: 8.21, synonyms: [{name: Asti Spumante}]}
+  moscato-dasti: {name: Moscato d'Asti, kind: appellation, located_in: piemonte, lat: 44.75, lon: 8.25}
+
+edges:
+  - {id: it-zone-langhe, type: ZoneMember, roles: {zone: langhe, area: [barolo, barbaresco]},
+     explanation: "Barolo en Barbaresco liggen allebei in de heuvels van de Langhe."}
+

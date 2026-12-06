@@ -18,7 +18,7 @@ factors:
   continental-climate: {kind: climate, name: continentaal klimaat}
   steppe-climate: {kind: climate, name: continentaal steppeklimaat, similar: [continental-climate]}
   cool-climate: {kind: climate, name: koel klimaat}
-  warm-climate: {kind: climate, name: warm klimaat}
+  warm-climate: {kind: climate, name: warm klimaat, article: een}
   night-frost: {kind: climate, name: kans op vorst in de nacht}
   day-night-range: {kind: climate, name: grote temperatuurverschillen tussen dag en nacht}
   autumn-mist: {kind: climate, name: herfstmist}

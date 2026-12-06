@@ -1,0 +1,11 @@
+# Jerez: soil and its consequence.
+
+factors:
+  albariza: {kind: soil, name: witte kalkrijke albariza-bodem, article: de, similar: [limestone]}
+  stores-rainwater: {kind: trait, name: opslag van regenwater voor de droge zomer}
+
+edges:
+  - {id: es-soil-jerez, type: Terroir, roles: {area: jerez, factor: limestone},
+     distractors: [slate, granite], explanation: "Jerez heeft een witte, kalkrijke bodem, albariza genoemd."}
+  - {id: es-cause-jerez, type: Causation, roles: {cause: albariza, effect: stores-rainwater, context: jerez},
+     misconceptions: ["Een diepe zandbodem waarin de wortels altijd grondwater vinden.", "Veel regen in de zomer."], explanation: "De kalkrijke albariza neemt de regen van de winter op, zodat de stokken de droge zomer doorkomen."}

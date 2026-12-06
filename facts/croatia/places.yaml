@@ -1,0 +1,4 @@
+# Kroatië.
+
+places:
+  croatia: {name: Kroatië, kind: country, lat: 45.1, lon: 15.2}
