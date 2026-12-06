@@ -1,0 +1,19 @@
+# Oostenrijk. Deelstaten = region, Weinbaugebiete = subregion.
+# Wien, Carnuntum and Weinviertel are only shown on the map in the book: in_scope false
+# (no questions of their own, still usable as distractors).
+
+places:
+  austria: {name: Oostenrijk, kind: country, lat: 48.2, lon: 16.2, hectares: 46000, hectoliters: 2500000, style_shares: {white: 0.667, red: 0.333}}
+  niederoesterreich: {name: Niederösterreich, kind: region, located_in: austria, lat: 48.30, lon: 15.80, hectares: 27000}
+  burgenland: {name: Burgenland, kind: region, located_in: austria, lat: 47.80, lon: 16.50, hectares: 14000}
+  steiermark: {name: Steiermark, kind: region, located_in: austria, article: de, lat: 47.00, lon: 15.40, hectares: 4200}
+  wien: {name: Wien, kind: region, located_in: austria, lat: 48.21, lon: 16.37, in_scope: false}
+  carnuntum: {name: Carnuntum, kind: subregion, located_in: niederoesterreich, lat: 48.12, lon: 16.85, in_scope: false}
+  wachau: {name: Wachau, kind: subregion, located_in: niederoesterreich, article: de, lat: 48.37, lon: 15.40, hectares: 1350}
+  kremstal: {name: Kremstal, kind: subregion, located_in: niederoesterreich, article: het, lat: 48.42, lon: 15.60, hectares: 2200}
+  kamptal: {name: Kamptal, kind: subregion, located_in: niederoesterreich, article: het, lat: 48.50, lon: 15.70, hectares: 3800}
+  weinviertel: {name: Weinviertel, kind: subregion, located_in: niederoesterreich, article: het, lat: 48.60, lon: 16.50, in_scope: false}
+  neusiedlersee: {name: Neusiedlersee, kind: subregion, located_in: burgenland, article: de, preposition: bij, lat: 47.85, lon: 16.75}
+  # TODO: coordinates below are approximate, check them
+  mittelburgenland: {name: Mittelburgenland, kind: subregion, located_in: burgenland, lat: 47.55, lon: 16.50}
+  suedsteiermark: {name: Südsteiermark, kind: subregion, located_in: steiermark, lat: 46.75, lon: 15.55}

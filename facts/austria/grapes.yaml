@@ -1,0 +1,62 @@
+# Oostenrijk: grapes, styles and production.
+
+grapes:
+  blaufraenkisch: {name: blaufränkisch, style: red}
+  st-laurent: {name: St. Laurent, style: red, definition: "Een blauwe druif die tot de pinotfamilie hoort."}
+  welschriesling: {style: white, definition: "Een witte druif die ondanks haar naam nauwelijks familie is van riesling."}
+
+concepts:
+  reductive: {kind: method, name: reductieve vinificatie}
+  steel-tank: {kind: method, name: roestvrijstalen tanks}
+  large-wooden-cask: {kind: method, name: grote houten vaten zonder eiksmaak}
+  small-barrel: {kind: method, name: kleine houten vaten}
+
+# Names used only in Oostenrijk for grapes defined in _shared.yaml
+synonyms:
+  chardonnay: [{name: morillon, where: [steiermark]}]
+  pinot-blanc: [{name: weißburgunder, where: [austria]}]
+  muscat: [{name: muskateller, where: [austria]}]
+  riesling: [{name: Rijnriesling, where: [austria]}]
+
+edges:
+  # --- grapes per area ---
+  - {id: at-typical-niederoesterreich, type: GrapeSet, roles: {area: niederoesterreich, grape: [gruener-veltliner, riesling]},
+     explanation: "Niederösterreich (met onder meer Kremstal, Kamptal en Wachau) draait vooral om grüner veltliner en riesling."}
+  - {id: at-typical-wachau, type: GrapeSet, roles: {area: wachau, grape: gruener-veltliner},
+     explanation: "In de Wachau is grüner veltliner de belangrijkste druif."}
+  - {id: at-typical-neusiedlersee, type: GrapeSet, roles: {area: neusiedlersee, grape: welschriesling},
+     explanation: "Rond de Neusiedlersee wordt vaak welschriesling gebruikt voor edelzoete wijn."}
+  - {id: at-grapes-burgenland, type: GrapeSet, roles: {area: burgenland, grape: [blaufraenkisch, zweigelt, welschriesling, gruener-veltliner]},
+     explanation: "Burgenland teelt blaufränkisch en zweigelt voor rood, en welschriesling en grüner veltliner voor wit."}
+  - {id: at-grapes-steiermark, type: GrapeSet, roles: {area: steiermark, grape: [welschriesling, sauvignon-blanc, muscat, chardonnay]},
+     explanation: "De Steiermark heeft welschriesling, sauvignon blanc, muskateller (muscat) en morillon (chardonnay)."}
+  - {id: at-most-planted-austria, type: MostPlanted, roles: {area: austria, grape: gruener-veltliner},
+     explanation: "Grüner veltliner is in Oostenrijk de meest aangeplante druif."}
+  - {id: at-most-planted-red-austria, type: MostPlanted, roles: {area: austria, grape: zweigelt, style: red},
+     explanation: "Zweigelt is in Oostenrijk de meest aangeplante blauwe druif."}
+  - {id: at-most-planted-steiermark, type: MostPlanted, roles: {area: steiermark, grape: welschriesling},
+     explanation: "Welschriesling is in de Steiermark de meest aangeplante druif."}
+  - {id: at-flagship-steiermark, type: Flagship, roles: {area: steiermark, grape: sauvignon-blanc},
+     explanation: "De Steiermark pronkt vooral met de aromatische sauvignon blanc."}
+  - {id: at-crossing-zweigelt, type: Crossing, roles: {child: zweigelt, parent: [st-laurent, blaufraenkisch]},
+     explanation: "Zweigelt ontstond uit een kruising van St. Laurent met blaufränkisch."}
+  - {id: at-style-welschriesling, type: GrapeStyle, roles: {grape: welschriesling, style: [white-dry, white-noble-sweet]},
+     explanation: "Welschriesling levert droge, frisse en fruitige wijnen, maar ook edelzoete witte wijn."}
+
+  # --- styles per area ---
+  - {id: at-single-variety-white, type: Claim, roles: {subject: austria, trait: single-variety, style: white}, distractors: [blends],
+     explanation: "Meestal is een Oostenrijkse wijn van één druivensoort gemaakt, vooral bij wit."}
+  - {id: at-style-niederoesterreich, type: AreaStyle, roles: {area: niederoesterreich, style: white},
+     explanation: "Wit is de hoofdmoot in Niederösterreich."}
+  - {id: at-style-burgenland, type: AreaStyle, roles: {area: burgenland, style: [red, white-dry, white-sweet, white-noble-sweet]},
+     explanation: "Burgenland maakt rood, droog wit en zoete of edelzoete witte wijn."}
+  - {id: at-style-neusiedlersee, type: AreaStyle, roles: {area: neusiedlersee, style: [white-sweet, white-noble-sweet]},
+     explanation: "Zoete wijn is de specialiteit van de streken rond de Neusiedlersee."}
+  - {id: at-style-steiermark, type: AreaStyle, roles: {area: steiermark, style: white},
+     explanation: "De Steiermark is vooral geschikt voor witte druiven."}
+
+  # --- production ---
+  - {id: at-production-white, type: Production, roles: {area: austria, style: white, method: [reductive, steel-tank, large-wooden-cask]},
+     explanation: "Witte wijn wordt meestal reductief bereid, in stalen tanks of in grote houten vaten die de wijn geen eiksmaak meer meegeven."}
+  - {id: at-production-red, type: Production, roles: {area: austria, style: red, method: small-barrel},
+     explanation: "Rode wijn rijpt vaak in kleine vaten."}

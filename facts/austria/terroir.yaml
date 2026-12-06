@@ -1,0 +1,57 @@
+# Oostenrijk: climate, landscape, soil, causes and claims.
+
+factors:
+  warmer-drier-climate: {kind: climate, name: wat warmer en droger klimaat, article: een, similar: [warm-climate]}
+  # the Waldviertel is not SDEN 3 material: kept for context, no questions
+  cool-air-waldviertel: {kind: climate, name: koele lucht uit het Waldviertel, in_scope: false}
+
+edges:
+  # --- country ---
+  - {id: at-climate-austria, type: Terroir, roles: {area: austria, factor: continental-climate},
+     explanation: "Over het geheel genomen is het Oostenrijkse klimaat continentaal."}
+  - {id: at-landscape-austria, type: Terroir, roles: {area: austria, factor: [rolling-slopes, sheltered-plains]},
+     explanation: "Los van het Donaugebied liggen de wijngaarden meestal op glooiende hellingen en in beschutte vlaktes."}
+  - {id: at-river-austria, type: Terroir, roles: {area: austria, factor: [danube, terraces]},
+     explanation: "Aan de Donau zijn de wijngaarden in terrassen aangelegd."}
+
+  # --- Niederösterreich ---
+  - {id: at-soil-niederoesterreich, type: Terroir, roles: {area: niederoesterreich, factor: loess},
+     explanation: "Löss is door de wind aangevoerd stof en komt in veel wijngaarden van Niederösterreich voor."}
+  # Weinviertel is only on the map in the book: kept for context, no questions.
+  - {id: at-climate-weinviertel, type: Terroir, roles: {area: weinviertel, factor: [cool-climate, night-frost]}, in_scope: false,
+     explanation: "Het Weinviertel is het koelste gebied, en doordat het open ligt kan het er 's nachts vriezen."}
+  - {id: at-soil-kremstal, type: Terroir, roles: {area: kremstal, factor: loess},
+     explanation: "In het Kremstal groeien de druiven op löss."}
+  - {id: at-soil-kamptal, type: Terroir, roles: {area: kamptal, factor: [loess, gravel, red-sandstone, terraces]},
+     explanation: "Het Kamptal combineert löss, kiezel en rode zandsteen, en heeft terraswijngaarden met grotere hoogteverschillen dan het Kremstal."}
+  - {id: at-cause-kamptal, type: Causation, roles: {cause: warmer-drier-climate, effect: more-powerful-wines, context: kamptal},
+     misconceptions: ["Een koeler en natter klimaat dan in het Kremstal.", "Meer regen in de zomer."], explanation: "Omdat het in het Kamptal wat warmer en droger is dan in het Kremstal, worden de wijnen er krachtiger."}
+
+  # --- Wachau ---
+  - {id: at-soil-wachau, type: Terroir, roles: {area: wachau, factor: [granite, gneiss, steep-slopes, terraces, south-facing]},
+     explanation: "De Wachau bestaat uit zeer steile terrassen op schrale, steenachtige bodems van graniet en gneis, recht op het zuiden gericht."}
+  - {id: at-river-wachau, type: Terroir, roles: {area: wachau, factor: danube}, explanation: "De Wachau ligt aan de Donau."}
+  - {id: at-prestige-wachau, type: Claim, roles: {subject: wachau, trait: most-prestigious, within: austria},
+     explanation: "Geen Oostenrijks wijngebied heeft zo'n hoog aanzien als de Wachau."}
+  - {id: at-cause-wachau-climate-1, type: Causation, roles: {cause: cool-air-waldviertel, effect: day-night-range, context: wachau}, in_scope: false,
+     explanation: "'s Nachts daalt koele lucht uit het Waldviertel af naar het Donaudal."}
+  - {id: at-cause-wachau-climate-2, type: Causation, roles: {cause: [south-facing, day-night-range], effect: complex-aromas-fine-acidity, context: wachau},
+     explanation: "Overdag warmt de zon de wijngaarden op en 's nachts koelen ze af; daardoor krijgen de wijnen rijke, rijpe aroma's met een fijn zuur."}
+
+  # --- Burgenland ---
+  - {id: at-climate-burgenland, type: Terroir, roles: {area: burgenland, factor: [warm-climate, steppe-climate]},
+     explanation: "Burgenland, tegen de Hongaarse grens, is het warmste stuk van Oostenrijk, met een continentaal steppeklimaat."}
+  - {id: at-soil-burgenland, type: Terroir, roles: {area: burgenland, factor: [loam, sand, clay, limestone]},
+     explanation: "De bodems in Burgenland lopen sterk uiteen: van leem en zand tot klei en kalksteen."}
+  - {id: at-cause-neusiedlersee-1, type: Causation, roles: {cause: shallow-lake, effect: autumn-mist, context: neusiedlersee},
+     explanation: "In het najaar hangt er mist boven het ondiepe meer."}
+  - {id: at-cause-neusiedlersee-2, type: Causation, roles: {cause: autumn-mist, effect: noble-rot, context: neusiedlersee},
+     explanation: "Die mist werkt edelrot in de hand, waar edelzoete wijn van wordt gemaakt."}
+
+  # --- Steiermark ---
+  - {id: at-terrain-steiermark, type: Terroir, roles: {area: steiermark, factor: [hills, cool-climate, high-elevation]},
+     explanation: "De Steiermark is een heuvellandschap; het zuidoosten is koeler omdat het hoog ligt."}
+  - {id: at-important-suedsteiermark, type: Claim, roles: {subject: suedsteiermark, trait: most-important, within: steiermark},
+     explanation: "Binnen de Steiermark is Zuid-Steiermark het voornaamste gebied."}
+  - {id: at-soil-suedsteiermark, type: Terroir, roles: {area: suedsteiermark, factor: [high-elevation, cool-climate, marl-limestone, slate]},
+     explanation: "Zuid-Steiermark ligt hoog en is eerder koel; de bodem bestaat uit kalkmergel of leisteen."}

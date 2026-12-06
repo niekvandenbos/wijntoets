@@ -1,0 +1,33 @@
+# Shared terroir factors: soils, climate and landscape that several countries use.
+# Country-specific factors (e.g. cool air from the Waldviertel) stay in the country folder.
+factors:
+  # soils
+  loess: {kind: soil, name: löss}
+  gravel: {kind: soil, name: kiezel}
+  red-sandstone: {kind: soil, name: rode zandsteen}
+  granite: {kind: soil, name: graniet}
+  gneiss: {kind: soil, name: gneis}
+  loam: {kind: soil, name: leem}
+  sand: {kind: soil, name: zand}
+  clay: {kind: soil, name: klei}
+  limestone: {kind: soil, name: kalksteen}
+  marl-limestone: {kind: soil, name: kalkmergel, similar: [limestone]}
+  slate: {kind: soil, name: leisteen}
+  volcanic: {kind: soil, name: vulkanische bodem}
+  # climate
+  continental-climate: {kind: climate, name: continentaal klimaat}
+  steppe-climate: {kind: climate, name: continentaal steppeklimaat, similar: [continental-climate]}
+  cool-climate: {kind: climate, name: koel klimaat}
+  warm-climate: {kind: climate, name: warm klimaat}
+  night-frost: {kind: climate, name: kans op vorst in de nacht}
+  day-night-range: {kind: climate, name: grote temperatuurverschillen tussen dag en nacht}
+  autumn-mist: {kind: climate, name: herfstmist}
+  # landscape
+  shallow-lake: {kind: location, name: ondiep meer dichtbij, article: een}
+  high-elevation: {kind: location, name: ligging op grote hoogte}
+  steep-slopes: {kind: location, name: steile hellingen}
+  terraces: {kind: location, name: terrassen, similar: [steep-slopes]}
+  rolling-slopes: {kind: location, name: glooiende hellingen}
+  sheltered-plains: {kind: location, name: beschutte vlaktes}
+  hills: {kind: location, name: heuvellandschap, similar: [rolling-slopes]}
+  south-facing: {kind: location, name: ligging recht op het zuiden, article: een}

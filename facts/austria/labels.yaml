@@ -1,0 +1,71 @@
+# Oostenrijk: quality levels, designations and label terms.
+
+levels:
+  at-landwein:
+    name: Landwein
+    classification: at-label-categories
+    rank: 1
+    synonyms: [{name: landwijn}]
+    definition: "Wijn met een geschützte geografische Angabe (g.g.A.), in Oostenrijk de uitwerking van BGA (IGP). De herkomst is gegarandeerd en de wijn houdt zich aan vaste regels. Landwein is de oude, traditionele benaming."
+  at-qualitaetswein:
+    name: Qualitätswein
+    classification: at-label-categories
+    rank: 2
+    synonyms: [{name: kwaliteitswijn}]
+    definition: "Wijn met een geschützte Ursprungsbezeichnung (g.U.), in Oostenrijk de uitwerking van BOB (AOP). De herkomst is gegarandeerd en de wijn houdt zich aan vaste regels. Vaak spreekt men kortweg van kwaliteitswijn."
+  # Kabinett has no rank: a kind of Qualitätswein, not clearly a step above or below it.
+  at-kabinett:
+    name: Kabinett
+    classification: at-label-categories
+    part_of: at-qualitaetswein
+    definition: "Qualitätswein waarin hooguit 9 gram suiker per liter achterblijft."
+  at-praedikatswein:
+    name: Prädikatswein
+    classification: at-label-categories
+    rank: 4
+    part_of: at-qualitaetswein
+    definition: "Qualitätswein die een predicaat op het etiket draagt."
+  # Predicaten: het predicaat volgt uit het mostgewicht. De volgorde is niet streng, Eiswein heeft geen rang.
+  at-spaetlese: {name: Spätlese, classification: at-praedikate, rank: 1, part_of: at-praedikatswein}
+  at-auslese: {name: Auslese, classification: at-praedikate, rank: 2, part_of: at-praedikatswein}
+  at-beerenauslese: {name: Beerenauslese, classification: at-praedikate, rank: 3, part_of: at-praedikatswein}
+  at-trockenbeerenauslese: {name: Trockenbeerenauslese, classification: at-praedikate, rank: 4, part_of: at-praedikatswein}
+  at-eiswein: {name: Eiswein, classification: at-praedikate, part_of: at-praedikatswein, synonyms: [{name: ijswijn}]}
+  at-steinfeder: {name: Steinfeder, classification: at-wachau-categories, rank: 1, definition: "De lichtste stijl van de Wachau, met weinig alcohol."}
+  at-federspiel: {name: Federspiel, classification: at-wachau-categories, rank: 2, definition: "De middelste stijl van de Wachau, tussen Steinfeder en Smaragd in."}
+  at-smaragd: {name: Smaragd, classification: at-wachau-categories, rank: 3, definition: "De volste stijl van de Wachau: droge witte wijn van de rijpste druiven."}
+
+concepts:
+  at-wachau-categories:
+    kind: classification
+    article: de
+    name: indeling van de Wachau
+    definition: "Een indeling die alleen in de Wachau geldt en uitgaat van hoe rijp de druiven waren."
+  at-label-categories: {kind: classification, article: de, name: Oostenrijkse etiketcategorieën}
+  at-praedikate:
+    kind: classification
+    article: de
+    name: predicaten
+    definition: "Welk predicaat een wijn krijgt, hangt af van het mostgewicht van de druiven."
+  ried: {kind: designation, name: Ried, definition: "Een afzonderlijke wijngaard met een eigen naam."}
+  dac: {kind: designation, name: DAC, definition: "Districtus Austriae Controllatus: de herkomst is gegarandeerd en de wijn volgt regels die het typische karakter van de streek bewaken."}
+  trocken: {kind: label_term, name: Trocken, definition: "Droog: hoeveel suiker de wet toestaat, verschilt met het zuurgehalte van de wijn."}
+  halbtrocken: {kind: label_term, name: Halbtrocken, definition: "Halfdroog: hoeveel suiker de wet toestaat, verschilt met het zuurgehalte van de wijn."}
+
+edges:
+  - {id: at-applies-label-categories, type: AppliesTo, roles: {classification: at-label-categories, area: austria},
+     explanation: "Op Oostenrijkse etiketten zie je Landwein en Qualitätswein; onder Qualitätswein vallen Kabinett en Prädikatswein."}
+  - {id: at-applies-praedikate, type: AppliesTo, roles: {classification: at-praedikate, area: austria},
+     explanation: "Spätlese, Auslese, Beerenauslese, Trockenbeerenauslese en Eiswein zijn de predicaten die een Prädikatswein kan dragen."}
+  - {id: at-applies-wachau-categories, type: AppliesTo, roles: {classification: at-wachau-categories, area: wachau},
+     explanation: "De Wachau kent drie eigen stijlen: Steinfeder, Federspiel en Smaragd."}
+  - {id: at-eu-landwein, type: EuCategory, roles: {level: at-landwein, eu: igp},
+     explanation: "Landwein valt onder de g.g.A., wat in de EU-indeling BGA (IGP) heet."}
+  - {id: at-eu-qualitaetswein, type: EuCategory, roles: {level: at-qualitaetswein, eu: aop},
+     explanation: "Qualitätswein valt onder de g.U., wat in de EU-indeling BOB (AOP) heet."}
+  - {id: at-term-ried, type: LabelTerm, roles: {term: ried, area: austria},
+     explanation: "In Oostenrijk heet een afzonderlijke wijngaard een Ried."}
+  - {id: at-term-trocken, type: LabelTerm, roles: {term: trocken, area: austria, style: dry},
+     explanation: "Trocken staat voor droog; de wet laat meer of minder suiker toe naargelang het zuur."}
+  - {id: at-term-halbtrocken, type: LabelTerm, roles: {term: halbtrocken, area: austria, style: off-dry},
+     explanation: "Halbtrocken staat voor halfdroog; de wet laat meer of minder suiker toe naargelang het zuur."}

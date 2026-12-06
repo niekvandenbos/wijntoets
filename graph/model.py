@@ -2,6 +2,8 @@
 
 Rules
 - A key is permanent (see AGENTS.md). Use `name` to fix spelling or change the display text.
+- Keys and edge IDs are ASCII slugs (`gruener-veltliner`, umlauts as ae/oe/ue). Keys whose meaning is
+  country-specific (levels, classifications) carry the country prefix (`at-kabinett`).
 - Optional fields are None when unknown. None means "not known", never 0.
 - The strict hierarchy is `Place.located_in`. Informal groupings (left/right bank, Middle Rhône) are
   Place nodes of kind ZONE plus a `ZoneMember` edge: an area can belong to a zone next to its parent.
@@ -36,6 +38,7 @@ class Sweetness(str, Enum):
     DRY = "dry"
     OFF_DRY = "off_dry"
     SWEET = "sweet"
+    NOBLE_SWEET = "noble_sweet"      # edelzoet: botrytis, Eiswein, straw wine, ...
 
 
 @dataclass(frozen=True, slots=True)
@@ -49,7 +52,7 @@ class Synonym:
 class Node:
     key: str
     name: str
-    article: str | None = None       # Dutch article: "de", "het"
+    article: str | None = None       # Dutch article used before the name in questions: "de", "het", "een"
     synonyms: tuple[Synonym, ...] = ()
     in_scope: bool = True            # False = context or distractor only, no questions of its own
 
@@ -58,10 +61,12 @@ class Node:
 class Place(Node):
     kind: PlaceKind
     located_in: str | None = None    # parent key; None only for countries and zones
+    preposition: str | None = None   # how questions say "in" this place: "bij" for a lake (bij de Neusiedlersee)
     lat: float | None = None
     lon: float | None = None
     hectares: float | None = None    # one recent figure; None = not stated
-    hectoliters: float | None = None
+    hectoliters: float | None = None  # per year
+    style_shares: dict[str, float] | None = None   # Style key -> share of production (0-1), e.g. {white: 0.67}
     bbox: tuple[float, float, float, float] | None = None   # later: (south, west, north, east)
 
 
@@ -73,6 +78,7 @@ class Style(Node):
     sparkling: bool = False
     sweetness: Sweetness | None = None
     fortified: bool = False
+    components: tuple[str, ...] = ()   # simpler styles this one is made of: white-dry = white + dry
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -93,7 +99,8 @@ class Wine(Node):
 @dataclass(frozen=True, slots=True, kw_only=True)
 class Level(Node):
     classification: str              # key of the classification Concept this level belongs to
-    rank: int
+    rank: int | None = None          # order within the classification; None = not part of the order (Eiswein)
+    part_of: str | None = None       # key of a higher Level this one falls under (Kabinett -> Qualitätswein)
     definition: str | None = None
 
 
@@ -106,8 +113,10 @@ class Concept(Node):
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class Factor(Node):
-    kind: str                        # climate, soil, river, mountains, location, characteristic, moment, ...
+    kind: str                        # climate, soil, river, mountains, location, trait, moment, ...
     reason: str | None = None
+    similar: tuple[str, ...] = ()    # Factors that read as (nearly) the same thing (heuvellandschap ~ glooiende
+                                     # hellingen): never a wrong option next to this one. Symmetric; list it once.
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -142,38 +151,55 @@ class Edge:
 
     ROLES = frozenset()              # overridden per subclass; empty = free roles
     ROLE_TYPES = {}                  # role -> allowed node classes
+    REQUIRED = frozenset()           # roles every edge of this type must fill
 
     def __post_init__(self):
         if self.ROLES and set(self.roles) - self.ROLES:
-            raise ValueError(f"{self.id}: unknown role(s) {set(self.roles) - self.ROLES}")
+            raise ValueError(f"{self.id}: unknown role(s) {sorted(set(self.roles) - self.ROLES)}")
+        if missing := self.REQUIRED - {r for r, keys in self.roles.items() if keys}:
+            raise ValueError(f"{self.id}: missing required role(s) {sorted(missing)}")
 
 
-def _edge(name, roles):
-    """roles: role name -> node classes allowed in that role (checked by the loader)."""
+def _edge(name, roles, required):
+    """roles: role name -> node classes allowed in that role (checked by the loader).
+    required: roles that must be filled; the generator relies on them."""
     @dataclass(frozen=True, slots=True, kw_only=True)
     class _E(Edge):
         ROLES = frozenset(roles)
         ROLE_TYPES = roles
+        REQUIRED = frozenset(required)
     _E.__name__ = _E.__qualname__ = name
     return _E
 
 
-# One thin class per edge type, with fixed roles and the node types allowed in each role.
+# One thin class per edge type, with fixed roles, the node types allowed in each role and the required roles.
 # Places are anything from country to appellation; "wine" may be a Wine or an appellation Place.
-ZoneMember = _edge("ZoneMember", {"zone": (Place,), "area": (Place,)})                 # Left bank <- Pauillac
-WineContains = _edge("WineContains", {"wine": (Wine, Place), "grape": (Grape,), "area": (Place,)})
-Characteristic = _edge("Characteristic", {"area": (Place,), "grape": (Grape,)})        # typical grape of an area
-GrapeSet = _edge("GrapeSet", {"area": (Place,), "grape": (Grape,)})                    # grapes grown in an area
-HasStyle = _edge("HasStyle", {"wine": (Wine, Place), "grape": (Grape,), "area": (Place,),
-                              "style": (Style,), "characteristic": (Factor,)})
-Causation = _edge("Causation", {"cause": (Factor,), "effect": (Factor,), "context": (Place,)})
-LevelOf = _edge("LevelOf", {"wine": (Wine, Place), "region": (Place,), "level": (Level,)})
-Production = _edge("Production", {"wine": (Wine, Place), "method": (Concept,), "style": (Style,)})
-Terroir = _edge("Terroir", {"area": (Place,), "factor": (Factor,)})                    # soil, location, climate
-Pairing = _edge("Pairing", {"wine": (Wine, Place), "grape": (Grape,), "dish": (Dish,)})
-Claim = _edge("Claim", {"subject": (Grape, Place, Wine), "characteristic": (Factor,)})
-SelfCheck = _edge("SelfCheck", {"grape": (Grape,), "wine": (Wine, Place)})
-AppliesTo = _edge("AppliesTo", {"rule": (Concept,), "classification": (Concept,), "area": (Place,)})
-Crossing = _edge("Crossing", {"parent": (Grape,), "child": (Grape,)})
-Maturation = _edge("Maturation", {"wine": (Wine, Place), "moment": (Factor,)})
-Other = _edge("Other", {})                                                             # catch-all, free roles
+ZoneMember = _edge("ZoneMember", {"zone": (Place,), "area": (Place,)}, {"zone", "area"})   # Left bank <- Pauillac
+WineContains = _edge("WineContains", {"wine": (Wine, Place), "grape": (Grape,), "area": (Place,)}, {"wine", "grape"})
+# the important grapes of an area ("kenmerkend", "veel verbouwd", "aangeplant"): one type, the book uses these
+# words interchangeably. Superlatives (most planted, showpiece) are their own types.
+GrapeSet = _edge("GrapeSet", {"area": (Place,), "grape": (Grape,)}, {"area", "grape"})
+MostPlanted = _edge("MostPlanted", {"area": (Place,), "grape": (Grape,), "style": (Style,)},
+                    {"area", "grape"})                                       # style: "most planted red grape"
+Flagship = _edge("Flagship", {"area": (Place,), "grape": (Grape,)}, {"area", "grape"})   # showpiece grape ("paradepaardje")
+Crossing = _edge("Crossing", {"parent": (Grape,), "child": (Grape,)}, {"parent", "child"})
+GrapeStyle = _edge("GrapeStyle", {"grape": (Grape,), "style": (Style,)}, {"grape", "style"})   # welschriesling -> noble sweet
+AreaStyle = _edge("AreaStyle", {"area": (Place,), "style": (Style,)}, {"area", "style"})       # Neusiedlersee -> sweet
+Production = _edge("Production", {"wine": (Wine, Place), "area": (Place,), "method": (Concept,), "style": (Style,)},
+                   {"method"})
+LevelOf = _edge("LevelOf", {"wine": (Wine, Place), "region": (Place,), "level": (Level,)}, {"level"})
+EuCategory = _edge("EuCategory", {"level": (Level,), "eu": (Concept,)}, {"level", "eu"})       # Landwein -> IGP
+LabelTerm = _edge("LabelTerm", {"term": (Concept,), "area": (Place,), "style": (Style,)}, {"term", "area"})   # Trocken -> dry
+DesignationFor = _edge("DesignationFor", {"designation": (Concept,), "area": (Place,), "grape": (Grape,),
+                                           "style": (Style,)}, {"designation", "area"})   # DAC Mittelburgenland <- blaufränkisch
+AppliesTo = _edge("AppliesTo", {"rule": (Concept,), "classification": (Concept,), "area": (Place,)}, {"area"})
+Terroir = _edge("Terroir", {"area": (Place,), "factor": (Factor,)}, {"area", "factor"})   # soil, location, climate
+Causation = _edge("Causation", {"cause": (Factor,), "effect": (Factor,), "context": (Place,)}, {"cause", "effect"})
+# Claim: a trait of a subject, optionally only within a place (most prestigious area *of Austria*) or for one style.
+# Rankings that follow from numbers (largest area) are not claims: the generator computes them from `hectares`.
+Claim = _edge("Claim", {"subject": (Grape, Place, Wine), "trait": (Factor,), "within": (Place,), "style": (Style,)},
+              {"subject", "trait"})
+Pairing = _edge("Pairing", {"wine": (Wine, Place), "grape": (Grape,), "dish": (Dish,)}, {"dish"})
+SelfCheck = _edge("SelfCheck", {"grape": (Grape,), "wine": (Wine, Place)}, {"grape", "wine"})
+Maturation = _edge("Maturation", {"wine": (Wine, Place), "moment": (Factor,)}, {"wine", "moment"})
+Other = _edge("Other", {}, ())                                                             # catch-all, free roles

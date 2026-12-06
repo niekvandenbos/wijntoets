@@ -1,0 +1,331 @@
+import json
+import pathlib
+
+from generate import KEY_ORDER, N_DISTRACTORS, TEMPLATES, Generator, read_previous, write
+from graph import model as m
+from graph.loader import Graph
+
+FACTS = pathlib.Path(__file__).parent.parent / "facts"
+
+
+def by_id(files):
+    return {q["id"]: q for qs in files.values() for q in qs}
+
+
+def test_questions_are_well_formed():
+    files = Generator(Graph.load(FACTS)).all()
+    assert "austria" in files
+    for q in by_id(files).values():
+        assert tuple(q) == KEY_ORDER
+        options = [q["answer"], *(d["text"] for d in q["distractors"])]
+        assert len(q["distractors"]) == N_DISTRACTORS and len(set(options)) == len(options), q["id"]
+
+
+def test_generating_from_committed_output_changes_nothing(tmp_path):
+    """The CI check: running the generator on its own output is a no-op."""
+    graph = Graph.load(FACTS)
+    write(Generator(graph).all(), tmp_path)
+    before = {p.name: p.read_text() for p in tmp_path.iterdir()}
+    write(Generator(graph, read_previous(tmp_path)).all(), tmp_path)
+    assert before == {p.name: p.read_text() for p in tmp_path.iterdir()}
+
+
+def test_distractors_and_chosen_member_are_sticky():
+    graph = Generator(Graph.load(FACTS))
+    q = by_id(graph.all())["contains:niederoesterreich"]       # several right answers: one member is chosen
+    other = next(c for c in ("Wachau", "Kremstal", "Kamptal") if c != q["answer"])
+    old = {**q, "answer": other, "distractors": [{"text": "Burgenland"}, {"text": "Steiermark"}]}
+    previous = {q["id"]: old}
+    again = by_id(Generator(graph.g, previous).all())["contains:niederoesterreich"]
+    assert again["answer"] == other
+    # old distractors that are not valid candidates (regions, not subregions) are re-picked
+    assert not {d["text"] for d in again["distractors"]} & {"Burgenland", "Steiermark"}
+    refreshed = by_id(Generator(graph.g, previous, refresh={"austria"}).all())["contains:niederoesterreich"]
+    assert refreshed == q
+
+
+def test_no_distractor_is_also_right():
+    qs = by_id(Generator(Graph.load(FACTS)).all())
+    # zweigelt and blaufränkisch are grown in Burgenland, so they are no distractor for the Neusiedlersee in it
+    assert not {"Zweigelt", "Blaufränkisch"} & {d["text"] for d in qs["grape-set:at-typical-neusiedlersee"]["distractors"]}
+
+
+def test_out_of_scope_places_get_no_questions():
+    ids = by_id(Generator(Graph.load(FACTS)).all())
+    assert not [i for i in ids if "weinviertel" in i or "carnuntum" in i or i.endswith(":wien")]
+
+
+def test_written_files_are_sorted_jsonl(tmp_path):
+    write(Generator(Graph.load(FACTS)).all(), tmp_path)
+    lines = (tmp_path / "austria.jsonl").read_text(encoding="utf-8").splitlines()
+    ids = [json.loads(line)["id"] for line in lines]
+    assert ids == sorted(ids)
+    index = json.loads((tmp_path / "index.json").read_text(encoding="utf-8"))
+    assert set(index["austria"]) == set(ids)
+
+
+def split(text):
+    return frozenset(text.replace(" en ", ", ").lower().split(", "))
+
+
+SET_KINDS = {t.kind for t in TEMPLATES if t.form == "set"} | {"contains-all"}
+
+
+def test_set_distractors_keep_one_true_member():
+    q = by_id(Generator(Graph.load(FACTS)).all())["grape-set-all:at-grapes-steiermark"]
+    answer = split(q["answer"])
+    assert answer <= {"welschriesling", "sauvignon blanc", "muscat", "chardonnay"}
+    kept = [split(d["text"]) & answer for d in q["distractors"]]
+    assert all(len(k) == 1 for k in kept) and kept[0] != kept[1]
+
+
+def test_counting_set_members_never_gives_the_answer_away():
+    """A one-swap set leaks: the answer is exactly the members seen in two options. Every option must score the same
+    when each member counts how many options hold it."""
+    qs = [q for q in by_id(Generator(Graph.load(FACTS)).all()).values() if q["kind"] in SET_KINDS]
+    assert {q["kind"] for q in qs} >= {"crossing-parents", "grape-set-all", "terroir-soils"}
+    for q in qs:
+        options = [split(q["answer"]), *(split(d["text"]) for d in q["distractors"])]
+        count = {x: sum(x in o for o in options) for o in options for x in o}
+        scores = [sorted(count[x] for x in o) for o in options]
+        assert scores[0] == scores[1] == scores[2], (q["id"], options)
+
+
+def test_soil_sets_hold_only_wrong_soils():
+    graph = Graph.load(FACTS)
+    for q in (q for q in by_id(Generator(graph).all()).values() if q["kind"] == "terroir-soils"):
+        edge = graph.edges[q["id"].split(":", 1)[1]]
+        true = {graph.nodes[k].name.lower() for k in edge.roles["factor"]}
+        assert all(not split(d["text"]) & true for d in q["distractors"]), q["id"]
+
+
+def test_pair_rows_are_wrong_facts():
+    qs = by_id(Generator(Graph.load(FACTS)).all())
+    q = qs["pair-soil:at-soil-kremstal"]
+    assert q["answer"] == "Kremstal – löss"
+    for d in q["distractors"]:
+        area, soil = d["text"].split(" – ")
+        assert area != "Kremstal" and soil != "löss"
+        assert (area, soil) not in {("Niederösterreich", "löss"), ("Kamptal", "löss"), ("Wachau", "graniet")}
+
+
+def test_styles_count_with_their_parts():
+    q = by_id(Generator(Graph.load(FACTS)).all())["grape-style:at-style-welschriesling"]
+    # welschriesling makes dry and noble sweet white: white, dry, sweet white are never wrong options
+    assert not {d["text"] for d in q["distractors"]} & {"Wit", "Droog", "Zoete witte wijn", "Droge witte wijn"}
+
+
+def test_place_preposition():
+    q = by_id(Generator(Graph.load(FACTS)).all())["cause-effect:at-cause-neusiedlersee-1"]
+    assert q["question"].startswith("Wat is bij de Neusiedlersee")
+
+
+def test_reverse_questions_only_when_the_place_is_unique(tmp_path):
+    graph = Graph.load(FACTS)
+    qs = by_id(Generator(graph).all())
+    # every grape in the Austrian facts is linked to more than one unrelated place: no reverse question at all
+    assert not [i for i in qs if i.startswith(("grape-area:", "designation-area:"))]
+    extra = """edges:
+  - {id: at-test-unique, type: GrapeSet, roles: {area: kremstal, grape: gamay}, explanation: "Test."}
+"""
+    assert make(tmp_path, extra)["grape-area:at-test-unique"]["answer"] == "Kremstal"
+
+
+def test_downstream_effects_and_upstream_causes_are_no_distractors():
+    graph = Graph.load(FACTS)
+    causation = [e for e in graph.edges.values() if isinstance(e, m.Causation)]
+    def reach(start, src, dst):
+        out, step = set(), set(start)
+        while step:
+            step = {k for e in causation if set(e.roles[src]) & step for k in e.roles[dst]} - out
+            out |= step
+        return {graph.nodes[k].name.lower() for k in out}
+    qs = by_id(Generator(graph).all())
+    for q in qs.values():
+        if q["kind"] not in ("cause-effect", "cause"):
+            continue
+        edge = graph.edges[q["id"].split(":", 1)[1]]
+        ask, src, dst = ("effect", "cause", "effect") if q["kind"] == "cause-effect" else ("cause", "effect", "cause")
+        chained = reach(edge.roles[ask], src, dst)
+        assert not {d["text"].lower().removeprefix("een ") for d in q["distractors"]} & chained, q["id"]
+    assert "Edelrot" not in {d["text"] for d in qs["cause-effect:at-cause-neusiedlersee-1"]["distractors"]}
+
+
+def test_several_values_of_one_kind_are_asked_with_not():
+    graph = Graph.load(FACTS)
+    qs = by_id(Generator(graph).all())
+    single = {t.kind: t.factor_kind for t in TEMPLATES if t.single}
+    for q in qs.values():
+        if q["kind"] in single:   # one right value in the fact, else no single question
+            edge = graph.edges[q["id"].split(":", 1)[1]]
+            assert len([k for k in edge.roles["factor"] if graph.nodes[k].kind == single[q["kind"]]]) == 1, q["id"]
+    assert "terroir-soil:at-soil-burgenland" not in qs and "terroir-soil:at-soil-kremstal" in qs
+    # a region's soil list is never complete (Burgenland: "lopen sterk uiteen"), so NOT and all-wrong soil sets are
+    # only asked for subregions
+    assert "terroir-soil-not:at-soil-burgenland" not in qs and "terroir-soils:at-soil-burgenland" not in qs
+    q = qs["terroir-soil-not:at-soil-kamptal"]
+    assert q["question"] == "Welke bodem hoort NIET bij het Kamptal?"
+    true = {"löss", "kiezel", "rode zandsteen"}
+    assert q["answer"].lower() not in true and {d["text"].lower() for d in q["distractors"]} <= true
+
+
+def test_similar_factors_never_appear_next_to_each_other():
+    graph = Generator(Graph.load(FACTS))
+    by_name = {n.name.lower(): k for k, n in graph.g.nodes.items()}
+    for q in by_id(graph.all()).values():
+        keys = [by_name.get(t.lower().removeprefix("een ")) for t in [q["answer"], *(d["text"] for d in q["distractors"])]]
+        if q["kind"].endswith("-not"):   # the true options may be similar to each other, not to the wrong answer
+            keys = keys[:1] + [k for k in keys[1:] if k]
+            assert not graph.similar({keys[0]}) & set(keys[1:]), q["id"]
+        elif keys[0]:
+            assert not graph.similar({keys[0]}) & set(keys[1:]), q["id"]
+
+
+def test_claim_within_distractors_lie_inside():
+    graph = Graph.load(FACTS)
+    qs = by_id(Generator(graph).all())
+    assert "claim-within:at-important-suedsteiermark" not in qs   # the Steiermark has one other area: too few
+    by_name = {n.name: k for k, n in graph.nodes.items()}
+    for d in qs["claim-within:at-prestige-wachau"]["distractors"]:
+        assert "austria" in graph.ancestors(by_name[d["text"]])
+
+
+def test_only_invalid_distractors_are_replaced():
+    gen = Generator(Graph.load(FACTS))
+    q = by_id(gen.all())["located-in:wachau"]
+    keep = q["distractors"][0]["text"]
+    old = {**q, "distractors": [{"text": keep}, {"text": "Wachau"}]}   # second one is invalid (the place itself)
+    again = by_id(Generator(gen.g, {q["id"]: old}).all())["located-in:wachau"]
+    assert again["distractors"][0]["text"] == keep and len(again["distractors"]) == N_DISTRACTORS
+
+
+def make(tmp_path, extra: str):
+    """Real facts plus one extra yaml file under austria/."""
+    import shutil
+    shutil.copytree(FACTS, tmp_path / "facts")
+    (tmp_path / "facts" / "austria" / "extra.yaml").write_text(extra, encoding="utf-8")
+    return by_id(Generator(Graph.load(tmp_path / "facts")).all())
+
+
+def test_metadata_and_distractor_explanations():
+    qs = by_id(Generator(Graph.load(FACTS)).all())
+    q = qs["terroir-soil-not:at-soil-wachau"]
+    assert q["exam_term"] == "2c.3" and q["topic"] == "Oostenrijk – Niederösterreich"
+    assert all(d["explanation"] for d in q["distractors"])
+    assert qs["largest:austria"]["date_sensitive"] is True
+    assert qs["statement:burgenland"]["taxonomy"] == "inzicht"
+
+
+def test_synonyms_and_spelling_variants_are_never_distractors(tmp_path):
+    # a grape whose local name equals another option, and a spelling variant of the answer
+    qs = make(tmp_path, "grapes:\n  gruener-veltlinner: {name: grüner veltlinner, style: white}\n")
+    texts = {d["text"] for d in qs["grape-set:at-typical-wachau"]["distractors"]}
+    assert "Grüner veltlinner" not in texts
+
+
+def test_hand_picked_distractors_and_misconceptions_go_first(tmp_path):
+    extra = """edges:
+  - {id: at-test-flagship, type: Flagship, roles: {area: burgenland, grape: blaufraenkisch}, distractors: [merlot],
+     explanation: "Test."}
+  - {id: at-test-cause, type: Causation, roles: {cause: shallow-lake, effect: noble-rot, context: neusiedlersee},
+     misconceptions: ["Door de zure grond."], explanation: "Test."}
+"""
+    qs = make(tmp_path, extra)
+    assert "Merlot" in {d["text"] for d in qs["flagship:at-test-flagship"]["distractors"]}
+    assert "Door de zure grond." in {d["text"] for d in qs["cause:at-test-cause"]["distractors"]}
+
+
+def test_definition_never_names_the_term():
+    qs = by_id(Generator(Graph.load(FACTS)).all())
+    for q in (q for q in qs.values() if q["kind"] == "definition"):
+        term = q["question"].split("'")[1].lower()
+        assert all(term not in o.lower() for o in [q["answer"], *(d["text"] for d in q["distractors"])]), q["id"]
+
+
+def test_chain_and_order_distractors():
+    qs = by_id(Generator(Graph.load(FACTS)).all())
+    chain = qs["chain:at-cause-neusiedlersee-1+at-cause-neusiedlersee-2"]
+    assert chain["answer"] == "Ondiep meer dichtbij → herfstmist → edelrot"
+    assert "Herfstmist → ondiep meer dichtbij → edelrot" in {d["text"] for d in chain["distractors"]}
+    order = qs["order:at-wachau-categories"]
+    assert order["answer"] == "Steinfeder, Federspiel, Smaragd"
+    assert all(sorted(d["text"].split(", ")) == sorted(order["answer"].split(", ")) for d in order["distractors"])
+
+
+def options(q):
+    return [q["answer"], *(d["text"] for d in q["distractors"])]
+
+
+def test_country_wide_grape_is_never_wrong_for_an_area():
+    # zweigelt is the most planted red grape of all Austria: no wrong row may pair it with an Austrian area
+    for q in by_id(Generator(Graph.load(FACTS)).all()).values():
+        if q["kind"].startswith("pair-grape"):
+            assert not any(t.endswith("– zweigelt") for t in (d["text"] for d in q["distractors"])), q["id"]
+
+
+def test_not_answers_belong_far_away():
+    gen = Generator(Graph.load(FACTS))
+    by_name = {n.name.lower(): k for k, n in gen.g.nodes.items()}
+    for q in by_id(gen.all()).values():
+        if q["kind"].endswith("-not"):
+            area = next(n for n in q["nodes"] if n in gen.g.nodes and isinstance(gen.g.nodes[n], m.Place))
+            assert gen.outliers([area], [by_name[q["answer"].lower()]]), q["id"]
+
+
+def test_pair_rows_never_nest_areas():
+    gen = Generator(Graph.load(FACTS))
+    by_name = {n.name.lower(): k for k, n in gen.g.nodes.items() if isinstance(n, m.Place)}
+    for q in by_id(gen.all()).values():
+        if q["kind"].startswith("pair-"):
+            areas = [by_name[t.split(" – ")[0].lower()] for t in options(q)]
+            assert not any(gen.related(a, b) for a in areas for b in areas if a != b), q["id"]
+
+
+def test_multi_cause_options_have_equal_size():
+    gen = Generator(Graph.load(FACTS))
+    names = sorted((n.name for n in gen.g.nodes.values() if isinstance(n, m.Factor)), key=len, reverse=True)
+    def count(text):   # how many cause names an option holds (longest names first, so "dag en nacht" stays one)
+        text, n = text.lower(), 0
+        for name in names:
+            if name.lower() in text:
+                text, n = text.replace(name.lower(), ""), n + 1
+        return n
+    for q in by_id(gen.all()).values():
+        if q["kind"] == "cause" and count(q["answer"]) > 1:
+            assert len({count(o) for o in options(q)}) == 1, q["id"]
+    # only three wrong causes exist for the Wachau (two causes per option, none shared): no fair question yet
+    assert "cause:at-cause-wachau-climate-2" not in by_id(gen.all())
+
+
+def test_structure_rules():
+    qs = by_id(Generator(Graph.load(FACTS)).all())
+    assert not [i for i in qs if i.startswith("order-size:")]          # only the largest, never a size ranking
+    assert "contains:steiermark" not in qs                               # Südsteiermark gives itself away
+    gen = Generator(Graph.load(FACTS))
+    lat = {n.name: n.lat for n in gen.g.nodes.values() if isinstance(n, m.Place)}
+    for q in qs.values():
+        if q["kind"] in ("noordelijkst", "zuidelijkst"):
+            assert all(abs(lat[q["answer"]] - lat[d["text"]]) >= 0.3 for d in q["distractors"]), q["id"]
+
+
+def test_direction_is_the_main_difference():
+    import math
+    gen = Generator(Graph.load(FACTS))
+    place = {n.name: n for n in gen.g.nodes.values() if isinstance(n, m.Place)}
+    for q in by_id(gen.all()).values():
+        if q["kind"] in ("noordelijkst", "zuidelijkst"):
+            a = place[q["answer"]]
+            for d in q["distractors"]:
+                b = place[d["text"]]
+                assert abs(a.lon - b.lon) * math.cos(math.radians(a.lat)) <= abs(a.lat - b.lat), q["id"]
+
+
+def test_wrong_soils_come_from_far_away():
+    # a soil from next door (gneis/graniet of the Wachau for the Kamptal) may grow there too: never "wrong"
+    gen = Generator(Graph.load(FACTS))
+    by_name = {n.name.lower(): k for k, n in gen.g.nodes.items()}
+    for q in by_id(gen.all()).values():
+        if q["kind"] == "pair-soil":
+            for d in q["distractors"]:
+                area, soil = (by_name[x.lower()] for x in d["text"].split(" – "))
+                assert gen.outliers([area], [soil], None), (q["id"], d["text"])

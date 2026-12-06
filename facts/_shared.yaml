@@ -1,54 +1,75 @@
 # Nodes used by several countries. Only what is needed; grows with each country.
+# Keys are ASCII slugs; `name` holds the display text when it differs.
 styles:
   white: {name: wit, color: white}
   red: {name: rood, color: red}
   rose: {name: rosé, color: rose}
   sparkling: {name: mousserend, sparkling: true}
+  # sweetness levels, and colour + sweetness combinations built from them
+  dry: {name: droog, sweetness: dry}
+  off-dry: {name: halfdroog, sweetness: off_dry}
   sweet: {name: zoet, sweetness: sweet}
+  noble-sweet: {name: edelzoet, sweetness: noble_sweet, components: [sweet]}
+  white-dry: {name: droge witte wijn, color: white, sweetness: dry, components: [white, dry]}
+  white-sweet: {name: zoete witte wijn, color: white, sweetness: sweet, components: [white, sweet]}
+  white-noble-sweet: {name: edelzoete witte wijn, color: white, sweetness: noble_sweet, components: [white, noble-sweet]}
+
+# EU quality categories, valid in every member state
+concepts:
+  aop: {kind: eu_category, name: AOP (BOB), definition: "Beschermde oorsprongsbenaming: de herkomst van de wijn is gegarandeerd."}
+  igp: {kind: eu_category, name: IGP (BGA), definition: "Beschermde geografische aanduiding: de herkomst van de wijn is gegarandeerd."}
 
 # Grapes from the SDEN book: white first, then red, each alphabetical.
 # Names used in only some countries (shiraz, garnacha, ...) go in that country's `synonyms:` section.
 grapes:
   # white
-  albariño: {style: white}
+  albarino: {name: albariño, style: white}
   chardonnay: {style: white}
-  chenin blanc: {style: white}
-  gewürztraminer: {style: white}
-  grüner veltliner: {style: white}
+  chenin-blanc: {name: chenin blanc, style: white}
+  gewuerztraminer: {name: gewürztraminer, style: white}
+  gruener-veltliner: {name: grüner veltliner, style: white}
   macabeo: {style: white}
-  melon de Bourgogne: {style: white}
+  melon-de-bourgogne: {name: melon de Bourgogne, style: white}
   muscat: {style: white}
-  pinot blanc: {style: white}
-  pinot gris: {style: white}
+  pinot-blanc: {name: pinot blanc, style: white}
+  pinot-gris: {name: pinot gris, style: white}
   riesling: {style: white}
-  sauvignon blanc: {style: white}
-  torrontés: {style: white}
-  trebbiano toscano: {style: white}
+  sauvignon-blanc: {name: sauvignon blanc, style: white}
+  torrontes: {name: torrontés, style: white}
+  trebbiano-toscano: {name: trebbiano toscano, style: white}
   verdejo: {style: white}
   verdicchio: {style: white}
   viognier: {style: white}
 
   # red
   barbera: {style: red}
-  cabernet franc: {style: red}
-  cabernet sauvignon: {style: red}
-  carmenère: {style: red}
+  cabernet-franc: {name: cabernet franc, style: red}
+  cabernet-sauvignon: {name: cabernet sauvignon, style: red}
+  carmenere: {name: carmenère, style: red}
   gamay: {style: red}
-  grenache noir: {style: red}
+  grenache-noir: {name: grenache noir, style: red}
   malbec: {style: red}
   merlot: {style: red}
   montepulciano: {style: red}
-  mourvèdre: {style: red}
+  mourvedre: {name: mourvèdre, style: red}
   nebbiolo: {style: red}
-  pinot noir: {style: red}
+  pinot-noir: {name: pinot noir, style: red}
   pinotage: {style: red}
   primitivo: {style: red}
   sangiovese: {style: red}
   syrah: {style: red}
   tempranillo: {style: red}
-  zweigelt: {style: red, definition: "Een blauw ras, gekruist uit St. Laurent en blaufränkisch."}
+  zweigelt: {style: red, definition: "Een blauwe druif, kruising van St. Laurent en blaufränkisch."}
 
 factors:
-  Donau: {kind: river}
-  löss: {kind: soil}
-  edelrot: {kind: characteristic, name: edelrot}
+  danube: {kind: river, name: Donau, article: de}
+  noble-rot: {kind: trait, name: edelrot}
+  # generic traits of wines, used in Claim and Causation edges
+  single-variety: {kind: trait, name: wijn van één druivensoort}
+  blends: {kind: trait, name: mengelingen van druiven}
+  # reputation of an area, used in Claim edges (subject + trait, optionally `within` a place)
+  versatile: {kind: reputation, name: veelzijdig wijngebied, article: een}
+  most-prestigious: {kind: reputation, name: wijngebied met het meeste aanzien}
+  most-important: {kind: reputation, name: belangrijkste deelgebied}
+  more-powerful-wines: {kind: trait, name: krachtiger wijnstijl, article: een}
+  complex-aromas-fine-acidity: {kind: trait, name: "rijke, rijpe aroma's met fijn zuur"}

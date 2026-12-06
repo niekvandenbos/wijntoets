@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import pathlib
+import re
 from dataclasses import replace
 
 import yaml
@@ -14,17 +15,16 @@ NODE_SECTIONS = {
     "concepts": m.Concept, "factors": m.Factor, "aromas": m.Aroma, "dishes": m.Dish,
     "producers": m.Producer,
 }
-EDGE_TYPES = {e.__name__: e for e in (
-    m.ZoneMember, m.WineContains, m.Characteristic, m.GrapeSet, m.HasStyle, m.Causation, m.LevelOf,
-    m.Production, m.Terroir, m.Pairing, m.Claim, m.SelfCheck, m.AppliesTo, m.Crossing, m.Maturation,
-    m.Other)}
+EDGE_TYPES = {e.__name__: e for e in m.Edge.__subclasses__()}
+SECTIONS = {*NODE_SECTIONS, "edges", "synonyms"}
+SLUG = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
 # node fields that hold the key of another node, and the node class that key must have.
 # Keys stay plain strings (YAML-friendly, frozen); the loader checks them.
 REFERENCES = {
     "located_in": m.Place, "origin": m.Place, "style": m.Style, "classification": m.Concept,
-    "parent": m.Aroma,
+    "parent": m.Aroma, "part_of": m.Level,
 }
-LIST_REFERENCES = {"styles": m.Style}
+LIST_REFERENCES = {"styles": m.Style, "components": m.Style, "similar": m.Factor}
 
 
 def _synonyms(raw):
@@ -42,7 +42,7 @@ def _node(cls, key, raw):
         v["sweetness"] = m.Sweetness(v["sweetness"])
     if "synonyms" in v:
         v["synonyms"] = _synonyms(v["synonyms"])
-    for field in ("styles", "bbox"):
+    for field in ("styles", "components", "bbox", "similar"):
         if field in v:
             v[field] = tuple(v[field])
     v.setdefault("name", key)
@@ -51,6 +51,8 @@ def _node(cls, key, raw):
 
 def _edge(raw):
     v = dict(raw)
+    if v.get("type") not in EDGE_TYPES:
+        raise ValueError(f"unknown edge type {v.get('type')!r}")
     cls = EDGE_TYPES[v.pop("type")]
     v["roles"] = {role: tuple(x) if isinstance(x, list) else (x,) for role, x in v["roles"].items()}
     for field in ("distractors", "misconceptions"):
@@ -60,32 +62,52 @@ def _edge(raw):
 
 
 class Graph:
-    def __init__(self, nodes: dict[str, m.Node], edges: dict[str, m.Edge]):
+    def __init__(self, nodes: dict[str, m.Node], edges: dict[str, m.Edge], files: dict[str, str] | None = None):
         self.nodes, self.edges = nodes, edges
+        self.files = files or {}     # node key / edge id -> yaml file it came from, relative to the facts folder
         self.validate()
 
     @classmethod
     def load(cls, folder: pathlib.Path) -> "Graph":
-        nodes, edges, extra = {}, {}, {}
-        for path in sorted(pathlib.Path(folder).glob("*.yaml")):
+        """Reads facts/*.yaml (shared) and facts/<country>/*.yaml. The folder decides the country."""
+        folder = pathlib.Path(folder)
+        nodes, edges, files, extra = {}, {}, {}, []
+        for path in sorted(folder.rglob("*.yaml")):
+            rel = path.relative_to(folder).as_posix()
             data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+            if unknown := set(data) - SECTIONS:
+                raise ValueError(f"{rel}: unknown section(s) {sorted(unknown)}; expected one of {sorted(SECTIONS)}")
             for section, node_class in NODE_SECTIONS.items():
                 for key, raw in (data.get(section) or {}).items():
                     if key in nodes:
-                        raise ValueError(f"duplicate key {key!r} ({path.name})")
-                    nodes[key] = _node(node_class, key, raw)
+                        raise ValueError(f"{rel}: duplicate key {key!r} (also in {files[key]})")
+                    try:
+                        nodes[key] = _node(node_class, key, raw)
+                    except (TypeError, ValueError, KeyError) as e:
+                        raise ValueError(f"{rel}: {section}.{key}: {e}") from None
+                    files[key] = rel
             for raw in data.get("edges") or []:
-                edge = _edge(raw)
+                try:
+                    edge = _edge(raw)
+                except (TypeError, ValueError, KeyError) as e:
+                    raise ValueError(f"{rel}: edge {raw.get('id')!r}: {e}") from None
                 if edge.id in edges:
-                    raise ValueError(f"duplicate edge id {edge.id!r} ({path.name})")
+                    raise ValueError(f"{rel}: duplicate edge id {edge.id!r} (also in {files[edge.id]})")
+                if edge.id in nodes:
+                    raise ValueError(f"{rel}: edge id {edge.id!r} is also a node key")
                 edges[edge.id] = edge
-            for key, synonyms in (data.get("synonyms") or {}).items():
-                extra.setdefault(key, []).extend(synonyms)
-        for key, synonyms in extra.items():  # synonyms added to a node defined in another file
+                files[edge.id] = rel
+            extra += [(rel, key, syns) for key, syns in (data.get("synonyms") or {}).items()]
+        for rel, key, synonyms in extra:  # synonyms added to a node defined in another file
             if key not in nodes:
-                raise ValueError(f"synonyms: unknown key {key!r}")
+                raise ValueError(f"{rel}: synonyms: unknown key {key!r}")
             nodes[key] = replace(nodes[key], synonyms=nodes[key].synonyms + _synonyms(synonyms))
-        return cls(nodes, edges)
+        return cls(nodes, edges, files)
+
+    def country(self, key: str) -> str | None:
+        """Country folder a node or edge comes from; None for the shared files at the top of facts/."""
+        parts = self.files.get(key, "").split("/")
+        return parts[0] if len(parts) > 1 else None
 
     def _check(self, where: str, key: str, expected: tuple[type, ...]):
         node = self.nodes.get(key)
@@ -95,34 +117,48 @@ class Graph:
             names = "/".join(c.__name__ for c in expected)
             raise ValueError(f"{where}: {key!r} is a {type(node).__name__}, expected {names}")
 
+    def _where(self, key: str) -> str:
+        return f"{self.files[key]}: {key}" if key in self.files else key
+
     def validate(self):
+        for key in [*self.nodes, *self.edges]:
+            if not SLUG.fullmatch(key):
+                raise ValueError(f"{self._where(key)}: keys and edge ids are lowercase ASCII slugs (a-z, 0-9, -)")
         for node in self.nodes.values():
+            at = self._where(node.key)
             for field, cls in REFERENCES.items():
                 ref = getattr(node, field, None)
                 if ref is not None:
-                    self._check(f"{node.key}.{field}", ref, (cls,))
+                    self._check(f"{at}.{field}", ref, (cls,))
             for field, cls in LIST_REFERENCES.items():
                 for ref in getattr(node, field, ()):
-                    self._check(f"{node.key}.{field}", ref, (cls,))
+                    self._check(f"{at}.{field}", ref, (cls,))
+            shares = getattr(node, "style_shares", None) or {}
+            for key, share in shares.items():
+                self._check(f"{at}.style_shares", key, (m.Style,))
+                if not 0 <= share <= 1:
+                    raise ValueError(f"{at}.style_shares[{key!r}]: {share} is not between 0 and 1")
+            if sum(shares.values()) > 1.01:
+                raise ValueError(f"{at}.style_shares add up to more than 1")
             for syn in node.synonyms:
                 for key in syn.where:
-                    self._check(f"{node.key}: synonym {syn.name!r} where", key, (m.Place,))
+                    self._check(f"{at}: synonym {syn.name!r} where", key, (m.Place,))
             if isinstance(node, m.Level) and self.nodes[node.classification].kind != "classification":
-                raise ValueError(f"{node.key}.classification: {node.classification!r} is not a concept of kind classification")
+                raise ValueError(f"{at}.classification: {node.classification!r} is not a concept of kind classification")
             parent = getattr(node, "located_in", None)
             if parent is not None and isinstance(self.nodes[parent], m.Place) and self.nodes[parent].kind is m.PlaceKind.ZONE:
-                raise ValueError(f"{node.key}.located_in: {parent!r} is a zone; use a ZoneMember edge")
+                raise ValueError(f"{at}.located_in: {parent!r} is a zone; use a ZoneMember edge")
             self.ancestors(node.key)  # fails on cycles
         for edge in self.edges.values():
             for role, keys in edge.roles.items():
                 allowed = edge.ROLE_TYPES.get(role)
                 for key in keys:
-                    self._check(f"{edge.id}, role {role!r}", key, allowed or (m.Node,))
+                    self._check(f"{self._where(edge.id)}, role {role!r}", key, allowed or (m.Node,))
             zone = edge if isinstance(edge, m.ZoneMember) else None
             if zone:
                 for key in zone.roles.get("zone", ()):
                     if self.nodes[key].kind is not m.PlaceKind.ZONE:
-                        raise ValueError(f"{edge.id}: {key!r} is not a place of kind zone")
+                        raise ValueError(f"{self._where(edge.id)}: {key!r} is not a place of kind zone")
 
     def ancestors(self, key: str) -> list[str]:
         seen, node = [], self.nodes[key]

@@ -32,22 +32,59 @@ def test_unknown_reference_and_wrong_type_fail(tmp_path):
 
 
 def test_places_form_a_tree_without_cycles(tmp_path):
-    places = {"A": {"kind": "region", "located_in": "B"}, "B": {"kind": "region", "located_in": "A"}}
+    places = {"a": {"kind": "region", "located_in": "b"}, "b": {"kind": "region", "located_in": "a"}}
     with pytest.raises(ValueError, match="cycle"):
         load(tmp_path, a={"places": places})
 
 
 def test_edge_roles_and_types_are_checked(tmp_path):
-    land = {"places": {"L": {"kind": "country"}}}
-    ok = {"id": "e", "type": "GrapeSet", "roles": {"area": "L", "grape": ["riesling"]}, "explanation": "x"}
+    land = {"places": {"l": {"kind": "country"}}}
+    ok = {"id": "e", "type": "GrapeSet", "roles": {"area": "l", "grape": ["riesling"]}, "explanation": "x"}
     assert load(tmp_path, a={**land, "edges": [ok]}).edges_of("riesling")
     with pytest.raises(ValueError, match="unknown role"):
-        load(tmp_path, a={**land, "edges": [{**ok, "roles": {"place": "L"}}]})
+        load(tmp_path, a={**land, "edges": [{**ok, "roles": {"place": "l", "area": "l", "grape": ["riesling"]}}]})
     with pytest.raises(ValueError, match="expected Place"):
-        load(tmp_path, a={**land, "edges": [{**ok, "roles": {"area": "riesling"}}]})
+        load(tmp_path, a={**land, "edges": [{**ok, "roles": {"area": "riesling", "grape": "riesling"}}]})
 
 
 def test_zone_is_not_a_parent(tmp_path):
-    places = {"Z": {"kind": "zone"}, "Q": {"kind": "region", "located_in": "Z"}}
+    places = {"z": {"kind": "zone"}, "q": {"kind": "region", "located_in": "z"}}
     with pytest.raises(ValueError, match="zone"):
         load(tmp_path, a={"places": places})
+
+
+def test_style_shares_must_point_at_styles_and_fit(tmp_path):
+    with pytest.raises(ValueError, match="expected Style"):
+        load(tmp_path, a={"places": {"l": {"kind": "country", "style_shares": {"riesling": 0.5}}}})
+    with pytest.raises(ValueError, match="more than 1"):
+        load(tmp_path, a={"places": {"l": {"kind": "country", "style_shares": {"white": 0.8, "red": 0.8}}}})
+
+
+def test_unknown_section_and_bad_field_name_the_file(tmp_path):
+    with pytest.raises(ValueError, match=r"a\.yaml: unknown section"):
+        load(tmp_path, a={"grape": {"x": {"style": "white"}}})
+    (tmp_path / "b").mkdir()
+    with pytest.raises(ValueError, match=r"b\.yaml: grapes\.x: .*stlye"):
+        load(tmp_path / "b", b={"grapes": {"x": {"stlye": "white"}}})
+
+
+def test_required_roles_and_edge_types(tmp_path):
+    land = {"places": {"l": {"kind": "country"}}}
+    with pytest.raises(ValueError, match="missing required role"):
+        load(tmp_path, a={**land, "edges": [{"id": "e", "type": "GrapeSet", "roles": {"grape": "riesling"},
+                                             "explanation": "x"}]})
+    with pytest.raises(ValueError, match="unknown edge type"):
+        load(tmp_path, a={**land, "edges": [{"id": "e", "type": "Nope", "roles": {}, "explanation": "x"}]})
+
+
+def test_keys_are_ascii_slugs(tmp_path):
+    with pytest.raises(ValueError, match="slugs"):
+        load(tmp_path, a={"places": {"Wachau": {"kind": "country"}}})
+
+
+def test_folder_decides_country(tmp_path):
+    (tmp_path / "austria").mkdir()
+    (tmp_path / "austria" / "places.yaml").write_text("places:\n  austria: {kind: country}\n", encoding="utf-8")
+    graph = load(tmp_path)
+    assert graph.country("austria") == "austria"
+    assert graph.country("riesling") is None
