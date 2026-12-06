@@ -1,0 +1,9 @@
+# Nederland: why resistant varieties.
+
+factors:
+  fungus-resistant: {kind: trait, name: rassen die weinig vatbaar zijn voor schimmelziekten}
+  less-spraying: {kind: trait, name: minder spuiten in de wijngaard}
+
+edges:
+  - {id: nl-cause-resistant, type: Causation, roles: {cause: fungus-resistant, effect: less-spraying, context: netherlands},
+     misconceptions: ["Rassen die veel zon en warmte nodig hebben", "Een wet die alleen deze rassen toestaat", "Rassen die zo veel suiker maken dat suiker toevoegen nooit nodig is"], explanation: "Resistente rassen hebben weinig last van schimmels als valse meeldauw en oïdium; in het vochtige Nederlandse klimaat hoeft er daardoor veel minder gespoten te worden."}

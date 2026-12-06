@@ -1,0 +1,27 @@
+# Griekenland: grapes and styles.
+
+grapes:
+  assyrtiko: {style: white}
+  agiorgitiko: {style: red}
+  xinomavro: {style: red}
+
+edges:
+  # --- grapes per area ---
+  - {id: gr-grapes-nemea, type: GrapeSet, roles: {area: nemea, grape: agiorgitiko},
+     explanation: "Neméa, op de Peloponnesos, maakt zijn rode wijn van agiorgitiko."}
+  - {id: gr-grapes-naoussa, type: GrapeSet, roles: {area: naoussa, grape: xinomavro},
+     explanation: "In Naoussa, in het noorden van Griekenland, is xinomavro de druif voor rode wijn; hij wordt wel met nebbiolo vergeleken."}
+  - {id: gr-grapes-santorini, type: GrapeSet, roles: {area: santorini, grape: assyrtiko},
+     explanation: "Santorini is bekend om zijn witte wijn van assyrtiko."}
+  - {id: gr-grapes-samos, type: GrapeSet, roles: {area: samos, grape: muscat},
+     explanation: "Op Samos wordt zoete witte wijn van muscat gemaakt."}
+
+  # --- styles per area ---
+  - {id: gr-style-nemea, type: AreaStyle, roles: {area: nemea, style: red},
+     explanation: "Neméa staat bekend om rode wijn."}
+  - {id: gr-style-naoussa, type: AreaStyle, roles: {area: naoussa, style: red},
+     explanation: "Naoussa maakt rode wijn van xinomavro."}
+  - {id: gr-style-santorini, type: AreaStyle, roles: {area: santorini, style: white},
+     explanation: "Santorini maakt vooral witte wijn."}
+  - {id: gr-style-samos, type: AreaStyle, roles: {area: samos, style: white-sweet},
+     explanation: "Samos maakt zoete witte wijn van muscat, onder meer als vin doux naturel."}

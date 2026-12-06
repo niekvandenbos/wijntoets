@@ -1,0 +1,22 @@
+# Duitsland. Anbaugebiete = region; the Mosel side valleys and well-known sites = subregion.
+# Württemberg and the Mittelmosel are not on the SDEN 3 list and have no facts of their own: in_scope false
+# (no questions of their own, still usable as distractors).
+
+places:
+  germany: {name: Duitsland, kind: country, lat: 49.9, lon: 7.7}
+  mosel: {name: Mosel, kind: region, located_in: germany, article: de, lat: 49.95, lon: 7.00}
+  rheingau: {name: Rheingau, kind: region, located_in: germany, article: de, lat: 50.03, lon: 8.00}
+  rheinhessen: {name: Rheinhessen, kind: region, located_in: germany, lat: 49.85, lon: 8.20}
+  pfalz: {name: Pfalz, kind: region, located_in: germany, article: de, lat: 49.30, lon: 8.10}
+  baden: {name: Baden, kind: region, located_in: germany, lat: 48.30, lon: 7.90}
+  ahr: {name: Ahr, kind: region, located_in: germany, article: de, lat: 50.53, lon: 7.05}
+  nahe: {name: Nahe, kind: region, located_in: germany, article: de, lat: 49.85, lon: 7.60}
+  franken: {name: Franken, kind: region, located_in: germany, lat: 49.75, lon: 10.05}
+  wuerttemberg: {name: Württemberg, kind: region, located_in: germany, lat: 49.00, lon: 9.20, in_scope: false}
+  saar: {name: Saar, kind: subregion, located_in: mosel, article: de, lat: 49.60, lon: 6.55}
+  ruwer: {name: Ruwer, kind: subregion, located_in: mosel, article: de, lat: 49.77, lon: 6.72}
+  mittelmosel: {name: Mittelmosel, kind: subregion, located_in: mosel, article: de, lat: 49.92, lon: 7.07, in_scope: false}
+  # named on the SDEN 3 list next to their region; no coordinates in the source yet
+  johannisberg: {name: Johannisberg, kind: subregion, located_in: rheingau}
+  roter-hang: {name: Roter Hang, kind: subregion, located_in: rheinhessen, article: de}
+  kaiserstuhl: {name: Kaiserstuhl, kind: subregion, located_in: baden, article: de}
