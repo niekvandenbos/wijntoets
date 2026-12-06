@@ -1,0 +1,6 @@
+# Brazilië. Federal states = state.
+
+places:
+  # TODO: coordinates approximate (the POC gives Rio Grande do Sul's for the whole country)
+  brazil: {name: Brazilië, kind: country, lat: -29.17, lon: -51.52}
+  rio-grande-do-sul: {name: Rio Grande do Sul, kind: state, located_in: brazil, lat: -29.17, lon: -51.52}

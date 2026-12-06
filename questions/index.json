@@ -13,6 +13,7 @@
   "cause:at-cause-kamptal": "3b10ea89",
   "cause:at-cause-neusiedlersee-1": "b720307f",
   "cause:at-cause-neusiedlersee-2": "24c8d800",
+  "cause:at-cause-wachau-climate-2": "bf384e55",
   "chain:at-cause-neusiedlersee-1+at-cause-neusiedlersee-2": "19da4e1e",
   "claim-style:at-single-variety-white": "455845e0",
   "claim-within:at-prestige-wachau": "cfb3569b",
@@ -65,6 +66,7 @@
   "statement:niederoesterreich": "e70304e2",
   "statement:steiermark": "4e9bb569",
   "terroir-climate-not:at-climate-burgenland": "c1f464c6",
+  "terroir-climate:at-climate-austria": "fd43efc2",
   "terroir-climate:at-soil-suedsteiermark": "5f9c2c87",
   "terroir-climate:at-terrain-steiermark": "1e2f0796",
   "terroir-location:at-soil-kamptal": "f9008d54",
@@ -78,8 +80,29 @@
   "terroir-soils:at-soil-wachau": "56b4576c",
   "zuidelijkst:austria": "3a284f77"
  },
+ "brazil": {
+  "cause-effect:br-cause-rot": "85909726",
+  "cause:br-cause-rot": "462866ee",
+  "grape-set-all:br-grapes-brazil": "7a026343",
+  "grape-set:br-grapes-brazil": "4340e574",
+  "pair-grape:br-grapes-brazil": "d6cf0f12"
+ },
+ "china": {
+  "cause-effect:cn-cause-winter-1": "20fb6350",
+  "cause-effect:cn-cause-winter-2": "d84548ae",
+  "cause:cn-cause-winter-1": "16a55d85",
+  "cause:cn-cause-winter-2": "d000ec4d",
+  "chain:cn-cause-winter-1+cn-cause-winter-2": "7d3458c5",
+  "grape-set-all:cn-grapes-china": "7573a7e7",
+  "grape-set:cn-grapes-china": "40736720",
+  "pair-grape:cn-grapes-china": "2fd63d2a"
+ },
  "general": {
   "definition:aop": "08ada0cb",
   "definition:igp": "a4fbbb67"
+ },
+ "uruguay": {
+  "flagship:uy-flagship-uruguay": "84494396",
+  "terroir-climate-not:uy-climate-uruguay": "0178a64d"
  }
 }

@@ -1,0 +1,12 @@
+# China: grapes and wines.
+
+wines:
+  chinese-bordeaux-blend: {name: Chinese bordeauxblend, styles: [red], definition: "Rode blend in Bordeaux-stijl, de belangrijkste wijn van China."}
+
+# Names used in China for grapes defined in _shared.yaml
+synonyms:
+  carmenere: [{name: cabernet gernischt, where: [china]}]
+
+edges:
+  - {id: cn-grapes-china, type: GrapeSet, distractors: [nebbiolo, blaufraenkisch, gruener-veltliner, albarino], roles: {area: china, grape: [cabernet-sauvignon, merlot, carmenere]}, explanation: "In China, bijvoorbeeld in Ningxia en Yantai, staan vooral cabernet sauvignon, merlot en cabernet gernischt (carmenère)."}
+  - {id: cn-wine-bordeaux-blend, type: WineContains, roles: {wine: chinese-bordeaux-blend, grape: [cabernet-sauvignon, merlot, carmenere], area: china}, explanation: "De Chinese bordeauxblend bestaat uit cabernet sauvignon, merlot en cabernet gernischt (carmenère)."}

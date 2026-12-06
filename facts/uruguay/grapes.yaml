@@ -1,0 +1,4 @@
+# Uruguay: grapes.
+
+edges:
+  - {id: uy-flagship-uruguay, type: Flagship, roles: {area: uruguay, grape: tannat}, distractors: [carmenere, malbec], explanation: "Tannat, oorspronkelijk uit Madiran in Zuidwest-Frankrijk, is de kenmerkende druif van Uruguay; hij geeft donkere, krachtige wijn met veel tannine."}

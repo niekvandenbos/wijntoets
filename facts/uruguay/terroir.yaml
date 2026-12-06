@@ -1,0 +1,7 @@
+# Uruguay: climate.
+
+factors:
+  maritime-climate: {kind: climate, name: maritiem klimaat}
+
+edges:
+  - {id: uy-climate-uruguay, type: Terroir, roles: {area: uruguay, factor: [maritime-climate, humid-climate]}, distractors: [dry-climate, continental-climate], explanation: "Uruguay ligt aan de Atlantische Oceaan: het klimaat is maritiem en vochtig, en rond de oogst valt vaak regen."}

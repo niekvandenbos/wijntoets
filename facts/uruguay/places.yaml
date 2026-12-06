@@ -1,0 +1,4 @@
+# Uruguay.
+
+places:
+  uruguay: {name: Uruguay, kind: country, lat: -34.6, lon: -56.2}
