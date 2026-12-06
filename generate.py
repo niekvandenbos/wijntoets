@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import difflib
+import functools
 import hashlib
 import json
 import math
@@ -190,6 +191,7 @@ class Generator:
                 self.similar_to.setdefault(n.key, set()).add(s)
                 self.similar_to.setdefault(s, set()).add(n.key)
         self._country_grapes: dict[frozenset, set[str]] = {}
+        self._linked: dict[tuple, bool] = {}
         self.places_of: dict[str, set[str]] = {}   # node -> places it shares an in-scope fact with
         for e in graph.edges.values():
             if e.in_scope:
@@ -357,14 +359,16 @@ class Generator:
     def in_country(self, key: str, country: str | None) -> bool:
         return key in self.country_nodes.get(top(country), ())
 
+    @functools.cache
     def country_of(self, place: str) -> str | None:
         return next((a for a in [place, *self.g.ancestors(place)] if self.g.place(a).kind is m.PlaceKind.COUNTRY), None)
 
-    def far(self, areas, key: str) -> bool:
+    @functools.cache
+    def far(self, areas: tuple, key: str) -> bool:
         """Unstated is not false: a grape or climate is only wrong for these areas when the facts place it at least
         OUTLIER_KM away and in another country (müller-thurgau of Rheinhessen may well grow in the Mosel)."""
         countries = {self.country_of(a) for a in areas}
-        return (bool(self.outliers(areas, [key], None))
+        return (bool(self.outliers(list(areas), [key], None))
                 and not any(self.country_of(p) in countries for p in self.places_of.get(key, ())))
 
     def not_wrong_here(self, areas, keys) -> set[str]:
@@ -374,7 +378,7 @@ class Generator:
         for k in keys:
             node = self.g.nodes[k]
             if isinstance(node, m.Grape) or isinstance(node, m.Factor) and node.kind in ("climate", "location"):
-                if node.name.lower().startswith("wat ") or not self.far(areas, k):
+                if node.name.lower().startswith("wat ") or not self.far(tuple(areas), k):
                     out.add(k)
         return out
 
@@ -538,8 +542,11 @@ class Generator:
                 partner_map.setdefault(b, []).extend(e.roles.get(t.pair, ()))
         partners = lambda b: partner_map.get(b, [])
         # true for a, a place in it or its region; a value that reads the same as b counts as b
-        linked = lambda a, b: (any(self.related(k, a) for x in {b} | self.similar({b}) for k in partners(x))
-                               or b in self.country_grapes([a]) or b in self.not_wrong_here([a], [b]))
+        def linked(a, b):   # the same for every question of this template: cached on the generator
+            if (t.kind, a, b) not in self._linked:
+                self._linked[t.kind, a, b] = (any(self.related(k, a) for x in {b} | self.similar({b}) for k in partners(x))
+                    or b in self.country_grapes([a]) or b in self.not_wrong_here([a], [b]))
+            return self._linked[t.kind, a, b]
         pool = lambda ans: [(a, b) for a in lefts for b in rights if a != ans[0] and b != ans[1] and not linked(a, b)]
 
         def pick(qid, ans, cands, country):

@@ -355,7 +355,7 @@ def test_wrong_grapes_and_climates_are_placed_far_away_in_another_country():
         if q["kind"] in ("grape-set", "terroir-climate"):
             area = next(n for n in q["nodes"] if isinstance(gen.g.nodes.get(n), m.Place))
             for d in q["distractors"]:
-                assert gen.far([area], by_name[d["text"].lower()]), (q["id"], d["text"])
+                assert gen.far((area,), by_name[d["text"].lower()]), (q["id"], d["text"])
 
 
 def test_chain_options_only_swap_the_order():
