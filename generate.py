@@ -805,8 +805,10 @@ class Generator:
         for grape in self.g.nodes.values():   # local grape names
             if not isinstance(grape, m.Grape):
                 continue
+            seen = set()   # two local names in one place (cariñena, samsó): the first one is asked
             for syn in grape.synonyms:
-                for where in syn.where:
+                for where in [w for w in syn.where if w not in seen]:
+                    seen.add(where)
                     # distractors: other local names first (Morillon, Muskateller), else plain grape names
                     same = [g for g in self.g.nodes.values() if isinstance(g, m.Grape) and g.key != grape.key
                             and g.style == grape.style]
