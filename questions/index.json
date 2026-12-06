@@ -103,6 +103,24 @@
   "terroir-soils:at-soil-wachau": "56b4576c",
   "zuidelijkst:austria": "3a284f77"
  },
+ "belgium": {
+  "area-styles:be-style-belgium": "69580ef3",
+  "grape-set-all:be-grapes-belgium": "ea4d370b",
+  "grape-set:be-grapes-belgium": "1cf4c4a2",
+  "pair-grape:be-grapes-belgium": "8e79388c"
+ },
+ "bulgaria": {
+  "grape-set-all:bg-grapes-bulgaria": "0e86e37a",
+  "grape-set:bg-grapes-bulgaria": "d3196448",
+  "pair-grape:bg-grapes-bulgaria": "c311d2c9"
+ },
+ "croatia": {
+  "grape-set-all:hr-grapes-croatia": "e460588d",
+  "grape-set:hr-grapes-croatia": "c8872bca",
+  "pair-grape:hr-grapes-croatia": "3ce3ef4c",
+  "synonym-of:welschriesling:croatia": "9b6a3679",
+  "synonym:welschriesling:croatia": "85f18192"
+ },
  "general": {
   "definition:aop": "08ada0cb",
   "definition:igp": "a4fbbb67"
@@ -202,5 +220,42 @@
   "terroir-soil:de-soil-kaiserstuhl": "9835f8be",
   "terroir-soil:de-soil-mosel": "9729bd99",
   "zuidelijkst:germany": "3e86153b"
+ },
+ "luxembourg": {
+  "definition:lu-marque-nationale": "33a2cc49",
+  "grape-set-all:lu-grapes-luxembourg": "cc78a158",
+  "grape-set:lu-grapes-luxembourg": "992fd686",
+  "highest:lu-marque-nationale": "9d04fd79",
+  "order:lu-marque-nationale": "bf7afe3c",
+  "pair-grape:lu-grapes-luxembourg": "ce351840",
+  "synonym-of:mueller-thurgau:luxembourg": "52a3a10e",
+  "synonym:mueller-thurgau:luxembourg": "0002a257",
+  "terroir-river:lu-river-luxembourg": "2407889b"
+ },
+ "netherlands": {
+  "cause-effect:nl-cause-resistant": "b9a3c4e7",
+  "cause:nl-cause-resistant": "3a5bb042",
+  "grape-set-all:nl-grapes-netherlands": "86a8e858",
+  "grape-set:nl-grapes-netherlands": "755a038f",
+  "pair-grape:nl-grapes-netherlands": "1db10010"
+ },
+ "romania": {
+  "grape-area:ro-grapes-romania": "12406b12",
+  "grape-set-all:ro-grapes-romania": "0d07ef3f",
+  "grape-set:ro-grapes-romania": "50e9989e",
+  "pair-grape:ro-grapes-romania": "7a15cf3c"
+ },
+ "slovenia": {
+  "grape-set-all:si-grapes-slovenia": "9f04fa79",
+  "grape-set:si-grapes-slovenia": "d29afa34",
+  "pair-grape:si-grapes-slovenia": "128f9e11"
+ },
+ "switzerland": {
+  "grape-set-all:ch-grapes-valais": "9f7033b0",
+  "grape-set:ch-grapes-valais": "66d6cace",
+  "most-planted-style:ch-most-planted-white-switzerland": "3511f9d3",
+  "pair-grape:ch-grapes-valais": "e063cb7f",
+  "synonym-of:chasselas:valais": "a13045a8",
+  "synonym:chasselas:valais": "75dc781c"
  }
 }

@@ -1,0 +1,4 @@
+# Nederland.
+
+places:
+  netherlands: {name: Nederland, kind: country, lat: 51.30, lon: 5.90}

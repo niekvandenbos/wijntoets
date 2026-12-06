@@ -130,8 +130,10 @@ def test_reverse_questions_only_when_the_place_is_unique(tmp_path):
                       for k in Generator.keys(e) if isinstance(graph.nodes[k], m.Place)}
             area = edge.roles["area"][0]
             assert all(p == area or area in graph.ancestors(p) or p in graph.ancestors(area) for p in places), q["id"]
-    extra = """edges:
-  - {id: at-test-unique, type: GrapeSet, roles: {area: kremstal, grape: gamay}, explanation: "Test."}
+    extra = """grapes:
+  test-grape: {style: red}
+edges:
+  - {id: at-test-unique, type: GrapeSet, roles: {area: kremstal, grape: test-grape}, explanation: "Test."}
 """
     assert make(tmp_path, extra)["grape-area:at-test-unique"]["answer"] == "Kremstal"
 
