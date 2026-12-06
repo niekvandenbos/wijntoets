@@ -1,0 +1,4 @@
+# Bulgarije.
+
+places:
+  bulgaria: {name: Bulgarije, kind: country, lat: 42.7, lon: 25.5}

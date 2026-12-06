@@ -8,3 +8,4 @@ docs/launch-plan.html
 docs/private/
 .vscode/
 build/
+.claude/worktrees/

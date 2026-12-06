@@ -1,0 +1,13 @@
+# Verenigde Staten: grapes and styles.
+
+grapes:
+  zinfandel: {style: red, definition: "Een blauwe druif die genetisch dezelfde is als de Italiaanse primitivo."}
+
+edges:
+  - {id: us-grapes-napa-valley, type: GrapeSet, distractors: [tempranillo, nebbiolo, gruener-veltliner, albarino], roles: {area: napa-valley, grape: [cabernet-sauvignon, zinfandel, merlot, pinot-noir, chardonnay, sauvignon-blanc]}, explanation: "In de Napa Valley staan cabernet sauvignon, zinfandel, merlot en pinot noir, en voor wit chardonnay en sauvignon blanc."}
+  - {id: us-flagship-napa-valley, type: Flagship, roles: {area: napa-valley, grape: cabernet-sauvignon}, explanation: "De Napa Valley is vooral beroemd om cabernet sauvignon."}
+  - {id: us-grapes-sonoma, type: GrapeSet, distractors: [tempranillo, nebbiolo, gruener-veltliner, albarino], roles: {area: sonoma, grape: [cabernet-sauvignon, zinfandel, merlot, pinot-noir, chardonnay]}, explanation: "Sonoma County teelt cabernet sauvignon, zinfandel, merlot, pinot noir en chardonnay."}
+  - {id: us-grapes-washington-state, type: GrapeSet, distractors: [gruener-veltliner, albarino, tempranillo, nebbiolo], roles: {area: washington-state, grape: [syrah, merlot, cabernet-sauvignon, chardonnay, riesling]}, explanation: "Washington State maakt rood van syrah, merlot en cabernet sauvignon, en wit van chardonnay en riesling."}
+  - {id: us-grapes-oregon, type: GrapeSet, distractors: [gruener-veltliner, albarino, tempranillo, nebbiolo], roles: {area: oregon, grape: [pinot-noir, pinot-gris]}, explanation: "Oregon draait om pinot noir en pinot gris."}
+  - {id: us-flagship-oregon, type: Flagship, roles: {area: oregon, grape: pinot-noir}, explanation: "Het koele Oregon is vooral bekend om pinot noir."}
+  - {id: us-flagship-willamette-valley, type: Flagship, roles: {area: willamette-valley, grape: pinot-noir}, explanation: "De koele Willamette Valley in Oregon is bekend om pinot noir."}

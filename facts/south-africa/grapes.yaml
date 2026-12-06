@@ -1,0 +1,36 @@
+# Zuid-Afrika: grapes, wines and styles.
+
+wines:
+  vin-de-constance: {name: Vin de Constance, styles: [white-sweet], definition: "De zoete witte muskaatwijn uit Constantia."}
+
+# Names used in Zuid-Afrika for grapes defined in _shared.yaml
+synonyms:
+  syrah: [{name: shiraz, where: [south-africa]}]
+  chenin-blanc: [{name: steen, where: [south-africa]}]
+
+edges:
+  # --- grapes per area ---
+  - {id: za-most-planted-white, type: MostPlanted, roles: {area: south-africa, grape: chenin-blanc, style: white},
+     explanation: "Van alle witte druiven staat chenin blanc in Zuid-Afrika verreweg het meest aangeplant."}
+  - {id: za-grapes-stellenbosch, type: GrapeSet, distractors: [gruener-veltliner, albarino, tempranillo, nebbiolo],
+     roles: {area: stellenbosch, grape: [cabernet-sauvignon, syrah, merlot, pinotage, chenin-blanc, chardonnay, sauvignon-blanc]}, explanation: "Stellenbosch teelt cabernet sauvignon, shiraz, merlot en pinotage voor rood, en chenin blanc, chardonnay en sauvignon blanc voor wit."}
+  - {id: za-flagship-stellenbosch, type: Flagship, roles: {area: stellenbosch, grape: cabernet-sauvignon},
+     explanation: "Stellenbosch is vooral bekend om rode wijn van cabernet sauvignon, vaak in de stijl van Bordeaux."}
+  - {id: za-grapes-franschhoek, type: GrapeSet, distractors: [gruener-veltliner, albarino, tempranillo, nebbiolo],
+     roles: {area: franschhoek, grape: [cabernet-sauvignon, syrah, merlot, chardonnay, chenin-blanc, sauvignon-blanc]}, explanation: "In het dal van Franschhoek groeien voor rode wijn cabernet sauvignon, shiraz en merlot; voor witte wijn chardonnay, chenin blanc en sauvignon blanc."}
+  - {id: za-grapes-paarl, type: GrapeSet, distractors: [gruener-veltliner, albarino, tempranillo, nebbiolo],
+     roles: {area: paarl, grape: [cabernet-sauvignon, syrah, merlot, chardonnay, chenin-blanc, sauvignon-blanc]}, explanation: "Paarl heeft cabernet sauvignon, shiraz en merlot, en daarnaast chardonnay, chenin blanc en sauvignon blanc."}
+  - {id: za-grapes-swartland, type: GrapeSet,
+     roles: {area: swartland, grape: [syrah, cinsault, cabernet-sauvignon, chenin-blanc, semillon, chardonnay, palomino]}, explanation: "Het Swartland maakt rood van shiraz, cinsault en cabernet sauvignon, en wit van chenin blanc, sémillon, chardonnay en palomino."}
+  - {id: za-grapes-constantia, type: GrapeSet,
+     roles: {area: constantia, grape: [cabernet-sauvignon, merlot, syrah, sauvignon-blanc, semillon, muscat]}, explanation: "In Constantia staan cabernet sauvignon, merlot en shiraz, en voor wit sauvignon blanc, sémillon en muscat."}
+  - {id: za-grapes-cape-south-coast, type: GrapeSet,
+     roles: {area: cape-south-coast, grape: [pinot-noir, chenin-blanc, chardonnay, sauvignon-blanc]}, explanation: "De Cape South Coast staat bekend om pinot noir, en om chenin blanc, chardonnay en sauvignon blanc."}
+  - {id: za-flagship-walker-bay, type: Flagship, roles: {area: walker-bay, grape: pinot-noir},
+     explanation: "Het koele Walker Bay is vooral bekend om pinot noir."}
+
+  # --- grapes and wines ---
+  - {id: za-crossing-pinotage, type: Crossing, roles: {child: pinotage, parent: [pinot-noir, cinsault]},
+     explanation: "Pinotage is in Zuid-Afrika gekweekt door pinot noir met cinsault te kruisen."}
+  - {id: za-wine-vin-de-constance, type: WineContains, roles: {wine: vin-de-constance, grape: muscat, area: constantia},
+     explanation: "Vin de Constance is een zoete wijn van muscat uit Constantia."}

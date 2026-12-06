@@ -1,0 +1,10 @@
+# Zwitserland: grapes.
+
+grapes:
+  chasselas: {style: white, synonyms: [{name: fendant, where: [valais]}]}
+
+edges:
+  - {id: ch-most-planted-white-switzerland, type: MostPlanted, roles: {area: switzerland, grape: chasselas, style: white},
+     explanation: "Chasselas, in Valais fendant genoemd, is de belangrijkste witte druif van Zwitserland."}
+  - {id: ch-grapes-valais, type: GrapeSet, roles: {area: valais, grape: [chasselas, pinot-noir, gamay, merlot]},
+     explanation: "In Valais staan vooral chasselas (fendant), pinot noir, gamay en merlot."}
