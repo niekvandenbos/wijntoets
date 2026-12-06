@@ -13,11 +13,18 @@ styles:
   white-dry: {name: droge witte wijn, color: white, sweetness: dry, components: [white, dry]}
   white-sweet: {name: zoete witte wijn, color: white, sweetness: sweet, components: [white, sweet]}
   white-noble-sweet: {name: edelzoete witte wijn, color: white, sweetness: noble_sweet, components: [white, noble-sweet]}
+  # --- added for spain ---
+  fortified: {name: versterkte wijn, fortified: true}
 
 # EU quality categories, valid in every member state
 concepts:
   aop: {kind: eu_category, name: AOP (BOB), definition: "Beschermde oorsprongsbenaming: de herkomst van de wijn is gegarandeerd."}
   igp: {kind: eu_category, name: IGP (BGA), definition: "Beschermde geografische aanduiding: de herkomst van de wijn is gegarandeerd."}
+  # --- added for spain ---
+  fortification:
+    kind: method
+    name: versterking
+    definition: "Het toevoegen van druivenbrandewijn aan wijn of gistende most, waardoor het alcoholgehalte stijgt."
 
 # Grapes from the SDEN book: white first, then red, each alphabetical.
 # Names used in only some countries (shiraz, garnacha, ...) go in that country's `synonyms:` section.
@@ -60,6 +67,8 @@ grapes:
   syrah: {style: red}
   tempranillo: {style: red}
   zweigelt: {style: red, definition: "Een blauwe druif, kruising van St. Laurent en blaufränkisch."}
+  # --- added for portugal ---
+  malvasia: {style: white}
 
 factors:
   danube: {kind: river, name: Donau, article: de}
