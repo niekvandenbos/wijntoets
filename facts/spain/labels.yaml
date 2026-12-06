@@ -1,0 +1,58 @@
+# Spanje: origin levels, ageing levels and label terms.
+
+levels:
+  es-igp: {name: IGP, classification: es-origin-levels, rank: 1, synonyms: [{name: Vino de la Tierra}]}
+  es-do: {name: DO, classification: es-origin-levels, rank: 2, synonyms: [{name: DOP}]}
+  es-doca:
+    name: DOCa
+    classification: es-origin-levels
+    rank: 3
+    definition: "De hoogste Spaanse herkomstbenaming, met strengere regels dan een gewone DO."
+  es-joven:
+    name: Joven
+    classification: es-ageing-levels
+    rank: 1
+    definition: "Jonge wijn die kort of helemaal niet op hout heeft gelegen en jong gedronken wordt."
+  es-crianza:
+    name: Crianza
+    classification: es-ageing-levels
+    rank: 2
+    definition: "Minstens 2 jaar gerijpt voor verkoop, waarvan een deel op eikenhouten vat (in Rioja minstens 1 jaar)."
+  es-reserva:
+    name: Reserva
+    classification: es-ageing-levels
+    rank: 3
+    definition: "Minstens 3 jaar gerijpt voor verkoop, waarvan minstens 1 jaar op eikenhouten vat."
+  es-gran-reserva:
+    name: Gran reserva
+    classification: es-ageing-levels
+    rank: 4
+    definition: "Minstens 5 jaar gerijpt voor verkoop, waarvan in Rioja minstens 2 jaar op eikenhouten vat."
+
+concepts:
+  es-origin-levels: {kind: classification, article: de, name: Spaanse herkomstniveaus}
+  es-ageing-levels: {kind: classification, article: de, name: Spaanse rijpingsniveaus}
+  bodega: {kind: label_term, name: bodega, definition: "Een wijnhuis of wijnkelder."}
+  vino-tinto: {kind: label_term, name: vino tinto}
+  vino-blanco: {kind: label_term, name: vino blanco}
+  vino-rosado: {kind: label_term, name: vino rosado}
+
+edges:
+  - {id: es-applies-origin-levels, type: AppliesTo, roles: {classification: es-origin-levels, area: spain},
+     explanation: "Op Spaanse etiketten staat IGP, DO of, voor de strengste gebieden, DOCa."}
+  - {id: es-applies-ageing-levels, type: AppliesTo, roles: {classification: es-ageing-levels, area: spain},
+     explanation: "De Spaanse rijpingsniveaus lopen van joven via crianza en reserva naar gran reserva."}
+  - {id: es-eu-igp, type: EuCategory, roles: {level: es-igp, eu: igp},
+     explanation: "De Spaanse IGP is de invulling van de EU-categorie IGP (BGA)."}
+  - {id: es-eu-do, type: EuCategory, roles: {level: es-do, eu: aop},
+     explanation: "Een DO (DOP) valt onder de EU-categorie AOP (BOB)."}
+  - {id: es-eu-doca, type: EuCategory, roles: {level: es-doca, eu: aop},
+     explanation: "Ook DOCa valt onder de EU-categorie AOP (BOB); het is de strengste Spaanse trap daarbinnen."}
+  - {id: es-term-bodega, type: LabelTerm, roles: {term: bodega, area: spain},
+     explanation: "Een bodega is een Spaans wijnhuis of een wijnkelder."}
+  - {id: es-term-vino-tinto, type: LabelTerm, roles: {term: vino-tinto, area: spain, style: red},
+     explanation: "Vino tinto is Spaans voor rode wijn."}
+  - {id: es-term-vino-blanco, type: LabelTerm, roles: {term: vino-blanco, area: spain, style: white},
+     explanation: "Vino blanco is Spaans voor witte wijn."}
+  - {id: es-term-vino-rosado, type: LabelTerm, roles: {term: vino-rosado, area: spain, style: rose},
+     explanation: "Vino rosado is Spaans voor rosé."}

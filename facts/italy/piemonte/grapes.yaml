@@ -1,0 +1,30 @@
+# Piemonte: grapes, styles and production.
+
+edges:
+  # --- grapes ---
+  - {id: it-grapes-piemonte, type: GrapeSet, roles: {area: piemonte, grape: [nebbiolo, barbera, dolcetto, cortese, arneis, muscat]},
+     explanation: "Piemonte is het land van nebbiolo, barbera en dolcetto voor rood, en van cortese, arneis en moscato (muscat) voor wit."}
+  - {id: it-grapes-barolo, type: GrapeSet, roles: {area: barolo, grape: nebbiolo},
+     explanation: "Barolo wordt volledig van nebbiolo gemaakt."}
+  - {id: it-grapes-barbaresco, type: GrapeSet, roles: {area: barbaresco, grape: nebbiolo},
+     explanation: "Ook Barbaresco is helemaal nebbiolo."}
+  - {id: it-wine-barbera-dalba, type: WineContains, roles: {wine: barbera-dalba, grape: barbera},
+     explanation: "Barbera d'Alba is rode wijn van barbera uit de streek rond Alba."}
+  - {id: it-wine-nebbiolo-dalba, type: WineContains, roles: {wine: nebbiolo-dalba, grape: nebbiolo},
+     explanation: "Nebbiolo d'Alba is rode wijn van nebbiolo uit de streek rond Alba."}
+  - {id: it-wine-asti, type: WineContains, roles: {wine: [asti, moscato-dasti], grape: muscat},
+     explanation: "Asti en Moscato d'Asti worden allebei van moscato (muscat) gemaakt."}
+
+  # --- styles ---
+  - {id: it-style-barolo, type: AreaStyle, roles: {area: barolo, style: red},
+     explanation: "Barolo is een rode wijn."}
+  - {id: it-style-barbaresco, type: AreaStyle, roles: {area: barbaresco, style: red},
+     explanation: "Barbaresco is een rode wijn."}
+  - {id: it-style-barbera-dalba, type: AreaStyle, roles: {area: barbera-dalba, style: red},
+     explanation: "Barbera d'Alba is een rode wijn."}
+  - {id: it-style-nebbiolo-dalba, type: AreaStyle, roles: {area: nebbiolo-dalba, style: red},
+     explanation: "Nebbiolo d'Alba is een rode wijn."}
+  - {id: it-style-asti, type: AreaStyle, roles: {area: asti, style: white-sparkling-sweet},
+     explanation: "Asti (Asti Spumante) is een zoete, volop mousserende witte wijn."}
+  - {id: it-style-moscato-dasti, type: AreaStyle, roles: {area: moscato-dasti, style: white-semi-sparkling-sweet},
+     explanation: "Moscato d'Asti is zoet en maar licht mousserend (frizzante), anders dan de volop bruisende Asti."}

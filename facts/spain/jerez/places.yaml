@@ -1,0 +1,5 @@
+# Zuid-Spanje: Jerez, home of sherry.
+
+places:
+  # TODO: coordinates approximate
+  jerez: {name: Jerez, kind: region, located_in: spain, lat: 36.68, lon: -6.14}

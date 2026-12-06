@@ -1,0 +1,5 @@
+# Zwitserland.
+
+places:
+  switzerland: {name: Zwitserland, kind: country, lat: 46.30, lon: 7.30}
+  valais: {name: Valais, kind: region, located_in: switzerland, lat: 46.20, lon: 7.40}

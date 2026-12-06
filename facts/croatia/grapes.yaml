@@ -1,0 +1,12 @@
+# Kroatië: grapes.
+
+grapes:
+  plavac-mali: {name: plavac mali, style: red}
+
+# Names used only in Kroatië for grapes defined in _shared.yaml
+synonyms:
+  welschriesling: [{name: graševina, where: [croatia]}]
+
+edges:
+  - {id: hr-grapes-croatia, type: GrapeSet, roles: {area: croatia, grape: [plavac-mali, welschriesling]},
+     explanation: "Kenmerkend voor Kroatië zijn de blauwe plavac mali en de witte graševina (welschriesling)."}

@@ -1,0 +1,14 @@
+# Toscane. Montalcino and Montepulciano are the towns of Brunello and Vino Nobile; sangiovese has a local name in
+# each. Vin santo and Super Tuscan are wine types, not appellations.
+# TODO: coordinates approximate
+
+places:
+  toscana: {name: Toscane, kind: region, located_in: italy, lat: 43.35, lon: 11.15, synonyms: [{name: Toscana, language: it}]}
+  montalcino: {name: Montalcino, kind: municipality, located_in: toscana, lat: 43.06, lon: 11.49}
+  montepulciano-town: {name: Montepulciano, kind: municipality, located_in: toscana, lat: 43.10, lon: 11.78}
+  chianti: {name: Chianti, kind: appellation, located_in: toscana, lat: 43.55, lon: 11.20}
+  chianti-classico: {name: Chianti Classico, kind: appellation, located_in: toscana, lat: 43.50, lon: 11.30}
+  brunello-di-montalcino: {name: Brunello di Montalcino, kind: appellation, located_in: toscana, lat: 43.06, lon: 11.49}
+  rosso-di-montalcino: {name: Rosso di Montalcino, kind: appellation, located_in: toscana, lat: 43.06, lon: 11.49}
+  vino-nobile-di-montepulciano: {name: Vino Nobile di Montepulciano, kind: appellation, located_in: toscana, lat: 43.10, lon: 11.78}
+  bolgheri: {name: Bolgheri, kind: appellation, located_in: toscana, lat: 43.23, lon: 10.60}

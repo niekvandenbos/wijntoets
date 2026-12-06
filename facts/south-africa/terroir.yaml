@@ -1,0 +1,28 @@
+# Zuid-Afrika: climate, landscape, causes and claims.
+
+factors:
+  cool-sea-breeze: {kind: climate, name: koele zeewind van de oceaan, article: de, similar: [cool-climate]}
+  fresher-lighter-wines: {kind: trait, name: frissere wijn met minder alcohol, article: een}
+
+edges:
+  # --- country ---
+  - {id: za-climate-south-africa, type: Terroir, roles: {area: south-africa, factor: mediterranean-climate},
+     explanation: "Aan de Kaap heerst een mediterraan klimaat: natte winters en droge zomers."}
+  - {id: za-cause-irrigation, type: Causation, roles: {cause: warm-dry-summers, effect: irrigation-needed, context: south-africa},
+     misconceptions: ["De hoge opbrengst per wijnstok", "Zware regenval in de zomer"], explanation: "In veel Zuid-Afrikaanse gebieden is het in het groeiseizoen warm en valt er weinig regen, zodat de wijnstokken extra water nodig hebben."}
+
+  # --- Coastal Region ---
+  - {id: za-climate-constantia, type: Terroir, roles: {area: constantia, factor: [cool-sea-breeze, mediterranean-climate]},
+     explanation: "Constantia heeft het mediterrane klimaat van de Kaap, getemperd door koele zeewind van de oceaan vlakbij."}
+  - {id: za-climate-swartland, type: Terroir, roles: {area: swartland, factor: [warm-climate, dry-climate]},
+     explanation: "Het Swartland is warm en droog; veel wijngaarden krijgen er geen extra water."}
+  - {id: za-bush-vines-swartland, type: Claim, roles: {subject: swartland, trait: old-bush-vines}, distractors: [walker-bay, elgin],
+     explanation: "Het Swartland is bekend om oude struikstokken (bush vines), onder meer van chenin blanc en shiraz."}
+
+  # --- Cape South Coast ---
+  - {id: za-cause-walker-bay-1, type: Causation, roles: {cause: cool-sea-breeze, effect: cool-climate, context: walker-bay},
+     misconceptions: ["Regen in de zomer", "Koude wind uit het binnenland"], explanation: "De koele wind van de oceaan houdt het klimaat in Walker Bay koel."}
+  - {id: za-cause-walker-bay-2, type: Causation, roles: {cause: cool-climate, effect: fresher-lighter-wines, context: walker-bay},
+     misconceptions: ["Meer zonuren", "Een rijkere bodem"], explanation: "In het koele klimaat rijpen de druiven trager en houden ze meer zuur en minder suiker; de wijn is frisser en lichter dan uit het warme Paarl."}
+  - {id: za-terroir-elgin, type: Terroir, roles: {area: elgin, factor: [cool-climate, high-elevation]},
+     explanation: "Elgin is een koel gebied dat hoog ligt, onder invloed van de oceaan."}

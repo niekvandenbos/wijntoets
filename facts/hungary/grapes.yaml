@@ -1,0 +1,27 @@
+# Hongarije: grapes, styles and Tokaji Aszú.
+
+grapes:
+  furmint: {style: white}
+  harslevelu: {name: hárslevelű, style: white}
+
+wines:
+  tokaji-aszu: {name: Tokaji Aszú, styles: [white-noble-sweet]}
+
+# Names used only in Hongarije for grapes defined elsewhere
+synonyms:
+  blaufraenkisch: [{name: kékfrankos, where: [hungary]}]
+
+edges:
+  # --- grapes per area ---
+  - {id: hu-grapes-hungary, type: GrapeSet, roles: {area: hungary, grape: [furmint, harslevelu, blaufraenkisch]},
+     explanation: "Kenmerkend voor Hongarije zijn de witte furmint en hárslevelű en de blauwe kékfrankos (blaufränkisch)."}
+  - {id: hu-grapes-tokaj, type: GrapeSet, roles: {area: tokaj, grape: [furmint, harslevelu]},
+     explanation: "Furmint en hárslevelű zijn de twee belangrijkste druiven van Tokaj."}
+  - {id: hu-most-planted-tokaj, type: MostPlanted, roles: {area: tokaj, grape: furmint},
+     explanation: "Furmint is de hoofddruif van Tokaj."}
+  - {id: hu-wine-tokaji-aszu, type: WineContains, roles: {wine: tokaji-aszu, grape: [furmint, harslevelu], area: tokaj},
+     explanation: "Tokaji Aszú wordt vooral van furmint gemaakt, vaak aangevuld met hárslevelű."}
+
+  # --- styles ---
+  - {id: hu-style-tokaj, type: AreaStyle, roles: {area: tokaj, style: white-noble-sweet},
+     explanation: "Tokaj is wereldberoemd om Tokaji Aszú, een edelzoete witte wijn."}
