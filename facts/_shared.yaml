@@ -6,13 +6,47 @@ styles:
   sparkling: {name: mousserend, sparkling: true}
   sweet: {name: zoet, sweetness: sweet}
 
+# Grapes from the SDEN book: white first, then red, each alphabetical.
+# Names used in only some countries (shiraz, garnacha, ...) go in that country's `synonyms:` section.
 grapes:
+  # white
+  albariño: {style: white}
+  chardonnay: {style: white}
+  chenin blanc: {style: white}
+  gewürztraminer: {style: white}
+  grüner veltliner: {style: white}
+  macabeo: {style: white}
+  melon de Bourgogne: {style: white}
+  muscat: {style: white}
+  pinot blanc: {style: white}
+  pinot gris: {style: white}
   riesling: {style: white}
   sauvignon blanc: {style: white}
-  chardonnay: {style: white}
-  pinot blanc: {style: white}
-  muscat: {style: white}
-  blaufränkisch: {style: red}
+  torrontés: {style: white}
+  trebbiano toscano: {style: white}
+  verdejo: {style: white}
+  verdicchio: {style: white}
+  viognier: {style: white}
+
+  # red
+  barbera: {style: red}
+  cabernet franc: {style: red}
+  cabernet sauvignon: {style: red}
+  carmenère: {style: red}
+  gamay: {style: red}
+  grenache noir: {style: red}
+  malbec: {style: red}
+  merlot: {style: red}
+  montepulciano: {style: red}
+  mourvèdre: {style: red}
+  nebbiolo: {style: red}
+  pinot noir: {style: red}
+  pinotage: {style: red}
+  primitivo: {style: red}
+  sangiovese: {style: red}
+  syrah: {style: red}
+  tempranillo: {style: red}
+  zweigelt: {style: red, definition: "Een blauw ras, gekruist uit St. Laurent en blaufränkisch."}
 
 factors:
   Donau: {kind: river}
