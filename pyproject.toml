@@ -1,0 +1,14 @@
+[project]
+name = "wijntoets"
+version = "0.1.0"
+description = "Practice questions for the Dutch wine certificate level 3, generated from a knowledge graph."
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = ["pyyaml>=6"]
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

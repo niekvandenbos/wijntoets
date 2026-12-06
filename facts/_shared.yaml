@@ -1,0 +1,20 @@
+# Nodes used by several countries. Only what is needed; grows with each country.
+styles:
+  white: {name: wit, color: white}
+  red: {name: rood, color: red}
+  rose: {name: rosé, color: rose}
+  sparkling: {name: mousserend, sparkling: true}
+  sweet: {name: zoet, sweetness: sweet}
+
+grapes:
+  riesling: {style: white}
+  sauvignon blanc: {style: white}
+  chardonnay: {style: white}
+  pinot blanc: {style: white}
+  muscat: {style: white}
+  blaufränkisch: {style: red}
+
+factors:
+  Donau: {kind: river}
+  löss: {kind: soil}
+  edelrot: {kind: characteristic, name: edelrot}
