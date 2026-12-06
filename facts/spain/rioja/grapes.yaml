@@ -1,0 +1,20 @@
+# Rioja: grapes, styles, production and origin level.
+
+grapes:
+  graciano: {style: red}
+
+concepts:
+  american-oak: {kind: method, name: rijping op vaten van Amerikaans eiken}
+
+synonyms:
+  macabeo: [{name: viura, where: [rioja]}]
+
+edges:
+  - {id: es-grapes-rioja, type: GrapeSet, roles: {area: rioja, grape: [tempranillo, grenache-noir, graciano]},
+     explanation: "Rode Rioja wordt gemaakt van tempranillo, aangevuld met garnacha en graciano."}
+  - {id: es-style-rioja, type: AreaStyle, roles: {area: rioja, style: red},
+     explanation: "Rioja is vooral bekend om zijn rode wijn."}
+  - {id: es-production-rioja, type: Production, roles: {area: rioja, style: red, method: american-oak},
+     distractors: [large-wooden-cask, reductive], explanation: "Rode Rioja, zeker een reserva, ligt vaak lang op vaten van Amerikaans eiken; dat geeft vanille en tonen van gedroogd fruit."}
+  - {id: es-level-rioja, type: LevelOf, roles: {wine: rioja, level: es-doca},
+     explanation: "Rioja is een DOCa, de hoogste Spaanse herkomstbenaming."}

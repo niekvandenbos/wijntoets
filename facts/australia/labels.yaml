@@ -1,0 +1,9 @@
+# Australië: origin and label rules.
+
+concepts:
+  gi: {kind: designation, name: GI, synonyms: [{name: Geographical Indication}], definition: "Een wettelijk afgebakend Australisch herkomstgebied: van staat via zone en regio tot subregio."}
+  au-label-integrity: {kind: label_term, name: Label Integrity Program, definition: "De Australische regel dat herkomst, druivenras en oogstjaar op het etiket elk voor minstens 85 procent van de wijn moeten kloppen."}
+
+edges:
+  - {id: au-term-gi, type: LabelTerm, roles: {term: gi, area: australia}, explanation: "Een GI (Geographical Indication) is een afgebakend Australisch herkomstgebied, zoals de Barossa Valley."}
+  - {id: au-term-label-integrity, type: LabelTerm, roles: {term: au-label-integrity, area: australia}, explanation: "Wat het etiket over herkomst, druivenras en oogstjaar zegt, moet voor minstens 85 procent van de wijn kloppen."}

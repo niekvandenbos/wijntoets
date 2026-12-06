@@ -1,0 +1,17 @@
+# Luxemburg: the Marque Nationale.
+
+levels:
+  lu-vin-classe: {name: Vin Classé, classification: lu-marque-nationale, rank: 1}
+  lu-premier-cru: {name: Premier Cru, classification: lu-marque-nationale, rank: 2}
+  lu-grand-premier-cru: {name: Grand Premier Cru, classification: lu-marque-nationale, rank: 3}
+
+concepts:
+  lu-marque-nationale:
+    kind: classification
+    article: de
+    name: Marque Nationale
+    definition: "Een kwaliteitskeurmerk dat de Luxemburgse staat na een keuring aan een wijn toekent."
+
+edges:
+  - {id: lu-applies-marque-nationale, type: AppliesTo, roles: {classification: lu-marque-nationale, area: luxembourg},
+     explanation: "De Marque Nationale is het Luxemburgse kwaliteitskeurmerk, met de trappen Vin Classé, Premier Cru en Grand Premier Cru."}

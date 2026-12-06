@@ -1,0 +1,11 @@
+# Noordwest-Spanje: climate and its consequences.
+
+factors:
+  humid-atlantic-climate: {kind: climate, name: vochtig Atlantisch klimaat, article: een}
+  high-training: {kind: viticulture, name: hoog geleide wijnstokken (parra)}
+
+edges:
+  - {id: es-climate-rias-baixas, type: Terroir, roles: {area: rias-baixas, factor: humid-atlantic-climate},
+     distractors: [continental-climate, night-frost], explanation: "Rías Baixas ligt aan de Atlantische kust en heeft een vochtig klimaat."}
+  - {id: es-cause-rias-baixas, type: Causation, roles: {cause: humid-atlantic-climate, effect: high-training, context: rias-baixas},
+     distractors: [little-water, stores-rainwater], misconceptions: ["De trossen moeten in de schaduw hangen tegen de felle zon.", "De knoppen moeten hoog hangen tegen late nachtvorst."], explanation: "Door het vochtige klimaat worden de stokken hoog geleid: de wind kan dan tussen de trossen door en er ontstaat minder rot."}

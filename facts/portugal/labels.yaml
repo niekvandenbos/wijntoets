@@ -1,0 +1,32 @@
+# Portugal: origin levels, port styles, madeira types and label terms.
+
+levels:
+  pt-igp: {name: IGP, classification: pt-origin-levels, rank: 1, synonyms: [{name: Vinho Regional}]}
+  pt-dop: {name: DOP, classification: pt-origin-levels, rank: 2, synonyms: [{name: DOC}]}
+  # madeira named after its grape, from dry to sweet
+  pt-madeira-sercial: {name: Sercial, classification: pt-madeira-sweetness, rank: 1, definition: "De droogste madeira, met veel zuren."}
+  pt-madeira-verdelho: {name: Verdelho, classification: pt-madeira-sweetness, rank: 2, definition: "Halfdroge madeira, met veel zuren."}
+  pt-madeira-boal: {name: Boal, classification: pt-madeira-sweetness, rank: 3, synonyms: [{name: Bual}], definition: "Halfzoete madeira, met veel zuren."}
+  pt-madeira-malmsey: {name: Malmsey, classification: pt-madeira-sweetness, rank: 4, definition: "De zoetste madeira, van malvasia, met veel zuren."}
+
+concepts:
+  pt-origin-levels: {kind: classification, article: de, name: Portugese herkomstniveaus}
+  pt-madeira-sweetness: {kind: classification, article: de, name: zoetheid van madeira, definition: "Madeira gemaakt van één klassieke druif draagt die naam en loopt van droog (sercial) naar zoet (malmsey)."}
+  ruby-port: {kind: port_style, name: ruby port, definition: "Jonge port die zijn diepe kleur en fruit behoudt."}
+  tawny-port: {kind: port_style, name: tawny port, definition: "Port die lang op vat rijpt en daardoor amberkleurig wordt, met tonen van noten en karamel."}
+  white-port: {kind: port_style, name: white port, definition: "Port van witte druiven."}
+  vintage-port: {kind: port_style, name: vintage port, definition: "Port uit één bijzonder goed oogstjaar, die vooral op de fles rijpt."}
+  colheita-port: {kind: port_style, name: colheita port, definition: "Tawny port uit één oogstjaar, die minstens zeven jaar op vat rijpt."}
+  pt-verde: {kind: label_term, name: verde, definition: "In Vinho Verde: jong. De wijn is fris en wordt jong gedronken; het slaat niet op de kleur."}
+
+edges:
+  - {id: pt-applies-origin-levels, type: AppliesTo, roles: {classification: pt-origin-levels, area: portugal},
+     explanation: "Op Portugese etiketten staat IGP (Vinho Regional) of DOP (DOC)."}
+  - {id: pt-applies-madeira-sweetness, type: AppliesTo, roles: {classification: pt-madeira-sweetness, area: madeira},
+     explanation: "Van droog naar zoet: sercial, verdelho, boal en malmsey. Alle typen hebben veel zuren."}
+  - {id: pt-eu-igp, type: EuCategory, roles: {level: pt-igp, eu: igp},
+     explanation: "IGP (Vinho Regional) valt onder de EU-categorie IGP (BGA)."}
+  - {id: pt-eu-dop, type: EuCategory, roles: {level: pt-dop, eu: aop},
+     explanation: "DOP (DOC) valt onder de EU-categorie AOP (BOB)."}
+  - {id: pt-term-verde, type: LabelTerm, roles: {term: pt-verde, area: vinho-verde},
+     explanation: "Verde betekent hier jong: Vinho Verde is een frisse wijn die jong gedronken wordt."}

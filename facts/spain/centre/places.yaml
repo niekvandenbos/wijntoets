@@ -1,0 +1,6 @@
+# Centraal-Spanje: La Mancha and Valdepeñas, an enclave inside it.
+
+places:
+  # TODO: coordinates approximate
+  la-mancha: {name: La Mancha, kind: region, located_in: spain, lat: 39.20, lon: -2.90}
+  valdepenas: {name: Valdepeñas, kind: subregion, located_in: la-mancha, lat: 38.76, lon: -3.38}

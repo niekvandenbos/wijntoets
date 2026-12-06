@@ -1,0 +1,67 @@
+# Portugal: grapes, styles, port and madeira.
+
+grapes:
+  # white
+  loureiro: {style: white}
+  trajadura: {style: white}
+  sercial: {style: white}
+  verdelho: {style: white}
+  boal: {style: white, synonyms: [{name: bual}]}
+  # red
+  alicante-bouschet: {name: alicante bouschet, style: red}
+  baga: {style: red}
+  tinta-barroca: {name: tinta barroca, style: red}
+  tinta-negra: {name: tinta negra, style: red, synonyms: [{name: tinta negra mole}]}
+  tinto-cao: {name: tinto cão, style: red}
+  touriga-franca: {name: touriga franca, style: red}
+  touriga-nacional: {name: touriga nacional, style: red}
+  trincadeira: {style: red}
+
+wines:
+  port: {name: port, styles: [fortified]}
+
+concepts:
+  estufagem: {kind: method, name: estufagem, definition: "Het langdurig verwarmen van de wijn, zoals bij madeira gebeurt."}
+
+# Names used only in Portugal for grapes defined in _shared.yaml
+synonyms:
+  albarino: [{name: alvarinho, where: [portugal]}]
+  tempranillo: [{name: tinta roriz, where: [portugal]}, {name: aragonez, where: [alentejo]}]
+  malvasia: [{name: malmsey, where: [madeira]}]
+
+edges:
+  # --- grapes per area ---
+  - {id: pt-grapes-vinho-verde, type: GrapeSet, roles: {area: vinho-verde, grape: [albarino, loureiro, trajadura]},
+     explanation: "Vinho Verde wordt gemaakt van alvarinho (albariño), loureiro en trajadura."}
+  - {id: pt-grapes-douro, type: GrapeSet, roles: {area: douro, grape: [touriga-nacional, touriga-franca, tempranillo, tinta-barroca, tinto-cao]}, distractors: [baga, tinta-negra],
+     explanation: "De belangrijkste druiven van de Douro zijn touriga nacional, touriga franca, tinta roriz (tempranillo), tinta barroca en tinto cão."}
+  - {id: pt-grapes-bairrada, type: GrapeSet, roles: {area: bairrada, grape: [baga, touriga-nacional]},
+     explanation: "De Bairrada draait vooral om baga, met daarnaast touriga nacional."}
+  - {id: pt-flagship-bairrada, type: Flagship, roles: {area: bairrada, grape: baga},
+     explanation: "Baga is de typische blauwe druif van de Bairrada."}
+  - {id: pt-flagship-dao, type: Flagship, roles: {area: dao, grape: touriga-nacional},
+     explanation: "Rode wijn uit de Dão wordt vooral gekenmerkt door touriga nacional."}
+  - {id: pt-grapes-alentejo, type: GrapeSet, roles: {area: alentejo, grape: [tempranillo, trincadeira, alicante-bouschet]},
+     explanation: "Alentejo maakt rode wijn van onder meer aragonez (tempranillo), trincadeira en alicante bouschet."}
+  - {id: pt-grapes-madeira, type: GrapeSet, roles: {area: madeira, grape: [sercial, verdelho, boal, malvasia]},
+     explanation: "De klassieke druiven van madeira zijn sercial, verdelho, boal en malvasia (malmsey)."}
+  - {id: pt-most-planted-madeira, type: MostPlanted, roles: {area: madeira, grape: tinta-negra},
+     explanation: "Tinta negra (mole) is de meest gebruikte druif op Madeira; de klassieke druiven zijn veel zeldzamer."}
+
+  # --- styles per area ---
+  - {id: pt-style-alentejo, type: AreaStyle, roles: {area: alentejo, style: red}, distractors: [rose, white-sweet],
+     explanation: "Alentejo staat bekend om rijpe, volle rode wijn."}
+  - {id: pt-style-dao, type: AreaStyle, roles: {area: dao, style: red}, distractors: [rose, white-sweet],
+     explanation: "De Dão is vooral bekend om rode wijn van touriga nacional."}
+  - {id: pt-style-douro, type: AreaStyle, roles: {area: douro, style: [fortified, red, white]},
+     explanation: "In de Douro wordt naast port ook stille rode en witte wijn gemaakt."}
+  - {id: pt-style-madeira, type: AreaStyle, roles: {area: madeira, style: fortified},
+     explanation: "Madeira is een versterkte wijn van het gelijknamige eiland."}
+
+  # --- port and madeira ---
+  - {id: pt-grapes-port, type: WineContains, roles: {wine: port, grape: [touriga-nacional, touriga-franca, tempranillo, tinta-barroca, tinto-cao], area: douro},
+     explanation: "Port komt uit de Douro en wordt gemaakt van de druiven van dat gebied."}
+  - {id: pt-production-port, type: Production, roles: {wine: port, area: douro, method: fortification},
+     explanation: "Bij port wordt tijdens de gisting druivenbrandewijn toegevoegd; de gisting stopt (mutage) en er blijft suiker in de wijn."}
+  - {id: pt-production-madeira, type: Production, roles: {wine: madeira, method: [fortification, estufagem]},
+     explanation: "Madeira is versterkt met druivenbrandewijn en wordt langdurig verwarmd (estufagem)."}

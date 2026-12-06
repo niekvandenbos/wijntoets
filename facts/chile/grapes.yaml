@@ -1,0 +1,12 @@
+# Chili: grapes per area.
+
+edges:
+  - {id: cl-most-planted-red, type: MostPlanted, roles: {area: chile, grape: cabernet-sauvignon, style: red}, explanation: "Cabernet sauvignon beslaat in Chili verreweg het grootste areaal van alle blauwe druiven."}
+  - {id: cl-flagship-chile, type: Flagship, roles: {area: chile, grape: carmenere}, distractors: [pinotage, tannat], explanation: "Carmenère, oorspronkelijk een druif uit Bordeaux, is het visitekaartje van Chili geworden; lang werd hij voor merlot aangezien."}
+  - {id: cl-grapes-costa, type: GrapeSet, roles: {area: costa, grape: [chardonnay, sauvignon-blanc, pinot-noir, syrah]}, explanation: "In de koele Costa-zone groeien chardonnay, sauvignon blanc, pinot noir en syrah."}
+  - {id: cl-grapes-aconcagua, type: GrapeSet, roles: {area: aconcagua, grape: [cabernet-sauvignon, syrah]}, explanation: "De Aconcagua Valley teelt vooral cabernet sauvignon en syrah."}
+  - {id: cl-grapes-maipo, type: GrapeSet, distractors: [blaufraenkisch, nebbiolo, gruener-veltliner, albarino], roles: {area: maipo, grape: [cabernet-sauvignon, merlot]}, explanation: "In de Maipo Valley staan vooral cabernet sauvignon en merlot."}
+  - {id: cl-flagship-maipo, type: Flagship, roles: {area: maipo, grape: cabernet-sauvignon}, explanation: "Maipo, rond Santiago, is vooral bekend om cabernet sauvignon."}
+  - {id: cl-grapes-rapel, type: GrapeSet, distractors: [blaufraenkisch, nebbiolo, gruener-veltliner, albarino], roles: {area: rapel, grape: [cabernet-sauvignon, carmenere, merlot, syrah]}, explanation: "De Rapel Valley teelt cabernet sauvignon, carmenère, merlot en syrah."}
+  - {id: cl-grapes-curico, type: GrapeSet, roles: {area: curico, grape: [cabernet-sauvignon, carmenere, syrah, malbec, sauvignon-blanc, chardonnay]}, explanation: "In de Curicó Valley groeien cabernet sauvignon, carmenère, syrah en malbec, en voor wit sauvignon blanc en chardonnay."}
+  - {id: cl-grapes-maule, type: GrapeSet, roles: {area: maule, grape: [cabernet-sauvignon, carmenere, syrah, malbec, carignan, sauvignon-blanc, chardonnay]}, explanation: "De Maule Valley heeft cabernet sauvignon, carmenère, syrah, malbec en wit van sauvignon blanc en chardonnay; ook de carignan uit Maule is bekend."}

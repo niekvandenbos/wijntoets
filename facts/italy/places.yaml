@@ -1,0 +1,6 @@
+# Italië. Regions (regioni) are `region`, DOC/DOCG are `appellation`. Piemonte, Veneto and Toscane have several
+# exam-listed appellations and terms each, so they get their own folder; the other exam-listed regions have only a
+# few facts each and share other-regions/. The book gives no hectares or hectoliters for Italy.
+
+places:
+  italy: {name: Italië, kind: country, lat: 42.8, lon: 12.5}

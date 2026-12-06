@@ -1,0 +1,66 @@
+# Italië: quality pyramid, EU categories, label terms and winemaking terms.
+
+levels:
+  it-vdt:
+    name: Vino da tavola
+    classification: it-quality-pyramid
+    rank: 1
+    synonyms: [{name: tafelwijn}]
+    definition: "Eenvoudige Italiaanse wijn zonder geografische aanduiding."
+  it-igt:
+    name: IGT
+    classification: it-quality-pyramid
+    rank: 2
+    definition: "Indicazione Geografica Tipica: de Italiaanse vorm van een beschermde geografische aanduiding, IGP (BGA)."
+  it-doc:
+    name: DOC
+    classification: it-quality-pyramid
+    rank: 3
+    definition: "Denominazione di Origine Controllata: de Italiaanse vorm van een beschermde oorsprongsbenaming, AOP (BOB)."
+  it-docg:
+    name: DOCG
+    classification: it-quality-pyramid
+    rank: 4
+    definition: "Denominazione di Origine Controllata e Garantita: herkomst en kwaliteit worden extra gecontroleerd en gegarandeerd; de strengste trap binnen AOP (BOB)."
+
+concepts:
+  it-quality-pyramid: {kind: classification, article: de, name: Italiaanse kwaliteitspiramide}
+  # label terms
+  frizzante: {kind: label_term, definition: "De wijn parelt: hij is licht mousserend."}
+  spumante: {kind: label_term, definition: "De wijn bruist volop: hij is volledig mousserend."}
+  dolce: {kind: label_term, definition: "De wijn is zoet."}
+  secco: {kind: label_term, definition: "De wijn is droog."}
+  classico: {kind: label_term, definition: "De wijn komt uit het oudste, oorspronkelijke kerngebied van zijn herkomstbenaming."}
+  superiore: {kind: label_term, definition: "De wijn haalt strengere eisen dan de gewone wijn van de benaming, onder meer voor alcohol en rijping."}
+  riserva: {kind: label_term, definition: "De wijn heeft langer moeten rijpen dan de gewone wijn van de benaming."}
+  passito: {kind: label_term, definition: "De wijn is gemaakt van druiven die na de pluk zijn ingedroogd."}
+  novello: {kind: label_term, name: vino novello, definition: "Jonge rode wijn die al kort na de oogst in de verkoop gaat."}
+  # winemaking terms
+  appassimento: {kind: method, definition: "Methode waarbij de geoogste druiven een tijd indrogen, zodat suiker en smaak zich concentreren."}
+  ripasso: {kind: method, definition: "Methode waarbij gewone Valpolicella een tweede keer gist op de achtergebleven schillen van amarone."}
+
+# Italian name for an EU category defined in _shared.yaml
+synonyms:
+  aop: [{name: DOP, where: [italy]}]
+
+edges:
+  - {id: it-applies-quality-pyramid, type: AppliesTo, roles: {classification: it-quality-pyramid, area: italy},
+     explanation: "In heel Italië geldt dezelfde piramide: Vino da tavola, IGT, DOC en bovenaan DOCG."}
+  - {id: it-eu-vdt, type: EuCategory, roles: {level: it-vdt, eu: wine-without-gi},
+     explanation: "Vino da tavola heeft geen geografische aanduiding."}
+  - {id: it-eu-igt, type: EuCategory, roles: {level: it-igt, eu: igp},
+     explanation: "IGT is hoe Italië de EU-categorie IGP (BGA) invult."}
+  - {id: it-eu-doc, type: EuCategory, roles: {level: it-doc, eu: aop},
+     explanation: "DOC is hoe Italië de EU-categorie AOP (BOB) invult."}
+  - {id: it-eu-docg, type: EuCategory, roles: {level: it-docg, eu: aop},
+     explanation: "Ook DOCG valt onder AOP (BOB), met strengere regels dan DOC."}
+  - {id: it-term-dolce, type: LabelTerm, roles: {term: dolce, area: italy, style: sweet},
+     explanation: "Dolce op een Italiaans etiket betekent zoet."}
+  - {id: it-term-secco, type: LabelTerm, roles: {term: secco, area: italy, style: dry},
+     explanation: "Secco op een Italiaans etiket betekent droog."}
+  - {id: it-term-spumante, type: LabelTerm, roles: {term: spumante, area: italy, style: sparkling},
+     explanation: "Spumante staat voor volledig mousserende wijn."}
+  - {id: it-term-frizzante, type: LabelTerm, roles: {term: frizzante, area: italy, style: semi-sparkling},
+     explanation: "Frizzante staat voor licht mousserende wijn."}
+  - {id: it-terms-italy, type: LabelTerm, roles: {term: [classico, superiore, riserva, passito, novello], area: italy},
+     explanation: "Classico, superiore, riserva, passito en novello zijn termen die je op Italiaanse etiketten tegenkomt."}
