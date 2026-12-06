@@ -2,3 +2,7 @@
 __pycache__/
 *.db
 .DS_Store
+
+# Local only
+docs/launch-plan.html
+.vscode/
