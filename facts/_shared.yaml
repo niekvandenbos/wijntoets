@@ -85,10 +85,15 @@ grapes:
   syrah: {style: red}
   tempranillo: {style: red}
   zweigelt: {style: red, definition: "Een blauwe druif, kruising van St. Laurent en blaufränkisch."}
+  # --- added for south-africa, usa, australia, chile, argentina, new-zealand, china, brazil, uruguay ---
+  palomino: {style: white}
+  semillon: {name: sémillon, style: white}
+  carignan: {style: red}
+  cinsault: {style: red}
+  tannat: {style: red}
   # --- added for portugal ---
   malvasia: {style: white}
   # --- added for spain ---
-  carignan: {style: red}
   petit-verdot: {name: petit verdot, style: red}
 
   # --- added for germany ---
@@ -112,3 +117,9 @@ factors:
   most-important: {kind: reputation, name: belangrijkste deelgebied}
   more-powerful-wines: {kind: trait, name: krachtiger wijnstijl, article: een}
   complex-aromas-fine-acidity: {kind: trait, name: "rijke, rijpe aroma's met fijn zuur"}
+  # --- added for south-africa, usa, australia, chile, argentina, new-zealand, china, brazil, uruguay ---
+  irrigation-needed: {kind: trait, name: behoefte aan irrigatie, article: de}
+  old-bush-vines: {kind: trait, name: wijngebied met oude struikstokken (bush vines), article: een}
+  fresh-acidity: {kind: trait, name: behoud van fris zuur}
+  rot-risk: {kind: trait, name: kans op schimmel en rot, article: een}
+  largest-production: {kind: reputation, name: gebied met de grootste wijnproductie}
