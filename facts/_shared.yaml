@@ -73,6 +73,8 @@ grapes:
   syrah: {style: red}
   tempranillo: {style: red}
   zweigelt: {style: red, definition: "Een blauwe druif, kruising van St. Laurent en blaufränkisch."}
+  # --- added for portugal ---
+  malvasia: {style: white}
   # --- added for spain ---
   carignan: {style: red}
   petit-verdot: {name: petit verdot, style: red}
