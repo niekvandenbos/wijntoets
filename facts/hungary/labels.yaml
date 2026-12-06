@@ -1,0 +1,9 @@
+# Hongarije: Tokaj label terms.
+
+concepts:
+  puttonyos: {kind: label_term, name: puttonyos, definition: "Het aantal manden aszúbessen per vat; traditioneel gaf het aan hoe zoet de wijn is, maar sinds 2013 hoeft het niet meer op het etiket."}
+  eszencia: {kind: label_term, name: eszencia, definition: "Het uiterst zoete sap dat vanzelf, zonder persen, uit de aszúbessen loopt."}
+
+edges:
+  - {id: hu-term-tokaj, type: LabelTerm, roles: {term: [puttonyos, eszencia], area: tokaj},
+     explanation: "Puttonyos gaf de zoetheid van een Tokaji Aszú aan; eszencia is het zoete vrijloopsap van de aszúbessen."}

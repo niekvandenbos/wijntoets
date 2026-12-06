@@ -1,0 +1,5 @@
+# Hongarije: Tokaj is the only area on the SDEN 3 list.
+
+places:
+  hungary: {name: Hongarije, kind: country, lat: 47.5, lon: 20.0}
+  tokaj: {name: Tokaj, kind: region, located_in: hungary, lat: 48.12, lon: 21.41}
