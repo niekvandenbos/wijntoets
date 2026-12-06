@@ -1,7 +1,7 @@
 import json
 import pathlib
 
-from generate import KEY_ORDER, N_DISTRACTORS, TEMPLATES, Generator, read_previous, write
+from generate import cap, KEY_ORDER, N_DISTRACTORS, TEMPLATES, Generator, read_previous, write
 from graph import model as m
 from graph.loader import Graph
 
@@ -263,9 +263,12 @@ def options(q):
 
 def test_country_wide_grape_is_never_wrong_for_an_area():
     # zweigelt is the most planted red grape of all Austria: no wrong row may pair it with an Austrian area
-    for q in by_id(Generator(Graph.load(FACTS)).all()).values():
+    graph = Graph.load(FACTS)
+    austrian = {cap(n.name) for k, n in graph.nodes.items() if isinstance(n, m.Place) and "austria" in [k, *graph.ancestors(k)]}
+    for q in by_id(Generator(graph).all()).values():
         if q["kind"].startswith("pair-grape"):
-            assert not any(t.endswith("– zweigelt") for t in (d["text"] for d in q["distractors"])), q["id"]
+            rows = [d["text"].rsplit(" – ", 1) for d in q["distractors"]]
+            assert not any(area in austrian and grape == "zweigelt" for area, grape in rows), q["id"]
 
 
 def test_not_answers_belong_far_away():
