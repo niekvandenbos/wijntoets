@@ -204,7 +204,8 @@ class Generator:
         places = {k for n in nodes if isinstance(self.g.nodes.get(n), m.Place) for k in [n, *self.g.ancestors(n)]}
         regions = [k for k in places if self.g.place(k).kind is m.PlaceKind.REGION]
         countries = [k for k in places if self.g.place(k).kind is m.PlaceKind.COUNTRY]
-        land = self.name(countries[0]) if countries else self.name(country) if country in self.g.nodes else None
+        folder = (country or "").split("/")[0]   # "spain/north-east" -> the country node "spain"
+        land = self.name(countries[0]) if countries else self.name(folder) if folder in self.g.nodes else None
         if len(regions) == 1:
             return f"{land} – {self.name(regions[0])}" if land else self.name(regions[0])
         return land or "Algemeen"
