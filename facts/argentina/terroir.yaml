@@ -1,0 +1,16 @@
+# Argentinië: climate, landscape and causes.
+
+factors:
+  east-of-andes: {kind: location, name: ligging aan de oostelijke voet van de Andes, article: een}
+  summer-hail: {kind: climate, name: hagelbuien in de zomer}
+  hail-nets: {kind: trait, name: netten boven de wijngaarden}
+
+edges:
+  - {id: ar-largest-mendoza, type: Claim, roles: {subject: mendoza, trait: largest-production, within: argentina}, explanation: "Mendoza is veruit het grootste wijngebied van Argentinië."}
+  - {id: ar-location-mendoza, type: Terroir, roles: {area: mendoza, factor: east-of-andes}, explanation: "Mendoza ligt landinwaarts aan de oostkant van de Andes."}
+  - {id: ar-climate-mendoza, type: Terroir, roles: {area: mendoza, factor: dry-climate}, distractors: [humid-climate, mediterranean-climate], explanation: "Mendoza is erg droog: er valt weinig regen."}
+  - {id: ar-location-valle-de-uco, type: Terroir, roles: {area: valle-de-uco, factor: high-elevation}, explanation: "De Valle de Uco ligt hoog in Mendoza, tegen de Andes."}
+  - {id: ar-cause-mendoza-dry, type: Causation, roles: {cause: rain-shadow, effect: dry-climate, context: mendoza}, misconceptions: ["Een koude zeestroom voor de kust", "Een kleibodem die alle regen opneemt"], explanation: "De Andes houden de regenwolken uit het westen tegen; daardoor valt er in Mendoza weinig regen."}
+  - {id: ar-cause-mendoza-elevation-1, type: Causation, roles: {cause: high-elevation, effect: day-night-range, context: mendoza}, misconceptions: ["Meer regen op hoogte", "Een vruchtbaardere bodem"], explanation: "Op grote hoogte koelt het 's nachts sterk af, terwijl het overdag warm is."}
+  - {id: ar-cause-mendoza-elevation-2, type: Causation, roles: {cause: day-night-range, effect: fresh-acidity, context: mendoza}, misconceptions: ["Snellere rijping in de warmte", "Irrigatie met smeltwater"], explanation: "De koele nachten zorgen ervoor dat de druiven hun frisse zuur behouden."}
+  - {id: ar-cause-mendoza-hail, type: Causation, roles: {cause: summer-hail, effect: hail-nets, context: mendoza}, misconceptions: ["Nachtvorst", "Phylloxera"], explanation: "Zomerse onweersbuien brengen in Mendoza vaak hagel die de druiven kapotslaat; netten boven de rijen vangen die op."}
