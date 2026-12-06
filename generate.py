@@ -204,7 +204,8 @@ class Generator:
         places = {k for n in nodes if isinstance(self.g.nodes.get(n), m.Place) for k in [n, *self.g.ancestors(n)]}
         regions = [k for k in places if self.g.place(k).kind is m.PlaceKind.REGION]
         countries = [k for k in places if self.g.place(k).kind is m.PlaceKind.COUNTRY]
-        land = self.name(countries[0]) if countries else self.name(country) if country in self.g.nodes else None
+        folder = (country or "").split("/")[0]   # "spain/north-east" -> the country node "spain"
+        land = self.name(countries[0]) if countries else self.name(folder) if folder in self.g.nodes else None
         if len(regions) == 1:
             return f"{land} – {self.name(regions[0])}" if land else self.name(regions[0])
         return land or "Algemeen"
@@ -398,12 +399,14 @@ class Generator:
         together: the distractors only work as a pair (sets), so one invalid old distractor re-picks both.
         explanation may be a function of the chosen answer.
         Returns (questions file, question), or None when the question can't be made fairly."""
+        # other names of the answer only leak when the options show plain names (not definitions or local names)
+        other_names = names is None
         names, pick, why = names or self.name, pick or self.distractors, why or self.why
         old = self.previous.get(qid) if (country or GENERAL) not in self.refresh else None
         by_text = {cap(names(k)): k for k in members}
         answer = by_text.get(old["answer"]) if old else None
         answer = answer or min(members, key=lambda k: digest(qid, k))
-        said = {names(answer).lower()} | (self.all_names(answer) if isinstance(answer, str) else set())
+        said = {names(answer).lower()} | (self.all_names(answer) if isinstance(answer, str) and other_names else set())
         if any(re.search(rf"\b{re.escape(n)}\b", text.lower()) for n in said):
             return None                                      # the question gives the answer (or a synonym) away
         if any(a.lower() in names(answer).lower() for a in avoid):
@@ -820,7 +823,8 @@ class Generator:
                     # the other way round (exam: "Wat is het synoniem in Frankrijk voor spätburgunder?")
                     yield self.question(f"synonym-of:{grape.key}:{where}", "synonym-of", self.g.country(where),
                                         f"Welke druif heet {self.in_(where)} {syn.name}?", [grape.key], set(),
-                                        [g.key for g in same], explanation, [grape.key, where], exam_term=GRAPES)
+                                        [g.key for g in same], explanation, [grape.key, where], exam_term=GRAPES,
+                                        names=self.name)   # the local name in the question is the point, no leak
 
     def all(self) -> dict[str, list[dict]]:
         files: dict[str, list[dict]] = {}
