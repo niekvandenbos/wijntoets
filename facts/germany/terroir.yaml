@@ -15,11 +15,11 @@ edges:
   - {id: de-climate-mosel, type: Terroir, roles: {area: mosel, factor: [cool-climate, northern-limit]},
      explanation: "De Mosel ligt koel, aan de noordgrens van waar wijnbouw mogelijk is."}
   - {id: de-cause-mosel-slate-1, type: Causation, roles: {cause: slate, effect: heat-from-slate, context: mosel},
-     misconceptions: ["Het lichte gesteente weerkaatst het zonlicht naar de druiven.", "De bodem houdt veel water vast, zodat de stokken in de zomer genoeg vocht hebben."], explanation: "De donkere leisteen neemt overdag zonnewarmte op en straalt die 's nachts weer uit naar de stokken."}
+     misconceptions: ["Licht gesteente dat het zonlicht weerkaatst", "Een bodem die veel water vasthoudt"], explanation: "De donkere leisteen neemt overdag zonnewarmte op en straalt die 's nachts weer uit naar de stokken."}
   - {id: de-cause-mosel-slate-2, type: Causation, roles: {cause: heat-from-slate, effect: ripe-despite-cool, context: mosel},
      explanation: "Door die extra warmte worden de druiven in het koele Moseldal toch goed rijp."}
   - {id: de-cause-mosel-acidity, type: Causation, roles: {cause: northern-limit, effect: lively-acidity, context: mosel},
-     misconceptions: ["De hete zomers laten de druiven zo snel rijpen dat het zuur bewaard blijft.", "De leisteenbodem breekt het zuur in de druiven af."], explanation: "Aan de koele noordgrens van de wijnbouw blijft er veel zuur in de druiven, dus Moselriesling heeft een levendig zuur."}
+     misconceptions: ["Hete zomers waarin de druiven snel rijpen", "Een warm, droog klimaat"], explanation: "Aan de koele noordgrens van de wijnbouw blijft er veel zuur in de druiven, dus Moselriesling heeft een levendig zuur."}
 
   # --- other regions ---
   - {id: de-climate-baden, type: Terroir, roles: {area: baden, factor: warm-climate},
