@@ -1,0 +1,8 @@
+# Nieuw-Zeeland: grapes per area.
+
+edges:
+  - {id: nz-grapes-hawkes-bay, type: GrapeSet, roles: {area: hawkes-bay, grape: [merlot, cabernet-sauvignon, syrah, pinot-noir, chardonnay, sauvignon-blanc, pinot-gris]}, explanation: "Het warme Hawke's Bay maakt rode bordeauxblends van merlot en cabernet sauvignon, en daarnaast onder meer syrah, pinot noir, chardonnay, sauvignon blanc en pinot gris."}
+  - {id: nz-grapes-marlborough, type: GrapeSet, distractors: [gruener-veltliner, albarino, blaufraenkisch, nebbiolo], roles: {area: marlborough, grape: [sauvignon-blanc, pinot-gris]}, explanation: "In Marlborough draait het om sauvignon blanc, met pinot gris als tweede witte druif."}
+  - {id: nz-flagship-marlborough, type: Flagship, roles: {area: marlborough, grape: sauvignon-blanc}, distractors: [chenin-blanc, chardonnay], explanation: "Marlborough heeft sauvignon blanc wereldberoemd gemaakt."}
+  - {id: nz-grapes-central-otago, type: GrapeSet, distractors: [gruener-veltliner, albarino, blaufraenkisch, nebbiolo], roles: {area: central-otago, grape: [pinot-noir, pinot-gris, riesling]}, explanation: "Central Otago is vooral pinot noir, met pinot gris en riesling voor wit."}
+  - {id: nz-flagship-central-otago, type: Flagship, roles: {area: central-otago, grape: pinot-noir}, distractors: [cabernet-sauvignon, merlot], explanation: "In het koele, zuidelijke Central Otago is pinot noir de kenmerkende blauwe druif."}
