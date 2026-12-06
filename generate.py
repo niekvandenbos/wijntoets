@@ -552,6 +552,10 @@ class Generator:
         def pick(qid, ans, cands, country):
             out, used = [], {ans[0], ans[1]}
             for a, b in sorted(cands, key=lambda c: (not self.in_country(c[0], country), digest(qid, *c))):
+                if len(out) == N_DISTRACTORS:
+                    break
+                if a in used or b in used:
+                    continue
                 # an area that contains or lies in another area of the question shares its facts (Niederösterreich
                 # next to the Kremstal), so it never makes a wrong row
                 nested = any(self.related(a, x) or self.related(x, a) for x in used
