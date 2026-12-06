@@ -1,0 +1,9 @@
+# Bulgarije: grapes.
+
+grapes:
+  mavrud: {style: red}
+  melnik: {style: red}
+
+edges:
+  - {id: bg-grapes-bulgaria, type: GrapeSet, roles: {area: bulgaria, grape: [mavrud, melnik, cabernet-sauvignon, merlot]},
+     explanation: "Bulgarije teelt de eigen blauwe rassen mavrud en melnik, naast cabernet sauvignon en merlot."}

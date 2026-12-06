@@ -2,7 +2,6 @@
 
 grapes:
   st-laurent: {name: St. Laurent, style: red, definition: "Een blauwe druif die tot de pinotfamilie hoort."}
-  welschriesling: {style: white, definition: "Een witte druif die ondanks haar naam nauwelijks familie is van riesling."}
 
 concepts:
   reductive: {kind: method, name: reductieve vinificatie}
