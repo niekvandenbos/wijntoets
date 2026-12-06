@@ -1,0 +1,6 @@
+# China. Wine areas = region.
+
+places:
+  china: {name: China, kind: country, lat: 38.5, lon: 106.0}
+  ningxia: {name: Ningxia, kind: region, located_in: china, lat: 38.30, lon: 106.00}
+  yantai: {name: Yantai, kind: region, located_in: china, lat: 37.50, lon: 121.40}

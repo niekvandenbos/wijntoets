@@ -1,0 +1,5 @@
+# Brazilië: climate and causes.
+
+edges:
+  - {id: br-largest-rio-grande-do-sul, type: Claim, roles: {subject: rio-grande-do-sul, trait: largest-production, within: brazil}, explanation: "Het grootste deel van de Braziliaanse wijnbouw ligt in Rio Grande do Sul, in het koelere uiterste zuiden."}
+  - {id: br-cause-rot, type: Causation, roles: {cause: humid-climate, effect: rot-risk, context: brazil}, misconceptions: ["Behoefte aan irrigatie in de zomer", "Elk jaar edelrot voor zoete wijn", "Vorstschade in de winter"], explanation: "Veel regen en een hoge luchtvochtigheid maken schimmelziekten in Brazilië tot een groot risico."}
