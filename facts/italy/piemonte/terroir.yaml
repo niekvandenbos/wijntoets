@@ -1,0 +1,10 @@
+# Piemonte: terroir, causes and claims.
+
+edges:
+  # --- causes ---
+  - {id: it-cause-barolo-ageing, type: Causation, roles: {cause: acid-tannin-nebbiolo, effect: long-ageing, context: barolo},
+     misconceptions: ["De lage zuurgraad en zachte tannine van nebbiolo.", "De restsuiker die in de wijn achterblijft."], explanation: "Veel zuur en stevige tannine conserveren de wijn, zodat Barolo jaren kan rijpen."}
+  - {id: it-cause-late-harvest, type: Causation, roles: {cause: late-ripening-nebbiolo, effect: late-harvest, context: piemonte},
+     misconceptions: ["De vroege rijping van nebbiolo.", "De zachte winters in de Alpen."], explanation: "Nebbiolo is laat rijp, dus in Piemonte wordt hij vaak pas in oktober geplukt."}
+  - {id: it-cause-moscato-sweet, type: Causation, roles: {cause: arrested-fermentation, effect: sweet-low-alcohol, context: moscato-dasti},
+     misconceptions: ["Het toevoegen van alcohol tijdens de gisting.", "Het gebruik van druiven met edelrot."], explanation: "De gisting wordt vroeg stilgelegd: er blijft suiker over en er ontstaat maar weinig alcohol."}

@@ -13,6 +13,14 @@ styles:
   white-dry: {name: droge witte wijn, color: white, sweetness: dry, components: [white, dry]}
   white-sweet: {name: zoete witte wijn, color: white, sweetness: sweet, components: [white, sweet]}
   white-noble-sweet: {name: edelzoete witte wijn, color: white, sweetness: noble_sweet, components: [white, noble-sweet]}
+  # --- added for italy ---
+  # licht mousserend (frizzante) is its own style, not a component of sparkling: the two must stay apart
+  semi-sparkling: {name: licht mousserend, sparkling: true}
+  red-dry: {name: droge rode wijn, color: red, sweetness: dry, components: [red, dry]}
+  red-sweet: {name: zoete rode wijn, color: red, sweetness: sweet, components: [red, sweet]}
+  red-semi-sparkling: {name: licht mousserende rode wijn, color: red, sparkling: true, components: [red, semi-sparkling]}
+  white-sparkling-sweet: {name: zoete mousserende witte wijn, color: white, sparkling: true, sweetness: sweet, components: [white, sweet, sparkling]}
+  white-semi-sparkling-sweet: {name: zoete licht mousserende witte wijn, color: white, sparkling: true, sweetness: sweet, components: [white, sweet, semi-sparkling]}
   # --- added for spain ---
   fortified: {name: versterkte wijn, fortified: true}
 
@@ -20,6 +28,10 @@ styles:
 concepts:
   aop: {kind: eu_category, name: AOP (BOB), definition: "Beschermde oorsprongsbenaming: de herkomst van de wijn is gegarandeerd."}
   igp: {kind: eu_category, name: IGP (BGA), definition: "Beschermde geografische aanduiding: de herkomst van de wijn is gegarandeerd."}
+  # --- added for italy ---
+  wine-without-gi: {kind: eu_category, name: wijn zonder geografische aanduiding}
+  # methods for sparkling wine, valid in every country (traditional-method: below)
+  cuve-close: {kind: method, name: cuve close, definition: "De tweede gisting vindt plaats onder druk in een afgesloten tank."}
   # --- added for spain ---
   traditional-method:
     kind: method
