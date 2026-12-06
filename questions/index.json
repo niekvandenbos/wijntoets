@@ -65,6 +65,7 @@
   "statement:niederoesterreich": "e70304e2",
   "statement:steiermark": "4e9bb569",
   "terroir-climate-not:at-climate-burgenland": "c1f464c6",
+  "terroir-climate:at-climate-austria": "fd43efc2",
   "terroir-climate:at-soil-suedsteiermark": "5f9c2c87",
   "terroir-climate:at-terrain-steiermark": "1e2f0796",
   "terroir-location:at-soil-kamptal": "f9008d54",
@@ -81,5 +82,28 @@
  "general": {
   "definition:aop": "08ada0cb",
   "definition:igp": "a4fbbb67"
+ },
+ "new-zealand": {
+  "cause-effect:nz-cause-marlborough": "4e47c3a0",
+  "cause:nz-cause-marlborough": "2dabd214",
+  "claim-within:nz-location-central-otago": "4981505e",
+  "contains-all:south-island": "89104e1b",
+  "contains:north-island": "45f0e798",
+  "contains:south-island": "6ceef7ed",
+  "flagship:nz-flagship-central-otago": "f162877b",
+  "flagship:nz-flagship-marlborough": "c231e701",
+  "grape-set-all:nz-grapes-central-otago": "a731c967",
+  "grape-set-all:nz-grapes-hawkes-bay": "19fb63f5",
+  "grape-set-all:nz-grapes-marlborough": "e64c7b1a",
+  "grape-set:nz-grapes-central-otago": "439e0ee9",
+  "grape-set:nz-grapes-hawkes-bay": "cd9c0d92",
+  "grape-set:nz-grapes-marlborough": "1454f3f2",
+  "located-in:central-otago": "12f5dd1b",
+  "located-in:hawkes-bay": "165ec7fc",
+  "located-in:marlborough": "4590c20d",
+  "pair-grape:nz-grapes-central-otago": "b9e4c10c",
+  "pair-grape:nz-grapes-hawkes-bay": "27c55fef",
+  "pair-grape:nz-grapes-marlborough": "d152f475",
+  "terroir-climate:nz-climate-central-otago": "4a74e06f"
  }
 }
