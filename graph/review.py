@@ -126,7 +126,7 @@ CHECKS = (duplicate_texts, duplicate_names, duplicate_edges, place_gaps, unused)
 
 def review(graph: Graph, country: str | None = None) -> list[Finding]:
     findings = [f for check in CHECKS for f in check(graph)]
-    return [f for f in findings if country is None or graph.country(f.key) == country]
+    return [f for f in findings if country is None or f"{graph.country(f.key)}/".startswith(f"{country}/")]
 
 
 def report(graph: Graph, findings: list[Finding]) -> str:
@@ -143,7 +143,7 @@ def report(graph: Graph, findings: list[Finding]) -> str:
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--facts", type=pathlib.Path, default=pathlib.Path(__file__).parent.parent / "facts")
-    parser.add_argument("--country", help="only findings for one country folder, e.g. austria")
+    parser.add_argument("--country", help="only findings for one folder, e.g. austria, france or france/bordeaux")
     args = parser.parse_args()
     graph = Graph.load(args.facts)
     print(report(graph, review(graph, args.country)))

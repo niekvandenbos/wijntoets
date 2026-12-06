@@ -329,3 +329,11 @@ def test_wrong_soils_come_from_far_away():
             for d in q["distractors"]:
                 area, soil = (by_name[x.lower()] for x in d["text"].split(" – "))
                 assert gen.outliers([area], [soil], None), (q["id"], d["text"])
+
+
+def test_region_folder_writes_nested_questions_file(tmp_path):
+    q = {"id": "x", "version": "0"}
+    write({"france/bordeaux": [q]}, tmp_path)
+    assert read_previous(tmp_path) == {"x": q}
+    write({"austria": [q]}, tmp_path)                           # stale nested file is removed
+    assert not (tmp_path / "france" / "bordeaux.jsonl").exists()

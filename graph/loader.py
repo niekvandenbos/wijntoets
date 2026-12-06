@@ -69,7 +69,8 @@ class Graph:
 
     @classmethod
     def load(cls, folder: pathlib.Path) -> "Graph":
-        """Reads facts/*.yaml (shared) and facts/<country>/*.yaml. The folder decides the country."""
+        """Reads facts/*.yaml (shared), facts/<country>/*.yaml and facts/<country>/<region>/*.yaml. The folder decides
+        the questions file."""
         folder = pathlib.Path(folder)
         nodes, edges, files, extra = {}, {}, {}, []
         for path in sorted(folder.rglob("*.yaml")):
@@ -105,9 +106,10 @@ class Graph:
         return cls(nodes, edges, files)
 
     def country(self, key: str) -> str | None:
-        """Country folder a node or edge comes from; None for the shared files at the top of facts/."""
-        parts = self.files.get(key, "").split("/")
-        return parts[0] if len(parts) > 1 else None
+        """Folder a node or edge comes from ("austria", or "france/bordeaux" for a region folder inside a country);
+        None for the shared files at the top of facts/. It names the questions file."""
+        folder = self.files.get(key, "").rpartition("/")[0]
+        return folder or None
 
     def _check(self, where: str, key: str, expected: tuple[type, ...]):
         node = self.nodes.get(key)
