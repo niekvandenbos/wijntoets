@@ -1,0 +1,17 @@
+# Australië. States = state, GI regions = region.
+
+places:
+  australia: {name: Australië, kind: country, lat: -34.5, lon: 139.0}
+  south-australia: {name: South Australia, kind: state, located_in: australia, lat: -34.60, lon: 139.00}
+  victoria: {name: Victoria, kind: state, located_in: australia, lat: -37.00, lon: 145.00}
+  western-australia: {name: West-Australië, kind: state, located_in: australia, synonyms: [{name: Western Australia}], lat: -34.10, lon: 115.10}
+  new-south-wales: {name: New South Wales, kind: state, located_in: australia, lat: -32.80, lon: 150.80}
+  tasmania: {name: Tasmanië, kind: state, located_in: australia, lat: -42.00, lon: 147.00}
+  # TODO: coordinates below are approximate, check them
+  barossa-valley: {name: Barossa Valley, kind: region, located_in: south-australia, article: de, lat: -34.55, lon: 138.95}
+  mclaren-vale: {name: McLaren Vale, kind: region, located_in: south-australia, lat: -35.22, lon: 138.55}
+  clare-valley: {name: Clare Valley, kind: region, located_in: south-australia, article: de, lat: -33.83, lon: 138.60}
+  coonawarra: {name: Coonawarra, kind: region, located_in: south-australia, lat: -37.29, lon: 140.83}
+  yarra-valley: {name: Yarra Valley, kind: region, located_in: victoria, article: de, lat: -37.70, lon: 145.45}
+  margaret-river: {name: Margaret River, kind: region, located_in: western-australia, lat: -33.95, lon: 115.07}
+  hunter-valley: {name: Hunter Valley, kind: region, located_in: new-south-wales, article: de, lat: -32.78, lon: 151.30}

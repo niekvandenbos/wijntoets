@@ -1,0 +1,21 @@
+# Zuid-Afrika. Wine of Origin: Geographical Unit > Region > District > Ward.
+# Regions = region, districts and wards = subregion. Breede River Valley, Olifants River and Klein Karoo are only on
+# the book's map: in_scope false. Western Cape is used as the example of a Geographical Unit only.
+
+places:
+  south-africa: {name: Zuid-Afrika, kind: country, lat: -33.9, lon: 19.0}
+  western-cape: {name: Western Cape, kind: province, located_in: south-africa, article: de, lat: -33.50, lon: 20.00, in_scope: false}
+  coastal-region: {name: Coastal Region, kind: region, located_in: south-africa, article: de, lat: -33.80, lon: 18.90}
+  cape-south-coast: {name: Cape South Coast, kind: region, located_in: south-africa, article: de, lat: -34.30, lon: 19.70}
+  breede-river-valley: {name: Breede River Valley, kind: region, located_in: south-africa, article: de, lat: -33.70, lon: 19.80, in_scope: false}
+  olifants-river: {name: Olifants River, kind: region, located_in: south-africa, article: de, lat: -31.70, lon: 18.60, in_scope: false}
+  klein-karoo: {name: Klein Karoo, kind: region, located_in: south-africa, article: de, lat: -33.55, lon: 21.00, in_scope: false}
+  # TODO: coordinates below are approximate, check them
+  stellenbosch: {name: Stellenbosch, kind: subregion, located_in: coastal-region, lat: -33.93, lon: 18.86}
+  paarl: {name: Paarl, kind: subregion, located_in: coastal-region, lat: -33.73, lon: 18.96}
+  swartland: {name: Swartland, kind: subregion, located_in: coastal-region, article: het, lat: -33.35, lon: 18.80}
+  franschhoek: {name: Franschhoek, kind: subregion, located_in: coastal-region, lat: -33.90, lon: 19.12}
+  constantia: {name: Constantia, kind: subregion, located_in: coastal-region, lat: -34.03, lon: 18.42}
+  walker-bay: {name: Walker Bay, kind: subregion, located_in: cape-south-coast, lat: -34.40, lon: 19.25}
+  elgin: {name: Elgin, kind: subregion, located_in: cape-south-coast, lat: -34.15, lon: 19.05}
+  cape-agulhas: {name: Cape Agulhas, kind: subregion, located_in: cape-south-coast, lat: -34.80, lon: 20.00}

@@ -1,0 +1,18 @@
+# Verenigde Staten: climate, causes and claims.
+
+factors:
+  consistent-vintages: {kind: trait, name: weinig verschil tussen de oogstjaren}
+  pacific-fog: {kind: climate, name: ochtendmist van de Stille Oceaan, article: de}
+
+edges:
+  # --- California ---
+  - {id: us-largest-california, type: Claim, roles: {subject: california, trait: largest-production, within: usa}, explanation: "Californië levert verreweg het meeste van de Amerikaanse wijn."}
+  - {id: us-largest-central-valley, type: Claim, roles: {subject: central-valley, trait: largest-production, within: california}, explanation: "De warme, vlakke Central Valley maakt het grootste deel van de Californische wijn, vooral eenvoudige wijn."}
+  - {id: us-climate-california, type: Terroir, roles: {area: california, factor: mediterranean-climate}, explanation: "Californië heeft een mediterraan klimaat met warme, droge zomers."}
+  - {id: us-cause-california-vintages, type: Causation, roles: {cause: mediterranean-climate, effect: consistent-vintages, context: california}, misconceptions: ["Koele, natte zomers", "Een tropisch klimaat"], explanation: "Door het mediterrane klimaat rijpen de druiven in Californië bijna elk jaar goed, dus de oogstjaren verschillen weinig."}
+  - {id: us-cause-sonoma-fog, type: Causation, roles: {cause: pacific-fog, effect: fresh-acidity, context: sonoma}, misconceptions: ["Warme nachten", "Veel zon in de ochtend"], explanation: "De ochtendmist van de koude Stille Oceaan houdt de druiven koel, zodat ze langzaam rijpen en hun zuur bewaren."}
+
+  # --- Washington State ---
+  - {id: us-climate-washington-state, type: Terroir, roles: {area: washington-state, factor: [continental-climate, harsh-winters, dry-climate]}, explanation: "Het oosten van Washington State, waar de wijngaarden liggen, is droog en continentaal; strenge winters kunnen de wijnstokken beschadigen."}
+  - {id: us-cause-washington-1, type: Causation, roles: {cause: rain-shadow, effect: dry-climate, context: washington-state}, misconceptions: ["Een koude zeestroom voor de kust", "De ligging op grote hoogte"], explanation: "De Cascade-bergen vangen de regen uit de Stille Oceaan op, zodat het oosten van Washington State droog is."}
+  - {id: us-cause-washington-2, type: Causation, roles: {cause: dry-climate, effect: irrigation-needed, context: washington-state}, misconceptions: ["Zware kleibodems", "Veel regen in de zomer"], explanation: "Omdat het oosten zo droog is, moeten de wijngaarden er worden geïrrigeerd."}

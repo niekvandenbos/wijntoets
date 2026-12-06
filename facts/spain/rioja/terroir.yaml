@@ -1,0 +1,21 @@
+# Rioja: river, climate and the differences between the subregions.
+
+factors:
+  ebro: {kind: river, name: Ebro, article: de}
+  low-lying: {kind: location, name: lage ligging, article: een}
+  warmest-subregion: {kind: reputation, name: warmste deelgebied}
+  basque-subregion: {kind: reputation, name: deelgebied in Baskenland}
+
+edges:
+  - {id: es-river-rioja, type: Terroir, roles: {area: rioja, factor: ebro},
+     explanation: "Rioja ligt in het dal van de Ebro."}
+  - {id: es-climate-rioja-oriental, type: Terroir, roles: {area: rioja-oriental, factor: warm-climate},
+     distractors: [cool-climate, night-frost], explanation: "Rioja Oriental (vroeger Rioja Baja) heeft een warm en droog mediterraan klimaat en vrij vruchtbare bodems."}
+  - {id: es-location-rioja-oriental, type: Terroir, roles: {area: rioja-oriental, factor: low-lying},
+     distractors: [high-elevation, steep-slopes], explanation: "Rioja Oriental ligt in het oosten van Rioja, lager dan Rioja Alta en Rioja Alavesa."}
+  - {id: es-warmest-rioja-oriental, type: Claim, roles: {subject: rioja-oriental, trait: warmest-subregion, within: rioja},
+     explanation: "Rioja Oriental is het warmste en droogste deel van Rioja."}
+  - {id: es-basque-rioja-alavesa, type: Claim, roles: {subject: rioja-alavesa, trait: basque-subregion, within: rioja},
+     explanation: "Rioja Alavesa ligt ten noorden van de Ebro, in de Baskische provincie Álava."}
+  - {id: es-important-rioja-alta-alavesa, type: Claim, roles: {subject: [rioja-alta, rioja-alavesa], trait: most-important, within: rioja},
+     explanation: "Rioja Alta en Rioja Alavesa zijn wat koeler dan Rioja Oriental en gelden als de belangrijkste delen voor kwaliteitswijn."}

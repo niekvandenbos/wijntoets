@@ -1,0 +1,108 @@
+# The other exam-listed Italian regions. Each has only a few facts, so they share one folder.
+# TODO: coordinates approximate (Montepulciano and Trebbiano d'Abruzzo are not on the book's map)
+
+places:
+  trentino-alto-adige: {name: Trentino-Alto Adige, kind: region, located_in: italy, lat: 46.25, lon: 11.25}
+  alto-adige: {name: Alto Adige, kind: subregion, located_in: trentino-alto-adige, lat: 46.50, lon: 11.35,
+               synonyms: [{name: Südtirol, language: de}]}
+  lombardia: {name: Lombardije, kind: region, located_in: italy, lat: 45.60, lon: 9.80, synonyms: [{name: Lombardia, language: it}]}
+  franciacorta: {name: Franciacorta, kind: appellation, located_in: lombardia, lat: 45.60, lon: 10.00}
+  emilia-romagna: {name: Emilia-Romagna, kind: region, located_in: italy, lat: 44.55, lon: 11.15}
+  lambrusco-doc: {name: Lambrusco, kind: appellation, located_in: emilia-romagna, lat: 44.65, lon: 10.90}
+  umbria: {name: Umbrië, kind: region, located_in: italy, lat: 42.90, lon: 12.60, synonyms: [{name: Umbria, language: it}]}
+  orvieto: {name: Orvieto, kind: appellation, located_in: umbria, lat: 42.72, lon: 12.11}
+  montefalco-sagrantino: {name: Montefalco Sagrantino, kind: appellation, located_in: umbria, lat: 42.89, lon: 12.64}
+  marche: {name: Marche, kind: region, located_in: italy, article: de, lat: 43.40, lon: 13.15}
+  verdicchio-dei-castelli-di-jesi: {name: Verdicchio dei Castelli di Jesi, kind: appellation, located_in: marche, lat: 43.55, lon: 13.10}
+  abruzzo: {name: Abruzzo, kind: region, located_in: italy, lat: 42.20, lon: 13.90}
+  montepulciano-dabruzzo: {name: Montepulciano d'Abruzzo, kind: appellation, located_in: abruzzo, lat: 42.25, lon: 14.00}
+  trebbiano-dabruzzo: {name: Trebbiano d'Abruzzo, kind: appellation, located_in: abruzzo, lat: 42.25, lon: 14.10}
+  puglia: {name: Puglia, kind: region, located_in: italy, lat: 41.00, lon: 16.50}
+  sicilia: {name: Sicilië, kind: region, located_in: italy, preposition: op, lat: 37.60, lon: 14.00, synonyms: [{name: Sicilia, language: it}]}
+  etna: {name: Etna, kind: appellation, located_in: sicilia, article: de, preposition: op, lat: 37.75, lon: 15.00}
+
+dishes:
+  emilian-cured-meats: {name: ham en salami uit Emilia-Romagna}
+
+edges:
+  # --- Trentino-Alto Adige ---
+  - {id: it-grapes-trentino-alto-adige, type: GrapeSet,
+     roles: {area: trentino-alto-adige, grape: [pinot-gris, pinot-blanc, sauvignon-blanc, pinot-noir, lagrein, teroldego]}, distractors: [grillo, garganega], explanation: "Trentino-Alto Adige is bekend om pinot grigio, pinot bianco, sauvignon blanc, pinot nero, lagrein en teroldego."}
+  - {id: it-grapes-alto-adige, type: GrapeSet, roles: {area: alto-adige, grape: [lagrein, schiava]},
+     explanation: "Lagrein en schiava zijn de eigen blauwe druiven van Alto Adige."}
+  - {id: it-terroir-alto-adige, type: Terroir, roles: {area: alto-adige, factor: [alps, day-night-range]}, distractors: [steppe-climate, autumn-mist],
+     explanation: "Alto Adige ligt in de Alpen, tegen Oostenrijk aan, met warme dagen en koele nachten."}
+  - {id: it-cause-alto-adige, type: Causation, roles: {cause: day-night-range, effect: complex-aromas-fine-acidity, context: alto-adige},
+     misconceptions: ["De koele wind van de Adriatische Zee.", "Een heet, vlak klimaat zonder koele nachten."], explanation: "Warme dagen laten de druiven rijpen, koele nachten houden het zuur vast: de wijnen zijn aromatisch en fris."}
+
+  # --- Lombardije ---
+  - {id: it-grapes-franciacorta, type: GrapeSet, roles: {area: franciacorta, grape: [chardonnay, pinot-blanc, pinot-noir]},
+     explanation: "Franciacorta wordt gemaakt van chardonnay, pinot bianco en pinot nero."}
+  - {id: it-production-franciacorta, type: Production, roles: {wine: franciacorta, method: traditional-method, style: sparkling},
+     explanation: "Franciacorta is mousserende wijn volgens de traditionele methode, met de tweede gisting en rijping op gist in de fles."}
+
+  # --- Emilia-Romagna ---
+  - {id: it-grapes-emilia-romagna, type: GrapeSet, roles: {area: emilia-romagna, grape: lambrusco},
+     explanation: "Lambrusco is de kenmerkende blauwe druif van Emilia-Romagna."}
+  - {id: it-wine-lambrusco, type: WineContains, roles: {wine: lambrusco-doc, grape: lambrusco},
+     explanation: "Lambrusco wordt van de gelijknamige druif gemaakt."}
+  - {id: it-style-lambrusco, type: AreaStyle, roles: {area: lambrusco-doc, style: red-semi-sparkling},
+     explanation: "Lambrusco is meestal een licht mousserende (frizzante) rode wijn."}
+  - {id: it-pairing-lambrusco, type: Pairing, roles: {wine: lambrusco-doc, dish: emilian-cured-meats},
+     explanation: "De frisse prik van Lambrusco snijdt door het vet van de Emiliaanse ham en salami."}
+
+  # --- Umbrië ---
+  - {id: it-grapes-umbria, type: GrapeSet,
+     roles: {area: umbria, grape: [trebbiano-toscano, grechetto, chardonnay, sangiovese, sagrantino, merlot, cabernet-sauvignon]}, explanation: "In Umbrië groeien trebbiano toscano, grechetto en chardonnay voor wit, en sangiovese, sagrantino, merlot en cabernet sauvignon voor rood."}
+  - {id: it-wine-montefalco-sagrantino, type: WineContains, roles: {wine: montefalco-sagrantino, grape: sagrantino},
+     explanation: "Montefalco Sagrantino is gemaakt van sagrantino, een druif met zeer veel tannine."}
+  - {id: it-style-orvieto, type: AreaStyle, roles: {area: orvieto, style: white},
+     explanation: "Orvieto is een witte wijn, meestal droog."}
+  - {id: it-style-montefalco-sagrantino, type: AreaStyle, roles: {area: montefalco-sagrantino, style: red},
+     explanation: "Montefalco Sagrantino is een krachtige rode wijn."}
+
+  # --- Marche ---
+  - {id: it-grapes-marche, type: GrapeSet, roles: {area: marche, grape: [verdicchio, sangiovese, montepulciano]},
+     explanation: "In de Marche staan vooral verdicchio, sangiovese en montepulciano."}
+  - {id: it-wine-verdicchio, type: WineContains, roles: {wine: verdicchio-dei-castelli-di-jesi, grape: verdicchio},
+     explanation: "Verdicchio dei Castelli di Jesi wordt van verdicchio gemaakt."}
+  - {id: it-style-verdicchio, type: AreaStyle, roles: {area: verdicchio-dei-castelli-di-jesi, style: white-dry},
+     explanation: "Verdicchio dei Castelli di Jesi is een droge witte wijn met een frisse zuurgraad."}
+
+  # --- Abruzzo ---
+  - {id: it-grapes-abruzzo, type: GrapeSet, roles: {area: abruzzo, grape: [montepulciano, trebbiano-abruzzese]},
+     explanation: "Abruzzo kent vooral montepulciano voor rood en trebbiano abruzzese voor wit."}
+  - {id: it-wine-montepulciano-dabruzzo, type: WineContains, roles: {wine: montepulciano-dabruzzo, grape: montepulciano},
+     explanation: "Montepulciano d'Abruzzo is gemaakt van de druif montepulciano."}
+  - {id: it-wine-trebbiano-dabruzzo, type: WineContains, roles: {wine: trebbiano-dabruzzo, grape: trebbiano-abruzzese},
+     explanation: "Trebbiano d'Abruzzo is gemaakt van trebbiano uit Abruzzo."}
+  - {id: it-style-montepulciano-dabruzzo, type: AreaStyle, roles: {area: montepulciano-dabruzzo, style: red},
+     explanation: "Montepulciano d'Abruzzo is een toegankelijke, fruitige rode wijn met zachte tannine."}
+  - {id: it-style-trebbiano-dabruzzo, type: AreaStyle, roles: {area: trebbiano-dabruzzo, style: white-dry},
+     explanation: "Trebbiano d'Abruzzo is een droge witte wijn."}
+  - {id: it-terroir-abruzzo, type: Terroir, roles: {area: abruzzo, factor: [apennines, adriatic-sea]},
+     explanation: "Abruzzo ligt tussen de Apennijnen en de Adriatische kust; samen bepalen ze het klimaat."}
+
+  # --- Puglia ---
+  - {id: it-grapes-puglia, type: GrapeSet, roles: {area: puglia, grape: [primitivo, negroamaro]},
+     explanation: "Primitivo en negroamaro (vooral in het Salento) zijn de typische blauwe druiven van Puglia."}
+  - {id: it-climate-puglia, type: Terroir, roles: {area: puglia, factor: warm-climate},
+     explanation: "Puglia, de hak van de Italiaanse laars, heeft een warm en zonnig mediterraan klimaat."}
+  - {id: it-cause-puglia, type: Causation, roles: {cause: warm-climate, effect: full-ripe-wines, context: puglia},
+     misconceptions: ["Een koel en regenachtig klimaat.", "Een vochtig bergklimaat met veel mist."], explanation: "Door veel zon en warmte rijpen de druiven in Puglia goed: de rode wijnen worden vol en rijk aan alcohol."}
+
+  # --- Sicilië ---
+  - {id: it-grapes-sicilia, type: GrapeSet, roles: {area: sicilia, grape: [nero-davola, nerello-mascalese, grillo, sangiovese]},
+     explanation: "Op Sicilië staan onder meer nero d'Avola (de belangrijkste blauwe druif), nerello mascalese, grillo en sangiovese."}
+  - {id: it-climate-sicilia, type: Terroir, roles: {area: sicilia, factor: drought-and-wind},
+     explanation: "Sicilië is droog en winderig."}
+  - {id: it-cause-sicilia, type: Causation, roles: {cause: drought-and-wind, effect: low-disease-pressure, context: sicilia},
+     misconceptions: ["Een hoge luchtvochtigheid.", "Veel regen die de sporen van het blad spoelt."], explanation: "Droogte en wind houden het blad droog, zodat meeldauw weinig kans krijgt; biologisch telen is er daardoor relatief makkelijk."}
+  - {id: it-soil-etna, type: Terroir, roles: {area: etna, factor: volcanic},
+     explanation: "De wijngaarden op de hellingen van de Etna staan op vulkanische bodem."}
+
+  # --- quality level ---
+  - {id: it-docg-other-regions, type: LevelOf, roles: {wine: [franciacorta, montefalco-sagrantino], level: it-docg},
+     explanation: "Franciacorta (Lombardije) en Montefalco Sagrantino (Umbrië) zijn DOCG-wijnen."}
+  - {id: it-doc-other-regions, type: LevelOf,
+     roles: {wine: [orvieto, verdicchio-dei-castelli-di-jesi, montepulciano-dabruzzo, trebbiano-dabruzzo, etna], level: it-doc}, explanation: "Orvieto, Verdicchio dei Castelli di Jesi, Montepulciano d'Abruzzo, Trebbiano d'Abruzzo en Etna zijn DOC-wijnen."}

@@ -1,0 +1,8 @@
+# Luxemburg: rivers.
+
+factors:
+  moselle: {kind: river, name: Moezel, article: de}
+
+edges:
+  - {id: lu-river-luxembourg, type: Terroir, roles: {area: luxembourg, factor: moselle},
+     explanation: "De Luxemburgse wijngaarden liggen in het Moezeldal, langs de grens met Duitsland."}

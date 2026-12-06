@@ -1,0 +1,8 @@
+# Spanje: names of shared grapes used all over Spain.
+
+synonyms:
+  grenache-noir: [{name: garnacha, where: [spain]}]
+
+edges:
+  - {id: es-grapes-spain, type: GrapeSet, roles: {area: spain, grape: [tempranillo, grenache-noir]},
+     explanation: "Tempranillo en garnacha (grenache noir) zijn de bekendste blauwe druiven van Spanje en staan in veel gebieden."}

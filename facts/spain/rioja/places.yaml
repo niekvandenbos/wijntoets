@@ -1,0 +1,8 @@
+# Rioja (Noord-Spanje) and its three subregions.
+
+places:
+  # TODO: coordinates approximate
+  rioja: {name: Rioja, kind: region, located_in: spain, lat: 42.40, lon: -2.50}
+  rioja-alta: {name: Rioja Alta, kind: subregion, located_in: rioja, lat: 42.45, lon: -2.85}
+  rioja-alavesa: {name: Rioja Alavesa, kind: subregion, located_in: rioja, lat: 42.55, lon: -2.60}
+  rioja-oriental: {name: Rioja Oriental, kind: subregion, located_in: rioja, synonyms: [{name: Rioja Baja}], lat: 42.20, lon: -1.90}

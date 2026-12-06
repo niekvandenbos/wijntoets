@@ -1,0 +1,6 @@
+# Spanje. Regions with their own facts live in a folder per exam group: rioja/, north-west/, north-east/
+# (incl. cava), centre/ and jerez/.
+
+places:
+  # TODO: coordinates approximate
+  spain: {name: Spanje, kind: country, lat: 41.9, lon: -2.0}

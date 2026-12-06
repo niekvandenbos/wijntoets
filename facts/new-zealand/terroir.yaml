@@ -1,0 +1,10 @@
+# Nieuw-Zeeland: climate, landscape and causes.
+
+factors:
+  inland-south: {kind: reputation, name: wijngebied landinwaarts in het zuiden}
+  aroma-retention: {kind: trait, name: behoud van aroma en zuur in de druiven, similar: [fresh-acidity, complex-aromas-fine-acidity]}
+
+edges:
+  - {id: nz-climate-central-otago, type: Terroir, roles: {area: central-otago, factor: continental-climate}, distractors: [mediterranean-climate, humid-climate], explanation: "Central Otago ligt landinwaarts en kent warme zomers, koude winters en grote verschillen tussen dag en nacht."}
+  - {id: nz-location-central-otago, type: Claim, roles: {subject: central-otago, trait: inland-south, within: new-zealand}, explanation: "Central Otago ligt in het zuiden van het Zuidereiland, ver van de kust."}
+  - {id: nz-cause-marlborough, type: Causation, roles: {cause: day-night-range, effect: aroma-retention, context: marlborough}, misconceptions: ["Veel regen in de zomer", "Lange rijping op eikenhout", "Een hoog alcoholgehalte"], explanation: "Zonnige dagen en koele nachten laten de druiven langzaam rijpen; zo blijven het zuur en de aroma's van sauvignon blanc bewaard."}

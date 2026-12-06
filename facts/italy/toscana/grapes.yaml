@@ -1,0 +1,41 @@
+# Toscane: grapes, styles and production.
+
+wines:
+  vin-santo: {name: vin santo, styles: [sweet], definition: "Zoete Toscaanse wijn van ingedroogde druiven."}
+  super-tuscan:
+    name: Super Tuscan
+    styles: [red]
+    definition: "Toscaanse rode wijn, vaak met internationale druiven, die oorspronkelijk buiten de DOC(G)-regels viel."
+
+edges:
+  # --- grapes ---
+  - {id: it-grapes-toscana, type: GrapeSet, roles: {area: toscana, grape: sangiovese},
+     explanation: "Sangiovese is de belangrijkste druif van Toscane: de basis van Chianti en Brunello."}
+  - {id: it-grapes-chianti, type: GrapeSet, roles: {area: chianti, grape: sangiovese}, distractors: [nebbiolo, corvina],
+     explanation: "Chianti heeft sangiovese als basis."}
+  - {id: it-grapes-chianti-classico, type: GrapeSet, roles: {area: chianti-classico, grape: sangiovese}, distractors: [nebbiolo, corvina],
+     explanation: "Ook Chianti Classico draait om sangiovese."}
+  - {id: it-grapes-montalcino, type: GrapeSet, roles: {area: montalcino, grape: sangiovese}, distractors: [nebbiolo, montepulciano],
+     explanation: "In Montalcino heet sangiovese brunello; Brunello di Montalcino is er voor de volle honderd procent van gemaakt."}
+  - {id: it-grapes-montepulciano, type: GrapeSet, roles: {area: montepulciano-town, grape: sangiovese}, distractors: [montepulciano, nebbiolo],
+     explanation: "Vino Nobile di Montepulciano is van sangiovese, dat in Montepulciano prugnolo gentile heet. De druif montepulciano hoort bij Abruzzo, niet bij dit Toscaanse stadje."}
+  - {id: it-grapes-bolgheri, type: GrapeSet, roles: {area: bolgheri, grape: [cabernet-sauvignon, cabernet-franc, merlot, sangiovese]},
+     explanation: "Bolgheri maakt rode wijn van Bordeaux-druiven (cabernet sauvignon, cabernet franc, merlot), soms met wat sangiovese erbij."}
+  - {id: it-wine-rosso-di-montalcino, type: WineContains, roles: {wine: rosso-di-montalcino, grape: sangiovese},
+     explanation: "Rosso di Montalcino is een jongere, korter gerijpte wijn van sangiovese uit hetzelfde gebied als Brunello."}
+  - {id: it-wine-vin-santo, type: WineContains, roles: {wine: vin-santo, grape: [trebbiano-toscano, malvasia]},
+     explanation: "Vin santo maakt men traditioneel van trebbiano en malvasia."}
+
+  # --- styles ---
+  - {id: it-style-chianti, type: AreaStyle, roles: {area: chianti, style: red},
+     explanation: "Chianti is een rode wijn."}
+  - {id: it-style-chianti-classico, type: AreaStyle, roles: {area: chianti-classico, style: red},
+     explanation: "Chianti Classico is een rode wijn."}
+  - {id: it-style-brunello, type: AreaStyle, roles: {area: brunello-di-montalcino, style: red},
+     explanation: "Brunello di Montalcino is een rode wijn."}
+  - {id: it-style-rosso-di-montalcino, type: AreaStyle, roles: {area: rosso-di-montalcino, style: red},
+     explanation: "Rosso di Montalcino is een rode wijn."}
+  - {id: it-style-vino-nobile, type: AreaStyle, roles: {area: vino-nobile-di-montepulciano, style: red},
+     explanation: "Vino Nobile di Montepulciano is een rode wijn."}
+  - {id: it-style-bolgheri, type: AreaStyle, roles: {area: bolgheri, style: red},
+     explanation: "Bolgheri is vooral bekend om zijn rode wijn."}

@@ -1,0 +1,65 @@
+# Zuid-Afrika: Wine of Origin, label terms and designations.
+
+# Origin levels from large to small. No rank: "van laag naar hoog" reads as quality, these are sizes.
+levels:
+  za-geographical-unit:
+    name: Geographical Unit
+    classification: za-wine-of-origin
+    definition: "Het grootste herkomstniveau van het Zuid-Afrikaanse systeem, zoals de Western Cape."
+  za-region:
+    name: Region
+    classification: za-wine-of-origin
+    definition: "Een groot Zuid-Afrikaans herkomstgebied dat uit districten bestaat, zoals de Coastal Region."
+  za-district:
+    name: District
+    classification: za-wine-of-origin
+    definition: "Een Zuid-Afrikaans herkomstgebied binnen een regio, zoals Stellenbosch of het Swartland."
+  za-ward:
+    name: Ward
+    classification: za-wine-of-origin
+    definition: "Het kleinste Zuid-Afrikaanse herkomstgebied, met een eigen karakter, zoals Constantia."
+
+concepts:
+  za-wine-of-origin:
+    kind: classification
+    article: het
+    name: Wine of Origin-systeem
+    definition: "Het Zuid-Afrikaanse systeem dat de wijngebieden indeelt naar herkomst, van groot naar klein."
+  za-wine-of-origin-seal:
+    kind: label_term
+    name: Wine of Origin-zegel
+    definition: "Zegel op de fles dat garandeert dat de herkomst (100 procent), het druivenras en het oogstjaar (elk minstens 85 procent) op het etiket kloppen."
+  methode-cap-classique:
+    kind: designation
+    name: Méthode Cap Classique
+    synonyms: [{name: MCC}]
+    definition: "Zuid-Afrikaanse mousserende wijn volgens de traditionele methode, met de tweede gisting in de fles, meestal van chardonnay en pinot noir."
+  cape-blend:
+    kind: designation
+    name: Cape Blend
+    definition: "Een Zuid-Afrikaanse rode blend waarin pinotage verwerkt moet zijn."
+  bush-vine:
+    kind: vineyard_term
+    name: bush vine
+    synonyms: [{name: struikstok}]
+    definition: "Een lage, vrijstaande wijnstok die niet aan een draadspalier is opgebonden."
+
+edges:
+  - {id: za-applies-wine-of-origin, type: AppliesTo, roles: {classification: za-wine-of-origin, area: south-africa},
+     explanation: "Zuid-Afrika deelt zijn wijngebieden in met het Wine of Origin-systeem: Geographical Unit, Region, District en Ward."}
+  - {id: za-level-western-cape, type: LevelOf, roles: {wine: western-cape, level: za-geographical-unit},
+     explanation: "De Western Cape is een Geographical Unit, het grootste niveau."}
+  - {id: za-level-coastal-region, type: LevelOf, roles: {wine: coastal-region, level: za-region},
+     explanation: "De Coastal Region is een Region, met onder meer de districten Stellenbosch, Paarl en het Swartland."}
+  - {id: za-level-cape-south-coast, type: LevelOf, roles: {wine: cape-south-coast, level: za-region},
+     explanation: "De Cape South Coast is een Region, met onder meer Walker Bay, Elgin en Cape Agulhas."}
+  - {id: za-level-breede-river-valley, type: LevelOf, roles: {wine: breede-river-valley, level: za-region},
+     explanation: "De Breede River Valley is een Region in het binnenland."}
+  - {id: za-level-stellenbosch, type: LevelOf, roles: {wine: [stellenbosch, swartland], level: za-district},
+     explanation: "Stellenbosch en het Swartland zijn districten van de Coastal Region."}
+  - {id: za-level-constantia, type: LevelOf, roles: {wine: constantia, level: za-ward},
+     explanation: "Constantia is een Ward, in het district Cape Town."}
+  - {id: za-term-wine-of-origin-seal, type: LabelTerm, roles: {term: za-wine-of-origin-seal, area: south-africa},
+     explanation: "Het Wine of Origin-zegel staat borg voor herkomst, druivenras en oogstjaar op het etiket."}
+  - {id: za-term-methode-cap-classique, type: LabelTerm, roles: {term: methode-cap-classique, area: south-africa, style: sparkling},
+     explanation: "Méthode Cap Classique (MCC) is Zuid-Afrikaanse mousserende wijn die net als champagne in de fles een tweede gisting krijgt."}

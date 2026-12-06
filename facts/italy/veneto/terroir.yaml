@@ -1,0 +1,10 @@
+# Veneto: terroir, causes and claims.
+
+edges:
+  # --- causes ---
+  - {id: it-cause-ripasso, type: Causation, roles: {cause: refermentation-amarone-skins, effect: more-body-colour, context: valpolicella},
+     misconceptions: ["Rijping in een solera van oude vaten.", "Het toevoegen van suiker tijdens de gisting."], explanation: "Bij ripasso gist Valpolicella opnieuw op de schillen van amarone; die geven extra kleur, tannine en alcohol af."}
+  - {id: it-cause-prosecco-1, type: Causation, roles: {cause: tank-second-fermentation, effect: little-yeast-air-contact, context: prosecco},
+     explanation: "In een gesloten tank heeft de wijn weinig contact met de gist en geen contact met lucht."}
+  - {id: it-cause-prosecco-2, type: Causation, roles: {cause: little-yeast-air-contact, effect: fresh-fruity, context: prosecco},
+     misconceptions: ["Lange rijping op de gistresten.", "Luchtcontact tijdens de rijping."], explanation: "Zonder veel gist- en luchtcontact krijgt de wijn geen gistige of oxidatieve tonen en blijft hij fris en fruitig."}
