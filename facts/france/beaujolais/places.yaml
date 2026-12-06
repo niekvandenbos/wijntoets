@@ -1,0 +1,15 @@
+# Beaujolais. The ten crus are municipalities with their own AOP; only the four on the SDEN list are in scope.
+
+places:
+  beaujolais: {name: Beaujolais, kind: region, located_in: france, article: de, lat: 46.10, lon: 4.60}
+  beaujolais-villages: {name: Beaujolais-Villages, kind: appellation, located_in: beaujolais}
+  saint-amour: {name: Saint-Amour, kind: appellation, located_in: beaujolais, lat: 46.28, lon: 4.74}
+  moulin-a-vent: {name: Moulin-à-Vent, kind: appellation, located_in: beaujolais, lat: 46.18, lon: 4.72}
+  fleurie: {name: Fleurie, kind: appellation, located_in: beaujolais, lat: 46.19, lon: 4.68}
+  morgon: {name: Morgon, kind: appellation, located_in: beaujolais, lat: 46.12, lon: 4.68}
+  julienas: {name: Juliénas, kind: appellation, located_in: beaujolais, lat: 46.27, lon: 4.73, in_scope: false}
+  chenas: {name: Chénas, kind: appellation, located_in: beaujolais, lat: 46.20, lon: 4.70, in_scope: false}
+  chiroubles: {name: Chiroubles, kind: appellation, located_in: beaujolais, lat: 46.16, lon: 4.63, in_scope: false}
+  regnie: {name: Régnié, kind: appellation, located_in: beaujolais, lat: 46.13, lon: 4.65, in_scope: false}
+  brouilly: {name: Brouilly, kind: appellation, located_in: beaujolais, lat: 46.15, lon: 4.63, in_scope: false}
+  cote-de-brouilly: {name: Côte de Brouilly, kind: appellation, located_in: beaujolais, lat: 46.13, lon: 4.65, in_scope: false}

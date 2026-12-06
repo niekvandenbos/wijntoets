@@ -1,0 +1,7 @@
+# Frankrijk: factors used in the cause chains of more than one region.
+
+factors:
+  good-drainage: {kind: soil_trait, name: goede afwatering}
+  much-sun: {kind: trait, name: veel zon}
+  ripe-grapes: {kind: trait, name: volledig rijpe druiven}
+  high-acidity: {kind: trait, name: veel zuur in de druiven}

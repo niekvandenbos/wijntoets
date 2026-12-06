@@ -1,0 +1,26 @@
+# Beaujolais: label levels and terms.
+
+concepts:
+  fr-beaujolais-pyramid: {kind: classification, article: de, name: kwaliteitspiramide van de Beaujolais}
+  primeur:
+    kind: label_term
+    name: primeur
+    synonyms: [{name: nouveau, language: fr}]
+    definition: "Jonge Beaujolais die vanaf de derde donderdag van november van het oogstjaar verkocht mag worden en jong gedronken wordt."
+
+levels:
+  fr-beaujolais-regional: {name: Beaujolais, classification: fr-beaujolais-pyramid, rank: 1}
+  fr-beaujolais-villages: {name: Beaujolais-Villages, classification: fr-beaujolais-pyramid, rank: 2,
+                           definition: "Wijn uit de dorpen in het heuvelachtige noorden van de Beaujolais."}
+  fr-cru-du-beaujolais: {name: Cru du Beaujolais, classification: fr-beaujolais-pyramid, rank: 3,
+                         definition: "Wijn uit een van de tien gemeenten van de Beaujolais met een eigen AOP."}
+
+edges:
+  - {id: fr-applies-beaujolais-pyramid, type: AppliesTo, roles: {classification: fr-beaujolais-pyramid, area: beaujolais},
+     explanation: "Op etiketten uit de Beaujolais staat Beaujolais, Beaujolais-Villages of de naam van een cru."}
+  - {id: fr-level-beaujolais-villages, type: LevelOf, roles: {wine: beaujolais-villages, level: fr-beaujolais-villages},
+     explanation: "Beaujolais-Villages is de trap boven gewone Beaujolais."}
+  - {id: fr-level-beaujolais-crus, type: LevelOf, roles: {wine: [fleurie, morgon, moulin-a-vent, saint-amour], level: fr-cru-du-beaujolais},
+     explanation: "Fleurie, Morgon, Moulin-à-Vent en Saint-Amour zijn crus van de Beaujolais."}
+  - {id: fr-term-primeur, type: LabelTerm, roles: {term: primeur, area: beaujolais},
+     explanation: "Beaujolais primeur of nouveau komt vanaf de derde donderdag van november op de markt."}

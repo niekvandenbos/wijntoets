@@ -1,0 +1,43 @@
+# Bordeaux. Sauternes and Barsac lie inside the Graves district.
+# Left and right bank are zones (ZoneMember edges in terroir.yaml), not part of the tree.
+
+places:
+  bordeaux: {name: Bordeaux, kind: region, located_in: france, lat: 44.85, lon: -0.50}
+  medoc: {name: Médoc, kind: subregion, located_in: bordeaux, article: de, lat: 45.20, lon: -0.85}
+  graves: {name: Graves, kind: subregion, located_in: bordeaux, article: de, lat: 44.65, lon: -0.40}
+  # Médoc
+  haut-medoc: {name: Haut-Médoc, kind: appellation, located_in: medoc, lat: 45.10, lon: -0.75}
+  margaux: {name: Margaux, kind: appellation, located_in: medoc, lat: 45.04, lon: -0.67}
+  pauillac: {name: Pauillac, kind: appellation, located_in: medoc, lat: 45.20, lon: -0.75}
+  saint-julien: {name: Saint-Julien, kind: appellation, located_in: medoc, lat: 45.15, lon: -0.74}
+  saint-estephe: {name: Saint-Estèphe, kind: appellation, located_in: medoc, lat: 45.26, lon: -0.77}
+  listrac: {name: Listrac, kind: appellation, located_in: medoc, synonyms: [{name: Listrac-Médoc}], lat: 45.08, lon: -0.80}
+  moulis: {name: Moulis, kind: appellation, located_in: medoc, synonyms: [{name: Moulis-en-Médoc}], lat: 45.07, lon: -0.77}
+  # Graves
+  pessac-leognan: {name: Pessac-Léognan, kind: appellation, located_in: graves, lat: 44.75, lon: -0.62}
+  sauternes: {name: Sauternes, kind: appellation, located_in: graves, lat: 44.54, lon: -0.35}
+  barsac: {name: Barsac, kind: appellation, located_in: graves, lat: 44.61, lon: -0.34}
+  # between the rivers and right bank
+  entre-deux-mers: {name: Entre-Deux-Mers, kind: appellation, located_in: bordeaux, lat: 44.78, lon: -0.20}
+  pomerol: {name: Pomerol, kind: appellation, located_in: bordeaux, lat: 44.93, lon: -0.20}
+  saint-emilion: {name: Saint-Émilion, kind: appellation, located_in: bordeaux, synonyms: [{name: St. Émilion}], lat: 44.89, lon: -0.15}
+  lalande-de-pomerol: {name: Lalande-de-Pomerol, kind: appellation, located_in: bordeaux, lat: 44.95, lon: -0.22}
+  fronsac: {name: Fronsac, kind: appellation, located_in: bordeaux, lat: 44.92, lon: -0.30}
+  bourg: {name: Bourg, kind: appellation, located_in: bordeaux, synonyms: [{name: Côtes de Bourg}], lat: 45.03, lon: -0.56}
+  blaye: {name: Blaye, kind: appellation, located_in: bordeaux, synonyms: [{name: Blaye Côtes de Bordeaux}], lat: 45.13, lon: -0.66}
+  cotes-de-bordeaux: {name: Côtes de Bordeaux, kind: appellation, located_in: bordeaux, lat: 44.85, lon: -0.35}
+  premieres-cotes-de-bordeaux: {name: Premières Côtes de Bordeaux, kind: appellation, located_in: bordeaux, lat: 44.72, lon: -0.40}
+  # zones
+  left-bank: {name: linkeroever, kind: zone, article: de, synonyms: [{name: rive gauche, language: fr}], lat: 44.95, lon: -0.75}
+  right-bank: {name: rechteroever, kind: zone, article: de, synonyms: [{name: rive droite, language: fr}], lat: 44.95, lon: -0.30}
+
+# top châteaux (the exam asks to know a few)
+producers:
+  chateau-petrus: {name: Château Pétrus, located_in: pomerol}
+  chateau-d-yquem: {name: Château d'Yquem, located_in: sauternes}
+  chateau-haut-brion: {name: Château Haut-Brion, located_in: pessac-leognan}
+  chateau-lafite-rothschild: {name: Château Lafite Rothschild, located_in: pauillac}
+  chateau-mouton-rothschild: {name: Château Mouton Rothschild, located_in: pauillac}
+  chateau-latour: {name: Château Latour, located_in: pauillac}
+  chateau-margaux: {name: Château Margaux, located_in: margaux}
+  chateau-cheval-blanc: {name: Château Cheval Blanc, located_in: saint-emilion}

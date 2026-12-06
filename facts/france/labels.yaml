@@ -1,0 +1,11 @@
+# Frankrijk: terms used in more than one region.
+
+concepts:
+  vin-doux-naturel:
+    kind: wine_type
+    name: vin doux naturel
+    definition: "Zoete wijn waarvan de gisting wordt stilgezet met druivenalcohol, zodat een deel van de natuurlijke druivensuiker in de wijn blijft."
+  mutage:
+    kind: method
+    name: mutage
+    definition: "Druivenalcohol toevoegen terwijl de most nog gist; de gist stopt en er blijft suiker over."

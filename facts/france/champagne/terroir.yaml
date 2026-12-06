@@ -1,0 +1,15 @@
+# Champagne: soil and causes.
+
+factors:
+  reserve-wines: {kind: method, name: reservewijn uit eerdere jaren bijmengen}
+  constant-house-style: {kind: trait, name: elk jaar dezelfde huisstijl}
+
+edges:
+  - {id: fr-soil-champagne, type: Terroir, roles: {area: champagne, factor: limestone},
+     explanation: "De ondergrond van de Champagne is grotendeels krijt (kalksteen), dat water goed vasthoudt en weer afgeeft."}
+  - {id: fr-climate-champagne, type: Terroir, roles: {area: champagne, factor: cool-climate}, distractors: [warm-climate, steppe-climate],
+     explanation: "De Champagne ligt aan de noordgrens van de wijnbouw en is koel."}
+  - {id: fr-cause-champagne-acidity, type: Causation, roles: {cause: cool-climate, effect: high-acidity, context: champagne},
+     misconceptions: ["Warm klimaat", "Houtrijping van de basiswijn"], explanation: "In het koele klimaat rijpen de druiven maar net, dus de basiswijnen houden veel zuur."}
+  - {id: fr-cause-champagne-house-style, type: Causation, roles: {cause: reserve-wines, effect: constant-house-style, context: champagne},
+     misconceptions: ["Elk jaar hetzelfde weer", "Elk jaar op dezelfde datum oogsten"], explanation: "Met reservewijn uit eerdere jaren vangt een huis de verschillen tussen oogstjaren op."}

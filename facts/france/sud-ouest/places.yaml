@@ -1,0 +1,10 @@
+# Zuidwest-Frankrijk (Sud-Ouest). Monbazillac lies inside the Bergerac area.
+
+places:
+  sud-ouest: {name: Zuidwest-Frankrijk, kind: region, located_in: france, synonyms: [{name: Sud-Ouest, language: fr}], lat: 44.20, lon: 0.50}
+  bergerac: {name: Bergerac, kind: appellation, located_in: sud-ouest, lat: 44.85, lon: 0.48}
+  monbazillac: {name: Monbazillac, kind: appellation, located_in: bergerac, lat: 44.80, lon: 0.50}
+  cahors: {name: Cahors, kind: appellation, located_in: sud-ouest, lat: 44.45, lon: 1.44}
+  madiran: {name: Madiran, kind: appellation, located_in: sud-ouest, lat: 43.50, lon: -0.05}
+  jurancon: {name: Jurançon, kind: appellation, located_in: sud-ouest, lat: 43.28, lon: -0.55}
+  cotes-de-gascogne: {name: Côtes de Gascogne, kind: appellation, located_in: sud-ouest, in_scope: false}

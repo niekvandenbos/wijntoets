@@ -1,0 +1,17 @@
+# Beaujolais: soils, landscape and causes.
+
+factors:
+  carbonic-short-vinification: {kind: method, name: macération carbonique met een korte vinificatie}
+  low-tannin: {kind: trait, name: weinig tannine}
+  fruity: {kind: trait, name: veel fruit}
+  drink-young: {kind: trait, name: jong te drinken}
+
+edges:
+  - {id: fr-soil-beaujolais-crus, type: Terroir, roles: {area: [fleurie, morgon, moulin-a-vent, saint-amour], factor: granite},
+     explanation: "De crus in het noorden van de Beaujolais liggen grotendeels op graniet."}
+  - {id: fr-hills-beaujolais-villages, type: Terroir, roles: {area: beaujolais-villages, factor: hills},
+     explanation: "Beaujolais-Villages komt uit dorpen in het heuvelachtige noorden van de Beaujolais."}
+  - {id: fr-cause-beaujolais-tannin, type: Causation, roles: {cause: carbonic-short-vinification, effect: [low-tannin, fruity], context: beaujolais},
+     exam_term: "3a.3", explanation: "Door hele trossen te vergisten en de schillen maar kort te laten weken, komt er veel fruit en weinig tannine in de wijn."}
+  - {id: fr-cause-beaujolais-young, type: Causation, roles: {cause: low-tannin, effect: drink-young, context: beaujolais},
+     misconceptions: ["Veel restsuiker", "Lange houtrijping"], explanation: "Met weinig tannine heeft de wijn weinig houvast om te rijpen; het fruit is op zijn best als hij jong is."}

@@ -1,0 +1,15 @@
+# Languedoc-Roussillon.
+
+places:
+  languedoc-roussillon: {name: Languedoc-Roussillon, kind: region, located_in: france, article: de, lat: 43.30, lon: 2.80}
+  languedoc: {name: Languedoc, kind: subregion, located_in: languedoc-roussillon, article: de, lat: 43.40, lon: 3.00}
+  roussillon: {name: Roussillon, kind: subregion, located_in: languedoc-roussillon, article: de, lat: 42.70, lon: 2.80}
+  corbieres: {name: Corbières, kind: appellation, located_in: languedoc, lat: 43.05, lon: 2.60}
+  minervois: {name: Minervois, kind: appellation, located_in: languedoc, lat: 43.30, lon: 2.70}
+  limoux: {name: Limoux, kind: appellation, located_in: languedoc, lat: 43.05, lon: 2.22}
+  cremant-de-limoux: {name: Crémant de Limoux, kind: appellation, located_in: limoux}
+  blanquette-de-limoux: {name: Blanquette de Limoux, kind: appellation, located_in: limoux}
+  banyuls: {name: Banyuls, kind: appellation, located_in: roussillon, lat: 42.48, lon: 3.12}
+  rivesaltes: {name: Rivesaltes, kind: appellation, located_in: roussillon, lat: 42.77, lon: 2.87}
+  muscat-de-rivesaltes: {name: Muscat de Rivesaltes, kind: appellation, located_in: roussillon}
+  cotes-du-roussillon-villages: {name: Côtes du Roussillon Villages, kind: appellation, located_in: roussillon, lat: 42.75, lon: 2.75}

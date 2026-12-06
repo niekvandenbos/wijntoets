@@ -1,0 +1,25 @@
+# Champagne: grapes, styles and production.
+
+grapes:
+  meunier: {style: red}
+
+concepts:
+  blend-white-red: {kind: method, name: assemblage van witte en rode wijn}
+
+edges:
+  - {id: fr-grapes-champagne, type: GrapeSet, roles: {area: champagne, grape: [chardonnay, meunier, pinot-noir]},
+     explanation: "Champagne wordt vooral gemaakt van chardonnay, meunier en pinot noir."}
+  - {id: fr-most-planted-montagne-de-reims, type: MostPlanted, roles: {area: montagne-de-reims, grape: pinot-noir},
+     explanation: "Op de Montagne de Reims heeft pinot noir de overhand."}
+  - {id: fr-most-planted-vallee-de-la-marne, type: MostPlanted, roles: {area: vallee-de-la-marne, grape: meunier},
+     explanation: "In de Vallée de la Marne gedijt meunier op de koelere, vochtigere grond."}
+  - {id: fr-most-planted-cote-des-blancs, type: MostPlanted, roles: {area: cote-des-blancs, grape: chardonnay},
+     explanation: "De Côte des Blancs, op de hellingen in het zuidoosten, is het gebied van chardonnay."}
+  - {id: fr-most-planted-cote-des-bar, type: MostPlanted, roles: {area: cote-des-bar, grape: pinot-noir},
+     explanation: "In de Côte des Bar, het zuidelijkste stuk van de Champagne (departement Aube), heeft pinot noir de overhand."}
+  - {id: fr-style-champagne, type: AreaStyle, roles: {area: champagne, style: sparkling},
+     explanation: "De Champagne maakt mousserende wijn."}
+  - {id: fr-production-champagne, type: Production, roles: {area: champagne, style: white, method: traditional-method},
+     distractors: [tank-method, carbonation], explanation: "Champagne krijgt zijn tweede gisting in de fles: de traditionele methode."}
+  - {id: fr-production-champagne-rose, type: Production, roles: {area: champagne, style: rose, method: blend-white-red},
+     distractors: [maceration-carbonique, carbonation], explanation: "Roséchampagne ontstaat meestal door witte en rode stille wijn met elkaar te mengen."}

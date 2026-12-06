@@ -1,0 +1,6 @@
+# Frankrijk. Every wine region has its own folder (facts/france/<region>/); this folder holds what is
+# country-wide. Region = region, Médoc/Côte d'Or/... = subregion, AOP = appellation.
+# TODO: coordinates in all France folders are approximate, check them
+
+places:
+  france: {name: Frankrijk, kind: country, lat: 46.6, lon: 2.5, hectares: 785000, hectoliters: 45000000}

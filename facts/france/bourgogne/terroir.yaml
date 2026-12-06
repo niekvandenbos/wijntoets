@@ -1,0 +1,24 @@
+# Bourgogne: soils and causes.
+
+factors:
+  northern-location: {kind: position, name: noordelijke ligging, article: een}
+  mineral-style: {kind: trait, name: mineralige stijl, article: een}
+  mid-slope: {kind: position, name: ligging halverwege de helling, article: een}
+  early-ripening-pinot: {kind: trait, name: vroege rijping van pinot noir}
+  ripens-in-cool-climate: {kind: trait, name: pinot noir die goed past bij een koel klimaat}
+
+edges:
+  - {id: fr-soil-chablis, type: Terroir, roles: {area: chablis, factor: limestone},
+     explanation: "Chablis ligt op kalkrijke bodems vol fossiele schelpen."}
+  - {id: fr-cause-chablis-climate, type: Causation, roles: {cause: northern-location, effect: cool-climate, context: chablis},
+     explanation: "Chablis is het noordelijkste stuk van de Bourgogne en daardoor koeler."}
+  - {id: fr-cause-chablis-acidity, type: Causation, roles: {cause: cool-climate, effect: high-acidity, context: chablis},
+     misconceptions: ["Granietbodem", "Warme ligging"], explanation: "In het koele klimaat rijpen de druiven langzaam en blijft er meer zuur over: de wijn is fris."}
+  - {id: fr-cause-chablis-mineral, type: Causation, roles: {cause: limestone, effect: mineral-style, context: chablis},
+     misconceptions: ["Granietbodem", "Nieuw eikenhout"], explanation: "De kalkrijke bodem met fossiele schelpen geeft Chablis zijn strakke, mineralige stijl."}
+  - {id: fr-cause-cote-d-or-slope, type: Causation, roles: {cause: mid-slope, effect: [good-drainage, much-sun], context: cote-d-or}, distractors: [noble-rot, warmth-at-night],
+     misconceptions: ["De vruchtbaarste bodem, die de hoogste opbrengst geeft", "Koude lucht die zich daar verzamelt"], explanation: "De grand crus van de Côte d'Or liggen halverwege de helling: daar loopt het water goed weg en vangen de stokken de meeste zon."}
+  - {id: fr-cause-cote-d-or-ripe, type: Causation, roles: {cause: [good-drainage, much-sun], effect: ripe-grapes, context: cote-d-or},
+     explanation: "Halverwege de helling loopt het water goed weg en krijgen de wijnstokken de meeste zon."}
+  - {id: fr-cause-pinot-cool, type: Causation, roles: {cause: early-ripening-pinot, effect: ripens-in-cool-climate, context: bourgogne},
+     exam_term: "1.3", misconceptions: ["Een late rijping die profiteert van een lang najaar", "Een dikke schil die veel regen verdraagt"], explanation: "Pinot noir rijpt vroeg en wordt daardoor ook in het korte, koele seizoen van de Bourgogne rijp."}

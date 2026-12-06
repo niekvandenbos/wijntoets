@@ -1,0 +1,33 @@
+# Elzas: grapes, styles, production and label terms.
+
+factors:
+  grape-on-label: {kind: trait, name: naam van het druivenras op het etiket, article: de}
+  # distractor only
+  village-on-label: {kind: trait, name: naam van de gemeente op het etiket, article: de, in_scope: false}
+
+concepts:
+  vendange-tardive: {kind: label_term, name: vendange tardive, definition: "Wijn van laat geoogste, extra rijpe druiven."}
+  selection-de-grains-nobles:
+    kind: label_term
+    name: sélection de grains nobles
+    synonyms: [{name: sélection des grains nobles}]
+    definition: "Zoete wijn van uitgezochte druiven die door edelrot zijn aangetast."
+  edelzwicker: {kind: label_term, name: edelzwicker, definition: "Witte Elzasser wijn die van verschillende druivenrassen is gemengd."}
+
+edges:
+  - {id: fr-grapes-alsace, type: GrapeSet, roles: {area: alsace, grape: [riesling, gewuerztraminer, pinot-gris, pinot-noir]},
+     explanation: "De Elzas werkt vooral met riesling, gewürztraminer en pinot gris voor wit en pinot noir voor rood."}
+  - {id: fr-most-planted-red-alsace, type: MostPlanted, roles: {area: alsace, grape: pinot-noir, style: red},
+     explanation: "Pinot noir is de enige blauwe druif die voor rode Elzasser AOP-wijn mag worden gebruikt."}
+  - {id: fr-grapes-alsace-grand-cru, type: GrapeSet, roles: {area: alsace-grand-cru, grape: [riesling, gewuerztraminer, pinot-gris, muscat]},
+     explanation: "Voor Alsace Grand Cru mogen alleen de edele rassen riesling, gewürztraminer, pinot gris en muscat worden gebruikt."}
+  - {id: fr-style-cremant-d-alsace, type: AreaStyle, roles: {area: cremant-d-alsace, style: sparkling},
+     explanation: "Crémant d'Alsace is mousserende wijn."}
+  - {id: fr-production-cremant-d-alsace, type: Production, roles: {area: cremant-d-alsace, method: traditional-method},
+     explanation: "Ook Crémant d'Alsace wordt op fles nagegist, zoals champagne."}
+  - {id: fr-label-alsace-grape, type: Claim, roles: {subject: alsace, trait: grape-on-label, style: white},
+     distractors: [village-on-label, blends], explanation: "Op de meeste Elzasser etiketten staat het druivenras, zoals riesling of gewürztraminer."}
+  - {id: fr-term-sgn, type: LabelTerm, roles: {term: selection-de-grains-nobles, area: alsace, style: white-noble-sweet},
+     explanation: "Sélection de grains nobles is zoete wijn van druiven met edelrot."}
+  - {id: fr-terms-alsace, type: LabelTerm, roles: {term: [vendange-tardive, edelzwicker], area: alsace},
+     explanation: "Vendange tardive (late oogst) en edelzwicker (mengeling van rassen) zijn Elzasser etikettermen."}

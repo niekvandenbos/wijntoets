@@ -1,0 +1,51 @@
+# Rhône: grapes, styles and production.
+
+grapes:
+  marsanne: {style: white}
+  roussanne: {style: white}
+
+edges:
+  # --- grapes ---
+  - {id: fr-grapes-rhone, type: GrapeSet, roles: {area: rhone, grape: syrah},
+     explanation: "Syrah is de hoofddruif van de noordelijke Rhône en ook in het zuiden belangrijk."}
+  - {id: fr-grapes-northern-rhone, type: GrapeSet, roles: {area: northern-rhone, grape: syrah},
+     explanation: "In de noordelijke Rhône is syrah de enige blauwe hoofddruif."}
+  - {id: fr-grapes-southern-rhone, type: GrapeSet, roles: {area: southern-rhone, grape: [grenache-noir, syrah, mourvedre]},
+     explanation: "In de zuidelijke Rhône mengt men grenache (fruit en alcohol), syrah (kleur en kruidigheid) en mourvèdre (structuur)."}
+  # context only (general wine knowledge): never a wrong option
+  - {id: fr-grapes-southern-rhone-minor, type: GrapeSet, roles: {area: southern-rhone, grape: [cinsault, carignan]}, in_scope: false,
+     explanation: "In de zuidelijke Rhône staan ook cinsault en carignan."}
+  - {id: fr-grapes-condrieu, type: GrapeSet, roles: {area: condrieu, grape: viognier},
+     explanation: "Condrieu is witte wijn van uitsluitend viognier."}
+  - {id: fr-grapes-cote-rotie, type: GrapeSet, roles: {area: cote-rotie, grape: syrah},
+     explanation: "Côte-Rôtie is syrah."}
+  - {id: fr-grapes-cote-rotie-viognier, type: GrapeSet, roles: {area: cote-rotie, grape: viognier}, in_scope: false,
+     explanation: "Aan Côte-Rôtie mag hooguit 20% witte viognier worden toegevoegd."}
+  - {id: fr-grapes-hermitage, type: GrapeSet, roles: {area: [hermitage, crozes-hermitage], grape: [syrah, marsanne, roussanne]},
+     explanation: "Rode Hermitage en Crozes-Hermitage zijn syrah; de witte versies zijn marsanne en roussanne."}
+  - {id: fr-grapes-chateauneuf, type: GrapeSet, roles: {area: chateauneuf-du-pape, grape: [grenache-noir, syrah, mourvedre, cinsault]},
+     explanation: "Châteauneuf-du-Pape is een mengeling van onder meer grenache, syrah, mourvèdre en cinsault, met grenache voorop."}
+  - {id: fr-grapes-gigondas, type: GrapeSet, roles: {area: gigondas, grape: [grenache-noir, syrah]},
+     explanation: "Gigondas bestaat voor minstens de helft uit grenache, aangevuld met vooral syrah."}
+  - {id: fr-grapes-gigondas-minor, type: GrapeSet, roles: {area: gigondas, grape: [mourvedre, cinsault]}, in_scope: false,
+     explanation: "In Gigondas worden ook mourvèdre en cinsault gebruikt."}
+  - {id: fr-grapes-beaumes-de-venise, type: GrapeSet, roles: {area: beaumes-de-venise, grape: [grenache-noir, syrah]},
+     explanation: "Rode Beaumes-de-Venise is grenache en syrah."}
+  - {id: fr-grapes-muscat-de-beaumes, type: GrapeSet, roles: {area: muscat-de-beaumes-de-venise, grape: muscat},
+     explanation: "Muscat de Beaumes-de-Venise wordt gemaakt van muscat (muscat blanc à petits grains)."}
+
+  # --- styles ---
+  - {id: fr-style-condrieu, type: AreaStyle, roles: {area: condrieu, style: white}, explanation: "Condrieu is witte wijn."}
+  - {id: fr-style-red-rhone, type: AreaStyle, roles: {area: [cote-rotie, chateauneuf-du-pape, gigondas, beaumes-de-venise], style: red},
+     explanation: "Côte-Rôtie, Châteauneuf-du-Pape, Gigondas en Beaumes-de-Venise zijn bekend om rode wijn."}
+  - {id: fr-style-hermitage, type: AreaStyle, roles: {area: [hermitage, crozes-hermitage], style: [red, white]},
+     explanation: "Hermitage en Crozes-Hermitage maken rode wijn van syrah en witte van marsanne en roussanne."}
+  - {id: fr-style-muscat-de-beaumes, type: AreaStyle, roles: {area: muscat-de-beaumes-de-venise, style: sweet-fortified},
+     explanation: "Muscat de Beaumes-de-Venise is een zoete vin doux naturel."}
+  - {id: fr-style-tavel, type: AreaStyle, roles: {area: tavel, style: rose}, explanation: "Tavel is een AOP voor rosé."}
+  - {id: fr-style-cotes-du-rhone, type: AreaStyle, roles: {area: cotes-du-rhone, style: red},
+     explanation: "Côtes du Rhône is de regionale AOP, vooral voor rode wijn uit de zuidelijke Rhône."}
+
+  # --- production ---
+  - {id: fr-production-muscat-de-beaumes, type: Production, roles: {area: muscat-de-beaumes-de-venise, style: white, method: mutage},
+     explanation: "Muscat de Beaumes-de-Venise is een vin doux naturel: tijdens de gisting wordt druivenalcohol toegevoegd."}

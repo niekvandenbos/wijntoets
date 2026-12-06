@@ -1,0 +1,4 @@
+# Frankrijk: names used in all of France for grapes defined in _shared.yaml.
+
+synonyms:
+  trebbiano-toscano: [{name: ugni blanc, where: [france]}]

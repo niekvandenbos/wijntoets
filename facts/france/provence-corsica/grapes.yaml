@@ -1,0 +1,26 @@
+# Provence and Corsica: grapes and styles.
+
+grapes:
+  nielluccio: {style: red}
+
+synonyms:
+  vermentino: [{name: rolle, where: [provence]}]
+
+edges:
+  - {id: fr-style-provence, type: AreaStyle, roles: {area: provence, style: rose},
+     explanation: "De Provence maakt vooral droge rosé; dat is het grootste deel van de productie."}
+  - {id: fr-grapes-cotes-de-provence, type: GrapeSet, roles: {area: cotes-de-provence, grape: [grenache-noir, cinsault, vermentino]},
+     explanation: "Côtes de Provence wordt vooral gemaakt van grenache, cinsault en rolle (vermentino)."}
+  # context only (general wine knowledge): never a wrong option
+  - {id: fr-grapes-provence-minor, type: GrapeSet, roles: {area: [cotes-de-provence, bandol, corsica], grape: [syrah, carignan, cinsault, trebbiano-toscano, mourvedre]}, in_scope: false,
+     explanation: "Ook syrah, carignan, cinsault, mourvèdre en ugni blanc komen in de Provence en op Corsica voor."}
+  - {id: fr-grapes-bandol, type: GrapeSet, roles: {area: bandol, grape: [mourvedre, grenache-noir, cinsault]},
+     explanation: "Bandol is mourvèdre, aangevuld met grenache en cinsault."}
+  - {id: fr-most-planted-bandol, type: MostPlanted, roles: {area: bandol, grape: mourvedre},
+     explanation: "Rode Bandol moet voor een groot deel uit mourvèdre bestaan."}
+  - {id: fr-style-bandol, type: AreaStyle, roles: {area: bandol, style: red},
+     explanation: "Bandol is vooral bekend om krachtige rode wijn van mourvèdre."}
+  - {id: fr-grapes-corsica, type: GrapeSet, roles: {area: corsica, grape: [nielluccio, vermentino]},
+     explanation: "Op Corsica maakt men wijn van onder meer nielluccio en vermentino (rolle)."}
+  - {id: fr-grapes-corsica-minor, type: GrapeSet, roles: {area: corsica, grape: grenache-noir}, in_scope: false,
+     explanation: "Op Corsica wordt ook grenache verbouwd."}

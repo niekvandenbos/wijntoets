@@ -1,0 +1,21 @@
+# Beaujolais: grapes, styles and production.
+
+concepts:
+  maceration-carbonique:
+    kind: method
+    name: macération carbonique
+    definition: "Hele, onbeschadigde trossen vergisten in een tank vol koolzuurgas."
+
+edges:
+  - {id: fr-grapes-beaujolais, type: GrapeSet, roles: {area: beaujolais, grape: gamay},
+     explanation: "Beaujolais is de streek van gamay."}
+  - {id: fr-grapes-beaujolais-white, type: GrapeSet, roles: {area: beaujolais, grape: chardonnay}, in_scope: false,
+     explanation: "De zeldzame witte Beaujolais wordt van chardonnay gemaakt."}
+  - {id: fr-style-beaujolais-crus, type: AreaStyle, roles: {area: [fleurie, morgon, moulin-a-vent, saint-amour], style: red},
+     explanation: "Fleurie, Morgon, Moulin-à-Vent en Saint-Amour zijn crus die rode wijn van gamay maken."}
+  - {id: fr-style-beaujolais-crus-other, type: AreaStyle, in_scope: false,
+     roles: {area: [julienas, chenas, chiroubles, regnie, brouilly, cote-de-brouilly], style: red}, explanation: "Ook de andere crus van de Beaujolais maken rode wijn van gamay."}
+  - {id: fr-style-beaujolais-villages, type: AreaStyle, roles: {area: beaujolais-villages, style: red},
+     explanation: "Beaujolais-Villages is rode wijn van gamay."}
+  - {id: fr-production-beaujolais, type: Production, roles: {area: beaujolais, style: red, method: maceration-carbonique},
+     explanation: "In de Beaujolais wordt gamay vaak met hele trossen onder koolzuurgas vergist (macération carbonique)."}

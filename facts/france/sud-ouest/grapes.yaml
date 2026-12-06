@@ -1,0 +1,47 @@
+# Zuidwest-Frankrijk: grapes, styles and causes.
+
+grapes:
+  fer-servadou: {name: fer servadou, style: red}
+  gros-manseng: {name: gros manseng, style: white}
+  petit-manseng: {name: petit manseng, style: white}
+  folle-blanche: {name: folle blanche, style: white}
+
+synonyms:
+  malbec: [{name: côt, where: [cahors]}]
+
+factors:
+  next-to-bordeaux: {kind: position, name: "ligging naast Bordeaux, met dezelfde druiven"}
+  bordeaux-style: {kind: trait, name: wijnen in de stijl van Bordeaux}
+
+edges:
+  # --- grapes ---
+  - {id: fr-grapes-bergerac, type: GrapeSet, roles: {area: bergerac, grape: [cabernet-sauvignon, merlot, cabernet-franc, semillon, sauvignon-blanc]},
+     explanation: "Rode Bergerac is cabernet sauvignon, merlot en cabernet franc; witte Bergerac is sémillon en sauvignon blanc."}
+  - {id: fr-grapes-bergerac-minor, type: GrapeSet, roles: {area: bergerac, grape: [muscadelle, malbec]}, in_scope: false,
+     explanation: "In Bergerac komen ook muscadelle en malbec voor."}
+  - {id: fr-grapes-cahors, type: GrapeSet, roles: {area: cahors, grape: [malbec, merlot, tannat]},
+     explanation: "Cahors is vooral malbec (hier côt genoemd), aangevuld met merlot en tannat."}
+  - {id: fr-most-planted-cahors, type: MostPlanted, roles: {area: cahors, grape: malbec},
+     explanation: "Rode Cahors is grotendeels malbec, dat hier côt heet."}
+  - {id: fr-grapes-madiran, type: GrapeSet, roles: {area: madiran, grape: [tannat, fer-servadou, cabernet-sauvignon, cabernet-franc]},
+     explanation: "Madiran bestaat voor minstens de helft uit tannat, met fer servadou, cabernet sauvignon en cabernet franc."}
+  - {id: fr-most-planted-madiran, type: MostPlanted, roles: {area: madiran, grape: tannat},
+     explanation: "Madiran is vooral tannat: stevig en rijk aan tannine."}
+  - {id: fr-grapes-jurancon, type: GrapeSet, roles: {area: jurancon, grape: [gros-manseng, petit-manseng]},
+     explanation: "Jurançon wordt gemaakt van gros manseng en petit manseng."}
+  - {id: fr-grapes-cotes-de-gascogne, type: GrapeSet, roles: {area: cotes-de-gascogne, grape: [colombard, trebbiano-toscano, folle-blanche]}, in_scope: false,
+     explanation: "Côtes de Gascogne is vooral colombard, aangevuld met ugni blanc en folle blanche."}
+
+  # --- styles ---
+  - {id: fr-style-cahors-madiran, type: AreaStyle, roles: {area: [cahors, madiran], style: red},
+     explanation: "Cahors en Madiran zijn rode wijnen."}
+  - {id: fr-style-jurancon, type: AreaStyle, roles: {area: jurancon, style: [white-dry, white-sweet]},
+     explanation: "Jurançon is alleen witte wijn: droog (Jurançon Sec) of zoet van ingedroogde druiven (moelleux)."}
+  - {id: fr-style-monbazillac, type: AreaStyle, roles: {area: monbazillac, style: white-noble-sweet},
+     explanation: "Monbazillac, bij Bergerac, is zoete witte wijn van druiven met edelrot."}
+  - {id: fr-style-bergerac, type: AreaStyle, roles: {area: bergerac, style: [red, white]},
+     explanation: "Bergerac maakt rode en witte wijn."}
+
+  # --- causes ---
+  - {id: fr-cause-bergerac-bordeaux, type: Causation, in_scope: false, roles: {cause: next-to-bordeaux, effect: bordeaux-style, context: bergerac},
+     misconceptions: ["Een ligging aan de Middellandse Zee, met grenache", "Indeling volgens het klassement van 1855"], explanation: "Bergerac ligt naast Bordeaux en gebruikt dezelfde druiven, merlot en cabernet; daardoor lijken de wijnen op Bordeaux."}

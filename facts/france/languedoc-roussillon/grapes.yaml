@@ -1,0 +1,41 @@
+# Languedoc-Roussillon: grapes, styles and production.
+
+grapes:
+  mauzac: {style: white}
+
+edges:
+  # --- grapes ---
+  - {id: fr-grapes-corbieres, type: GrapeSet, roles: {area: corbieres, grape: [carignan, grenache-noir, syrah, mourvedre]},
+     explanation: "Rode Corbières is vooral carignan en grenache, aangevuld met syrah en mourvèdre."}
+  - {id: fr-grapes-minervois, type: GrapeSet, roles: {area: minervois, grape: [syrah, mourvedre, grenache-noir]},
+     explanation: "Rode Minervois wordt gemaakt van syrah, mourvèdre en grenache."}
+  - {id: fr-grapes-languedoc-minor, type: GrapeSet, roles: {area: [corbieres, minervois], grape: [carignan, cinsault]}, in_scope: false,
+     explanation: "In Corbières en Minervois mogen ook carignan en cinsault worden gebruikt."}
+  - {id: fr-grapes-limoux, type: GrapeSet, roles: {area: [limoux, cremant-de-limoux], grape: [chardonnay, chenin-blanc, mauzac]},
+     explanation: "Limoux en Crémant de Limoux zijn van chardonnay, chenin blanc en mauzac."}
+  - {id: fr-grapes-limoux-minor, type: GrapeSet, roles: {area: cremant-de-limoux, grape: pinot-noir}, in_scope: false,
+     explanation: "Crémant de Limoux bevat soms ook wat pinot noir."}
+  - {id: fr-grapes-blanquette-de-limoux, type: GrapeSet, roles: {area: blanquette-de-limoux, grape: mauzac},
+     explanation: "Blanquette de Limoux bestaat grotendeels uit mauzac."}
+  - {id: fr-grapes-cotes-du-roussillon-villages, type: GrapeSet, roles: {area: cotes-du-roussillon-villages, grape: [grenache-noir, syrah, mourvedre, carignan]},
+     explanation: "Côtes du Roussillon Villages is rode wijn van grenache, syrah, mourvèdre en carignan."}
+  - {id: fr-grapes-banyuls, type: GrapeSet, roles: {area: banyuls, grape: grenache-noir},
+     explanation: "Banyuls is vooral van grenache gemaakt."}
+  - {id: fr-grapes-banyuls-minor, type: GrapeSet, roles: {area: banyuls, grape: [carignan, syrah, mourvedre, cinsault]}, in_scope: false,
+     explanation: "Naast grenache mag Banyuls ook wat carignan, syrah, mourvèdre en cinsault bevatten."}
+  - {id: fr-grapes-muscat-de-rivesaltes, type: GrapeSet, roles: {area: muscat-de-rivesaltes, grape: muscat},
+     explanation: "Muscat de Rivesaltes is van muscat gemaakt."}
+
+  # --- styles ---
+  - {id: fr-style-languedoc-red, type: AreaStyle, roles: {area: [corbieres, minervois, cotes-du-roussillon-villages], style: red},
+     explanation: "Corbières, Minervois en Côtes du Roussillon Villages zijn bekend om rode wijn."}
+  - {id: fr-style-limoux-sparkling, type: AreaStyle, roles: {area: [cremant-de-limoux, blanquette-de-limoux], style: sparkling},
+     explanation: "Crémant en Blanquette de Limoux zijn mousserende wijnen."}
+  - {id: fr-style-vdn-roussillon, type: AreaStyle, roles: {area: [banyuls, rivesaltes, muscat-de-rivesaltes], style: sweet-fortified},
+     explanation: "Banyuls, Rivesaltes en Muscat de Rivesaltes zijn vins doux naturels: zoete, versterkte wijnen."}
+
+  # --- production ---
+  - {id: fr-production-limoux, type: Production, roles: {area: [cremant-de-limoux, blanquette-de-limoux], method: traditional-method},
+     explanation: "Crémant en Blanquette de Limoux krijgen hun tweede gisting in de fles volgens de traditionele methode."}
+  - {id: fr-production-banyuls, type: Production, roles: {area: banyuls, style: red, method: mutage}, distractors: [maceration-carbonique, sur-lie],
+     explanation: "Banyuls is een vin doux naturel: druivenalcohol stopt de gisting en er blijft natuurlijke suiker over."}
