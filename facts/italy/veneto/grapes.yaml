@@ -1,0 +1,34 @@
+# Veneto: grapes, styles and production.
+
+edges:
+  # --- grapes ---
+  - {id: it-grapes-veneto, type: GrapeSet, roles: {area: veneto, grape: [corvina, glera]},
+     explanation: "Corvina is de blauwe hoofddruif van de Valpolicella; glera, de druif van prosecco, groeit vooral in Veneto en Friuli."}
+  - {id: it-grapes-valpolicella, type: GrapeSet, roles: {area: valpolicella, grape: [corvina, rondinella, molinara]},
+     explanation: "Valpolicella is een blend van corvina, rondinella en molinara, met corvina als belangrijkste."}
+  - {id: it-grapes-bardolino, type: GrapeSet, roles: {area: bardolino, grape: [corvina, rondinella, molinara]},
+     explanation: "Bardolino, aan het Gardameer, gebruikt dezelfde drie druiven als Valpolicella: corvina, rondinella en molinara."}
+  - {id: it-grapes-soave, type: GrapeSet, roles: {area: soave, grape: garganega},
+     explanation: "Garganega is de hoofddruif van Soave."}
+  - {id: it-wine-soave, type: WineContains, roles: {wine: soave, grape: [garganega, verdicchio]},
+     explanation: "Soave is vooral garganega, soms aangevuld met verdicchio, dat daar trebbiano di Soave heet."}
+  - {id: it-grapes-prosecco, type: GrapeSet, roles: {area: prosecco, grape: glera},
+     explanation: "Prosecco wordt van de witte druif glera gemaakt."}
+
+  # --- styles ---
+  - {id: it-style-soave, type: AreaStyle, roles: {area: soave, style: white-dry},
+     explanation: "Soave is een droge witte wijn uit Noord-Italië."}
+  - {id: it-style-valpolicella, type: AreaStyle, roles: {area: valpolicella, style: red},
+     explanation: "Valpolicella is een rode wijn, licht van body en fris, met tonen van rode kers."}
+  - {id: it-style-bardolino, type: AreaStyle, roles: {area: bardolino, style: red},
+     explanation: "Bardolino is meestal een lichte, fruitige rode wijn."}
+  - {id: it-style-amarone, type: AreaStyle, roles: {area: amarone-della-valpolicella, style: red-dry},
+     explanation: "Amarone is gemaakt van ingedroogde druiven en droog uitgegist: een droge, krachtige rode wijn."}
+  - {id: it-style-recioto, type: AreaStyle, roles: {area: recioto-della-valpolicella, style: red-sweet},
+     explanation: "Bij recioto stopt de gisting van de ingedroogde druiven voordat alle suiker op is, dus de rode wijn blijft zoet."}
+
+  # --- production ---
+  - {id: it-production-amarone, type: Production, roles: {wine: [amarone-della-valpolicella, recioto-della-valpolicella], method: appassimento},
+     explanation: "Amarone en recioto worden allebei gemaakt van druiven die na de oogst zijn ingedroogd (appassimento)."}
+  - {id: it-production-prosecco, type: Production, roles: {wine: prosecco, method: cuve-close, style: sparkling},
+     explanation: "Prosecco krijgt zijn tweede gisting in een tank (cuve close)."}

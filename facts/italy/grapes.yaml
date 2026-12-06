@@ -1,0 +1,35 @@
+# Italië: grapes used only in Italy. The edges that use them live in the region folders.
+
+grapes:
+  # white
+  arneis: {style: white}
+  cortese: {style: white, definition: "Een witte druif uit Piemonte, bekend van de wijn uit Gavi."}
+  garganega: {style: white}
+  glera: {style: white}
+  grechetto: {style: white}
+  grillo: {style: white}
+  trebbiano-abruzzese: {name: trebbiano abruzzese, style: white}
+
+  # red
+  corvina: {style: red}
+  dolcetto: {style: red}
+  lagrein: {style: red}
+  lambrusco: {style: red}
+  molinara: {style: red}
+  negroamaro: {style: red}
+  nerello-mascalese: {name: nerello mascalese, style: red}
+  nero-davola: {name: nero d'Avola, style: red}
+  rondinella: {style: red}
+  sagrantino: {style: red, definition: "Een blauwe druif uit Umbrië die zeer tanninerijke, krachtige rode wijn geeft."}
+  schiava: {style: red}
+  teroldego: {style: red}
+
+# Italian names for grapes defined in _shared.yaml
+synonyms:
+  pinot-gris: [{name: pinot grigio, where: [italy]}]
+  pinot-blanc: [{name: pinot bianco, where: [italy]}]
+  pinot-noir: [{name: pinot nero, where: [italy]}]
+  muscat: [{name: moscato, where: [italy]}]
+  grenache-noir: [{name: cannonau, where: [italy]}]
+  sangiovese: [{name: brunello, where: [montalcino]}, {name: prugnolo gentile, where: [montepulciano-town]}]
+  verdicchio: [{name: trebbiano di Soave, where: [soave]}]
