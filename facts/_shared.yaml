@@ -61,6 +61,15 @@ grapes:
   tempranillo: {style: red}
   zweigelt: {style: red, definition: "Een blauwe druif, kruising van St. Laurent en blaufränkisch."}
 
+  # --- added for germany ---
+  # blaufränkisch moved from austria/grapes.yaml (also Germany, Hungary); müller-thurgau also Luxembourg
+  blaufraenkisch: {name: blaufränkisch, style: red}
+  mueller-thurgau: {name: müller-thurgau, style: white}
+  # --- added for other-europe ---
+  # welschriesling moved from austria/grapes.yaml (also Croatia, Slovenia); auxerrois: Luxembourg and Netherlands
+  welschriesling: {style: white, definition: "Een witte druif die ondanks haar naam nauwelijks familie is van riesling."}
+  auxerrois: {style: white}
+
 factors:
   danube: {kind: river, name: Donau, article: de}
   noble-rot: {kind: trait, name: edelrot}

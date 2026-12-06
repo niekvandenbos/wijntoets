@@ -1,0 +1,85 @@
+# Duitsland: quality categories, Prädikate, origin levels, the VDP, label terms and Sekt.
+
+levels:
+  de-deutscher-wein: {name: Deutscher Wein, classification: de-quality-categories, rank: 1}
+  de-landwein: {name: Landwein, classification: de-quality-categories, rank: 2}
+  de-qualitaetswein:
+    name: Qualitätswein
+    classification: de-quality-categories
+    rank: 3
+    definition: "Duitse wijn uit een aangewezen wijngebied, waarbij de most met suiker verrijkt mag worden."
+  de-praedikatswein:
+    name: Prädikatswein
+    classification: de-quality-categories
+    rank: 4
+    definition: "Duitse wijn waarvan alle suiker uit de druif zelf komt: suiker toevoegen aan de most mag niet."
+  # Prädikate: from least to most ripe. Eiswein has no rank.
+  de-kabinett: {name: Kabinett, classification: de-praedikate, rank: 1, part_of: de-praedikatswein}
+  de-spaetlese: {name: Spätlese, classification: de-praedikate, rank: 2, part_of: de-praedikatswein}
+  de-auslese: {name: Auslese, classification: de-praedikate, rank: 3, part_of: de-praedikatswein}
+  de-beerenauslese: {name: Beerenauslese, classification: de-praedikate, rank: 4, part_of: de-praedikatswein}
+  de-trockenbeerenauslese: {name: Trockenbeerenauslese, classification: de-praedikate, rank: 5, part_of: de-praedikatswein}
+  de-eiswein:
+    name: Eiswein
+    classification: de-praedikate
+    part_of: de-praedikatswein
+    synonyms: [{name: ijswijn}]
+    definition: "Wijn van druiven die bevroren van de stok worden gehaald en meteen geperst."
+  # origin levels: the more precise the origin, the higher the level
+  de-regionswein: {name: Regionswein, classification: de-origin-levels, rank: 1}
+  de-ortswein-origin: {name: Ortswein, classification: de-origin-levels, rank: 2}
+  de-lagenwein: {name: Lagenwein, classification: de-origin-levels, rank: 3}
+  # the VDP's own pyramid
+  de-gutswein: {name: Gutswein, classification: de-vdp-classification, rank: 1}
+  de-ortswein: {name: Ortswein, classification: de-vdp-classification, rank: 2}
+  de-erste-lage: {name: Erste Lage, classification: de-vdp-classification, rank: 3, synonyms: [{name: Erstes Gewächs, where: [rheingau]}]}
+  de-grosse-lage: {name: Grosse Lage, classification: de-vdp-classification, rank: 4}
+
+concepts:
+  de-quality-categories: {kind: classification, article: de, name: Duitse kwaliteitscategorieën}
+  de-praedikate:
+    kind: classification
+    article: de
+    name: Duitse predicaten
+    definition: "De rijpheidstrappen van een Duitse Prädikatswein, van Kabinett tot Trockenbeerenauslese."
+  de-origin-levels: {kind: classification, article: de, name: Duitse herkomstniveaus}
+  de-vdp-classification: {kind: classification, article: de, name: VDP-classificatie}
+  vdp: {kind: organisation, name: VDP, definition: "Een Duitse vereniging van vooraanstaande wijnhuizen met een eigen kwaliteitspiramide."}
+  grosses-gewaechs: {kind: designation, name: Grosses Gewächs, definition: "Droge topwijn van een VDP-lid uit een van de beste wijngaarden."}
+  einzellage: {kind: designation, name: Einzellage, definition: "Eén afzonderlijke wijngaard: de kleinste Duitse herkomstaanduiding."}
+  grosslage: {kind: designation, name: Grosslage, definition: "Een groep van meerdere Einzellagen samen."}
+  bereich: {kind: designation, name: Bereich, definition: "Een groter district dat meerdere Grosslagen omvat."}
+  anreichern: {kind: method, name: Anreichern, definition: "Suiker aan de most toevoegen zodat de wijn meer alcohol krijgt."}
+  oechsle: {kind: measure, name: Oechsle, definition: "De maat waarin in Duitsland het mostgewicht wordt uitgedrukt."}
+  feinherb: {kind: label_term, name: Feinherb, definition: "Een etiketterm voor wijn die net iets zoeter is dan trocken."}
+  lieblich: {kind: label_term, name: Lieblich, definition: "Een etiketterm voor wijn die duidelijk zoet smaakt."}
+  sekt: {kind: label_term, name: Sekt, definition: "Duitse mousserende wijn, vaak in de tank gemaakt en zonder nadere herkomst."}
+  deutscher-sekt: {kind: label_term, name: Deutscher Sekt, definition: "Mousserende wijn waarvan de basiswijn uit Duitse druiven is gemaakt."}
+  winzersekt: {kind: label_term, name: Winzersekt, definition: "Mousserende kwaliteitswijn van de wijnboer zelf, gemaakt volgens de traditionele methode, vaak van riesling."}
+  bocksbeutel: {kind: bottle, name: Bocksbeutel, definition: "De platte, bolle fles waarin wijn uit Franken traditioneel wordt gebotteld."}
+
+edges:
+  - {id: de-applies-quality-categories, type: AppliesTo, roles: {classification: de-quality-categories, area: germany},
+     explanation: "Duitsland kent vier wijncategorieën: Deutscher Wein, Landwein, Qualitätswein en Prädikatswein."}
+  - {id: de-applies-praedikate, type: AppliesTo, roles: {classification: de-praedikate, area: germany},
+     explanation: "Een Prädikatswein draagt een predicaat voor de rijpheid bij de oogst: Kabinett, Spätlese, Auslese, Beerenauslese of Trockenbeerenauslese, en daarnaast Eiswein."}
+  - {id: de-applies-origin-levels, type: AppliesTo, roles: {classification: de-origin-levels, area: germany},
+     explanation: "Regionswein, Ortswein en Lagenwein geven aan hoe precies de herkomst is: hoe nauwkeuriger, hoe hoger."}
+  - {id: de-applies-vdp, type: AppliesTo, roles: {classification: de-vdp-classification, rule: vdp, area: germany},
+     explanation: "De VDP deelt de wijnen van haar leden in van Gutswein via Ortswein en Erste Lage tot Grosse Lage."}
+  - {id: de-applies-must-weight, type: AppliesTo, roles: {rule: [anreichern, oechsle], area: germany},
+     explanation: "Het mostgewicht wordt gemeten in Oechsle; bij Qualitätswein mag de most worden verrijkt (Anreichern), bij Prädikatswein niet."}
+  - {id: de-term-origin, type: LabelTerm, roles: {term: [einzellage, grosslage, bereich], area: germany},
+     explanation: "Op een Duits etiket kan de herkomst een Bereich, een Grosslage of een enkele Einzellage zijn."}
+  - {id: de-term-grosses-gewaechs, type: LabelTerm, roles: {term: grosses-gewaechs, area: germany},
+     explanation: "Grosses Gewächs staat voor een droge topwijn van een VDP-lid."}
+  - {id: de-term-trocken, type: LabelTerm, roles: {term: trocken, area: germany, style: dry},
+     explanation: "Trocken betekent droog."}
+  - {id: de-term-feinherb, type: LabelTerm, roles: {term: feinherb, area: germany, style: off-dry},
+     explanation: "Feinherb wijst op een wijn die net wat zoeter is dan trocken."}
+  - {id: de-term-lieblich, type: LabelTerm, roles: {term: lieblich, area: germany, style: sweet},
+     explanation: "Lieblich staat voor een duidelijk zoete wijn."}
+  - {id: de-term-sekt, type: LabelTerm, roles: {term: [sekt, deutscher-sekt, winzersekt], area: germany, style: sparkling},
+     explanation: "Sekt is de Duitse naam voor mousserende wijn; Deutscher Sekt komt van Duitse druiven en Winzersekt wordt op de traditionele manier in de fles gemaakt."}
+  - {id: de-bottle-franken, type: LabelTerm, roles: {term: bocksbeutel, area: franken},
+     explanation: "De platte, bolle Bocksbeutel is het herkenningsteken van Franken."}
