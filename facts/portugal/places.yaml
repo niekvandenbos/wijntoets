@@ -1,0 +1,11 @@
+# Portugal. Flat: every exam region sits directly under the country; Madeira is an island in the Atlantic.
+
+places:
+  # TODO: coordinates approximate
+  portugal: {name: Portugal, kind: country, lat: 41.1, lon: -7.8}
+  vinho-verde: {name: Vinho Verde, kind: region, located_in: portugal, lat: 41.60, lon: -8.30}
+  douro: {name: Douro, kind: region, located_in: portugal, article: de, lat: 41.15, lon: -7.60}
+  dao: {name: Dão, kind: region, located_in: portugal, article: de, lat: 40.55, lon: -7.80}
+  bairrada: {name: Bairrada, kind: region, located_in: portugal, article: de, lat: 40.40, lon: -8.40}
+  alentejo: {name: Alentejo, kind: region, located_in: portugal, lat: 38.40, lon: -7.90}
+  madeira: {name: Madeira, kind: island, located_in: portugal, preposition: op, lat: 32.75, lon: -16.95}

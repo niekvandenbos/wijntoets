@@ -1,0 +1,13 @@
+# Cava: minimum ageing before sale.
+
+levels:
+  es-cava: {name: Cava, classification: es-cava-ageing, rank: 1, definition: "Mousserende wijn die minstens 9 maanden rijpt voordat hij verkocht wordt."}
+  es-cava-reserva: {name: Cava Reserva, classification: es-cava-ageing, rank: 2, definition: "Mousserende wijn die minstens 18 maanden rijpt voordat hij verkocht wordt."}
+  es-cava-gran-reserva: {name: Cava Gran Reserva, classification: es-cava-ageing, rank: 3, definition: "Mousserende wijn die minstens 30 maanden rijpt voordat hij verkocht wordt."}
+
+concepts:
+  es-cava-ageing: {kind: classification, article: de, name: rijpingsniveaus van cava}
+
+edges:
+  - {id: es-applies-cava-ageing, type: AppliesTo, roles: {classification: es-cava-ageing, area: spain},
+     explanation: "Cava rijpt minstens 9 maanden, Cava Reserva minstens 18 en Cava Gran Reserva minstens 30 maanden."}

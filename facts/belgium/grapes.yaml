@@ -1,0 +1,7 @@
+# België: grapes and styles.
+
+edges:
+  - {id: be-grapes-belgium, type: GrapeSet, roles: {area: belgium, grape: [chardonnay, riesling, pinot-blanc, pinot-gris]},
+     explanation: "In België staan vooral chardonnay, riesling, pinot blanc en pinot gris."}
+  - {id: be-style-belgium, type: AreaStyle, roles: {area: belgium, style: [white, sparkling]},
+     explanation: "België maakt vooral witte en mousserende wijn."}

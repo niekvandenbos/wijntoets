@@ -1,0 +1,11 @@
+# Nederland: grapes, mostly fungus-resistant varieties.
+
+grapes:
+  johanniter: {style: white}
+  solaris: {style: white}
+  regent: {style: red}
+  cabernet-cortis: {name: cabernet cortis, style: red}
+
+edges:
+  - {id: nl-grapes-netherlands, type: GrapeSet, roles: {area: netherlands, grape: [regent, cabernet-cortis, johanniter, solaris, auxerrois, riesling]},
+     explanation: "In Nederland staan veel resistente rassen zoals regent, cabernet cortis, johanniter en solaris, en daarnaast auxerrois en riesling."}

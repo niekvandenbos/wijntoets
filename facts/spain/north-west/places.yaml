@@ -1,0 +1,7 @@
+# Noordwest-Spanje: Rueda, Ribera del Duero and Rías Baixas (Rioja has its own folder).
+
+places:
+  # TODO: coordinates approximate
+  rueda: {name: Rueda, kind: region, located_in: spain, lat: 41.40, lon: -4.95}
+  ribera-del-duero: {name: Ribera del Duero, kind: region, located_in: spain, article: de, lat: 41.65, lon: -3.70}
+  rias-baixas: {name: Rías Baixas, kind: region, located_in: spain, article: de, synonyms: [{name: Rias Baixas}], lat: 42.40, lon: -8.70}

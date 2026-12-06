@@ -21,6 +21,8 @@ styles:
   red-semi-sparkling: {name: licht mousserende rode wijn, color: red, sparkling: true, components: [red, semi-sparkling]}
   white-sparkling-sweet: {name: zoete mousserende witte wijn, color: white, sparkling: true, sweetness: sweet, components: [white, sweet, sparkling]}
   white-semi-sparkling-sweet: {name: zoete licht mousserende witte wijn, color: white, sparkling: true, sweetness: sweet, components: [white, sweet, semi-sparkling]}
+  # --- added for spain ---
+  fortified: {name: versterkte wijn, fortified: true}
 
 # EU quality categories, valid in every member state
 concepts:
@@ -28,9 +30,19 @@ concepts:
   igp: {kind: eu_category, name: IGP (BGA), definition: "Beschermde geografische aanduiding: de herkomst van de wijn is gegarandeerd."}
   # --- added for italy ---
   wine-without-gi: {kind: eu_category, name: wijn zonder geografische aanduiding}
-  # methods for sparkling wine, valid in every country
-  traditional-method: {kind: method, name: traditionele methode, article: de, definition: "De wijn krijgt zijn tweede gisting, die het koolzuur levert, in de fles."}
+  # methods for sparkling wine, valid in every country (traditional-method: below)
   cuve-close: {kind: method, name: cuve close, definition: "De tweede gisting vindt plaats onder druk in een afgesloten tank."}
+  # --- added for spain ---
+  traditional-method:
+    kind: method
+    article: de
+    name: traditionele methode
+    synonyms: [{name: méthode traditionnelle, language: fr}]
+    definition: "Mousserende wijn waarvan de tweede gisting in de fles plaatsvindt; daarbij ontstaat het koolzuurgas."
+  fortification:
+    kind: method
+    name: versterking
+    definition: "Het toevoegen van druivenbrandewijn aan wijn of gistende most, waardoor het alcoholgehalte stijgt."
 
 # Grapes from the SDEN book: white first, then red, each alphabetical.
 # Names used in only some countries (shiraz, garnacha, ...) go in that country's `synonyms:` section.
@@ -53,8 +65,6 @@ grapes:
   verdejo: {style: white}
   verdicchio: {style: white}
   viognier: {style: white}
-  # --- added for italy ---
-  malvasia: {style: white}
 
   # red
   barbera: {style: red}
@@ -75,6 +85,20 @@ grapes:
   syrah: {style: red}
   tempranillo: {style: red}
   zweigelt: {style: red, definition: "Een blauwe druif, kruising van St. Laurent en blaufränkisch."}
+  # --- added for portugal ---
+  malvasia: {style: white}
+  # --- added for spain ---
+  carignan: {style: red}
+  petit-verdot: {name: petit verdot, style: red}
+
+  # --- added for germany ---
+  # blaufränkisch moved from austria/grapes.yaml (also Germany, Hungary); müller-thurgau also Luxembourg
+  blaufraenkisch: {name: blaufränkisch, style: red}
+  mueller-thurgau: {name: müller-thurgau, style: white}
+  # --- added for other-europe ---
+  # welschriesling moved from austria/grapes.yaml (also Croatia, Slovenia); auxerrois: Luxembourg and Netherlands
+  welschriesling: {style: white, definition: "Een witte druif die ondanks haar naam nauwelijks familie is van riesling."}
+  auxerrois: {style: white}
 
 factors:
   danube: {kind: river, name: Donau, article: de}

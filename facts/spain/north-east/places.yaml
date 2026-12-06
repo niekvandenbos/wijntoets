@@ -1,0 +1,8 @@
+# Noordoost-Spanje: Catalunya (Penedès, Priorat) and Somontano.
+
+places:
+  # TODO: coordinates approximate
+  catalunya: {name: Catalunya, kind: region, located_in: spain, lat: 41.80, lon: 1.50}
+  penedes: {name: Penedès, kind: subregion, located_in: catalunya, lat: 41.40, lon: 1.75}
+  priorat: {name: Priorat, kind: subregion, located_in: catalunya, article: de, lat: 41.17, lon: 0.80}
+  somontano: {name: Somontano, kind: region, located_in: spain, lat: 42.05, lon: 0.10}

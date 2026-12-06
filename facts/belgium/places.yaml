@@ -1,0 +1,4 @@
+# België.
+
+places:
+  belgium: {name: België, kind: country, lat: 50.6, lon: 4.7}
