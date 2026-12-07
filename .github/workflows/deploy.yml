@@ -1,0 +1,42 @@
+name: Deploy
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: deploy-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    # secrets are not passed to pull requests from forks
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build dist/
+        run: |
+          cp -r site dist
+          cp -r questions dist/questions
+      - id: deploy
+        uses: cloudflare/wrangler-action@v3
+        with:
+          wranglerVersion: "4"
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          # main goes live; a PR uploads a version that is only reachable on its preview URL
+          command: ${{ github.event_name == 'push' && 'deploy' || format('versions upload --preview-alias pr-{0}', github.event.pull_request.number) }}
+      - name: Comment preview URL
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OUTPUT: ${{ steps.deploy.outputs.command-output }}
+        run: |
+          url=$(grep -o 'https://pr-[^ ]*workers\.dev' <<<"$OUTPUT" | head -1)
+          gh pr comment ${{ github.event.pull_request.number }} --edit-last --create-if-none \
+            --body "Preview: ${url:-see the deploy log} (updated for ${{ github.event.pull_request.head.sha }})"
