@@ -37,6 +37,8 @@ SPELLING_VARIANT = 0.92      # text this similar to the answer is a spelling var
 GEO_KM = 300                 # closeness bonus for places on the map has dropped to 1/e at this distance
 MIN_LAT_GAP = 0.3            # "northernmost of these": every other option lies at least ~33 km further south
 OUTLIER_KM = 100             # a NOT answer must belong to places at least this far away (else it may be true here)
+OVERLAP = 1.2                # a region whose places spread this far around another region's centre overlaps it
+                             # (Zuidwest-Frankrijk around Bordeaux); a centre is a point, the edge lies further out
 KEY_ORDER = ("id", "version", "kind", "exam_term", "taxonomy", "topic", "question", "answer", "distractors",
              "explanation", "date_sensitive", "nodes")
 GRAPE_ADJ = {"white": "witte", "red": "blauwe", "rose": "roze"}
@@ -193,11 +195,24 @@ class Generator:
         self._country_grapes: dict[frozenset, set[str]] = {}
         self._linked: dict[tuple, bool] = {}
         self.places_of: dict[str, set[str]] = {}   # node -> places it shares an in-scope fact with
+        self.zone_mates: dict[str, set[str]] = {}  # place -> places in the same informal zone (left bank)
         for e in graph.edges.values():
             if e.in_scope:
                 keys = self.keys(e)
                 for k in keys:
                     self.places_of.setdefault(k, set()).update(p for p in keys if isinstance(graph.nodes[p], m.Place))
+            if isinstance(e, m.ZoneMember):
+                for a in e.roles["area"]:
+                    self.zone_mates.setdefault(a, set()).update(e.roles["area"])
+        # a word used only within one area names it (Rhône, Nuits, Rioja); one shared by unrelated places is generic
+        # (côte, saint, valley)
+        holders: dict[str, set[str]] = {}
+        for n in graph.nodes.values():
+            if isinstance(n, m.Place):
+                for w in self.words(n.name, *(s.name for s in n.synonyms)):
+                    holders.setdefault(w, set()).add(n.key)
+        self.generic = {w for w, ps in holders.items()
+                        if not any(all(p == r or r in graph.ancestors(p) for p in ps) for r in ps)}
 
     # --- naming ---
     def name(self, key: str) -> str:
@@ -219,6 +234,18 @@ class Generator:
     def all_names(self, key: str) -> set[str]:
         node = self.g.nodes[key]
         return {node.name.lower(), *(s.name.lower() for s in node.synonyms)}
+
+    @staticmethod
+    def words(*names: str) -> set[str]:
+        return {w for n in names for w in re.findall(r"\w+", n.lower()) if len(w) >= 4}
+
+    def named(self, child: str, parent: str) -> bool:
+        """One name gives the other away: it holds the other (Südsteiermark, Languedoc in Languedoc-Roussillon) or they
+        share a word that names one area (Nuits-Saint-Georges in the Côte de Nuits, Mâcon-Villages in the Mâconnais,
+        Alsace Grand Cru in the Elzas, also known as Alsace)."""
+        a, b = self.name(child).lower(), self.name(parent).lower()
+        mine, theirs = self.words(a) - self.generic, self.words(*self.all_names(parent)) - self.generic
+        return b in a or a in b or any(x.startswith(y) or y.startswith(x) for x in mine for y in theirs)
 
     def topic(self, nodes: list[str], country: str | None) -> str:
         """"Oostenrijk – Burgenland" when the question is about one region, else the country, else "Algemeen"."""
@@ -317,23 +344,48 @@ class Generator:
         # precedes a cause a cause too
         if isinstance(edge, m.Causation) and ask in ("cause", "effect"):
             via = "cause" if ask == "effect" else "effect"
-            step = set(edge.roles[ask])
+            # another effect of the same cause anywhere (edelrot -> ingedroogde bessen) is right as well
+            step = {k for e in self.g.edges.values() if isinstance(e, m.Causation) and e.in_scope
+                    and set(e.roles[via]) & set(edge.roles[via]) for k in e.roles[ask]}
+            out |= step
             while step:
                 step = {k for e in self.g.edges.values() if isinstance(e, m.Causation) and set(e.roles[via]) & step
                         for k in e.roles[ask]} - out
                 out |= step
+            # the facts of one place form one story (gravel -> cabernet -> ageing in the Médoc, noble rot -> sweet wine
+            # and several picking rounds in Sauternes): another cause or effect there is never a wrong option
+            ctx = edge.roles.get("context", ())
+            out |= {k for e in self.g.edges.values() if isinstance(e, m.Causation) and e.in_scope
+                    and any(self.related(c, x) or self.related(x, c) for c in e.roles.get("context", ()) for x in ctx)
+                    for k in (*e.roles["cause"], *e.roles["effect"])}
         # a right region makes the places inside it right too (grüner veltliner in Niederösterreich -> Kamptal)
         out |= {p.key for k in out if isinstance(self.g.nodes[k], m.Place)
                 and self.g.place(k).kind is not m.PlaceKind.COUNTRY for p in self.g.descendants(k)}
+        styles = [n for n in self.g.nodes.values() if isinstance(n, m.Style)]
+        if isinstance(edge, m.AreaStyle):
+            # unstated is not false: a colour is only wrong for an area whose facts give it one colour (red-only
+            # Gevrey); Sancerre makes red and white, so its rosé is unknown, not wrong
+            colors = {self.g.nodes[k].color for k in out if isinstance(self.g.nodes[k], m.Style)} - {None}
+            if len(colors) > 1:
+                out |= {s.key for s in styles if s.color and s.color not in colors}
         # a right style makes its parts right (droge witte wijn -> wit, droog), styles built on it, and styles made
         # only of its parts (edelzoete witte wijn -> zoete witte wijn, because edelzoet is a kind of zoet)
-        def parts(k):
-            node = self.g.nodes[k]
-            return {k}.union(*(parts(c) for c in getattr(node, "components", ())))
-        right = set().union(*(parts(k) for k in out if isinstance(self.g.nodes[k], m.Style)))
-        styles = [n for n in self.g.nodes.values() if isinstance(n, m.Style)]
+        right = set().union(*(self.parts(k) for k in out if isinstance(self.g.nodes[k], m.Style)))
         return out | right | {s.key for s in styles
-                              if s.components and (parts(s.key) - {s.key} <= right or set(s.components) & out)}
+                              if s.components and (self.parts(s.key) - {s.key} <= right or set(s.components) & out)}
+
+    @functools.cache
+    def parts(self, key: str) -> frozenset[str]:
+        """A style and the simpler styles it is made of (edelzoete witte wijn: wit, edelzoet, zoet)."""
+        return frozenset({key}.union(*(self.parts(c) for c in getattr(self.g.nodes[key], "components", ()))))
+
+    def nested(self, a, b) -> bool:
+        """Two styles of which one is part of the other (wit, droge witte wijn) or made only of its parts (zoete and
+        edelzoete witte wijn): never two separate options."""
+        if a == b or not all(isinstance(k, str) and isinstance(self.g.nodes.get(k), m.Style) for k in (a, b)):
+            return False
+        pa, pb = self.parts(a), self.parts(b)
+        return a in pb or b in pa or bool(pa - {a}) and pa - {a} <= pb or bool(pb - {b}) and pb - {b} <= pa
 
     def similar(self, keys) -> set[str]:
         """Nodes that read as (nearly) the same as one of keys (Factor.similar, both directions)."""
@@ -353,8 +405,21 @@ class Generator:
 
     def big(self, place: str) -> bool:
         """Countries and regions are too varied for "doesn't have this soil": the facts never list all of them
-        (Burgenland: "lopen sterk uiteen"). Subregions are small enough."""
-        return self.g.place(place).kind in (m.PlaceKind.COUNTRY, m.PlaceKind.REGION)
+        (Burgenland: "lopen sterk uiteen"). So is a district made of several areas (the Médoc: gravel, but clay at
+        Saint-Estèphe). Subregions and appellations of their own are small enough."""
+        return (self.g.place(place).kind in (m.PlaceKind.COUNTRY, m.PlaceKind.REGION)
+                or any(c.in_scope for c in self.g.children(place)))
+
+    @functools.cache
+    def spread(self, place: str) -> float:
+        """How far the places inside this one lie from its centre (0 without places on the map)."""
+        return max([d for p in self.g.descendants(place) if (d := self.km(place, p.key)) is not None] or [0.0])
+
+    def overlaps(self, a: str, b: str) -> bool:
+        """b spreads around a or shares an informal zone with it: Zuidwest-Frankrijk around Bordeaux, the Bourgogne
+        down to the Beaujolais, the Médoc next to the Graves on the left bank. Merely bordering is not overlapping."""
+        km = self.km(a, b)
+        return b in self.zone_mates.get(a, ()) or km is not None and km < OVERLAP * self.spread(b)
 
     def in_country(self, key: str, country: str | None) -> bool:
         return key in self.country_nodes.get(top(country), ())
@@ -422,7 +487,11 @@ class Generator:
         if isinstance(a, m.Place):   # Burgenland as a wrong area in California is fair but silly
             local = [c for c in candidates if self.in_country(c, country)]
             candidates = local if len(local) >= N_DISTRACTORS else candidates
-        return sorted((c for c in candidates if ok(c)), key=score)
+        out = sorted((c for c in candidates if ok(c)), key=score)
+        if isinstance(a, m.Style):   # no style next to its part or whole (wit and droge witte wijn)
+            out = functools.reduce(lambda kept, c: kept if any(self.nested(c, k) for k in [answer, *kept])
+                                   else [*kept, c], out, [])
+        return out
 
     def distractors(self, qid: str, answer: str, candidates: list[str], country: str | None) -> list[str]:
         return self.ranked(qid, answer, candidates, country)[:N_DISTRACTORS]
@@ -469,14 +538,17 @@ class Generator:
         if any(a.lower() in names(answer).lower() for a in avoid):
             return None                                      # the answer repeats the term it should explain
         pool = pool(answer) if callable(pool) else pool if pool is not None else self.pool(answer)
-        candidates = [c for c in pool if c not in exclude and not any(a.lower() in names(c).lower() for a in avoid)]
+        candidates = [c for c in pool if c not in exclude and not any(a.lower() in names(c).lower() for a in avoid)
+                      and not self.nested(c, answer)]
         texts = {cap(names(c)): c for c in reversed(candidates)}   # same text twice: keep the first candidate
         texts.pop(cap(names(answer)), None)
         # keep every old distractor that is still valid; only the invalid ones are re-picked
         kept = [texts[t["text"]] for t in old["distractors"] if t["text"] in texts][:N_DISTRACTORS] if old else []
+        kept = kept[:1] if len(kept) > 1 and self.nested(*kept) else kept
         if together and len(kept) < N_DISTRACTORS:
             kept = []
-        new = pick(qid, answer, [c for c in texts.values() if c not in kept], country) if len(kept) < N_DISTRACTORS else []
+        new = pick(qid, answer, [c for c in texts.values() if c not in kept and not any(self.nested(c, k) for k in kept)],
+                   country) if len(kept) < N_DISTRACTORS else []
         picked = kept + new[:N_DISTRACTORS - len(kept)]
         if len(picked) < N_DISTRACTORS:
             return None
@@ -500,7 +572,7 @@ class Generator:
         if len(members) < 2:
             return None
         size = min(len(members), SET_SIZE)
-        wrong = [w for w in wrong if w not in exclude and w not in members]
+        wrong = [w for w in wrong if w not in exclude and w not in members and not any(self.nested(w, k) for k in members)]
         if all_wrong and areas:   # no true member at all claims "none of these grow here": only far-away values
             wrong = [w for w in wrong if w in set(self.outliers(areas, wrong, None))]
         answers = [tuple(sorted(c)) for c in combinations(sorted(members), size)]
@@ -533,7 +605,9 @@ class Generator:
                 and all(r in e.roles for r in t.needs) and values(e, t.ask)]
         lefts = list(dict.fromkeys(k for e in same for k in values(e, t.pair)))
         rights = list(dict.fromkeys(k for e in same for k in values(e, t.ask)))
-        answers = [(a, b) for a in values(edge, t.pair) for b in values(edge, t.ask)]
+        # a row whose area names its value (Muscat de Rivesaltes – muscat) gives itself away
+        answers = [(a, b) for a in values(edge, t.pair) for b in values(edge, t.ask)
+                   if not any(re.search(rf"\b{re.escape(n)}\b", self.name(a).lower()) for n in self.all_names(b))]
         if not answers or len(lefts) < 1 + N_DISTRACTORS:
             return None
         partner_map: dict[str, list[str]] = {}
@@ -724,8 +798,10 @@ class Generator:
                     key = (t.kind, edge.id, v)
                     sentence[key], source[key] = say(v), edge
                     true.append(key)
-                for w in self.ranked(f"statement:{area}", values[0], [c for c in self.pool(values[0]) if c not in exclude],
-                                     self.g.country(edge.id))[:4]:
+                wrong = [c for c in self.pool(values[0]) if c not in exclude]
+                if t.factor_kind == "soil":   # as in soil rows: only a small area, only soils placed far away
+                    wrong = [] if self.big(area) else self.outliers([area], wrong, None)
+                for w in self.ranked(f"statement:{area}", values[0], wrong, self.g.country(edge.id))[:4]:
                     key = (t.kind, edge.id, w)
                     sentence[key], source[key] = say(w), edge
                     false.append(key)
@@ -739,6 +815,8 @@ class Generator:
             def pick(qid, ans, cands, country):   # misconceptions first, then wrong values from different facts
                 out, used = [], {ans[1]}
                 for c in sorted(cands, key=lambda c: (c[0] != "misconception", digest(qid, *c))):
+                    if any(self.nested(c[2], o[2]) for o in [ans, *out]):
+                        continue   # zoete and edelzoete witte wijn in two statements
                     if c[1] not in used or c[0] == "misconception":
                         out.append(c)
                         used.add(c[1])
@@ -759,8 +837,13 @@ class Generator:
                 ctx = e1.roles.get("context")
                 if e1 is e2 or ctx != e2.roles.get("context") or not set(e1.roles["effect"]) & set(e2.roles["cause"]):
                     continue
-                a, b, c = e1.roles["cause"][0], e1.roles["effect"][0], e2.roles["effect"][0]
+                a, c = e1.roles["cause"][0], e2.roles["effect"][0]
+                b = next(k for k in e1.roles["effect"] if k in e2.roles["cause"])
                 if not all(self.g.nodes[k].in_scope for k in (a, b, c, *(ctx or ()))):
+                    continue
+                # two effects of one cause (veel zon, goede afwatering) or two causes of one effect side by side
+                # read as a chain that is partly true
+                if c in e1.roles["effect"] or a in e2.roles["cause"]:
                     continue
                 say = lambda x: " → ".join([cap(self.name(x[0])), self.name(x[1]), self.name(x[2])])
                 where = f" {self.in_(ctx[0])}" if ctx else ""
@@ -788,28 +871,37 @@ class Generator:
                              why=why, **meta)
 
     def from_structure(self):
-        # a place whose name holds its region's name (Südsteiermark, Mittelburgenland) gives the answer away in
-        # "which region / which area" questions, so it is never the answer there (as a wrong option it's fine)
-        named = lambda p: bool(p.located_in) and self.name(p.located_in).lower() in p.name.lower()
+        # a place whose name gives its region away (Südsteiermark, Mâcon-Villages, Languedoc) is never the answer of
+        # a "which region / which area" question (as a wrong option it's fine)
+        named = lambda p: bool(p.located_in) and self.named(p.key, p.located_in)
         places = [n for n in self.g.nodes.values() if isinstance(n, m.Place)]
         for p in places:   # in which region does this area lie (not asked when the parent is the country)
             parent = p.located_in and self.g.place(p.located_in)
-            if (not p.in_scope or not parent or parent.kind is m.PlaceKind.COUNTRY or named(p)
-                    or p.name.lower() in parent.name.lower()):   # Alto Adige in Trentino-Alto Adige
+            if not p.in_scope or not parent or parent.kind is m.PlaceKind.COUNTRY or named(p):
                 continue
             siblings = [x.key for x in places if x.kind is parent.kind and x.key != parent.key]
+            # a region spreading around the parent may well hold this place too (Bordeaux in Zuidwest-Frankrijk)
+            exclude = set(self.g.ancestors(p.key)) | {x for x in siblings if self.overlaps(parent.key, x)}
             yield self.question(f"located-in:{p.key}", "located-in", self.g.country(p.key),
-                                f"In welke regio ligt {self.the(p.key)}?", [parent.key], set(self.g.ancestors(p.key)),
+                                f"In welke regio ligt {self.the(p.key)}?", [parent.key], exclude,
                                 siblings, f"{cap(self.the(p.key))} ligt in {self.the(parent.key)}.", [p.key, parent.key],
                                 why=lambda k, child=p.key: f"{cap(self.the(child))} ligt niet in {self.the(k)}.")
+        def not_outside(p):
+            """Never a wrong area for p: p itself, places in it or around it, and places that lie in a region around p
+            but are no part of it like p (Côtes du Rhône spans the whole Rhône, so also the Noordelijke Rhône; the
+            Zuidelijke Rhône is a part like the Noordelijke and lies outside it)."""
+            line = [p.key, *self.g.ancestors(p.key)]
+            part = {a: self.g.place(c).kind for c, a in zip(line, line[1:])
+                    if self.g.place(a).kind is not m.PlaceKind.COUNTRY}
+            return (set(line) | {c.key for c in self.g.descendants(p.key)}
+                    | {x.key for x in places if x.located_in in part and x.kind is not part[x.located_in]})
         for p in places:   # which of these areas lies in this region (exam: region -> subregions)
             children = [c.key for c in self.g.children(p.key) if c.in_scope and not named(c)]
             if not children or p.kind is m.PlaceKind.COUNTRY:
                 continue
             others = [x.key for x in places if x.kind is self.g.place(children[0]).kind]
             yield self.question(f"contains:{p.key}", "contains", self.g.country(p.key),
-                                f"Welk gebied ligt in {self.the(p.key)}?",
-                                children, {c.key for c in self.g.descendants(p.key)}, others,
+                                f"Welk gebied ligt in {self.the(p.key)}?", children, not_outside(p), others,
                                 f"In {self.the(p.key)} liggen onder meer {join([self.name(c) for c in children])}.",
                                 [p.key, *children])
         for p in places:   # all areas of a region (exam: "Hoe heten de drie subregio's van Rioja?")
@@ -818,8 +910,7 @@ class Generator:
                 continue
             others = [x.key for x in places if x.kind is self.g.place(children[0]).kind]
             yield self.set_question(f"contains-all:{p.key}", "contains-all", self.g.country(p.key),
-                                    f"Welke gebieden liggen in {self.the(p.key)}?", children,
-                                    {c.key for c in self.g.descendants(p.key)}, others,
+                                    f"Welke gebieden liggen in {self.the(p.key)}?", children, not_outside(p), others,
                                     f"In {self.the(p.key)} liggen onder meer {join([self.name(c) for c in children])}.",
                                     [p.key, *children])
         for p in places:   # largest by vineyard area among the children of a place (only the largest: 2nd/3rd is
@@ -839,6 +930,9 @@ class Generator:
             # an island far off the coast (Madeira) makes north/south trivial
             located = [c for c in self.g.children(p.key) if c.in_scope and c.lat is not None
                        and c.kind is not m.PlaceKind.ISLAND]
+            # compare like with like: the most common kind only (not subregions next to an appellation)
+            kinds = [c.kind for c in located]
+            located = [c for c in located if c.kind is max(kinds, key=lambda k: (kinds.count(k), k.value))] if kinds else []
             for word, sign in (("noordelijkst", 1), ("zuidelijkst", -1)):
                 if len(located) < 1 + N_DISTRACTORS:
                     break
@@ -860,22 +954,39 @@ class Generator:
                 continue
             order = f"Van laag naar hoog: {join([lv.name for lv in ranked])}."
             keys = [lv.key for lv in ranked]
+            step = lambda k, n=len(ranked): f"{cap(self.name(k))} is trap {self.g.nodes[k].rank} van {n}."
             yield self.question(f"highest:{cls}", "highest", self.g.country(cls),
                                 f"Wat is de hoogste trap van {self.the(cls)}?", [keys[-1]], set(), keys, order,
-                                [cls, *keys], exam_term=LABELS)
+                                [cls, *keys], exam_term=LABELS,
+                                why=lambda k, top=keys[-1]: f"{cap(self.name(k))} is een lagere trap dan {self.name(top)}.")
             yield self.order_question(f"order:{cls}", "order", self.g.country(cls),
                                       f"In welke regel staan de trappen van {self.the(cls)} van laag naar hoog?", keys, order,
                                       [cls, *keys], exam_term=LABELS)
             for below, level in zip(ranked, ranked[1:]):   # the level directly below
+                # one wrong level above and one further below: only-above options would give the lowest one away
+                up = [lv.key for lv in ranked if lv.rank > level.rank] or [level.key]
+                down = [lv.key for lv in ranked if lv.rank < below.rank]
+                if not down:
+                    continue
                 yield self.question(f"below:{level.key}", "below", self.g.country(level.key),
-                                    f"Welke trap komt direct onder {level.name}?", [below.key], {level.key},
-                                    keys, order, [cls, level.key, below.key], exam_term=LABELS,
-                                    why=lambda k: f"{cap(self.name(k))} is trap {self.g.nodes[k].rank} van {len(ranked)}.")
+                                    f"Welke trap komt direct onder {level.name}?", [below.key], set(),
+                                    up + down, order, [cls, level.key, below.key], exam_term=LABELS, why=step,
+                                    pick=lambda qid, a, cands, c, up=up, down=down: [
+                                        min((k for k in ks if k in cands), key=lambda k: digest(qid, k))
+                                        for ks in (up, down) if any(k in cands for k in ks)])
         defined = [n for n in self.g.nodes.values()
                    if isinstance(n, (m.Concept, m.Level)) and n.definition and n.in_scope]
+        # label terms for one sweetness (demi-sec, halbtrocken, feinherb) mean the same: never wrong for each other
+        sweetness: dict[str, set] = {}
+        for e in self.g.edges.values():
+            if isinstance(e, m.LabelTerm):
+                for t in e.roles["term"]:
+                    sweetness.setdefault(t, set()).update(
+                        self.g.style(s).sweetness for s in e.roles.get("style", ()) if self.g.style(s).sweetness)
         for n in defined:  # term -> definition (exam: "Wat is / wat betekent X?")
+            same = {d.key for d in defined if sweetness.get(d.key, set()) & sweetness.get(n.key, set())}
             yield self.question(f"definition:{n.key}", "definition", self.g.country(n.key),
-                                f"Wat betekent '{n.name}'?", [n.key], set(), [d.key for d in defined],
+                                f"Wat betekent '{n.name}'?", [n.key], same, [d.key for d in defined],
                                 f"{n.name}: {n.definition}", [n.key], names=lambda k: self.g.nodes[k].definition,
                                 why=lambda k: f"Dat is {self.name(k)}.", avoid=[n.name], exam_term=LABELS)
         for grape in self.g.nodes.values():   # local grape names
