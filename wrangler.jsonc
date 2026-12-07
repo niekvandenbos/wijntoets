@@ -1,0 +1,6 @@
+// Static site on Cloudflare Workers. CI builds dist/ (site/ + questions/) and deploys it; see .github/workflows/deploy.yml.
+{
+  "name": "wijntoets",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./dist" }
+}

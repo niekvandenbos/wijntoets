@@ -26,15 +26,17 @@ jobs:
       - id: deploy
         uses: cloudflare/wrangler-action@v3
         with:
+          wranglerVersion: "4"
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy dist --project-name=wijntoets --branch=${{ github.head_ref || github.ref_name }}
+          # main goes live; a PR uploads a version that is only reachable on its preview URL
+          command: ${{ github.event_name == 'push' && 'deploy' || format('versions upload --preview-alias pr-{0}', github.event.pull_request.number) }}
       - name: Comment preview URL
         if: github.event_name == 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
-          URL: ${{ steps.deploy.outputs.deployment-url }}
-          ALIAS: ${{ steps.deploy.outputs.pages-deployment-alias-url }}
+          OUTPUT: ${{ steps.deploy.outputs.command-output }}
         run: |
+          url=$(grep -o 'https://pr-[^ ]*workers\.dev' <<<"$OUTPUT" | head -1)
           gh pr comment ${{ github.event.pull_request.number }} --edit-last --create-if-none \
-            --body "Preview: ${ALIAS:-$URL} (this commit: $URL)"
+            --body "Preview: ${url:-see the deploy log} (updated for ${{ github.event.pull_request.head.sha }})"
