@@ -1,9 +1,9 @@
-"""Build the static site into build/site/: site/ + questions/ + the graph viewer as graaf.html.
+"""Build the static site into build/site/: site/ + questions/ + the graph viewer as viewer.html (shown in graaf.html).
 
     uv run python build_site.py           # build (CI deploys build/site/)
     uv run python build_site.py --serve   # serve on http://localhost:8010 for local development
 
---serve reads site/ and questions/ straight from disk, so edits show on reload. graaf.html is built once at start.
+--serve reads site/ and questions/ straight from disk, so edits show on reload. viewer.html is built once at start.
 """
 from __future__ import annotations
 
@@ -27,18 +27,18 @@ def build() -> pathlib.Path:
     shutil.rmtree(OUT, ignore_errors=True)
     shutil.copytree(SITE, OUT)
     shutil.copytree(QUESTIONS, OUT / "questions")
-    shutil.copy(graph, OUT / "graaf.html")
+    shutil.copy(graph, OUT / "viewer.html")
     return OUT
 
 
 class DevHandler(http.server.SimpleHTTPRequestHandler):
-    """Serves site/, with /questions/ from questions/ and /graaf.html from the viewer build."""
+    """Serves site/, with /questions/ from questions/ and /viewer.html from the viewer build."""
 
     def translate_path(self, path: str) -> str:
         served = pathlib.Path(super().translate_path(path)).relative_to(SITE)
         if served.parts[:1] == ("questions",):
             return str(ROOT / served)
-        if served == pathlib.Path("graaf.html"):
+        if served == pathlib.Path("viewer.html"):
             return str(view.OUT)
         return str(SITE / served)
 

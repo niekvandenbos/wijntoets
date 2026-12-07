@@ -1,16 +1,17 @@
-// Practice: pick a country, region and/or topic, then answer questions one by one with immediate feedback.
+// Practice: pick countries, a region and/or topics, then answer questions one by one with immediate feedback.
+// Keys: A/B/C answer, → (or Enter on the button) goes to the next question.
 
 import { EXAM_TERMS, country, loadQuestions, region, shuffle, uniqueSorted } from './questions.js';
-import { el, showQuestion } from './question-card.js';
+import { el, onKeys, showQuestion } from './question-card.js';
 import { known, record, reset, seen } from './progress.js';
 
 const ALL = '';
 const WHOLE_COUNTRY = '-';  // region filter value: questions about the country itself, not one of its regions
 
 const form = document.getElementById('filters');
-const countrySelect = form.elements.country;
+const countryList = document.getElementById('countries');
+const termList = document.getElementById('terms');
 const regionSelect = form.elements.region;
-const termSelect = form.elements.term;
 const skipKnown = form.elements.skipKnown;
 const matchCount = document.getElementById('match-count');
 const session = document.getElementById('session');
@@ -21,41 +22,37 @@ const nextButton = document.getElementById('next');
 let questions = [];
 let queue = [];
 let score = { asked: 0, right: 0 };
+let current = null;   // {pick} of the question on screen, null when none is open
+
+const checked = (list) => new Set([...list.querySelectorAll('input:checked')].map((input) => input.value));
 
 function matching() {
-  const wantCountry = countrySelect.value;
-  const wantRegion = regionSelect.value;
-  const wantTerm = termSelect.value;
+  const countries = checked(countryList);
+  const terms = checked(termList);
+  const wantRegion = regionSelect.disabled ? ALL : regionSelect.value;
   return questions.filter((q) =>
-    (wantCountry === ALL || country(q) === wantCountry)
+    countries.has(country(q))
+    && terms.has(q.exam_term)
     && (wantRegion === ALL || region(q) === (wantRegion === WHOLE_COUNTRY ? '' : wantRegion))
-    && (wantTerm === ALL || q.exam_term === wantTerm)
     && !(skipKnown.checked && known(q)));
 }
 
-function setOptions(select, entries) {
-  const current = select.value;
-  select.replaceChildren(...entries.map(([value, label]) => el('option', { value }, label)));
-  select.value = entries.some(([value]) => value === current) ? current : ALL;
+/** Checkboxes for [value, label] entries, all checked. */
+function fillChoices(list, entries) {
+  list.replaceChildren(...entries.map(([value, label]) =>
+    el('label', { className: 'check' }, el('input', { type: 'checkbox', value, checked: true }), label)));
 }
 
-function fillCountries() {
-  const counts = countBy(questions, country);
-  setOptions(countrySelect, [[ALL, 'Alle landen'],
-    ...uniqueSorted(Object.keys(counts)).map((c) => [c, `${c} (${counts[c]})`])]);
-}
-
+/** The region filter only applies when exactly one country is chosen. */
 function fillRegions() {
-  const inCountry = questions.filter((q) => country(q) === countrySelect.value);
-  const regions = uniqueSorted(inCountry.map(region).filter(Boolean));
+  const countries = checked(countryList);
+  const only = countries.size === 1 ? [...countries][0] : null;
+  const regions = only ? uniqueSorted(questions.filter((q) => country(q) === only).map(region).filter(Boolean)) : [];
   regionSelect.disabled = regions.length === 0;
-  setOptions(regionSelect, [[ALL, 'Alle streken'], [WHOLE_COUNTRY, 'Het land zelf'], ...regions.map((r) => [r, r])]);
-}
-
-function fillTerms() {
-  const present = new Set(questions.map((q) => q.exam_term));
-  setOptions(termSelect, [[ALL, 'Alle onderwerpen'],
-    ...Object.entries(EXAM_TERMS).filter(([code]) => present.has(code))]);
+  const current = regionSelect.value;
+  regionSelect.replaceChildren(...[[ALL, 'Alle streken'], [WHOLE_COUNTRY, 'Het land zelf'], ...regions.map((r) => [r, r])]
+    .map(([value, label]) => el('option', { value }, label)));
+  regionSelect.value = regions.includes(current) || current === WHOLE_COUNTRY ? current : ALL;
 }
 
 function updateCount() {
@@ -83,12 +80,12 @@ function next() {
   const question = queue.shift();
   if (!question) return finish();
   nextButton.hidden = true;
-  showQuestion(card, question, {
+  current = showQuestion(card, question, {
     header: `${question.topic} · ${EXAM_TERMS[question.exam_term] ?? question.exam_term}`,
-    onAnswer(correct) {
-      record(question, correct);
+    onAnswer(choice) {
+      record(question, choice.correct);
       score.asked += 1;
-      if (correct) score.right += 1;
+      if (choice.correct) score.right += 1;
       updateStatus();
       nextButton.hidden = false;
       nextButton.textContent = queue.length ? 'Volgende vraag' : 'Afronden';
@@ -103,6 +100,7 @@ function updateStatus() {
 }
 
 function finish() {
+  current = null;
   nextButton.hidden = true;
   const percent = score.asked ? Math.round((100 * score.right) / score.asked) : 0;
   card.replaceChildren(
@@ -113,6 +111,7 @@ function finish() {
 }
 
 function stop() {
+  current = null;
   session.hidden = true;
   form.hidden = false;
   updateCount();
@@ -131,13 +130,23 @@ async function init() {
     matchCount.textContent = `De vragen konden niet worden geladen (${error.message}).`;
     return;
   }
-  fillCountries();
+  const counts = countBy(questions, country);
+  fillChoices(countryList, uniqueSorted(Object.keys(counts)).map((c) => [c, `${c} (${counts[c]})`]));
+  const present = new Set(questions.map((q) => q.exam_term));
+  fillChoices(termList, Object.entries(EXAM_TERMS).filter(([code]) => present.has(code)));
   fillRegions();
-  fillTerms();
   updateCount();
 }
 
-countrySelect.addEventListener('change', fillRegions);
+form.addEventListener('click', (event) => {
+  const button = event.target.closest('[data-select]');
+  if (!button) return;
+  const all = button.dataset.select === 'all';
+  button.closest('fieldset').querySelectorAll('input[type=checkbox]').forEach((input) => { input.checked = all; });
+  fillRegions();
+  updateCount();
+});
+countryList.addEventListener('change', fillRegions);
 form.addEventListener('change', updateCount);
 form.addEventListener('submit', start);
 nextButton.addEventListener('click', next);
@@ -147,6 +156,10 @@ document.getElementById('reset').addEventListener('click', () => {
     reset();
     updateCount();
   }
+});
+onKeys({
+  option: (index) => current?.pick(index),
+  next: () => { if (!nextButton.hidden) next(); },
 });
 
 init();

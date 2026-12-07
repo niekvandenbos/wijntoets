@@ -1,8 +1,9 @@
-// Practice exam: the theory part of the real exam (54 questions, 3 options each, 60% to pass), without feedback
-// until the end. Questions are drawn per part of the SDEN toetsmatrijs; the 6 tasting questions are left out.
+// Oefenexamen (practice exam): the theory part of the real exam (54 questions, 3 options each, 60% to pass), without feedback
+// until the end; answers can be changed until handed in. Keys: A/B/C answer, ← and → move between questions.
+// Questions are drawn per part of the SDEN toetsmatrijs; the 6 tasting questions are left out.
 
-import { EXAM_TERMS, country, loadQuestions, shuffle } from './questions.js';
-import { el, feedbackFor, showQuestion } from './question-card.js';
+import { EXAM_TERMS, country, loadQuestions, options, shuffle } from './questions.js';
+import { el, feedbackFor, onKeys, showQuestion } from './question-card.js';
 import { record } from './progress.js';
 
 const PASS_RATE = 0.6;
@@ -29,14 +30,16 @@ const card = document.getElementById('card');
 const status = document.getElementById('status');
 const timer = document.getElementById('timer');
 const nextButton = document.getElementById('next');
+const previousButton = document.getElementById('previous');
 const results = document.getElementById('results');
 const startButton = document.getElementById('start');
 
 let questions = [];
-let paper = [];      // [{question, part, choice}]
+let paper = [];      // [{question, part, choices (display order), picked (index), choice}]
 let current = 0;
 let deadline = 0;
 let tick = 0;
+let onScreen = null;   // {pick} of the question shown, null outside the exam
 
 /** The parts of the exam as [label, count, predicate], following the toetsmatrijs. */
 function parts() {
@@ -58,7 +61,7 @@ function draw() {
       if (picked.length === n) break;
       if (used.has(question.question)) continue;
       used.add(question.question);
-      picked.push({ question, part });
+      picked.push({ question, part, choices: options(question), picked: null, choice: null });
     }
     return picked;
   };
@@ -89,23 +92,36 @@ function start() {
 
 function show() {
   const entry = paper[current];
-  nextButton.disabled = true;
+  previousButton.disabled = current === 0;
   nextButton.textContent = current === paper.length - 1 ? 'Inleveren' : 'Volgende vraag';
-  status.textContent = `Vraag ${current + 1} van ${paper.length}`;
-  showQuestion(card, entry.question, {
+  updateStatus();
+  onScreen = showQuestion(card, entry.question, {
+    choices: entry.choices,
+    picked: entry.picked,
     feedback: false,
-    onAnswer(correct, choice) {
+    onAnswer(choice) {
+      entry.picked = entry.choices.indexOf(choice);
       entry.choice = choice;
-      nextButton.disabled = false;
-      nextButton.focus({ preventScroll: true });
+      updateStatus();
     },
   });
 }
 
+function updateStatus() {
+  status.textContent = `Vraag ${current + 1} van ${paper.length} · ${paper.filter((e) => e.choice).length} beantwoord`;
+}
+
+function move(step) {
+  const target = current + step;
+  if (target < 0 || target >= paper.length) return;
+  current = target;
+  show();
+}
+
 function next() {
-  current += 1;
-  if (current < paper.length) show();
-  else finish();
+  if (current < paper.length - 1) return move(1);
+  const open = paper.filter((entry) => !entry.choice).length;
+  if (!open || confirm(`Je hebt ${open} ${open === 1 ? 'vraag' : 'vragen'} nog niet beantwoord. Toch inleveren?`)) finish();
 }
 
 function updateTimer() {
@@ -118,6 +134,7 @@ function updateTimer() {
 
 function finish() {
   clearInterval(tick);
+  onScreen = null;
   exam.hidden = true;
   const answered = paper.filter((entry) => entry.choice);
   answered.forEach((entry) => record(entry.question, entry.choice.correct));
@@ -137,7 +154,7 @@ function finish() {
       el('p', { className: 'question-meta' }, question.topic),
       el('p', { className: 'question-text' }, question.question),
       ...(choice ? feedbackFor(question, choice) : [el('p', { className: 'verdict wrong' }, `Niet beantwoord. Het juiste antwoord is: ${question.answer}.`)]))),
-    el('p', {}, el('button', { className: 'button', type: 'button', onclick: start }, 'Nieuw proefexamen')),
+    el('p', {}, el('button', { className: 'button', type: 'button', onclick: start }, 'Nieuw oefenexamen')),
   );
   results.hidden = false;
   window.scrollTo(0, 0);
@@ -170,4 +187,10 @@ async function init() {
 
 startButton.addEventListener('click', start);
 nextButton.addEventListener('click', next);
+previousButton.addEventListener('click', () => move(-1));
+onKeys({
+  option: (index) => onScreen?.pick(index),
+  previous: () => onScreen && move(-1),
+  next: () => onScreen && move(1),
+});
 init();

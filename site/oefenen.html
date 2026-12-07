@@ -14,7 +14,7 @@
     <nav>
       <a href="index.html">Home</a>
       <a href="oefenen.html" aria-current="page">Oefenen</a>
-      <a href="examen.html">Proefexamen</a>
+      <a href="examen.html">Oefenexamen</a>
       <a href="graaf.html">Graaf en alle vragen</a>
       <a href="https://github.com/niekvandenbos/wijntoets">GitHub</a>
     </nav>
@@ -22,21 +22,26 @@
   <main>
     <h1>Oefenen</h1>
     <form id="filters" class="filters">
-      <label>Land
-        <select name="country"><option value="">Alle landen</option></select>
-      </label>
+      <fieldset class="choices">
+        <legend>Landen</legend>
+        <p class="select-all"><button class="link" type="button" data-select="all">Alles</button> · <button class="link" type="button" data-select="none">Niets</button></p>
+        <div id="countries" class="choice-list"></div>
+      </fieldset>
       <label>Streek
         <select name="region" disabled><option value="">Alle streken</option></select>
+        <span class="hint">Kies één land om op streek te filteren.</span>
       </label>
-      <label>Onderwerp
-        <select name="term"><option value="">Alle onderwerpen</option></select>
-      </label>
+      <fieldset class="choices">
+        <legend>Onderwerpen</legend>
+        <p class="select-all"><button class="link" type="button" data-select="all">Alles</button> · <button class="link" type="button" data-select="none">Niets</button></p>
+        <div id="terms" class="choice-list"></div>
+      </fieldset>
       <label class="check"><input type="checkbox" name="skipKnown"> Sla vragen over die ik al goed had</label>
       <p class="actions">
         <button class="button" name="start" disabled>Start</button>
         <span id="match-count" class="muted">Vragen laden…</span>
       </p>
-      <p><button id="reset" class="link" type="button">Voortgang wissen</button></p>
+      <p class="actions"><a href="voortgang.html">Voortgang</a> <button id="reset" class="link" type="button">Voortgang wissen</button></p>
     </form>
 
     <section id="session" hidden>
@@ -45,9 +50,5 @@
       <p><button id="next" class="button" type="button" hidden>Volgende vraag</button></p>
     </section>
   </main>
-  <footer class="site-footer">
-    <p>wijntoets.nl is een onafhankelijk project, niet verbonden aan de SDEN. Geen garantie op juistheid: zie je een fout, meld het op <a href="https://github.com/niekvandenbos/wijntoets/issues">GitHub</a>.</p>
-    <p>Code: MIT. Vragen en feiten: <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.nl">CC BY-SA 4.0</a>.</p>
-  </footer>
 </body>
 </html>
