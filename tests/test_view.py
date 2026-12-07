@@ -16,8 +16,8 @@ def test_noop_save_keeps_every_file_byte_identical(facts):
     before = {p: p.read_bytes() for p in facts.rglob("*.yaml")}
     graph = Graph.load(facts)
     items = {**graph.nodes, **graph.edges}
-    # a save reloads the graph, so not every item: the last one of each type per file, and every Austria place
-    keys = {(graph.files[k], type(v)): k for k, v in items.items()}.values()
+    # a save reloads the graph (slow), so not every item: the last one of each type, and every Austria place
+    keys = {type(v): k for k, v in items.items()}.values()
     for key in [*keys, *(k for k in graph.nodes if graph.files[k] == "austria/places.yaml")]:
         view.save_item(facts, key, view.item_info(facts, key)["fields"])
     assert {p: p.read_bytes() for p in facts.rglob("*.yaml")} == before

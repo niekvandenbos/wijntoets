@@ -19,7 +19,7 @@ EDGE_TYPES = {e.__name__: e for e in m.Edge.__subclasses__()}
 SECTIONS = {*NODE_SECTIONS, "edges", "synonyms"}
 
 
-class StrictLoader(yaml.SafeLoader):
+class StrictLoader(getattr(yaml, "CSafeLoader", yaml.SafeLoader)):   # libyaml when installed: ~10x faster
     """safe_load that rejects a key written twice in one mapping (plain YAML keeps the last one silently)."""
 
     def construct_mapping(self, node, deep=False):
