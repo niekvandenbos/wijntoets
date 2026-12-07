@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import difflib
+import functools
 import hashlib
 import json
 import math
@@ -139,6 +140,11 @@ TEMPLATES = (
 )
 
 
+def top(folder: str | None) -> str | None:
+    """The country of a facts folder ("spain/rioja" -> "spain")."""
+    return folder and folder.split("/")[0]
+
+
 def cap(s: str) -> str:
     return s[:1].upper() + s[1:]
 
@@ -175,10 +181,23 @@ class Generator:
         self.g, self.previous, self.refresh = graph, previous or {}, refresh or set()
         self.country_nodes: dict[str | None, set[str]] = {}  # nodes defined in or used by facts of each country
         for key in graph.nodes:
-            self.country_nodes.setdefault(graph.country(key), set()).add(key)
+            self.country_nodes.setdefault(top(graph.country(key)), set()).add(key)
         for edge in graph.edges.values():
-            self.country_nodes.setdefault(graph.country(edge.id), set()).update(self.keys(edge))
+            self.country_nodes.setdefault(top(graph.country(edge.id)), set()).update(self.keys(edge))
         self.vec = self.feature_vectors()
+        self.similar_to: dict[str, set[str]] = {}   # Factor.similar in both directions
+        for n in graph.nodes.values():
+            for s in getattr(n, "similar", ()) or ():
+                self.similar_to.setdefault(n.key, set()).add(s)
+                self.similar_to.setdefault(s, set()).add(n.key)
+        self._country_grapes: dict[frozenset, set[str]] = {}
+        self._linked: dict[tuple, bool] = {}
+        self.places_of: dict[str, set[str]] = {}   # node -> places it shares an in-scope fact with
+        for e in graph.edges.values():
+            if e.in_scope:
+                keys = self.keys(e)
+                for k in keys:
+                    self.places_of.setdefault(k, set()).update(p for p in keys if isinstance(graph.nodes[p], m.Place))
 
     # --- naming ---
     def name(self, key: str) -> str:
@@ -189,7 +208,9 @@ class Generator:
         return f"{node.article} {node.name}" if node.article else node.name
 
     def in_(self, key: str) -> str:
-        return f"{getattr(self.g.nodes[key], 'preposition', None) or 'in'} {self.the(key)}"
+        node = self.g.nodes[key]
+        default = "op" if getattr(node, "kind", None) is m.PlaceKind.ISLAND else "in"
+        return f"{getattr(node, 'preposition', None) or default} {self.the(key)}"
 
     def names(self, keys) -> str:
         """A set option: members alphabetical, first letter capital ("Muscat, sauvignon blanc en welschriesling")."""
@@ -264,17 +285,30 @@ class Generator:
     def country_grapes(self, places) -> set[str]:
         """Grapes the facts give for the whole country (zweigelt, its most planted red): grown all over it, so never a
         wrong answer for one of its areas."""
+        places = frozenset(places)
+        if places in self._country_grapes:
+            return self._country_grapes[places]
         countries = {a for p in places if isinstance(self.g.nodes.get(p), m.Place) for a in [p, *self.g.ancestors(p)]
                      if self.g.place(a).kind is m.PlaceKind.COUNTRY}
-        return {k for e in self.g.edges.values() if isinstance(e, (m.GrapeSet, m.MostPlanted, m.Flagship))
-                and e.in_scope and set(e.roles["area"]) & countries for k in e.roles["grape"]}
+        out = self._country_grapes[places] = {
+            k for e in self.g.edges.values() if isinstance(e, (m.GrapeSet, m.MostPlanted, m.Flagship))
+            and e.in_scope and set(e.roles["area"]) & countries for k in e.roles["grape"]}
+        return out
 
     def also_correct(self, edge: m.Edge, ask: str, given: dict[str, tuple[str, ...]], superlative: bool) -> set[str]:
         """Nodes that would also be a right answer: they share an edge with (something related to) every given node."""
         if superlative:   # only the same claim about the same subject competes
             return {k for e in self.g.edges.values() if type(e) is type(edge)
                     and all(e.roles.get(r) == ks for r, ks in given.items()) for k in e.roles[ask]}
-        out = set(edge.roles[ask]) | self.country_grapes(given.get("area", ()))
+        areas = given.get("area", ())
+        out = set(edge.roles[ask]) | self.country_grapes(areas)
+        if areas and edge.roles[ask] and isinstance(self.g.nodes[edge.roles[ask][0]], (m.Grape, m.Factor)):
+            # the climate of a country or region holds for every area in it (Mediterranean South Africa)
+            above = {a for g in areas for a in self.g.ancestors(g)}
+            out |= {k for e in self.g.edges.values() if isinstance(e, m.Terroir) and e.in_scope
+                    and set(e.roles["area"]) & above for k in e.roles["factor"] if self.g.nodes[k].kind == "climate"}
+            kind = type(self.g.nodes[edge.roles[ask][0]])
+            out |= self.not_wrong_here(areas, [k for k, n in self.g.nodes.items() if isinstance(n, kind)])
         for e in self.g.edges.values():
             keys = self.keys(e)
             if all(any(self.related(k, g) for k in keys) for gs in given.values() for g in gs):
@@ -303,9 +337,7 @@ class Generator:
 
     def similar(self, keys) -> set[str]:
         """Nodes that read as (nearly) the same as one of keys (Factor.similar, both directions)."""
-        keys = set(keys)
-        return {s for k in keys for s in getattr(self.g.nodes[k], "similar", ())} | {
-            n.key for n in self.g.nodes.values() if keys & set(getattr(n, "similar", ()))}
+        return {s for k in keys for s in self.similar_to.get(k, ())}
 
     def outliers(self, areas, candidates: list[str], limit: int | None = 1 + N_DISTRACTORS) -> list[str]:
         """Values the facts place clearly elsewhere, far from these areas: the only safe "not here" (a NOT answer, a
@@ -313,8 +345,7 @@ class Generator:
         Kamptal, next to the Wachau) may well be true. Farthest first."""
         far = []
         for c in candidates:
-            places = {k for e in self.g.edges.values() if e.in_scope and c in self.keys(e) for k in self.keys(e)
-                      if isinstance(self.g.nodes[k], m.Place)}
+            places = self.places_of.get(c, set())
             km = [self.km(p, a) for p in places for a in areas]
             if places and None not in km and min(km) >= OUTLIER_KM:
                 far.append((-min(km), c))
@@ -326,7 +357,30 @@ class Generator:
         return self.g.place(place).kind in (m.PlaceKind.COUNTRY, m.PlaceKind.REGION)
 
     def in_country(self, key: str, country: str | None) -> bool:
-        return key in self.country_nodes.get(country, ())
+        return key in self.country_nodes.get(top(country), ())
+
+    @functools.cache
+    def country_of(self, place: str) -> str | None:
+        return next((a for a in [place, *self.g.ancestors(place)] if self.g.place(a).kind is m.PlaceKind.COUNTRY), None)
+
+    @functools.cache
+    def far(self, areas: tuple, key: str) -> bool:
+        """Unstated is not false: a grape or climate is only wrong for these areas when the facts place it at least
+        OUTLIER_KM away and in another country (müller-thurgau of Rheinhessen may well grow in the Mosel)."""
+        countries = {self.country_of(a) for a in areas}
+        return (bool(self.outliers(list(areas), [key], None))
+                and not any(self.country_of(p) in countries for p in self.places_of.get(key, ())))
+
+    def not_wrong_here(self, areas, keys) -> set[str]:
+        """Grapes, climates and locations that can't be called wrong for these areas (see far). A relative climate
+        ("wat warmer en droger klimaat") only means something next to its own place, so it is never an option."""
+        out = set()
+        for k in keys:
+            node = self.g.nodes[k]
+            if isinstance(node, m.Grape) or isinstance(node, m.Factor) and node.kind in ("climate", "location"):
+                if node.name.lower().startswith("wat ") or not self.far(tuple(areas), k):
+                    out.add(k)
+        return out
 
     def pool(self, answer: str) -> list[str]:
         """Candidates of the same sort as the answer (same class, and same kind/classification/style shape)."""
@@ -365,6 +419,9 @@ class Generator:
             spelling = max(0.0, lex(n.name, a.name) - 0.5)
             s = 2 * similar + self.cosine(answer, c) + 0.5 * near + 0.5 * spelling + 0.3 * self.in_country(c, country)
             return (-round(s, 6), digest(qid, c))
+        if isinstance(a, m.Place):   # Burgenland as a wrong area in California is fair but silly
+            local = [c for c in candidates if self.in_country(c, country)]
+            candidates = local if len(local) >= N_DISTRACTORS else candidates
         return sorted((c for c in candidates if ok(c)), key=score)
 
     def distractors(self, qid: str, answer: str, candidates: list[str], country: str | None) -> list[str]:
@@ -479,15 +536,26 @@ class Generator:
         answers = [(a, b) for a in values(edge, t.pair) for b in values(edge, t.ask)]
         if not answers or len(lefts) < 1 + N_DISTRACTORS:
             return None
-        partners = lambda b: [k for e in self.g.edges.values() if b in e.roles.get(t.ask, ()) for k in e.roles.get(t.pair, ())]
+        partner_map: dict[str, list[str]] = {}
+        for e in self.g.edges.values():
+            for b in e.roles.get(t.ask, ()):
+                partner_map.setdefault(b, []).extend(e.roles.get(t.pair, ()))
+        partners = lambda b: partner_map.get(b, [])
         # true for a, a place in it or its region; a value that reads the same as b counts as b
-        linked = lambda a, b: (any(self.related(k, a) for x in {b} | self.similar({b}) for k in partners(x))
-                               or b in self.country_grapes([a]))
+        def linked(a, b):   # the same for every question of this template: cached on the generator
+            if (t.kind, a, b) not in self._linked:
+                self._linked[t.kind, a, b] = (any(self.related(k, a) for x in {b} | self.similar({b}) for k in partners(x))
+                    or b in self.country_grapes([a]) or b in self.not_wrong_here([a], [b]))
+            return self._linked[t.kind, a, b]
         pool = lambda ans: [(a, b) for a in lefts for b in rights if a != ans[0] and b != ans[1] and not linked(a, b)]
 
         def pick(qid, ans, cands, country):
             out, used = [], {ans[0], ans[1]}
             for a, b in sorted(cands, key=lambda c: (not self.in_country(c[0], country), digest(qid, *c))):
+                if len(out) == N_DISTRACTORS:
+                    break
+                if a in used or b in used:
+                    continue
                 # an area that contains or lies in another area of the question shares its facts (Niederösterreich
                 # next to the Kremstal), so it never makes a wrong row
                 nested = any(self.related(a, x) or self.related(x, a) for x in used
@@ -512,8 +580,11 @@ class Generator:
         """Answer: all members as one option ("Een ligging recht op het zuiden en grote temperatuurverschillen").
         Distractors: the fact's misconceptions first, then other values of the pool role."""
         answer = tuple(sorted(members))
-        texts = {("misconception", s) for s in edge.misconceptions}
-        wrong = [c for c in (pool or []) if c not in exclude]
+        # wrong causes from other facts can be physically true as well: only the fact's misconceptions are wrong
+        texts = {("misconception", s.rstrip(".")) for s in edge.misconceptions}
+        if len(texts) < N_DISTRACTORS:
+            return None
+        wrong = []
         label = lambda c: c[1] if c[0] == "misconception" else cap(join([self.the(k) for k in c]))
         # as many causes per wrong option as in the answer, or the one option with two causes is the answer
         size = len(answer)
@@ -586,7 +657,9 @@ class Generator:
                     if len(members) < 2 or len(stated) < N_DISTRACTORS:
                         continue
                     where = join([self.the(k) for k in given.get("area", ())])
-                    wrong = self.outliers(given.get("area", ()), [c for c in self.pool(stated[0]) if c not in exclude])
+                    wrong = self.outliers(given.get("area", ()), [c for c in self.pool(stated[0]) if c not in exclude], None)
+                    # a value of several places reads as a real option; a very local one (albariza) is too easy
+                    wrong = [w for w in wrong if len(self.places_of.get(w, ())) > 1] or wrong
                     if not wrong:
                         continue
                     say = lambda k, verdict, where=where: f"{cap(self.name(k))}: dit klopt {verdict} voor {where}."
@@ -602,10 +675,12 @@ class Generator:
                     yield self.set_question(qid, t.kind, country, text, members, exclude, wrong, edge.explanation,
                                             nodes, all_wrong=t.all_wrong, areas=given.get("area", ()), **meta)
                 else:
-                    if edge.distractors:   # hand-picked distractors of the fact go first while they are valid
-                        pool = [*edge.distractors, *(pool or self.pool(members[0]))]
-                        best = lambda qid, a, cands, c, hand=edge.distractors: (
-                            [x for x in hand if x in cands] + self.ranked(qid, a, [x for x in cands if x not in hand], c))[:N_DISTRACTORS]
+                    hand = [x for x in edge.distractors if type(self.g.nodes[x]) is type(self.g.nodes[members[0]])]
+                    if hand:   # hand-picked distractors of the fact go first while they are valid, best ranked first
+                        pool = [*hand, *(pool or self.pool(members[0]))]
+                        best = lambda qid, a, cands, c, hand=hand: (
+                            self.ranked(qid, a, [x for x in hand if x in cands], c)
+                            + self.ranked(qid, a, [x for x in cands if x not in hand], c))[:N_DISTRACTORS]
                     else:
                         best = None
                     yield self.question(qid, t.kind, country, text, members, exclude, pool, edge.explanation, nodes,
@@ -676,8 +751,8 @@ class Generator:
                                 lambda k: source[k].explanation, nodes, names=lambda k: sentence[k], pick=pick, why=why, taxonomy="inzicht")
 
     def from_causes(self):
-        """Cause chains: A leads to B, B leads to C in the same place. Wrong options swap A and B, or put in another
-        cause for A."""
+        """Cause chains: A leads to B, B leads to C in the same place. Wrong options swap A and B, or B and C (another
+        cause in front can be physically true as well)."""
         causation = [e for e in self.g.edges.values() if isinstance(e, m.Causation) and e.in_scope]
         for e1 in causation:
             for e2 in causation:
@@ -688,16 +763,14 @@ class Generator:
                 if not all(self.g.nodes[k].in_scope for k in (a, b, c, *(ctx or ()))):
                     continue
                 say = lambda x: " → ".join([cap(self.name(x[0])), self.name(x[1]), self.name(x[2])])
-                causes = [k for e in causation for k in e.roles["cause"] if k not in (a, b, c)]
                 where = f" {self.in_(ctx[0])}" if ctx else ""
 
                 def why(x, a=a, b=b):
-                    return ("De volgorde is andersom." if x[0] == b else
-                            f"{cap(self.the(x[0]))} speelt hier geen rol; het begint met {self.the(a)}.")
+                    return "De volgorde is andersom." if x[0] == b else f"{cap(self.the(x[2]))} komt vóór {self.the(x[1])}."
 
                 yield self.question(f"chain:{e1.id}+{e2.id}", "chain", self.g.country(e1.id),
                                     f"Welke keten van oorzaak en gevolg leidt{where} tot {self.the(c)}?", [(a, b, c)], set(),
-                                    [(b, a, c), *((w, b, c) for w in causes)], f"{e1.explanation} {e2.explanation}",
+                                    [(b, a, c), (a, c, b)], f"{e1.explanation} {e2.explanation}",
                                     [e1.id, e2.id, a, b, c, *(ctx or ())], names=say,
                                     pick=lambda qid, ans, cands, country, b=b: sorted(   # the swapped order first
                                         cands, key=lambda x: (x[0] != b, digest(qid, *x)))[:N_DISTRACTORS],
@@ -721,7 +794,8 @@ class Generator:
         places = [n for n in self.g.nodes.values() if isinstance(n, m.Place)]
         for p in places:   # in which region does this area lie (not asked when the parent is the country)
             parent = p.located_in and self.g.place(p.located_in)
-            if not p.in_scope or not parent or parent.kind is m.PlaceKind.COUNTRY or named(p):
+            if (not p.in_scope or not parent or parent.kind is m.PlaceKind.COUNTRY or named(p)
+                    or p.name.lower() in parent.name.lower()):   # Alto Adige in Trentino-Alto Adige
                 continue
             siblings = [x.key for x in places if x.kind is parent.kind and x.key != parent.key]
             yield self.question(f"located-in:{p.key}", "located-in", self.g.country(p.key),
@@ -762,7 +836,9 @@ class Generator:
                                 set(), keys, f"Wijngaardoppervlakte: {figures}.", [p.key, *keys], why=hectares,
                                 date_sensitive=True)
         for p in places:   # northernmost / southernmost of the areas in a place (exam: "waar in het land ...")
-            located = [c for c in self.g.children(p.key) if c.in_scope and c.lat is not None]
+            # an island far off the coast (Madeira) makes north/south trivial
+            located = [c for c in self.g.children(p.key) if c.in_scope and c.lat is not None
+                       and c.kind is not m.PlaceKind.ISLAND]
             for word, sign in (("noordelijkst", 1), ("zuidelijkst", -1)):
                 if len(located) < 1 + N_DISTRACTORS:
                     break

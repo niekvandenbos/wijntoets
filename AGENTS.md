@@ -84,7 +84,12 @@ gets NOT and set questions instead of "which one"; reverse questions (grape → 
 other place in any fact; effects further down a cause chain (and causes further up) count as right; `within` claims
 take wrong options from inside that place. Unstated is not false: a NOT answer must be placed clearly elsewhere by
 the facts (≥ 100 km away), and soil absence (NOT, all-wrong soil sets, wrong soil rows) is only asked for subregions;
-grapes of the whole country are never wrong for one of its areas; no NOT form for location; wrong pair rows never use
+grapes of the whole country are never wrong for one of its areas; a wrong grape, climate or location must be placed
+by the facts ≥ 100 km away and in another country, and the climate of a country or region holds for its areas;
+relative climates ("wat warmer ...") are never options; cause options are the fact's misconceptions only (skipped
+with fewer than 2) and chains only swap the order; hand-picked `distractors:` are ranked; NOT answers prefer values
+of several places; place options come from the same country when there are enough; islands are left out of
+north/south; no NOT form for location; wrong pair rows never use
 an area containing or inside another one in the question; north/south only with ≥ 0.3° latitude between options and less east-west than north-south offset; wrong soils in
 sets and rows also come from ≥ 100 km away;
 size: only "largest", no ranking; a place whose name holds its region's name is never the answer of a place question;

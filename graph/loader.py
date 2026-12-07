@@ -75,6 +75,7 @@ class Graph:
     def __init__(self, nodes: dict[str, m.Node], edges: dict[str, m.Edge], files: dict[str, str] | None = None):
         self.nodes, self.edges = nodes, edges
         self.files = files or {}     # node key / edge id -> yaml file it came from, relative to the facts folder
+        self._ancestors: dict[str, list[str]] = {}
         self.validate()
 
     @classmethod
@@ -176,12 +177,15 @@ class Graph:
                         raise ValueError(f"{self._where(edge.id)}: {key!r} is not a place of kind zone")
 
     def ancestors(self, key: str) -> list[str]:
+        if key in self._ancestors:   # the graph doesn't change after loading
+            return self._ancestors[key]
         seen, node = [], self.nodes[key]
         while parent := getattr(node, "located_in", None) or getattr(node, "parent", None):
             if parent in seen or parent == key:
                 raise ValueError(f"cycle at {key}: {' -> '.join(seen)}")
             seen.append(parent)
             node = self.nodes[parent]
+        self._ancestors[key] = seen
         return seen
 
     # --- lookups (keys -> typed nodes) ---
