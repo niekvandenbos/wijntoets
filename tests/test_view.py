@@ -91,3 +91,11 @@ def test_save_edge_with_editor_payload(facts):
     assert edge.roles == {"area": ("niederoesterreich",), "grape": ("riesling",)}
     assert edge.distractors == ("chardonnay",)
     assert "roles: {area: niederoesterreich, grape: [riesling]}" in (facts / "austria/grapes.yaml").read_text(encoding="utf-8")
+
+
+def test_build_public_flag(tmp_path, monkeypatch):
+    monkeypatch.setattr(view, "OUT", tmp_path / "graph.html")
+    monkeypatch.setattr(view, "PUBLIC_OUT", tmp_path / "viewer.html")
+    editor, public = view.build(view.FACTS).read_text(), view.build(view.FACTS, public=True).read_text()
+    assert "PUBLIC = false" in editor and "PUBLIC = true" in public
+    assert "/*DATA*/" not in public and "/*PUBLIC*/" not in public

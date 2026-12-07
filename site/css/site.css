@@ -146,7 +146,8 @@ main.viewer iframe { flex: 1; border: 0; }
 .choices { margin: 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius); }
 .choices legend { font-weight: 600; padding: 0 4px; }
 .select-all { margin: 0 0 6px; font-size: 0.9rem; }
-.choice-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 2px 12px; }
+.choice-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 2px 12px; }
+.start-bar { position: sticky; bottom: 0; margin: 0; padding: 10px 0; background: var(--bg); border-top: 1px solid var(--line); }
 .filters select {
   padding: 8px;
   border: 1px solid var(--line);
@@ -159,6 +160,7 @@ main.viewer iframe { flex: 1; border: 0; }
 
 .session-bar {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   gap: 12px;
   color: var(--muted);
@@ -227,3 +229,27 @@ main.viewer iframe { flex: 1; border: 0; }
 .progress-table th, .progress-table td { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: left; }
 .progress-table .bar-cell { width: 35%; }
 .progress-table progress { width: 100%; accent-color: var(--wine); }
+
+/* ---- exam extras ---- */
+
+.overview-box { margin: 0 0 14px; }
+.overview-box summary { color: var(--muted); cursor: pointer; margin-bottom: 6px; }
+.overview { display: flex; flex-wrap: wrap; gap: 4px; }
+.overview button {
+  width: 2.1rem;
+  padding: 4px 0;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.overview button.answered { background: var(--wine-light); color: var(--wine); border-color: var(--wine-light); }
+.overview button.current { border-color: var(--wine); box-shadow: inset 0 0 0 1px var(--wine); color: var(--wine); }
+#timer.low { color: var(--wrong); font-weight: 700; }
+@media (hover: none) { .key-hint { display: none; } }
+
+.report-row { margin-top: 10px; font-size: 0.85rem; }
+.report-note { color: var(--muted); }

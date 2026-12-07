@@ -31,11 +31,15 @@
 
     <section id="exam" hidden>
       <p class="session-bar"><span id="status"></span> <span>Tijd over: <span id="timer"></span></span></p>
+      <details id="overview-box" class="overview-box">
+        <summary>Overzicht van alle vragen</summary>
+        <nav id="overview" class="overview" aria-label="Alle vragen"></nav>
+      </details>
       <div id="card" class="question-card" aria-live="polite"></div>
       <p class="actions">
         <button id="previous" class="button secondary" type="button">Vorige</button>
         <button id="next" class="button" type="button">Volgende vraag</button>
-        <span class="muted">Toetsen: A, B, C kiest een antwoord, ← en → bladeren.</span>
+        <span class="muted key-hint">Toetsen: A, B, C kiest een antwoord, ← en → bladeren.</span>
       </p>
     </section>
 

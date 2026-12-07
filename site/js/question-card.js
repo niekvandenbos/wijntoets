@@ -26,14 +26,17 @@ export function showQuestion(container, question, { choices = options(question),
   const box = container.querySelector('.feedback');
 
   function mark(index) {
-    buttons.forEach((b, i) => b.classList.toggle('picked', i === index));
+    buttons.forEach((b, i) => {
+      b.classList.toggle('picked', i === index);
+      b.setAttribute('aria-pressed', String(i === index));
+    });
     if (!feedback) return;
     buttons.forEach((b, i) => {
       b.disabled = true;
       b.classList.toggle('correct', choices[i].correct);
       b.classList.toggle('wrong', i === index && !choices[i].correct);
     });
-    box.replaceChildren(...feedbackFor(question, choices[index]));
+    box.replaceChildren(...feedbackFor(question, choices[index]), reportButton(question));
     box.hidden = false;
   }
 
@@ -55,10 +58,28 @@ export function showQuestion(container, question, { choices = options(question),
 export function feedbackFor(question, choice) {
   return [
     el('p', { className: choice.correct ? 'verdict right' : 'verdict wrong' },
-      choice.correct ? 'Goed!' : `Fout. Het juiste antwoord is: ${question.answer}.`),
+      choice.correct ? 'Goed!' : `Fout. Het juiste antwoord is: ${sentence(question.answer)}`),
     choice.explanation ? el('p', {}, choice.explanation) : '',
     question.explanation ? el('p', {}, question.explanation) : '',
   ];
+}
+
+/** Ends text with a full stop unless it already ends with a punctuation mark. */
+export function sentence(text) {
+  return /[.!?]$/.test(text) ? text : `${text}.`;
+}
+
+/**
+ * Placeholder until reports are stored (Supabase `reports`, with question.id and question.version):
+ * the button only explains where to report for now.
+ */
+export function reportButton(question) {
+  const note = el('span', { className: 'report-note', hidden: true },
+    'Fouten melden kan binnenkort hier op de site. Tot die tijd kun je een fout melden op ',
+    el('a', { href: 'https://github.com/niekvandenbos/wijntoets/issues' }, 'GitHub'), '.');
+  const button = el('button', { className: 'link report', type: 'button', dataset: { id: question.id },
+    onclick: () => { note.hidden = false; button.hidden = true; } }, 'Meld een fout');
+  return el('p', { className: 'report-row' }, button, note);
 }
 
 /**

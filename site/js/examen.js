@@ -1,13 +1,15 @@
 // Oefenexamen (practice exam): the theory part of the real exam (54 questions, 3 options each, 60% to pass), without feedback
-// until the end; answers can be changed until handed in. Keys: A/B/C answer, ← and → move between questions.
+// until the end; answers can be changed until handed in. Keys: A/B/C answer, ← and → move between questions;
+// the numbered overview jumps to any question.
 // Questions are drawn per part of the SDEN toetsmatrijs; the 6 tasting questions are left out.
 
 import { EXAM_TERMS, country, loadQuestions, options, shuffle } from './questions.js';
-import { el, feedbackFor, onKeys, showQuestion } from './question-card.js';
+import { el, feedbackFor, onKeys, reportButton, sentence, showQuestion } from './question-card.js';
 import { record } from './progress.js';
 
 const PASS_RATE = 0.6;
 const MINUTES = 68;  // the real exam gives 75 minutes for 60 questions
+const LOW_TIME = 5 * 60_000;  // the timer turns red from here
 
 // [label, number of questions, which questions count] per part of the toetsmatrijs.
 // Parts with too few questions in the bank are topped up with other country questions.
@@ -23,6 +25,7 @@ const COUNTRY_GROUPS = [
 ];
 const OTHER_EUROPE = ['Overig Europa', 2];
 const TERM_COUNTS = { '1.3': 2, '2a.3': 2, '2b.3': 2, '2c.3': 2, '3a.3': 2, '3b.3': 2, '5a.3': 2, '5b.3': 1, '6b.3': 1 };
+const TOP_UP = 'Aanvulling (extra wijnlandvragen: andere onderdelen hebben nog weinig vragen)';
 
 const intro = document.getElementById('intro');
 const exam = document.getElementById('exam');
@@ -33,6 +36,7 @@ const nextButton = document.getElementById('next');
 const previousButton = document.getElementById('previous');
 const results = document.getElementById('results');
 const startButton = document.getElementById('start');
+const overview = document.getElementById('overview');
 
 let questions = [];
 let paper = [];      // [{question, part, choices (display order), picked (index), choice}]
@@ -74,7 +78,7 @@ function draw() {
     drawn.push(...picked);
   }
   // the bank has no questions yet for some parts (vineyard work, tasting, serving): fill up with country questions
-  drawn.push(...take(questions.filter((q) => q.exam_term === '4.3'), missing, 'Aanvulling: wijnlanden'));
+  drawn.push(...take(questions.filter((q) => q.exam_term === '4.3'), missing, TOP_UP));
   return shuffle(drawn);
 }
 
@@ -86,6 +90,7 @@ function start() {
   updateTimer();
   intro.hidden = true;
   results.hidden = true;
+  document.getElementById('overview-box').open = matchMedia('(min-width: 768px)').matches;  // folded on phones
   exam.hidden = false;
   show();
 }
@@ -95,6 +100,7 @@ function show() {
   previousButton.disabled = current === 0;
   nextButton.textContent = current === paper.length - 1 ? 'Inleveren' : 'Volgende vraag';
   updateStatus();
+  showOverview();
   onScreen = showQuestion(card, entry.question, {
     choices: entry.choices,
     picked: entry.picked,
@@ -103,6 +109,7 @@ function show() {
       entry.picked = entry.choices.indexOf(choice);
       entry.choice = choice;
       updateStatus();
+      showOverview();
     },
   });
 }
@@ -111,11 +118,24 @@ function updateStatus() {
   status.textContent = `Vraag ${current + 1} van ${paper.length} · ${paper.filter((e) => e.choice).length} beantwoord`;
 }
 
-function move(step) {
-  const target = current + step;
-  if (target < 0 || target >= paper.length) return;
-  current = target;
+/** A numbered button per question: answered ones filled, the current one outlined; click to jump. */
+function showOverview() {
+  overview.replaceChildren(...paper.map((entry, i) => el('button', {
+    type: 'button',
+    className: `${entry.choice ? 'answered' : ''} ${i === current ? 'current' : ''}`.trim(),
+    title: entry.choice ? `Vraag ${i + 1}: beantwoord` : `Vraag ${i + 1}: open`,
+    onclick: () => go(i),
+  }, String(i + 1))));
+}
+
+function go(index) {
+  if (index < 0 || index >= paper.length) return;
+  current = index;
   show();
+}
+
+function move(step) {
+  go(current + step);
 }
 
 function next() {
@@ -129,10 +149,11 @@ function updateTimer() {
   const minutes = Math.floor(left / 60_000);
   const seconds = Math.floor((left % 60_000) / 1000);
   timer.textContent = `${minutes}:${String(seconds).padStart(2, '0')}`;
-  if (left === 0) finish();
+  timer.classList.toggle('low', left <= LOW_TIME);
+  if (left === 0) finish(true);
 }
 
-function finish() {
+function finish(timedOut = false) {
   clearInterval(tick);
   onScreen = null;
   exam.hidden = true;
@@ -147,31 +168,33 @@ function finish() {
   results.replaceChildren(
     el('h2', {}, passed ? 'Geslaagd!' : 'Nog niet geslaagd'),
     el('p', { className: 'score' }, `${right} van de ${paper.length} goed. Nodig om te slagen: ${needed}.`),
-    answered.length < paper.length ? el('p', {}, `De tijd was om: ${paper.length - answered.length} vragen niet beantwoord.`) : '',
+    el('p', {}, [timedOut ? 'De tijd was om.' : '',
+      answered.length < paper.length ? `Niet beantwoord: ${paper.length - answered.length}.` : ''].filter(Boolean).join(' ')),
     partTable(),
     wrong.length ? el('h3', {}, 'Je fouten') : '',
     ...wrong.map(({ question, choice }) => el('div', { className: 'review' },
       el('p', { className: 'question-meta' }, question.topic),
       el('p', { className: 'question-text' }, question.question),
-      ...(choice ? feedbackFor(question, choice) : [el('p', { className: 'verdict wrong' }, `Niet beantwoord. Het juiste antwoord is: ${question.answer}.`)]))),
+      choice ? el('p', {}, `Jouw antwoord: ${choice.text}`) : '',
+      ...(choice ? feedbackFor(question, choice)
+        : [el('p', { className: 'verdict wrong' }, `Niet beantwoord. Het juiste antwoord is: ${sentence(question.answer)}`),
+          question.explanation ? el('p', {}, question.explanation) : '']),
+      reportButton(question))),
     el('p', {}, el('button', { className: 'button', type: 'button', onclick: start }, 'Nieuw oefenexamen')),
   );
   results.hidden = false;
   window.scrollTo(0, 0);
 }
 
-/** Score per part of the exam. */
+/** Score per part of the exam, in the order of the toetsmatrijs; the top-up last. */
 function partTable() {
-  const byPart = new Map();
-  for (const { part, choice } of paper) {
-    const row = byPart.get(part) ?? { right: 0, total: 0 };
-    row.total += 1;
-    if (choice?.correct) row.right += 1;
-    byPart.set(part, row);
-  }
+  const rows = [...parts().map(([label]) => label), TOP_UP].map((part) => {
+    const inPart = paper.filter((entry) => entry.part === part);
+    return [part, inPart.filter((entry) => entry.choice?.correct).length, inPart.length];
+  }).filter(([, , total]) => total > 0);
   return el('table', { className: 'parts' },
     el('thead', {}, el('tr', {}, el('th', {}, 'Onderdeel'), el('th', {}, 'Goed'))),
-    el('tbody', {}, ...[...byPart].map(([part, { right, total }]) =>
+    el('tbody', {}, ...rows.map(([part, right, total]) =>
       el('tr', {}, el('td', {}, part), el('td', {}, `${right} / ${total}`)))));
 }
 
@@ -186,6 +209,8 @@ async function init() {
 }
 
 startButton.addEventListener('click', start);
+// leaving mid-exam (reload, back, a menu link) would lose the answers
+addEventListener('beforeunload', (event) => { if (onScreen) event.preventDefault(); });
 nextButton.addEventListener('click', next);
 previousButton.addEventListener('click', () => move(-1));
 onKeys({

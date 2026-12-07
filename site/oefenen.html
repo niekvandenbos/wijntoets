@@ -29,7 +29,7 @@
       </fieldset>
       <label>Streek
         <select name="region" disabled><option value="">Alle streken</option></select>
-        <span class="hint">Kies één land om op streek te filteren.</span>
+        <span class="hint">Kies één land om op streek te filteren. Met meer landen geldt de streek niet.</span>
       </label>
       <fieldset class="choices">
         <legend>Onderwerpen</legend>
@@ -37,11 +37,12 @@
         <div id="terms" class="choice-list"></div>
       </fieldset>
       <label class="check"><input type="checkbox" name="skipKnown"> Sla vragen over die ik al goed had</label>
-      <p class="actions">
+      <p class="actions start-bar">
         <button class="button" name="start" disabled>Start</button>
         <span id="match-count" class="muted">Vragen laden…</span>
       </p>
-      <p class="actions"><a href="voortgang.html">Voortgang</a> <button id="reset" class="link" type="button">Voortgang wissen</button></p>
+      <p class="actions"><a href="voortgang.html">Voortgang</a> <button id="reset" class="link" type="button">Voortgang wissen</button>
+        <span id="notice" class="muted" role="status"></span></p>
     </form>
 
     <section id="session" hidden>

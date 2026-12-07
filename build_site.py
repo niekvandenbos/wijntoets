@@ -23,7 +23,7 @@ OUT = ROOT / "build" / "site"
 
 
 def build() -> pathlib.Path:
-    graph = view.build(view.FACTS)
+    graph = view.build(view.FACTS, public=True)
     shutil.rmtree(OUT, ignore_errors=True)
     shutil.copytree(SITE, OUT)
     shutil.copytree(QUESTIONS, OUT / "questions")
@@ -32,14 +32,14 @@ def build() -> pathlib.Path:
 
 
 class DevHandler(http.server.SimpleHTTPRequestHandler):
-    """Serves site/, with /questions/ from questions/ and /viewer.html from the viewer build."""
+    """Serves site/, with /questions/ from questions/ and /viewer.html from the public viewer build."""
 
     def translate_path(self, path: str) -> str:
         served = pathlib.Path(super().translate_path(path)).relative_to(SITE)
         if served.parts[:1] == ("questions",):
             return str(ROOT / served)
         if served == pathlib.Path("viewer.html"):
-            return str(view.OUT)
+            return str(view.PUBLIC_OUT)
         return str(SITE / served)
 
 
@@ -51,8 +51,9 @@ def main():
     if not args.serve:
         print(f"wrote {build()}")
         return
-    view.build(view.FACTS)
+    view.build(view.FACTS, public=True)
     handler = functools.partial(DevHandler, directory=str(SITE))
+    socketserver.TCPServer.allow_reuse_address = True  # restart right away on the same port
     with socketserver.TCPServer(("127.0.0.1", args.port), handler) as server:
         print(f"http://localhost:{args.port}  (Ctrl+C to stop)")
         server.serve_forever()

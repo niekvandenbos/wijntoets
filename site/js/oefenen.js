@@ -1,5 +1,5 @@
 // Practice: pick countries, a region and/or topics, then answer questions one by one with immediate feedback.
-// Keys: A/B/C answer, → (or Enter on the button) goes to the next question.
+// Keys: A/B/C answer, → (or Enter on the button) goes to the next question. The filters are remembered.
 
 import { EXAM_TERMS, country, loadQuestions, region, shuffle, uniqueSorted } from './questions.js';
 import { el, onKeys, showQuestion } from './question-card.js';
@@ -7,6 +7,7 @@ import { known, record, reset, seen } from './progress.js';
 
 const ALL = '';
 const WHOLE_COUNTRY = '-';  // region filter value: questions about the country itself, not one of its regions
+const FILTERS_KEY = 'wijntoets.filters';
 
 const form = document.getElementById('filters');
 const countryList = document.getElementById('countries');
@@ -14,17 +15,21 @@ const termList = document.getElementById('terms');
 const regionSelect = form.elements.region;
 const skipKnown = form.elements.skipKnown;
 const matchCount = document.getElementById('match-count');
+const notice = document.getElementById('notice');
 const session = document.getElementById('session');
 const card = document.getElementById('card');
 const status = document.getElementById('status');
 const nextButton = document.getElementById('next');
 
 let questions = [];
-let queue = [];
+let round = [];       // the questions of this round, in order
+let queue = [];       // what is left of the round
+let wrong = [];       // answered wrong this round
 let score = { asked: 0, right: 0 };
 let current = null;   // {pick} of the question on screen, null when none is open
 
 const checked = (list) => new Set([...list.querySelectorAll('input:checked')].map((input) => input.value));
+const unchecked = (list) => [...list.querySelectorAll('input:not(:checked)')].map((input) => input.value);
 
 function matching() {
   const countries = checked(countryList);
@@ -37,28 +42,51 @@ function matching() {
     && !(skipKnown.checked && known(q)));
 }
 
-/** Checkboxes for [value, label] entries, all checked. */
-function fillChoices(list, entries) {
+/** Checkboxes for [value, label] entries, checked unless listed in `off`. */
+function fillChoices(list, entries, off = []) {
   list.replaceChildren(...entries.map(([value, label]) =>
-    el('label', { className: 'check' }, el('input', { type: 'checkbox', value, checked: true }), label)));
+    el('label', {}, el('input', { type: 'checkbox', value, checked: !off.includes(value) }), label)));
 }
 
 /** The region filter only applies when exactly one country is chosen. */
-function fillRegions() {
+function fillRegions(wanted = regionSelect.value) {
   const countries = checked(countryList);
   const only = countries.size === 1 ? [...countries][0] : null;
-  const regions = only ? uniqueSorted(questions.filter((q) => country(q) === only).map(region).filter(Boolean)) : [];
+  const inCountry = only ? questions.filter((q) => country(q) === only) : [];
+  const counts = countBy(inCountry, (q) => region(q) || WHOLE_COUNTRY);
+  const regions = uniqueSorted(inCountry.map(region).filter(Boolean));
   regionSelect.disabled = regions.length === 0;
-  const current = regionSelect.value;
-  regionSelect.replaceChildren(...[[ALL, 'Alle streken'], [WHOLE_COUNTRY, 'Het land zelf'], ...regions.map((r) => [r, r])]
-    .map(([value, label]) => el('option', { value }, label)));
-  regionSelect.value = regions.includes(current) || current === WHOLE_COUNTRY ? current : ALL;
+  regionSelect.replaceChildren(...[
+    [ALL, only ? `Alle streken (${inCountry.length})` : 'Alle streken'],
+    [WHOLE_COUNTRY, `Alleen vragen over het land zelf (${counts[WHOLE_COUNTRY] ?? 0})`],
+    ...regions.map((r) => [r, `${r} (${counts[r]})`]),
+  ].map(([value, label]) => el('option', { value }, label)));
+  regionSelect.value = regions.includes(wanted) || (wanted === WHOLE_COUNTRY && !regionSelect.disabled) ? wanted : ALL;
 }
 
-function updateCount() {
+function saveFilters() {
+  const filters = { countriesOff: unchecked(countryList), termsOff: unchecked(termList),
+    region: regionSelect.value, skipKnown: skipKnown.checked };
+  try {
+    localStorage.setItem(FILTERS_KEY, JSON.stringify(filters));
+  } catch {
+    // storage full or disabled: filters only last this visit
+  }
+}
+
+function savedFilters() {
+  try {
+    return JSON.parse(localStorage.getItem(FILTERS_KEY)) ?? {};
+  } catch {
+    return {};
+  }
+}
+
+function update() {
   const n = matching().length;
   matchCount.textContent = n === 1 ? '1 vraag' : `${n} vragen`;
   form.elements.start.disabled = n === 0;
+  saveFilters();
 }
 
 /** New questions first, then ones answered wrong last time, then the rest; random within each group. */
@@ -67,9 +95,10 @@ function order(list) {
   return [0, 1, 2].flatMap((r) => shuffle(list.filter((q) => rank(q) === r)));
 }
 
-function start(event) {
-  event.preventDefault();
-  queue = order(matching());
+function play(list) {
+  round = list;
+  queue = [...list];
+  wrong = [];
   score = { asked: 0, right: 0 };
   form.hidden = true;
   session.hidden = false;
@@ -80,12 +109,16 @@ function next() {
   const question = queue.shift();
   if (!question) return finish();
   nextButton.hidden = true;
+  const term = EXAM_TERMS[question.exam_term] ?? question.exam_term;
+  // only the country before answering: the region in the topic can be the answer ("In welke regio ligt ...?")
   current = showQuestion(card, question, {
-    header: `${question.topic} · ${EXAM_TERMS[question.exam_term] ?? question.exam_term}`,
+    header: `${country(question)} · ${term}`,
     onAnswer(choice) {
       record(question, choice.correct);
       score.asked += 1;
       if (choice.correct) score.right += 1;
+      else wrong.push(question);
+      card.querySelector('.question-meta').textContent = `${question.topic} · ${term}`;
       updateStatus();
       nextButton.hidden = false;
       nextButton.textContent = queue.length ? 'Volgende vraag' : 'Afronden';
@@ -96,25 +129,32 @@ function next() {
 }
 
 function updateStatus() {
-  status.textContent = `${score.right} van ${score.asked} goed · nog ${queue.length} ${queue.length === 1 ? 'vraag' : 'vragen'}`;
+  status.textContent = `Vraag ${round.length - queue.length} van ${round.length} · ${score.right} goed`;
 }
 
 function finish() {
   current = null;
   nextButton.hidden = true;
+  status.textContent = '';
   const percent = score.asked ? Math.round((100 * score.right) / score.asked) : 0;
+  const button = (label, onclick, secondary = true) =>
+    el('button', { className: secondary ? 'button secondary' : 'button', type: 'button', onclick }, label);
   card.replaceChildren(
     el('h2', {}, 'Klaar!'),
     el('p', {}, `Je had ${score.right} van de ${score.asked} vragen goed (${percent}%).`),
+    el('p', { className: 'actions' },
+      wrong.length ? button(`Herhaal foute vragen (${wrong.length})`, () => play(shuffle(wrong)), false) : '',
+      button('Opnieuw', () => play(order(round)), wrong.length > 0),
+      button('Andere selectie', stop),
+      el('a', { href: 'voortgang.html' }, 'Voortgang')),
   );
-  status.textContent = '';
 }
 
 function stop() {
   current = null;
   session.hidden = true;
   form.hidden = false;
-  updateCount();
+  update();
 }
 
 function countBy(list, key) {
@@ -130,12 +170,14 @@ async function init() {
     matchCount.textContent = `De vragen konden niet worden geladen (${error.message}).`;
     return;
   }
+  const saved = savedFilters();
   const counts = countBy(questions, country);
-  fillChoices(countryList, uniqueSorted(Object.keys(counts)).map((c) => [c, `${c} (${counts[c]})`]));
+  fillChoices(countryList, uniqueSorted(Object.keys(counts)).map((c) => [c, `${c} (${counts[c]})`]), saved.countriesOff);
   const present = new Set(questions.map((q) => q.exam_term));
-  fillChoices(termList, Object.entries(EXAM_TERMS).filter(([code]) => present.has(code)));
-  fillRegions();
-  updateCount();
+  fillChoices(termList, Object.entries(EXAM_TERMS).filter(([code]) => present.has(code)), saved.termsOff);
+  skipKnown.checked = Boolean(saved.skipKnown);
+  fillRegions(saved.region ?? ALL);
+  update();
 }
 
 form.addEventListener('click', (event) => {
@@ -144,18 +186,21 @@ form.addEventListener('click', (event) => {
   const all = button.dataset.select === 'all';
   button.closest('fieldset').querySelectorAll('input[type=checkbox]').forEach((input) => { input.checked = all; });
   fillRegions();
-  updateCount();
+  update();
 });
-countryList.addEventListener('change', fillRegions);
-form.addEventListener('change', updateCount);
-form.addEventListener('submit', start);
+countryList.addEventListener('change', () => fillRegions());
+form.addEventListener('change', update);
+form.addEventListener('submit', (event) => {
+  event.preventDefault();
+  play(order(matching()));
+});
 nextButton.addEventListener('click', next);
 document.getElementById('stop').addEventListener('click', stop);
 document.getElementById('reset').addEventListener('click', () => {
-  if (confirm('Je voortgang in deze browser wissen?')) {
-    reset();
-    updateCount();
-  }
+  if (!confirm('Je voortgang in deze browser wissen?')) return;
+  reset();
+  update();
+  notice.textContent = 'Je voortgang is gewist.';
 });
 onKeys({
   option: (index) => current?.pick(index),

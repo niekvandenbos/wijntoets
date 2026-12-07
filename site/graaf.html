@@ -6,6 +6,8 @@
   <title>Graaf en alle vragen – wijntoets.nl</title>
   <meta name="description" content="Gratis oefenvragen voor het Wijnbrevet (SDEN niveau 3), open source.">
   <link rel="stylesheet" href="css/site.css">
+  <!-- one scroll area on phones: the page itself never scrolls, the viewer scrolls inside -->
+  <style>body.full-height { height: 100dvh; overflow: hidden; } main.viewer { min-height: 0; }</style>
 </head>
 <body class="full-height">
   <header class="site-header">
@@ -19,7 +21,13 @@
     </nav>
   </header>
   <main class="viewer">
-    <iframe src="viewer.html" title="Graaf en alle vragen"></iframe>
+    <iframe id="viewer" title="Graaf en alle vragen"></iframe>
   </main>
+  <script>
+    // pass our hash (and ?dev=1) to the viewer; the viewer mirrors its hash back into our address bar
+    const viewer = document.getElementById("viewer");
+    viewer.src = "viewer.html" + location.search + location.hash;
+    addEventListener("hashchange", () => { viewer.contentWindow.location.hash = location.hash; });
+  </script>
 </body>
 </html>
