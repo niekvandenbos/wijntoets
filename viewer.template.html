@@ -52,6 +52,8 @@
  .syn{display:grid;grid-template-columns:1fr 70px 2fr auto;gap:4px;margin-bottom:4px;align-items:start}
  .hint{color:#777;font-size:12px;margin-top:6px}
  body.embed #bar,body.embed #side{display:none!important}
+ #ctr{position:fixed;left:8px;z-index:1;font:11px system-ui,sans-serif;color:#666;background:#fffc;border:1px solid #ddd;border-radius:4px;padding:2px 7px;cursor:pointer;opacity:.75}
+ #ctr:hover{opacity:1;color:#222}
 </style></head><body>
 <div id="bar"><button class="tab on" data-tab="graph">Graaf</button><button class="tab" data-tab="qs">Vragen</button>
  <span id="gctl" style="display:contents"><span class="find"><input id="q" type="search" placeholder="zoek…" autocomplete="off"><span id="hits"></span></span>
@@ -70,6 +72,7 @@
 <div id="qs"></div>
 <div id="side"></div>
 <canvas id="c"></canvas>
+<button id="ctr" type="button" title="Zet alle getoonde knopen weer in beeld">centreer</button>
 <dialog id="ed"></dialog>
 <script>
 const DATA = /*DATA*/null, PUBLIC = /*PUBLIC*/false;
@@ -104,7 +107,7 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 const norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();  // "Grüner" ~ "gruner"
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 const goLink=(id,text)=>`<a onclick="go('${id.replace(/'/g,"\\'")}')">${esc(text)}</a>`;
-const cv=document.getElementById('c'),ctx=cv.getContext('2d'),side=document.getElementById('side'),bar=document.getElementById('bar'),
+const cv=document.getElementById('c'),ctr=document.getElementById('ctr'),ctx=cv.getContext('2d'),side=document.getElementById('side'),bar=document.getElementById('bar'),
   qs=document.getElementById('qs'),depthEl=document.getElementById('depth'),land=document.getElementById('land');
 const HINT=`<div class=hint>pijltjes: graaf schuiven · ${PUBLIC?'':'Enter: bewerk · '}Esc: sluit</div>`;
 side.innerHTML='<i>Klik op een knoop. Sleep om te verplaatsen, scroll om te zoomen, pijltjes om te schuiven.</i>'+HINT;
@@ -112,7 +115,7 @@ side.innerHTML='<i>Klik op een knoop. Sleep om te verplaatsen, scroll om te zoom
 if(EMBED)document.body.classList.add('embed');
 let W,H;function resize(){const top=bar.offsetHeight,narrow=!EMBED&&innerWidth<768;
  W=cv.width=EMBED||narrow?innerWidth:innerWidth-340;H=cv.height=narrow?Math.round((innerHeight-top)*.6):innerHeight-top;
- cv.style.top=qs.style.top=top+'px';side.style.top=(narrow?top+H:top)+'px'}
+ cv.style.top=qs.style.top=top+'px';ctr.style.top=top+8+'px';side.style.top=(narrow?top+H:top)+'px'}
 addEventListener('resize',resize);resize();
 let drag=null,pan=null,moved=false,down=null;
 const hidden=new Set();let showEdges=true,sel=null,query='';
@@ -167,7 +170,7 @@ function tick(){
 function fit(){const vn=nodes.filter(vis);if(!vn.length)return;
  const xs=vn.map(n=>n.x),ys=vn.map(n=>n.y),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
  scale=Math.min(EMBED?1.5:3,Math.max(.1,Math.min((W-80)/(x1-x0||1),(H-60)/(y1-y0||1))));ox=W/2-(x0+x1)/2*scale;oy=H/2-(y0+y1)/2*scale}
-document.getElementById('fit').onclick=fit;
+document.getElementById('fit').onclick=ctr.onclick=fit;
 function r(n){return n.cls==='Edge'?4:4+Math.min(10,Math.sqrt(deg[n.id]||1)*1.8)}
 function draw(){
  ctx.clearRect(0,0,W,H);ctx.save();ctx.translate(ox,oy);ctx.scale(scale,scale);
@@ -290,7 +293,7 @@ document.getElementById('qexport').onclick=e=>{const b=e.target,out=QUESTIONS.fi
   ()=>{qs.insertAdjacentHTML('afterbegin',`<p>Kopiëren lukte niet, kopieer hier (${out.length} oordelen):</p><textarea rows=8 style="width:100%">${esc(json)}</textarea>`);
    qs.scrollTop=0;qs.querySelector('textarea').select()})};
 function showTab(t,push){document.querySelectorAll('.tab[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
- const g=t==='graph';cv.style.display=side.style.display=g?'':'none';qs.style.display=g?'none':'block';
+ const g=t==='graph';cv.style.display=side.style.display=ctr.style.display=g?'':'none';qs.style.display=g?'none':'block';
  document.getElementById('gctl').style.display=g?'contents':'none';document.getElementById('qctl').style.display=g?'none':'flex';
  resize();if(!g)renderQs();if(push)writeHash(true)}
 document.querySelectorAll('.tab[data-tab]').forEach(b=>b.onclick=()=>showTab(b.dataset.tab,true));
