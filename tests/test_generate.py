@@ -2,6 +2,7 @@ import copy
 import functools
 import json
 import pathlib
+import re
 
 from generate import cap, KEY_ORDER, N_DISTRACTORS, TEMPLATES, Generator, read_previous, write
 from graph import model as m
@@ -237,7 +238,7 @@ def test_metadata_and_distractor_explanations():
     assert q["exam_term"] == "2c.3" and q["topic"] == "Oostenrijk – Niederösterreich"
     assert all(d["explanation"] for d in q["distractors"])
     assert qs["largest:austria"]["date_sensitive"] is True
-    assert qs["statement:burgenland"]["taxonomy"] == "inzicht"
+    assert qs["statement:wachau"]["taxonomy"] == "inzicht"
 
 
 def test_synonyms_and_spelling_variants_are_never_distractors(tmp_path):
@@ -380,3 +381,168 @@ def test_chain_options_only_swap_the_order():
         if q["kind"] == "chain":
             steps = sorted(q["answer"].lower().split(" → "))
             assert all(sorted(d["text"].lower().split(" → ")) == steps for d in q["distractors"]), q["id"]
+
+
+def places_by_name(gen):
+    return {n.name.lower(): k for k, n in gen.g.nodes.items() if isinstance(n, m.Place)}
+
+
+def test_located_in_never_offers_an_overlapping_region():
+    # Zuidwest-Frankrijk spreads around Bordeaux; the Graves shares the left bank with the Médoc
+    gen, qs = generator(), by_id(questions())
+    place = places_by_name(gen)
+    for q in qs.values():
+        if q["kind"] == "located-in":
+            parent = place[q["answer"].lower()]
+            assert not any(gen.overlaps(parent, place[d["text"].lower()]) for d in q["distractors"]), q["id"]
+    assert "Zuidwest-Frankrijk" not in {d["text"] for d in qs["located-in:medoc"]["distractors"]}
+
+
+def test_names_never_give_the_answer_away():
+    gen, qs = generator(), by_id(questions())
+    place = places_by_name(gen)
+    for q in qs.values():
+        if q["kind"] == "located-in":
+            assert not gen.named(q["nodes"][0], place[q["answer"].lower()]), q["id"]
+        elif q["kind"] in ("contains", "contains-all"):
+            assert not any(gen.named(place[x], q["nodes"][0]) for x in split(q["answer"])), q["id"]
+        elif q["kind"].startswith("pair-"):
+            area, value = q["answer"].lower().split(" – ")
+            assert not re.search(rf"\b{re.escape(value)}\b", area), q["id"]
+    for gone in ("located-in:nuits-saint-georges", "located-in:macon-villages", "located-in:languedoc",
+                 "contains:alsace", "contains-all:languedoc-roussillon", "pair-grape:fr-grapes-muscat-de-rivesaltes"):
+        assert gone not in qs
+
+
+def test_contains_never_offers_the_area_or_a_place_spanning_it():
+    # Côtes du Rhône lies in the Rhône without a closer location: it may cover the Noordelijke Rhône too
+    gen, qs = generator(), by_id(questions())
+    place = places_by_name(gen)
+    for q in qs.values():
+        if q["kind"] not in ("contains", "contains-all"):
+            continue
+        p = q["nodes"][0]
+        line = [p, *gen.g.ancestors(p)]
+        part = {a: gen.g.place(c).kind for c, a in zip(line, line[1:]) if gen.g.place(a).kind is not m.PlaceKind.COUNTRY}
+        inside = {d.key for d in gen.g.descendants(p)}
+        for d in q["distractors"]:
+            for x in (place[t] for t in split(d["text"])):
+                node = gen.g.place(x)
+                assert x not in line, (q["id"], x)
+                assert x in inside or node.located_in not in part or node.kind is part[node.located_in], (q["id"], x)
+    assert "Côtes du Rhône" not in {d["text"] for d in qs["contains:northern-rhone"]["distractors"]}
+
+
+def test_a_style_never_appears_next_to_its_part():
+    # wit next to droge witte wijn, zoet next to edelzoet: two options that mean nearly the same
+    gen, qs = generator(), by_id(questions())
+    style = {n.name.lower(): k for k, n in gen.g.nodes.items() if isinstance(n, m.Style)}
+    for q in qs.values():
+        opts = [[style.get(x) for x in split(o)] for o in options(q)]
+        if not all(all(o) for o in opts):
+            continue
+        for i, a in enumerate(opts):
+            assert not any(gen.nested(x, y) for b in opts[i + 1:] for x in a for y in b), q["id"]
+
+
+def test_an_unstated_colour_is_never_wrong():
+    # Sancerre makes red and white: its rosé is unknown, not wrong. Only an area with one stated colour excludes others
+    gen, qs = generator(), by_id(questions())
+    style = {n.name.lower(): k for k, n in gen.g.nodes.items() if isinstance(n, m.Style)}
+    for q in qs.values():
+        if q["kind"] not in ("area-style", "area-styles"):
+            continue
+        areas = gen.g.edges[q["id"].split(":", 1)[1]].roles["area"]
+        colors = {gen.g.style(s).color for e in gen.g.edges.values() if isinstance(e, m.AreaStyle) and e.in_scope
+                  and any(gen.related(a, x) for a in e.roles["area"] for x in areas) for s in e.roles["style"]} - {None}
+        wrong = {gen.g.style(style[x]).color for d in q["distractors"] for x in split(d["text"])} - colors - {None}
+        assert not wrong or len(colors) == 1, q["id"]
+    assert "area-styles:fr-style-sancerre" not in qs
+
+
+def test_below_offers_one_level_above_and_one_further_below():
+    gen, qs = generator(), by_id(questions())
+    for q in qs.values():
+        if q["kind"] == "below":
+            level = gen.g.nodes[q["id"].split(":", 1)[1]]
+            rank = {cap(n.name): n.rank for n in gen.g.nodes.values()
+                    if isinstance(n, m.Level) and n.classification == level.classification}
+            answer = rank[q["answer"]]
+            ranks = sorted(rank[d["text"]] for d in q["distractors"])
+            assert ranks[0] < answer and ranks[1] >= level.rank, q["id"]
+
+
+def test_highest_explains_that_the_others_rank_lower():
+    for q in by_id(questions()).values():
+        if q["kind"] == "highest":
+            assert all("lagere trap" in d["explanation"] for d in q["distractors"]), q["id"]
+
+
+def test_direction_compares_places_of_one_kind():
+    gen, qs = generator(), by_id(questions())
+    place = places_by_name(gen)
+    for q in qs.values():
+        if q["kind"] in ("noordelijkst", "zuidelijkst"):
+            assert len({gen.g.place(place[o.lower()]).kind for o in options(q)}) == 1, q["id"]
+    assert "noordelijkst:rhone" not in qs
+
+
+def test_other_causes_and_effects_of_one_story_are_never_wrong():
+    # Médoc: kiezel -> cabernet -> bewaarpotentieel; edelrot -> zoete wijn here and -> ingedroogde bessen elsewhere
+    gen, qs = generator(), by_id(questions())
+    causation = [e for e in gen.g.edges.values() if isinstance(e, m.Causation) and e.in_scope]
+    name = {cap(gen.g.nodes[k].name): k for e in causation for k in Generator.keys(e)}
+    for q in qs.values():
+        if q["kind"] != "cause-effect":
+            continue
+        edge = gen.g.edges[q["id"].split(":", 1)[1]]
+        ctx = edge.roles.get("context", ())
+        story = {k for e in causation if any(gen.related(c, x) or gen.related(x, c)
+                                             for c in e.roles.get("context", ()) for x in ctx)
+                 for k in (*e.roles["cause"], *e.roles["effect"])}
+        story |= {k for e in causation if set(e.roles["cause"]) & set(edge.roles["cause"]) for k in e.roles["effect"]}
+        assert not {name.get(d["text"]) for d in q["distractors"]} & story, q["id"]
+
+
+def test_chains_never_put_two_effects_of_one_cause_side_by_side():
+    gen, qs = generator(), by_id(questions())
+    causation = [e for e in gen.g.edges.values() if isinstance(e, m.Causation)]
+    for q in qs.values():
+        if q["kind"] == "chain":
+            steps = set(q["nodes"][2:5])
+            assert all(len(steps & set(e.roles[r])) < 2 for e in causation for r in ("cause", "effect")), q["id"]
+
+
+def test_wrong_soils_need_a_small_area_and_a_far_soil():
+    # Médoc – kalkmergel and "Graves: onder meer op klei" are not clearly wrong: the Médoc and the Graves are districts
+    gen, qs = generator(), by_id(questions())
+    place = places_by_name(gen)
+    soils = {n.name.lower(): k for k, n in gen.g.nodes.items() if isinstance(n, m.Factor) and n.kind == "soil"}
+    for q in qs.values():
+        for d in q["distractors"]:
+            if q["kind"] == "statement" and " groeien de druiven onder meer op " in d["text"]:
+                area, tail = q["nodes"][0], d["text"].lower().rstrip(".")
+                soil = next(k for n, k in soils.items() if tail.endswith(" " + n))
+            elif q["kind"] == "pair-soil":
+                left, right = d["text"].lower().split(" – ")
+                area, soil = place[left], soils[right]
+            else:
+                continue
+            assert not gen.big(area) and gen.outliers([area], [soil], None), (q["id"], d["text"])
+
+
+def test_definitions_never_offer_a_term_of_the_same_sweetness():
+    # demi-sec, halbtrocken and feinherb all mean off-dry
+    gen, qs = generator(), by_id(questions())
+    sweet: dict[str, set] = {}
+    for e in gen.g.edges.values():
+        if isinstance(e, m.LabelTerm):
+            for t in e.roles["term"]:
+                sweet.setdefault(t, set()).update(gen.g.style(s).sweetness for s in e.roles.get("style", ()))
+    by_definition = {cap(n.definition): k for k, n in gen.g.nodes.items() if getattr(n, "definition", None)}
+    for q in qs.values():
+        if q["kind"] == "definition":
+            term = q["id"].split(":", 1)[1]
+            for d in q["distractors"]:
+                same = sweet.get(by_definition[d["text"]], set()) & sweet.get(term, set()) - {None}
+                assert not same, (q["id"], d["text"])

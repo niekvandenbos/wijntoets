@@ -6,7 +6,7 @@ factors:
   northern-limit: {kind: location, name: ligging aan de noordgrens van de wijnbouw, article: een}
   heat-from-slate: {kind: trait, name: "warmte die de bodem overdag opslaat en 's nachts afgeeft"}
   ripe-despite-cool: {kind: trait, name: goed rijpe druiven ondanks het koele klimaat}
-  lively-acidity: {kind: trait, name: levendig zuur in de riesling, article: een}
+  lively-acidity: {kind: trait, name: levendig zuur in de riesling, article: een, similar: [high-acidity]}
 
 edges:
   # --- Mosel ---
