@@ -3,11 +3,58 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>wijntoets.nl</title>
+  <title>wijntoets.nl – gratis oefenen voor het Wijnbrevet</title>
+  <meta name="description" content="Gratis oefenvragen voor het Wijnbrevet (SDEN niveau 3), open source.">
+  <link rel="stylesheet" href="css/site.css">
 </head>
 <body>
-  <h1>wijntoets.nl</h1>
-  <p>Oefenvragen voor het Wijnbrevet niveau 3. Binnenkort online.</p>
-  <p><a href="https://github.com/niekvandenbos/wijntoets">Broncode op GitHub</a></p>
+  <header class="site-header">
+    <a class="brand" href="index.html">wijntoets<span>.nl</span></a>
+    <nav>
+      <a href="index.html" aria-current="page">Home</a>
+      <a href="oefenen.html">Oefenen</a>
+      <a href="examen.html">Proefexamen</a>
+      <a href="graaf.html">Graaf en alle vragen</a>
+      <a href="https://github.com/niekvandenbos/wijntoets">GitHub</a>
+    </nav>
+  </header>
+  <main>
+    <section class="hero">
+      <h1>Oefenen voor het Wijnbrevet</h1>
+      <p>Gratis oefenvragen voor het examen SDEN niveau 3. Geen account nodig: je voortgang blijft in je browser.</p>
+      <p class="actions">
+        <a class="button" href="oefenen.html">Oefenen per onderwerp</a>
+        <a class="button secondary" href="examen.html">Proefexamen</a>
+      </p>
+    </section>
+
+    <section class="cards">
+      <a class="card-link" href="oefenen.html">
+        <h2>Oefenen</h2>
+        <p>Kies een land, streek of onderwerp en krijg na elke vraag meteen uitleg.</p>
+      </a>
+      <a class="card-link" href="examen.html">
+        <h2>Proefexamen</h2>
+        <p>54 theorievragen verdeeld zoals op het echte examen, met de tijd erbij. Pas aan het eind zie je je score.</p>
+      </a>
+      <a class="card-link" href="graaf.html">
+        <h2>Graaf en alle vragen</h2>
+        <p>Alle feiten als netwerk van streken, druiven en bodems, en de volledige lijst met vragen en antwoorden.</p>
+      </a>
+    </section>
+
+    <section class="about">
+      <h2>Waarom deze site?</h2>
+      <p>Ik hou van wijn en wilde oefenen voor het SDEN 3-examen. Daarvoor vond ik alleen betaalde sites. Maar wat je
+        voor dit examen moet weten is gewoon algemene kennis over wijn, en die hoort vrij beschikbaar te zijn.</p>
+      <p>Daarom is alles hier gratis en open source. De vragen komen uit een kennisgraaf van wijnfeiten: welke druiven
+        waar groeien, welke bodem en welk klimaat erbij horen, en waarom. Iedereen kan meelezen, fouten melden of
+        feiten toevoegen op <a href="https://github.com/niekvandenbos/wijntoets">GitHub</a>.</p>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <p>wijntoets.nl is een onafhankelijk project, niet verbonden aan de SDEN. Geen garantie op juistheid: zie je een fout, meld het op <a href="https://github.com/niekvandenbos/wijntoets/issues">GitHub</a>.</p>
+    <p>Code: MIT. Vragen en feiten: <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.nl">CC BY-SA 4.0</a>.</p>
+  </footer>
 </body>
 </html>

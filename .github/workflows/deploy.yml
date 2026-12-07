@@ -19,10 +19,9 @@ jobs:
       pull-requests: write
     steps:
       - uses: actions/checkout@v4
-      - name: Build dist/
-        run: |
-          cp -r site dist
-          cp -r questions dist/questions
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --locked
+      - run: uv run python build_site.py
       - id: deploy
         uses: cloudflare/wrangler-action@v3
         with:

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Proefexamen – wijntoets.nl</title>
+  <meta name="description" content="Gratis oefenvragen voor het Wijnbrevet (SDEN niveau 3), open source.">
+  <link rel="stylesheet" href="css/site.css">
+  <script type="module" src="js/examen.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="index.html">wijntoets<span>.nl</span></a>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="oefenen.html">Oefenen</a>
+      <a href="examen.html" aria-current="page">Proefexamen</a>
+      <a href="graaf.html">Graaf en alle vragen</a>
+      <a href="https://github.com/niekvandenbos/wijntoets">GitHub</a>
+    </nav>
+  </header>
+  <main>
+    <h1>Proefexamen</h1>
+    <section id="intro">
+      <p>Het echte examen heeft 60 meerkeuzevragen met elk drie antwoorden: 54 over theorie en 6 bij het proeven van
+        wijn. Je slaagt met 60% goed.</p>
+      <p>Dit proefexamen geeft je de 54 theorievragen, verdeeld over de onderwerpen zoals op het echte examen, en
+        68 minuten. Je ziet pas aan het eind wat goed en fout was.</p>
+      <p><button id="start" class="button" type="button" disabled>Start het proefexamen</button></p>
+    </section>
+
+    <section id="exam" hidden>
+      <p class="session-bar"><span id="status"></span> <span>Tijd over: <span id="timer"></span></span></p>
+      <div id="card" class="question-card" aria-live="polite"></div>
+      <p><button id="next" class="button" type="button" disabled>Volgende vraag</button></p>
+    </section>
+
+    <section id="results" hidden></section>
+  </main>
+  <footer class="site-footer">
+    <p>wijntoets.nl is een onafhankelijk project, niet verbonden aan de SDEN. Geen garantie op juistheid: zie je een fout, meld het op <a href="https://github.com/niekvandenbos/wijntoets/issues">GitHub</a>.</p>
+    <p>Code: MIT. Vragen en feiten: <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.nl">CC BY-SA 4.0</a>.</p>
+  </footer>
+</body>
+</html>
