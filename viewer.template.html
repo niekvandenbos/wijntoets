@@ -103,7 +103,7 @@ const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 const goLink=(id,text)=>`<a onclick="go('${id.replace(/'/g,"\\'")}')">${esc(text)}</a>`;
 const cv=document.getElementById('c'),ctx=cv.getContext('2d'),side=document.getElementById('side'),bar=document.getElementById('bar'),
   qs=document.getElementById('qs'),depthEl=document.getElementById('depth'),land=document.getElementById('land');
-const HINT=`<div class=hint>pijltjes: naar buurknoop · ${PUBLIC?'':'Enter: bewerk · '}Esc: sluit</div>`;
+const HINT=`<div class=hint>pijltjes: graaf schuiven · ${PUBLIC?'':'Enter: bewerk · '}Esc: sluit</div>`;
 side.innerHTML='<i>Klik op een knoop. Sleep om te verplaatsen, scroll om te zoomen, pijltjes om te schuiven.</i>'+HINT;
 // below 768px the side panel goes under the canvas; the bar wraps, so everything starts below its measured height
 let W,H;function resize(){const top=bar.offsetHeight,narrow=innerWidth<768;
@@ -185,7 +185,8 @@ function pick(e){const p=pos(e);let best=null,bd=1e9;for(const n of nodes){if(!v
 cv.onpointerdown=e=>{moved=false;down={x:e.offsetX,y:e.offsetY};drag=pick(e);if(!drag)pan={x:e.offsetX-ox,y:e.offsetY-oy};cv.setPointerCapture(e.pointerId)};
 cv.onpointermove=e=>{if(!down)return;if(Math.hypot(e.offsetX-down.x,e.offsetY-down.y)>4)moved=true;if(!moved)return;
  if(drag){const p=pos(e);drag.x=p.x;drag.y=p.y;alpha=Math.max(alpha,.3)}else if(pan){ox=e.offsetX-pan.x;oy=e.offsetY-pan.y}};
-cv.onpointerup=e=>{if(!moved){select(pick(e),true)}drag=null;pan=null;down=null};
+// public: a click on empty space keeps the selection (deselecting would show the whole graph); Esc deselects
+cv.onpointerup=e=>{if(!moved){const n=pick(e);if(n||!PUBLIC)select(n,true)}drag=null;pan=null;down=null};
 cv.onwheel=e=>{e.preventDefault();const f=e.deltaY<0?1.1:.9,p=pos(e);scale*=f;ox=e.offsetX-p.x*scale;oy=e.offsetY-p.y*scale};
 function select(n,push){sel=n;recompute();if(push)writeHash(true);
  if(PUBLIC&&n?.cls==='Place'&&n.kind==='country')land.value=n.id;else if(n)land.value='';
@@ -216,19 +217,13 @@ function summary(n){const i=n.info,groups={},why=new Set(),add=(h,o)=>(groups[h]
   ${n.cls==='Edge'?'':`<p style="margin-top:10px"><a href="#vragen?zoek=${encodeURIComponent(n.label)}">Vragen over ${esc(n.label)}</a></p>`}`}
 const center=n=>{ox=W/2-n.x*scale;oy=H/2-n.y*scale};
 window.go=id=>{const n=byId[id];if(!n)return;showTab('graph');select(n,true);center(n)};
-// keyboard: arrows walk to the best visible node in that direction (linked nodes first), or pan without a selection
+// keyboard: arrows pan the graph (like dragging), Shift pans further
 const DIRS={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
 addEventListener('keydown',e=>{const t=e.target;
  if(ed.open||cv.style.display==='none'||e.metaKey||e.ctrlKey||e.altKey
   ||t.closest?.('input:not([type=checkbox]),textarea,select')||(e.key==='Enter'&&t.closest?.('button,a')))return;
- const d=DIRS[e.key];
- if(d&&!sel){ox-=d[0]*60;oy-=d[1]*60}
- else if(d){const linked=new Set(links.filter(l=>l.s===sel.id||l.t===sel.id).map(l=>l.s===sel.id?l.t:l.s));
-  let best=null,bs=Infinity;
-  for(const n of nodes){if(n===sel||!vis(n))continue;const dx=n.x-sel.x,dy=n.y-sel.y,dist=Math.hypot(dx,dy);if(!dist)continue;
-   const ang=Math.acos(Math.min(1,(dx*d[0]+dy*d[1])/dist));if(ang>Math.PI/3)continue;
-   const sc=(linked.has(n.id)?0:1e9)+dist*(1+2*ang);if(sc<bs){bs=sc;best=n}}
-  if(best){select(best);writeHash(false);const x=best.x*scale+ox,y=best.y*scale+oy;if(x<20||y<20||x>W-20||y>H-20)center(best)}}
+ const d=DIRS[e.key],step=e.shiftKey?240:60;
+ if(d){ox-=d[0]*step;oy-=d[1]*step}
  else if(e.key==='Enter'&&sel&&!PUBLIC)edit(sel.id);
  else if(e.key==='Escape'&&sel){select(null);writeHash(false)}
  else return;
