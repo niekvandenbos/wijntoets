@@ -253,3 +253,6 @@ main.viewer iframe { flex: 1; border: 0; }
 
 .report-row { margin-top: 10px; font-size: 0.85rem; }
 .report-note { color: var(--muted); }
+
+/* home: a small piece of the graph (viewer.html?embed=1) */
+.mini-graph { display: block; width: 100%; height: 260px; border: 1px solid var(--line); border-radius: 8px; }

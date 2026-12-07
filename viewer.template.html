@@ -51,6 +51,7 @@
  .role{display:grid;grid-template-columns:90px 1fr;gap:4px;margin-bottom:4px}
  .syn{display:grid;grid-template-columns:1fr 70px 2fr auto;gap:4px;margin-bottom:4px;align-items:start}
  .hint{color:#777;font-size:12px;margin-top:6px}
+ body.embed #bar,body.embed #side{display:none!important}
 </style></head><body>
 <div id="bar"><button class="tab on" data-tab="graph">Graaf</button><button class="tab" data-tab="qs">Vragen</button>
  <span id="gctl" style="display:contents"><span class="find"><input id="q" type="search" placeholder="zoek…" autocomplete="off"><span id="hits"></span></span>
@@ -74,6 +75,8 @@
 const DATA = /*DATA*/null, PUBLIC = /*PUBLIC*/false;
 // public: the site version, no editor; rating tools only with ?dev=1
 const DEV = !PUBLIC || new URLSearchParams(location.search).get('dev') === '1';
+// embed (home page): only the canvas around the node in the hash, depth 1; drag and pan, no selecting, zooming or url changes
+const EMBED = PUBLIC && new URLSearchParams(location.search).get('embed') === '1';
 const COLORS = {Place:'#2b7bba',Grape:'#7a3b8f',Wine:'#b5473a',Style:'#d98e04',Level:'#3a9d6e',Concept:'#6c757d',
   Factor:'#a0522d',Aroma:'#c2a000',Dish:'#d6336c',Producer:'#495057',Edge:'#222'};
 const TYPE_NL={Place:'Gebied',Grape:'Druif',Wine:'Wijn',Style:'Stijl',Level:'Niveau',Concept:'Begrip',Factor:'Factor',
@@ -106,8 +109,9 @@ const cv=document.getElementById('c'),ctx=cv.getContext('2d'),side=document.getE
 const HINT=`<div class=hint>pijltjes: graaf schuiven · ${PUBLIC?'':'Enter: bewerk · '}Esc: sluit</div>`;
 side.innerHTML='<i>Klik op een knoop. Sleep om te verplaatsen, scroll om te zoomen, pijltjes om te schuiven.</i>'+HINT;
 // below 768px the side panel goes under the canvas; the bar wraps, so everything starts below its measured height
-let W,H;function resize(){const top=bar.offsetHeight,narrow=innerWidth<768;
- W=cv.width=narrow?innerWidth:innerWidth-340;H=cv.height=narrow?Math.round((innerHeight-top)*.6):innerHeight-top;
+if(EMBED)document.body.classList.add('embed');
+let W,H;function resize(){const top=bar.offsetHeight,narrow=!EMBED&&innerWidth<768;
+ W=cv.width=EMBED||narrow?innerWidth:innerWidth-340;H=cv.height=narrow?Math.round((innerHeight-top)*.6):innerHeight-top;
  cv.style.top=qs.style.top=top+'px';side.style.top=(narrow?top+H:top)+'px'}
 addEventListener('resize',resize);resize();
 let drag=null,pan=null,moved=false,down=null;
@@ -162,7 +166,7 @@ function tick(){
  if(alpha<.03&&!drag){alpha=0;if(autofit){fit();autofit=false}}}  // cooled down: stop, so the layout no longer drifts
 function fit(){const vn=nodes.filter(vis);if(!vn.length)return;
  const xs=vn.map(n=>n.x),ys=vn.map(n=>n.y),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
- scale=Math.min(3,Math.max(.1,Math.min((W-80)/(x1-x0||1),(H-60)/(y1-y0||1))));ox=W/2-(x0+x1)/2*scale;oy=H/2-(y0+y1)/2*scale}
+ scale=Math.min(EMBED?1.5:3,Math.max(.1,Math.min((W-80)/(x1-x0||1),(H-60)/(y1-y0||1))));ox=W/2-(x0+x1)/2*scale;oy=H/2-(y0+y1)/2*scale}
 document.getElementById('fit').onclick=fit;
 function r(n){return n.cls==='Edge'?4:4+Math.min(10,Math.sqrt(deg[n.id]||1)*1.8)}
 function draw(){
@@ -186,8 +190,8 @@ cv.onpointerdown=e=>{moved=false;down={x:e.offsetX,y:e.offsetY};drag=pick(e);if(
 cv.onpointermove=e=>{if(!down)return;if(Math.hypot(e.offsetX-down.x,e.offsetY-down.y)>4)moved=true;if(!moved)return;
  if(drag){const p=pos(e);drag.x=p.x;drag.y=p.y;alpha=Math.max(alpha,.3)}else if(pan){ox=e.offsetX-pan.x;oy=e.offsetY-pan.y}};
 // public: a click on empty space keeps the selection (deselecting would show the whole graph); Esc deselects
-cv.onpointerup=e=>{if(!moved){const n=pick(e);if(n||!PUBLIC)select(n,true)}drag=null;pan=null;down=null};
-cv.onwheel=e=>{e.preventDefault();const f=e.deltaY<0?1.1:.9,p=pos(e);scale*=f;ox=e.offsetX-p.x*scale;oy=e.offsetY-p.y*scale};
+cv.onpointerup=e=>{if(!moved&&!EMBED){const n=pick(e);if(n||!PUBLIC)select(n,true)}drag=null;pan=null;down=null};
+cv.onwheel=e=>{if(EMBED)return;e.preventDefault();const f=e.deltaY<0?1.1:.9,p=pos(e);scale*=f;ox=e.offsetX-p.x*scale;oy=e.offsetY-p.y*scale};
 function select(n,push){sel=n;recompute();if(push)writeHash(true);
  if(PUBLIC&&n?.cls==='Place'&&n.kind==='country')land.value=n.id;else if(n)land.value='';
  if(!n){side.innerHTML=HINT;return}
@@ -225,7 +229,7 @@ addEventListener('keydown',e=>{const t=e.target;
  const d=DIRS[e.key],step=e.shiftKey?240:60;
  if(d){ox-=d[0]*step;oy-=d[1]*step}
  else if(e.key==='Enter'&&sel&&!PUBLIC)edit(sel.id);
- else if(e.key==='Escape'&&sel){select(null);writeHash(false)}
+ else if(e.key==='Escape'&&sel&&!EMBED){select(null);writeHash(false)}
  else return;
  e.preventDefault()});
 
@@ -298,16 +302,17 @@ function hashFor(){if(cv.style.display==='none'){const p=new URLSearchParams();
   for(const [k,i] of Object.entries(QPARAMS)){const v=document.getElementById(i).value;if(v&&!(k==='groep'&&v===GROUP0))p.set(k,v)}
   return '#vragen'+(p.size?'?'+p:'')}
  return '#graaf'+(sel?'/'+encodeURI(sel.id):'')}
-function mirror(){if(parent!==window)try{parent.history.replaceState(null,'',location.hash||parent.location.pathname+parent.location.search)}catch(e){}}
-function writeHash(push){const h=hashFor();if(h!==location.hash)history[push?'pushState':'replaceState'](null,'',h);mirror()}
+function mirror(){if(parent!==window&&!EMBED)try{parent.history.replaceState(null,'',location.hash||parent.location.pathname+parent.location.search)}catch(e){}}
+function writeHash(push){if(EMBED)return;const h=hashFor();if(h!==location.hash)history[push?'pushState':'replaceState'](null,'',h);mirror()}
 function applyHash(){const h=location.hash.slice(1);
  if(h.startsWith('vragen')){const p=new URLSearchParams(h.split('?')[1]||'');
   for(const [k,i] of Object.entries(QPARAMS))document.getElementById(i).value=p.get(k)||(k==='groep'?GROUP0:'');showTab('qs')}
  else{const n=byId[decodeURIComponent(h.split('/').slice(1).join('/'))]||(PUBLIC&&!sel?byId[START]:null)||null;showTab('graph');select(n);if(n)center(n)}
  mirror()}
 addEventListener('popstate',applyHash);addEventListener('hashchange',applyHash);
-if(PUBLIC)depthEl.value='2';
+if(PUBLIC)depthEl.value=EMBED?'1':'2';
 if(location.hash||PUBLIC)applyHash();
+autofit=EMBED;
 
 // ---- editor popup (needs `uv run python view.py`, not the --build file) ----
 const ed=document.getElementById('ed');
