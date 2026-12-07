@@ -11,7 +11,11 @@ Work in progress. See `docs/launch-plan.html` for the plan.
 - `graph/` – node and edge dataclasses (`model.py`) and the YAML loader with validation (`loader.py`).
 - `facts/` – the facts: `_shared.yaml` and `_terroir.yaml` for shared nodes, one folder per country (`facts/austria/`). Keys are English ASCII slugs; the text content (names, definitions, explanations) is Dutch.
 - `generate.py` – generates `questions/<country>.jsonl` and `questions/index.json` from the facts.
-- `view.py` – local graph viewer (`uv run python view.py`, then open http://localhost:8000).
+- `view.py` – local graph viewer and editor (`uv run python view.py`, then open http://localhost:8000).
+- `site/` – the static website (vanilla HTML/JS, no build step): practice, oefenexamen, progress, and the viewer (`viewer.html`, shown in `graaf.html`).
+- `build_site.py` – builds `build/site/` (site + questions + graph); `--serve` serves it on http://localhost:8010 for development.
+- `wrangler.jsonc`, `.github/workflows/` – CI runs the tests and checks `questions/` is up to date; `deploy.yml` deploys
+  `main` to the Cloudflare Worker `wijntoets` and each PR to a preview URL.
 
 ## Try it
 
@@ -31,3 +35,8 @@ uv run python generate.py
 ```bash
 uv run pytest
 ```
+
+## Licence
+
+- Code: MIT, see `LICENSE`.
+- Content (`facts/`, `questions/`): [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). You may reuse and adapt it, also commercially, as long as you credit wijntoets.nl and share your version under the same licence.

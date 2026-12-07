@@ -1,15 +1,21 @@
 <!DOCTYPE html>
-<html lang="nl"><head><meta charset="utf-8"><title>Wijntoets graph</title>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Graaf en alle vragen – wijntoets.nl</title>
 <style>
  html,body{margin:0;height:100%;font:13px system-ui,sans-serif;background:#fafafa;color:#222}
- #bar{position:fixed;top:0;left:0;right:0;padding:8px 12px;background:#fff;border-bottom:1px solid #ddd;z-index:2;display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+ #bar{position:fixed;top:0;left:0;right:0;padding:8px 12px;background:#fff;border-bottom:1px solid #ddd;z-index:3;display:flex;gap:8px 14px;flex-wrap:wrap;align-items:center}
  #bar label{white-space:nowrap}
+ #legend{display:flex;flex-wrap:wrap;gap:4px 10px}
  #side{position:fixed;top:44px;right:0;bottom:0;width:340px;background:#fff;border-left:1px solid #ddd;overflow:auto;padding:12px;box-sizing:border-box;z-index:2}
- canvas{position:fixed;top:44px;left:0}
+ #side h4{margin:10px 0 2px;font-size:13px}#side p{margin:0}#side ul{margin:2px 0;padding-left:18px}
+ #side dl{display:grid;grid-template-columns:max-content 1fr;gap:2px 8px;margin:6px 0}#side dt{color:#666}#side dd{margin:0}
+ canvas{position:fixed;top:44px;left:0;touch-action:none}
  .sw{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:3px}
  pre{white-space:pre-wrap;font-size:12px}
  a{color:#0a58ca;cursor:pointer}
  input[type=search]{padding:4px 8px;width:180px}
+ .find{position:relative}
+ #hits{position:absolute;top:100%;left:0;min-width:220px;background:#fff;border:1px solid #ccc;border-radius:4px;box-shadow:0 4px 12px #0002;z-index:4}
+ #hits:empty{display:none}#hits a{display:block;padding:4px 8px;color:#222}#hits a:hover,#hits a:first-child{background:#f1f3f5}
  .tab{border:1px solid #ccc;background:#f1f3f5;padding:4px 10px;border-radius:4px;cursor:pointer;font:inherit}
  .tab.on{background:#222;color:#fff;border-color:#222}
  #qs{position:fixed;top:44px;left:0;right:0;bottom:0;overflow:auto;padding:12px 16px;box-sizing:border-box;display:none}
@@ -20,11 +26,16 @@
  .q.good{background:#ebfbee}.q.bad{background:#fff5f5}
  .q b{font-size:14px}.q ol{margin:4px 0 0;padding-left:20px}.q li.ok{color:#2b8a3e;font-weight:600}
  .q .meta,.skip{color:#777;font-size:12px}.q .ex{color:#555;font-style:italic}
- .q .rate button{font:inherit;border:1px solid #ccc;background:#fff;border-radius:4px;cursor:pointer;padding:2px 8px}
+ .q .rate button,.q .report{font:inherit;border:1px solid #ccc;background:#fff;border-radius:4px;cursor:pointer;padding:2px 8px}
+ .q .report{font-size:12px;margin-top:4px}.q .rep{font-size:12px;margin-top:4px}
  .q.good .rate .g,.q.bad .rate .b{background:#222;color:#fff}
  .q input.note{width:220px;font:inherit;padding:2px 6px}
  .badge{background:#ffe066;border-radius:3px;padding:0 4px;font-size:11px}
  .q .dx{color:#777;font-size:12px}
+ @media (max-width:767px){
+  #side{left:0;width:auto;border-left:0;border-top:1px solid #ddd}
+  #qs{padding:8px}.q{grid-template-columns:1fr}.q input.note{width:100%;box-sizing:border-box}
+ }
  #ed{width:min(640px,92vw);max-height:86vh;border:1px solid #ccc;border-radius:8px;padding:14px 16px}
  #ed form{display:grid;grid-template-columns:max-content 1fr;gap:6px 10px;align-items:center}
  #ed label{color:#555}#ed input:not([type=checkbox]),#ed textarea{font:inherit;padding:3px 6px;width:100%;box-sizing:border-box}
@@ -40,173 +51,270 @@
  .role{display:grid;grid-template-columns:90px 1fr;gap:4px;margin-bottom:4px}
  .syn{display:grid;grid-template-columns:1fr 70px 2fr auto;gap:4px;margin-bottom:4px;align-items:start}
  .hint{color:#777;font-size:12px;margin-top:6px}
+ body.embed #bar,body.embed #side{display:none!important}
+ #ctr{position:fixed;left:8px;z-index:1;font:11px system-ui,sans-serif;color:#666;background:#fffc;border:1px solid #ddd;border-radius:4px;padding:2px 7px;cursor:pointer;opacity:.75}
+ #ctr:hover{opacity:1;color:#222}
 </style></head><body>
 <div id="bar"><button class="tab on" data-tab="graph">Graaf</button><button class="tab" data-tab="qs">Vragen</button>
- <span id="gctl" style="display:contents"><input id="q" type="search" placeholder="zoek…"><span id="legend"></span>
- <label><input id="edges" type="checkbox" checked> kanten</label>
- <label>diepte <select id="depth"><option value="0">uit</option><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
- <label>koppelingen <select id="degf"><option value="-1">alle</option><option value="0">geen (los)</option><option value="1">hooguit 1</option><option value="2">hooguit 2</option></select></label>
+ <span id="gctl" style="display:contents"><span class="find"><input id="q" type="search" placeholder="zoek…" autocomplete="off"><span id="hits"></span></span>
+ <label>land <select id="land"><option value="">—</option></select></label>
+ <span id="legend"></span>
+ <label title="Toon de lijnen en vierkantjes die feiten (verbanden) tussen knopen voorstellen"><input id="edges" type="checkbox" checked> kanten</label>
+ <label title="Toon alleen de gekozen knoop en wat binnen zoveel stappen ermee verbonden is (uit: alles)">diepte <select id="depth"><option value="0">uit</option><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
+ <label title="Toon alleen knopen met hooguit zoveel verbindingen met andere knopen">koppelingen <select id="degf"><option value="-1">alle</option><option value="0">geen (los)</option><option value="1">hooguit 1</option><option value="2">hooguit 2</option></select></label>
  <span id="count"></span></span>
- <span id="qctl" style="display:none;gap:14px;align-items:center">
- <label>groepeer <select id="qgroup"><option value="kind">soort</option><option value="country">land</option></select></label>
+ <span id="qctl" style="display:none;gap:8px 14px;align-items:center;flex-wrap:wrap">
+ <label>groepeer <select id="qgroup"></select></label>
  <input id="qq" type="search" placeholder="zoek in vragen…">
- <label>toon <select id="qrate"><option value="">alle</option><option value="none">onbeoordeeld</option><option value="good">goed</option><option value="bad">slecht</option><option value="changed">gewijzigd na oordeel</option></select></label>
+ <label id="qratel">toon <select id="qrate"><option value="">alle</option><option value="none">onbeoordeeld</option><option value="good">goed</option><option value="bad">slecht</option><option value="changed">gewijzigd na oordeel</option></select></label>
  <button class="tab" id="qexport">oordelen kopiëren</button><span id="qcount"></span></span></div>
 <div id="qs"></div>
 <div id="side"></div>
 <canvas id="c"></canvas>
+<button id="ctr" type="button" title="Zet alle getoonde knopen weer in beeld">centreer</button>
 <dialog id="ed"></dialog>
 <script>
-const DATA = /*DATA*/null;
+const DATA = /*DATA*/null, PUBLIC = /*PUBLIC*/false;
+// public: the site version, no editor; rating tools only with ?dev=1
+const DEV = !PUBLIC || new URLSearchParams(location.search).get('dev') === '1';
+// embed (home page): only the canvas around the node in the hash, depth 1; drag and pan, no selecting, zooming or url changes
+const EMBED = PUBLIC && new URLSearchParams(location.search).get('embed') === '1';
 const COLORS = {Place:'#2b7bba',Grape:'#7a3b8f',Wine:'#b5473a',Style:'#d98e04',Level:'#3a9d6e',Concept:'#6c757d',
   Factor:'#a0522d',Aroma:'#c2a000',Dish:'#d6336c',Producer:'#495057',Edge:'#222'};
-const cv=document.getElementById('c'),ctx=cv.getContext('2d'),side=document.getElementById('side');
-const HINT='<div class=hint>pijltjes: naar buurknoop · Enter: bewerk · Esc: sluit</div>';
+const TYPE_NL={Place:'Gebied',Grape:'Druif',Wine:'Wijn',Style:'Stijl',Level:'Niveau',Concept:'Begrip',Factor:'Factor',
+  Aroma:'Aroma',Dish:'Gerecht',Producer:'Producent',Edge:'Verband'};
+const KIND_NL={country:'land',region:'regio',subregion:'subregio',appellation:'herkomstbenaming',state:'staat',zone:'zone',
+  valley:'vallei',island:'eiland',province:'provincie',municipality:'gemeente',soil:'bodem',climate:'klimaat',location:'ligging',
+  trait:'eigenschap',method:'methode',river:'rivier',mountains:'gebergte',sea:'zee',weather:'weer',classification:'classificatie',
+  label_term:'etiketterm',designation:'aanduiding',viticulture:'wijnbouw'};
+const EDGE_NL={GrapeSet:'Druiven',AreaStyle:'Wijnstijl',Terroir:'Terroir',Causation:'Oorzaak en gevolg',LabelTerm:'Etiketterm',
+  LevelOf:'Niveau',AppliesTo:'Geldt voor',MostPlanted:'Meest aangeplant',Flagship:'Vlaggenschip',Production:'Productie',
+  WineContains:'Samenstelling',Claim:'Bewering',EuCategory:'EU-categorie',ZoneMember:'Zone',Crossing:'Kruising',
+  Pairing:'Wijn en spijs',GrapeStyle:'Druif en stijl',Maturation:'Rijping'};
+const ROLE_NL={area:'Gebieden',grape:'Druiven',style:'Stijlen',factor:'Terroir',wine:'Wijnen',effect:'Gevolg',cause:'Oorzaak',
+  context:'Context',term:'Termen',level:'Niveaus',method:'Methode',components:'Bestanddelen',subject:'Onderwerp',trait:'Eigenschappen',
+  within:'Binnen',eu:'EU-categorie',region:'Regio',zone:'Zone',child:'Kruising',parent:'Ouders',rule:'Regel',dish:'Gerechten',moment:'Moment'};
+// node fields that are drawn as lines: [heading from this node, heading from the other end]
+const LINK_NL={located_in:['Ligt in','Gebieden hierin'],part_of:['Valt onder','Omvat'],style:['Stijl','Met deze stijl'],
+  classification:['Classificatie','Niveaus'],origin:['Herkomst','Herkomst van'],parent:['Hoort bij','Onderdelen'],
+  styles:['Stijlen','Met deze stijl'],components:['Bestaat uit','Onderdeel van']};
+const TERMS={'1.3':'1.3 Druivenrassen','2a.3':'2a.3 Werk in de wijngaard','2b.3':'2b.3 Ziekten en oogst','2c.3':'2c.3 Klimaat en bodem',
+  '3a.3':'3a.3 Wijnbereiding','3b.3':'3b.3 Mousserende en versterkte wijn','4.3':'4.3 Wijnlanden en -streken',
+  '5a.3':'5a.3 Etiketten en wetgeving','5b.3':'5b.3 Verantwoord drinken','6a.3':'6a.3 Wijn herkennen','6b.3':'6b.3 Wijn serveren en adviseren'};
+const START='france';  // public start view when the url names no node
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();  // "Grüner" ~ "gruner"
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const goLink=(id,text)=>`<a onclick="go('${id.replace(/'/g,"\\'")}')">${esc(text)}</a>`;
+const cv=document.getElementById('c'),ctr=document.getElementById('ctr'),ctx=cv.getContext('2d'),side=document.getElementById('side'),bar=document.getElementById('bar'),
+  qs=document.getElementById('qs'),depthEl=document.getElementById('depth'),land=document.getElementById('land');
+const HINT=`<div class=hint>pijltjes: graaf schuiven · ${PUBLIC?'':'Enter: bewerk · '}Esc: sluit</div>`;
 side.innerHTML='<i>Klik op een knoop. Sleep om te verplaatsen, scroll om te zoomen, pijltjes om te schuiven.</i>'+HINT;
-let W,H;function resize(){W=cv.width=innerWidth-340;H=cv.height=innerHeight-44}addEventListener('resize',resize);resize();
-let drag=null,pan=null,moved=false;
+// below 768px the side panel goes under the canvas; the bar wraps, so everything starts below its measured height
+if(EMBED)document.body.classList.add('embed');
+let W,H;function resize(){const top=bar.offsetHeight,narrow=!EMBED&&innerWidth<768;
+ W=cv.width=EMBED||narrow?innerWidth:innerWidth-340;H=cv.height=narrow?Math.round((innerHeight-top)*.6):innerHeight-top;
+ cv.style.top=qs.style.top=top+'px';ctr.style.top=top+8+'px';side.style.top=(narrow?top+H:top)+'px'}
+addEventListener('resize',resize);resize();
+let drag=null,pan=null,moved=false,down=null;
 const hidden=new Set();let showEdges=true,sel=null,query='';
-const nodes=DATA.nodes.map((n,i)=>({...n,x:W/2+Math.cos(i)*200*Math.random(),y:H/2+Math.sin(i)*200*Math.random(),vx:0,vy:0}));
+const nodes=DATA.nodes.map((n,i)=>({...n,label:PUBLIC&&n.cls==='Edge'?EDGE_NL[n.label]||n.label:n.label,
+  x:W/2+Math.cos(i)*200*Math.random(),y:H/2+Math.sin(i)*200*Math.random(),vx:0,vy:0}));
+nodes.forEach(n=>n.find=norm(n.label+' '+n.id));
 const byId=Object.fromEntries(nodes.map(n=>[n.id,n]));
 const links=DATA.links.filter(l=>byId[l.s]&&byId[l.t]).map(l=>({...l,a:byId[l.s],b:byId[l.t]}));
 const deg={};links.forEach(l=>{deg[l.s]=(deg[l.s]||0)+1;deg[l.t]=(deg[l.t]||0)+1});
 // legend
 const counts={};nodes.forEach(n=>counts[n.cls]=(counts[n.cls]||0)+1);
 document.getElementById('legend').innerHTML=Object.keys(COLORS).filter(k=>counts[k]).map(k=>
- `<label><input type=checkbox data-c=${k} checked><span class=sw style="background:${COLORS[k]}"></span>${k} (${counts[k]})</label>`).join(' ');
+ `<label><input type=checkbox data-c=${k} checked><span class=sw style="background:${COLORS[k]}"></span>${PUBLIC?TYPE_NL[k]:k} (${counts[k]})</label>`).join(' ');
 document.querySelectorAll('[data-c]').forEach(e=>e.onchange=()=>{e.checked?hidden.delete(e.dataset.c):hidden.add(e.dataset.c);alpha=.5});
 document.getElementById('edges').onchange=e=>{showEdges=e.target.checked;if(!showEdges)hidden.add('Edge');else hidden.delete('Edge');alpha=.5};
-document.getElementById('q').oninput=e=>{query=e.target.value.toLowerCase()};
-let depthSet=null,maxDeg=-1;
+land.insertAdjacentHTML('beforeend',nodes.filter(n=>n.cls==='Place'&&n.kind==='country').sort((a,b)=>a.label.localeCompare(b.label,'nl'))
+ .map(n=>`<option value="${esc(n.id)}">${esc(n.label)}</option>`).join('')+'<option value="*">alles tonen</option>');
+land.onchange=()=>{if(land.value==='*'){depthEl.value='0';select(null);writeHash(true);autofit=true;alpha=.5}
+ else if(land.value){if(depthEl.value==='0')depthEl.value='2';go(land.value)}};
+resize();
+// search: a short list of matching names; click or Enter selects and centres
+const qEl=document.getElementById('q'),hits=document.getElementById('hits');let hitList=[];
+qEl.oninput=()=>{query=norm(qEl.value.trim());
+ hitList=query?nodes.filter(n=>n.cls!=='Edge'&&norm(n.label).includes(query))
+  .sort((a,b)=>norm(b.label).startsWith(query)-norm(a.label).startsWith(query)||a.label.length-b.label.length).slice(0,10):[];
+ hits.innerHTML=hitList.map(n=>`<a data-id="${esc(n.id)}"><span class=sw style="background:${COLORS[n.cls]}"></span>${esc(n.label)}`
+  +` <small style="color:#777">${esc(TYPE_NL[n.cls].toLowerCase())}</small></a>`).join('')};
+const pickHit=n=>{hits.innerHTML='';hitList=[];go(n.id)};
+hits.onclick=e=>{const a=e.target.closest('a');if(a)pickHit(byId[a.dataset.id])};
+qEl.onkeydown=e=>{if(e.key==='Enter'&&hitList[0])pickHit(hitList[0]);else if(e.key==='Escape')hits.innerHTML=''};
+let depthSet=null,maxDeg=-1,autofit=false;
 const vis=n=>!hidden.has(n.cls)&&(!depthSet||depthSet.has(n.id))&&(maxDeg<0||(n.cls!=='Edge'&&(deg[n.id]||0)<=maxDeg));
-function recompute(){const d=+document.getElementById('depth').value;
+function recompute(){const d=+depthEl.value;
  if(!sel||!d){depthSet=null;alpha=.5;return}
  depthSet=new Set([sel.id]);let front=[sel.id];
  for(let i=0;i<d;i++){const nx=[];for(const l of links){for(const [x,y] of [[l.s,l.t],[l.t,l.s]])if(front.includes(x)&&!depthSet.has(y)){depthSet.add(y);nx.push(y)}}front=nx}
- alpha=.7}
-document.getElementById('depth').onchange=recompute;
+ alpha=.7;autofit=true}
+depthEl.onchange=recompute;
 document.getElementById('degf').onchange=e=>{maxDeg=+e.target.value;alpha=.5};
 let alpha=1,scale=1,ox=0,oy=0;
 function tick(){
  const vn=nodes.filter(vis);
  for(let i=0;i<vn.length;i++){const a=vn[i];
-  for(let j=i+1;j<vn.length;j++){const b=vn[j];let dx=a.x-b.x,dy=a.y-b.y,d2=dx*dx+dy*dy+.01;if(d2>90000)continue;
+  for(let j=i+1;j<vn.length;j++){const b=vn[j];let dx=a.x-b.x,dy=a.y-b.y,d2=Math.max(25,dx*dx+dy*dy);if(d2>90000)continue;  // floor: near-equal positions would fling nodes away
    const f=900/d2,d=Math.sqrt(d2);dx/=d;dy/=d;a.vx+=dx*f;a.vy+=dy*f;b.vx-=dx*f;b.vy-=dy*f}
   a.vx+=(W/2-a.x)*.002;a.vy+=(H/2-a.y)*.002}
  for(const l of links){if(!vis(l.a)||!vis(l.b))continue;const dx=l.b.x-l.a.x,dy=l.b.y-l.a.y,d=Math.hypot(dx,dy)+.01,k=(d-(l.edge?45:70))*.02;
   const fx=dx/d*k,fy=dy/d*k;l.a.vx+=fx;l.a.vy+=fy;l.b.vx-=fx;l.b.vy-=fy}
  for(const n of vn){if(n===drag)continue;n.vx*=.8;n.vy*=.8;n.x+=n.vx*alpha;n.y+=n.vy*alpha}
- alpha=Math.max(.02,alpha*.995)}
+ alpha*=.985;
+ if(alpha<.03&&!drag){alpha=0;if(autofit){fit();autofit=false}}}  // cooled down: stop, so the layout no longer drifts
+function fit(){const vn=nodes.filter(vis);if(!vn.length)return;
+ const xs=vn.map(n=>n.x),ys=vn.map(n=>n.y),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+ scale=Math.min(EMBED?1.5:3,Math.max(.1,Math.min((W-80)/(x1-x0||1),(H-60)/(y1-y0||1))));ox=W/2-(x0+x1)/2*scale;oy=H/2-(y0+y1)/2*scale}
+ctr.onclick=fit;
 function r(n){return n.cls==='Edge'?4:4+Math.min(10,Math.sqrt(deg[n.id]||1)*1.8)}
 function draw(){
  ctx.clearRect(0,0,W,H);ctx.save();ctx.translate(ox,oy);ctx.scale(scale,scale);
- const near=new Set();if(sel){links.forEach(l=>{if(l.s===sel.id)near.add(l.t);if(l.t===sel.id)near.add(l.s)});near.add(sel.id);
-  // for an edge node also show its neighbours' links
- }
+ const near=new Set();if(sel){links.forEach(l=>{if(l.s===sel.id)near.add(l.t);if(l.t===sel.id)near.add(l.s)});near.add(sel.id)}
  for(const l of links){if(!vis(l.a)||!vis(l.b))continue;const on=sel&&(l.s===sel.id||l.t===sel.id);
   ctx.strokeStyle=on?'#e8590c':(l.edge?'#bbb':'#9ab');ctx.lineWidth=on?2:1;ctx.beginPath();ctx.moveTo(l.a.x,l.a.y);ctx.lineTo(l.b.x,l.b.y);ctx.stroke();
-  if(on){ctx.fillStyle='#e8590c';ctx.font='10px sans-serif';ctx.fillText(l.label,(l.a.x+l.b.x)/2,(l.a.y+l.b.y)/2)}}
- for(const n of nodes){if(!vis(n))continue;const m=query&&(n.label+' '+n.id).toLowerCase().includes(query);
+  if(on&&!PUBLIC){ctx.fillStyle='#e8590c';ctx.font='10px sans-serif';ctx.fillText(l.label,(l.a.x+l.b.x)/2,(l.a.y+l.b.y)/2)}}
+ for(const n of nodes){if(!vis(n))continue;const m=query&&n.find.includes(query);
   ctx.globalAlpha=sel&&!near.has(n.id)?.35:1;ctx.fillStyle=COLORS[n.cls]||'#999';ctx.beginPath();
   if(n.cls==='Edge')ctx.rect(n.x-4,n.y-4,8,8);else ctx.arc(n.x,n.y,r(n),0,7);ctx.fill();
   if(m||n===sel){ctx.strokeStyle='#e8590c';ctx.lineWidth=3;ctx.stroke()}
   ctx.globalAlpha=1;
   if(n.cls!=='Edge'&&(scale>.8||n===sel||m||(deg[n.id]||0)>5)||(n.cls==='Edge'&&(scale>1.4||n===sel))){ctx.fillStyle='#222';ctx.font='11px sans-serif';ctx.fillText(n.label,n.x+r(n)+2,n.y+3)}}
  ctx.restore();document.getElementById('count').textContent=nodes.filter(vis).length+' knopen'}
-function loop(){tick();draw();requestAnimationFrame(loop)}loop();
+function loop(){if(alpha)tick();draw();requestAnimationFrame(loop)}loop();
+// pointer events: mouse and touch alike; a tap may wobble a few pixels and still selects
 const pos=e=>({x:(e.offsetX-ox)/scale,y:(e.offsetY-oy)/scale});
 function pick(e){const p=pos(e);let best=null,bd=1e9;for(const n of nodes){if(!vis(n))continue;const d=Math.hypot(n.x-p.x,n.y-p.y);if(d<r(n)+4&&d<bd){best=n;bd=d}}return best}
-cv.onmousedown=e=>{moved=false;drag=pick(e);if(!drag)pan={x:e.offsetX-ox,y:e.offsetY-oy}};
-cv.onmousemove=e=>{moved=true;if(drag){const p=pos(e);drag.x=p.x;drag.y=p.y;alpha=.3}else if(pan){ox=e.offsetX-pan.x;oy=e.offsetY-pan.y}};
-cv.onmouseup=e=>{if(!moved){select(pick(e),true)}drag=null;pan=null};
-cv.onwheel=e=>{e.preventDefault();const f=e.deltaY<0?1.1:.9,p=pos(e);scale*=f;ox=e.offsetX-p.x*scale;oy=e.offsetY-p.y*scale};
-function select(n,push){sel=n;recompute();if(push)writeHash(true);if(!n){side.innerHTML=HINT;return}
- const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+cv.onpointerdown=e=>{moved=false;down={x:e.offsetX,y:e.offsetY};drag=pick(e);if(!drag)pan={x:e.offsetX-ox,y:e.offsetY-oy};cv.setPointerCapture(e.pointerId)};
+cv.onpointermove=e=>{if(!down)return;if(Math.hypot(e.offsetX-down.x,e.offsetY-down.y)>4)moved=true;if(!moved)return;
+ if(drag){const p=pos(e);drag.x=p.x;drag.y=p.y;alpha=Math.max(alpha,.3)}else if(pan){ox=e.offsetX-pan.x;oy=e.offsetY-pan.y}};
+// public: a click on empty space keeps the selection (deselecting would show the whole graph); Esc deselects
+cv.onpointerup=e=>{if(!moved&&!EMBED){const n=pick(e);if(n||!PUBLIC)select(n,true)}drag=null;pan=null;down=null};
+cv.onwheel=e=>{if(EMBED)return;e.preventDefault();const f=e.deltaY<0?1.1:.9,p=pos(e);scale*=f;ox=e.offsetX-p.x*scale;oy=e.offsetY-p.y*scale};
+function select(n,push){sel=n;recompute();if(push)writeHash(true);
+ if(PUBLIC&&n?.cls==='Place'&&n.kind==='country')land.value=n.id;else if(n)land.value='';
+ if(!n){side.innerHTML=HINT;return}
+ if(PUBLIC){side.innerHTML=summary(n)+HINT;return}
  const rel=links.filter(l=>l.s===n.id||l.t===n.id).map(l=>{const o=l.s===n.id?l.b:l.a;
-  return `<li>${l.s===n.id?'→':'←'} <i>${esc(l.label)}</i> <a onclick="go('${o.id.replace(/'/g,"\\'")}')">${esc(o.cls==='Edge'?o.label+' '+o.info.id:o.label)}</a></li>`}).join('');
+  return `<li>${l.s===n.id?'→':'←'} <i>${esc(l.label)}</i> ${goLink(o.id,o.cls==='Edge'?o.label+' '+o.info.id:o.label)}</li>`}).join('');
  side.innerHTML=`<h3>${esc(n.label)}</h3><div>${esc(n.cls)} <code>${esc(n.id)}</code> <button onclick="edit('${n.id.replace(/'/g,"\\'")}')">bewerk</button></div>${HINT}<pre>${esc(JSON.stringify(n.info,null,1))}</pre><ul>${rel}</ul>`}
+// public side panel: Dutch summary with the neighbours grouped under headings and the explanations of its facts
+function summary(n){const i=n.info,groups={},why=new Set(),add=(h,o)=>(groups[h]=groups[h]||new Map()).set(o.id,o);
+ const head=(role,o,own)=>role==='factor'&&KIND_NL[o.kind]?cap(KIND_NL[o.kind]):role===own?(role==='parent'?'Gekruist met':'Andere '+(ROLE_NL[role]||role).toLowerCase()):ROLE_NL[role]||role;
+ if(n.cls==='Edge'){if(i.explanation)why.add(i.explanation);links.forEach(l=>{if(l.s===n.id)add(head(l.label,l.b),l.b)})}
+ else links.forEach(l=>{
+  if(l.edge&&l.t===n.id){if(l.a.info.explanation)why.add(l.a.info.explanation);
+   links.forEach(m=>{if(m.s===l.s&&m.t!==n.id)add(head(m.label,m.b,l.label),m.b)})}
+  else if(!l.edge&&(l.s===n.id||l.t===n.id)){const out=l.s===n.id;add((LINK_NL[l.label]||[l.label,l.label])[out?0:1],out?l.b:l.a)}});
+ const rows=[];
+ if(i.definition)rows.push(['Definitie',i.definition]);
+ if(i.hectares)rows.push(['Oppervlakte',i.hectares.toLocaleString('nl-NL')+' ha']);
+ if(i.hectoliters)rows.push(['Productie',i.hectoliters.toLocaleString('nl-NL')+' hl']);
+ if(i.lat!=null&&i.lon!=null)rows.push(['Ligging',`${Math.abs(i.lat).toFixed(1)}° ${i.lat<0?'Z':'N'}, ${Math.abs(i.lon).toFixed(1)}° ${i.lon<0?'W':'O'}`]);
+ if(i.synonyms?.length)rows.push(['Ook bekend als',i.synonyms.map(s=>s.name+(s.where?.length?` (${s.where.map(k=>byId[k]?.label||k).join(', ')})`:'')).join('; ')]);
+ const type=TYPE_NL[n.cls]+(n.cls!=='Edge'&&KIND_NL[n.kind]?' · '+KIND_NL[n.kind]:'');
+ return `<h3>${esc(n.label)}</h3><div style="color:#666">${esc(type)}</div>
+  ${rows.length?`<dl>${rows.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`:''}
+  ${Object.entries(groups).map(([h,m])=>`<h4>${esc(h)}</h4><p>${[...m.values()].map(o=>goLink(o.id,o.label)).join(', ')}</p>`).join('')}
+  ${why.size?`<h4>Uitleg</h4><ul>${[...why].map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}
+  ${n.cls==='Edge'?'':`<p style="margin-top:10px"><a href="#vragen?zoek=${encodeURIComponent(n.label)}">Vragen over ${esc(n.label)}</a></p>`}`}
 const center=n=>{ox=W/2-n.x*scale;oy=H/2-n.y*scale};
 window.go=id=>{const n=byId[id];if(!n)return;showTab('graph');select(n,true);center(n)};
-// keyboard: arrows walk to the best visible node in that direction (linked nodes first), or pan without a selection
+// keyboard: arrows pan the graph (like dragging), Shift pans further
 const DIRS={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
 addEventListener('keydown',e=>{const t=e.target;
  if(ed.open||cv.style.display==='none'||e.metaKey||e.ctrlKey||e.altKey
   ||t.closest?.('input:not([type=checkbox]),textarea,select')||(e.key==='Enter'&&t.closest?.('button,a')))return;
- const d=DIRS[e.key];
- if(d&&!sel){ox-=d[0]*60;oy-=d[1]*60}
- else if(d){const linked=new Set(links.filter(l=>l.s===sel.id||l.t===sel.id).map(l=>l.s===sel.id?l.t:l.s));
-  let best=null,bs=Infinity;
-  for(const n of nodes){if(n===sel||!vis(n))continue;const dx=n.x-sel.x,dy=n.y-sel.y,dist=Math.hypot(dx,dy);if(!dist)continue;
-   const ang=Math.acos(Math.min(1,(dx*d[0]+dy*d[1])/dist));if(ang>Math.PI/3)continue;
-   const sc=(linked.has(n.id)?0:1e9)+dist*(1+2*ang);if(sc<bs){bs=sc;best=n}}
-  if(best){select(best);writeHash(false);const x=best.x*scale+ox,y=best.y*scale+oy;if(x<20||y<20||x>W-20||y>H-20)center(best)}}
- else if(e.key==='Enter'&&sel)edit(sel.id);
- else if(e.key==='Escape'&&sel){select(null);writeHash(false)}
+ const d=DIRS[e.key],step=e.shiftKey?240:60;
+ if(d){ox-=d[0]*step;oy-=d[1]*step}
+ else if(e.key==='Enter'&&sel&&!PUBLIC)edit(sel.id);
+ else if(e.key==='Escape'&&sel&&!EMBED){select(null);writeHash(false)}
  else return;
  e.preventDefault()});
 
 // ---- questions tab ----
-const qs=document.getElementById('qs'),QUESTIONS=DATA.questions||[],KINDS=DATA.kinds||{};
-const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const QUESTIONS=DATA.questions||[],KINDS=DATA.kinds||{};
+QUESTIONS.forEach(q=>q.find=norm([q.question,q.answer,...q.distractors.map(d=>d.text),PUBLIC?'':q.id].join(' ')));
 const KEY='wijntoets-ratings';
 let ratings={};try{ratings=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(ratings))}catch(e){}};
 const nid=id=>byId[id]?id:'edge:'+id;   // question nodes hold node keys and edge ids
 const label=id=>byId[nid(id)]?(byId[nid(id)].cls==='Edge'?byId[nid(id)].info.id:byId[nid(id)].label):id;
+const GROUPS=PUBLIC?{country:'land',exam_term:'onderwerp'}:{kind:'soort',country:'land',exam_term:'onderwerp'},GROUP0=Object.keys(GROUPS)[0];
+document.getElementById('qgroup').innerHTML=Object.entries(GROUPS).map(([v,t])=>`<option value=${v}>${t}</option>`).join('');
+if(!DEV)document.getElementById('qratel').hidden=document.getElementById('qexport').hidden=true;
+// public: land is the Dutch country name (first part of the topic), so France's regions form one group
+const groupOf=(q,by)=>by==='exam_term'?TERMS[q.exam_term]||q.exam_term:by==='country'&&PUBLIC?q.topic.split(' – ')[0]:q[by];
 function state(q){const r=ratings[q.id];if(!r)return 'none';return r.v!==q.version?'changed':r.r}
 function card(q,showKind){const r=ratings[q.id]||{},st=state(q);
  const opts=[`<li class=ok>${esc(q.answer)}</li>`,...q.distractors.map(d=>`<li>${esc(d.text)}${d.explanation?` <span class=dx>— ${esc(d.explanation)}</span>`:''}</li>`)].join('');
- const nodes=q.nodes.map(n=>`<a onclick="edit('${nid(n).replace(/'/g,"\\'")}')">${esc(label(n))}</a>`).join(', ');
- const extra=[q.topic&&'onderwerp: '+q.topic,q.exam_term&&'examenterm: '+q.exam_term,q.date_sensitive&&'datumgevoelig'].filter(Boolean).map(esc).join(' · ');
- return `<div class="q ${st==='good'||st==='bad'?st:''}" data-id="${esc(q.id)}"><div><b>${esc(q.question)}</b>
-  ${st==='changed'?'<span class=badge>gewijzigd na oordeel</span>':''}<ol type=A>${opts}</ol>
+ const open=PUBLIC?'go':'edit',nodes=q.nodes.filter(n=>!PUBLIC||byId[n]).map(n=>`<a onclick="${open}('${nid(n).replace(/'/g,"\\'")}')">${esc(label(n))}</a>`).join(', ');
+ const meta=PUBLIC?[esc(q.topic),q.exam_term&&'examenterm '+esc(TERMS[q.exam_term]||q.exam_term),nodes&&'in de graaf: '+nodes].filter(Boolean).join(' · ')
+  :(()=>{const extra=[q.topic&&'onderwerp: '+q.topic,q.exam_term&&'examenterm: '+q.exam_term,q.date_sensitive&&'datumgevoelig'].filter(Boolean).map(esc).join(' · ');
+   return `${showKind?esc(q.kind)+' · ':''}<code>${esc(q.id)}</code> v${esc(q.version)} · ${esc(q.country)} · ${nodes}${extra?' · '+extra:''}`})();
+ return `<div class="q ${DEV&&(st==='good'||st==='bad')?st:''}" data-id="${esc(q.id)}"><div><b>${esc(q.question)}</b>
+  ${DEV&&st==='changed'?'<span class=badge>gewijzigd na oordeel</span>':''}<ol type=A>${opts}</ol>
   <div class=ex>${esc(q.explanation)}</div>
-  <div class=meta>${showKind?esc(q.kind)+' · ':''}<code>${esc(q.id)}</code> v${esc(q.version)} · ${esc(q.country)} · ${nodes}${extra?' · '+extra:''}</div></div>
-  <div class=rate><button class=g data-r=good>goed</button> <button class=b data-r=bad>slecht</button><br>
-  <input class=note placeholder="notitie" value="${esc(r.note||'')}"></div></div>`}
-function renderQs(){const by=document.getElementById('qgroup').value,term=document.getElementById('qq').value.toLowerCase(),
-  want=document.getElementById('qrate').value;
- const list=QUESTIONS.filter(q=>(!term||JSON.stringify(q).toLowerCase().includes(term))&&(!want||state(q)===want));
- const groups={};list.forEach(q=>(groups[q[by]]=groups[q[by]]||[]).push(q));
+  <div class=meta>${meta}</div>${PUBLIC?'<button class=report type=button>Meld een fout</button><div class=rep hidden></div>':''}</div>
+  ${DEV?`<div class=rate><button class=g data-r=good>goed</button> <button class=b data-r=bad>slecht</button><br>
+  <input class=note placeholder="notitie" value="${esc(r.note||'')}"></div>`:''}</div>`}
+// shortcut: placeholder text; later this stores q.id and q.version in the Supabase `reports` table
+function report(q,el){el.hidden=false;
+ el.innerHTML='Fouten melden kan binnenkort hier op de site. Tot die tijd kun je een fout melden op '
+  +'<a href="https://github.com/niekvandenbos/wijntoets/issues" target="_blank" rel="noopener">GitHub</a>.'}
+function renderQs(){const by=document.getElementById('qgroup').value||GROUP0,term=norm(document.getElementById('qq').value.trim()),
+  want=DEV&&document.getElementById('qrate').value;
+ const list=QUESTIONS.filter(q=>(!term||q.find.includes(term))&&(!want||state(q)===want));
+ const groups={};list.forEach(q=>{const g=groupOf(q,by);(groups[g]=groups[g]||[]).push(q)});
  if(by==='kind')Object.keys(KINDS).forEach(k=>{if(!groups[k]&&(KINDS[k].skipped.length||(KINDS[k].uncovered||[]).length)&&!term&&!want)groups[k]=[]});
- const order=by==='kind'?[...Object.keys(KINDS),...Object.keys(groups).filter(k=>!KINDS[k]).sort()].filter(k=>groups[k]):Object.keys(groups).sort();
+ const order=by==='kind'?[...Object.keys(KINDS),...Object.keys(groups).filter(k=>!KINDS[k]).sort()].filter(k=>groups[k]):Object.keys(groups).sort((a,b)=>a.localeCompare(b,'nl'));
  qs.innerHTML=order.map(g=>{const items=groups[g],k=by==='kind'&&KINDS[g];
-  const n=s=>items.filter(q=>state(q)===s).length;
+  const n=s=>DEV?items.filter(q=>state(q)===s).length:0;
   const skip=k&&k.skipped.length?`<div class=skip>geen vraag voor: ${k.skipped.map(e=>`<a onclick="go('edge:${e}')">${esc(e)}</a>`).join(', ')}</div>`:'';
   const unc=k&&(k.uncovered||[]).length?`<div class=skip>geen feit voor: ${k.uncovered.map(p=>`<a onclick="edit('${p.key}')">${esc(p.name)}</a>`).join(', ')}</div>`:'';
-  return `<details open><summary>${esc(g)} (${items.length})<span class=t>${k?esc(k.edge+' · '+k.form+' · '+k.text):''}
+  return `<details ${PUBLIC&&!term&&order.length>1?'':'open'}><summary>${esc(g)} (${items.length})<span class=t>${k?esc(k.edge+' · '+k.form+' · '+k.text):''}
    ${n('good')?' ✓'+n('good'):''}${n('bad')?' ✗'+n('bad'):''}</span></summary>${skip}${unc}${items.map(q=>card(q,by!=='kind')).join('')}</details>`}).join('');
  document.getElementById('qcount').textContent=`${list.length} van ${QUESTIONS.length} vragen`}
-qs.onclick=e=>{const b=e.target.closest('button[data-r]');if(!b)return;const el=b.closest('.q'),q=QUESTIONS.find(x=>x.id===el.dataset.id);
+qs.onclick=e=>{const rep=e.target.closest('button.report');if(rep){const el=rep.closest('.q');return report(QUESTIONS.find(x=>x.id===el.dataset.id),el.querySelector('.rep'))}
+ const b=e.target.closest('button[data-r]');if(!b)return;const el=b.closest('.q'),q=QUESTIONS.find(x=>x.id===el.dataset.id);
  const cur=ratings[q.id];ratings[q.id]=cur&&cur.r===b.dataset.r&&cur.v===q.version?{...cur,r:null}:{...cur,r:b.dataset.r,v:q.version};
  if(!ratings[q.id].r&&!ratings[q.id].note)delete ratings[q.id];save();renderQs()};
 qs.onchange=e=>{if(!e.target.classList.contains('note'))return;const id=e.target.closest('.q').dataset.id,q=QUESTIONS.find(x=>x.id===id);
  ratings[id]={...ratings[id],v:(ratings[id]||{}).v||q.version,note:e.target.value};save()};
 ['qgroup','qrate'].forEach(i=>document.getElementById(i).onchange=()=>{renderQs();writeHash(false)});
 document.getElementById('qq').oninput=()=>{renderQs();writeHash(false)};
-document.getElementById('qexport').onclick=()=>{const out=QUESTIONS.filter(q=>ratings[q.id]).map(q=>({id:q.id,version:q.version,
-  rating:ratings[q.id].r,note:ratings[q.id].note||'',question:q.question}));
- navigator.clipboard.writeText(JSON.stringify(out,null,1)).then(()=>alert(out.length+' oordelen gekopieerd'),()=>prompt('Kopieer:',JSON.stringify(out)))};
+document.getElementById('qexport').onclick=e=>{const b=e.target,out=QUESTIONS.filter(q=>ratings[q.id]).map(q=>({id:q.id,version:q.version,
+  rating:ratings[q.id].r,note:ratings[q.id].note||'',question:q.question})),json=JSON.stringify(out,null,1);
+ navigator.clipboard.writeText(json).then(()=>{b.textContent=out.length+' oordelen gekopieerd';setTimeout(()=>b.textContent='oordelen kopiëren',2500)},
+  ()=>{qs.insertAdjacentHTML('afterbegin',`<p>Kopiëren lukte niet, kopieer hier (${out.length} oordelen):</p><textarea rows=8 style="width:100%">${esc(json)}</textarea>`);
+   qs.scrollTop=0;qs.querySelector('textarea').select()})};
 function showTab(t,push){document.querySelectorAll('.tab[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
- const g=t==='graph';cv.style.display=side.style.display=g?'':'none';qs.style.display=g?'none':'block';
+ const g=t==='graph';cv.style.display=side.style.display=ctr.style.display=g?'':'none';qs.style.display=g?'none':'block';
  document.getElementById('gctl').style.display=g?'contents':'none';document.getElementById('qctl').style.display=g?'none':'flex';
- if(!g)renderQs();try{localStorage.setItem('wijntoets-tab',t)}catch(e){}if(push)writeHash(true)}
+ resize();if(!g)renderQs();if(push)writeHash(true)}
 document.querySelectorAll('.tab[data-tab]').forEach(b=>b.onclick=()=>showTab(b.dataset.tab,true));
 
 // ---- url state: #graaf/<node id>, #vragen?groep=country&zoek=wachau&toon=bad ----
-const TABS={graph:'graaf',qs:'vragen'},QPARAMS={groep:'qgroup',zoek:'qq',toon:'qrate'};
+// Framed by graaf.html (same origin): the parent's address bar mirrors this hash, so it can be shared.
+const TABS={graph:'graaf',qs:'vragen'},QPARAMS=DEV?{groep:'qgroup',zoek:'qq',toon:'qrate'}:{groep:'qgroup',zoek:'qq'};
 function hashFor(){if(cv.style.display==='none'){const p=new URLSearchParams();
-  for(const [k,i] of Object.entries(QPARAMS)){const v=document.getElementById(i).value;if(v&&!(k==='groep'&&v==='kind'))p.set(k,v)}
+  for(const [k,i] of Object.entries(QPARAMS)){const v=document.getElementById(i).value;if(v&&!(k==='groep'&&v===GROUP0))p.set(k,v)}
   return '#vragen'+(p.size?'?'+p:'')}
  return '#graaf'+(sel?'/'+encodeURI(sel.id):'')}
-function writeHash(push){const h=hashFor();if(h===location.hash)return;history[push?'pushState':'replaceState'](null,'',h)}
-function applyHash(){const h=location.hash.slice(1);if(!h)return false;
+function mirror(){if(parent!==window&&!EMBED)try{parent.history.replaceState(null,'',location.hash||parent.location.pathname+parent.location.search)}catch(e){}}
+function writeHash(push){if(EMBED)return;const h=hashFor();if(h!==location.hash)history[push?'pushState':'replaceState'](null,'',h);mirror()}
+function applyHash(){const h=location.hash.slice(1);
  if(h.startsWith('vragen')){const p=new URLSearchParams(h.split('?')[1]||'');
-  for(const [k,i] of Object.entries(QPARAMS))document.getElementById(i).value=p.get(k)||(k==='groep'?'kind':'');showTab('qs')}
- else{const n=byId[decodeURIComponent(h.split('/').slice(1).join('/'))]||null;showTab('graph');select(n);if(n)center(n)}
- return true}
+  for(const [k,i] of Object.entries(QPARAMS))document.getElementById(i).value=p.get(k)||(k==='groep'?GROUP0:'');showTab('qs')}
+ else{const n=byId[decodeURIComponent(h.split('/').slice(1).join('/'))]||(PUBLIC&&!sel?byId[START]:null)||null;showTab('graph');select(n);if(n)center(n)}
+ mirror()}
 addEventListener('popstate',applyHash);addEventListener('hashchange',applyHash);
-if(!applyHash())try{if(localStorage.getItem('wijntoets-tab')==='qs')showTab('qs')}catch(e){}
+if(PUBLIC)depthEl.value=EMBED?'1':'2';
+if(location.hash||PUBLIC)applyHash();
+autofit=EMBED;
 
 // ---- editor popup (needs `uv run python view.py`, not the --build file) ----
 const ed=document.getElementById('ed');

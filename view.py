@@ -32,6 +32,7 @@ from graph.loader import LIST_REFERENCES, NODE_SECTIONS, REFERENCES, Graph
 ROOT = pathlib.Path(__file__).parent
 FACTS = ROOT / "facts"
 OUT = ROOT / "build" / "graph.html"
+PUBLIC_OUT = ROOT / "build" / "viewer.html"
 LINK_FIELDS = ("located_in", "part_of", "style", "classification", "origin", "parent")
 LIST_LINK_FIELDS = ("styles", "components")
 
@@ -93,12 +94,16 @@ def question_data(graph: Graph) -> dict:
     return {"questions": questions, "kinds": kinds}
 
 
-def build(folder: pathlib.Path) -> pathlib.Path:
+def build(folder: pathlib.Path, public: bool = False) -> pathlib.Path:
+    """Write the viewer with the data inlined. public: the site version (no editor, rating tools only with
+    ?dev=1), written to build/viewer.html so it never overwrites the local editor build."""
     data = build_data(Graph.load(folder))
-    OUT.parent.mkdir(exist_ok=True)
-    OUT.write_text((ROOT / "viewer.template.html").read_text(encoding="utf-8").replace(
-        "/*DATA*/null", json.dumps(data, ensure_ascii=False)), encoding="utf-8")
-    return OUT
+    out = PUBLIC_OUT if public else OUT
+    out.parent.mkdir(exist_ok=True)
+    out.write_text((ROOT / "viewer.template.html").read_text(encoding="utf-8")
+                   .replace("/*DATA*/null", json.dumps(data, ensure_ascii=False))
+                   .replace("/*PUBLIC*/false", json.dumps(public)), encoding="utf-8")
+    return out
 
 
 # ---- editor: one node or edge, rewritten in place in its source yaml file ----

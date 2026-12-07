@@ -112,6 +112,15 @@ Private exam notes (never commit): `docs/private/sden-exam.md`.
   viewer into general fixes).
 - `uv run python view.py`: graph viewer and question browser with an editor that writes straight into the YAML.
 
+## Site
+
+- `site/`: vanilla HTML/CSS and ES modules, no framework, no build step. `js/questions.js` loads the bank,
+  `js/progress.js` is the only place that stores progress (localStorage now, Supabase later), `js/question-card.js`
+  renders a question. One script per page (`oefenen.js`, `examen.js`, `voortgang.js`); `onKeys()` in `question-card.js` handles A/B/C and the arrow keys.
+- `uv run python build_site.py [--serve]` builds `build/site/`; the graph page (`graaf.html`) shows the viewer in an iframe below the site header. The site uses `view.build(public=True)` (`build/viewer.html`): no editor, Dutch side panel, rating tools only with `?dev=1`; `view.py` stays the local editor.
+- Hosting is a Cloudflare Worker with static assets (`wrangler.jsonc`), deployed only by `.github/workflows/deploy.yml`.
+  The database layer goes in `supabase/` (migrations, functions), not in `site/`.
+
 ## Conventions
 
 - Python via uv. Site: vanilla HTML/JS, no framework.

@@ -3,11 +3,71 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>wijntoets.nl</title>
+  <title>wijntoets.nl – oefenen voor het Wijnbrevet</title>
+  <meta name="description" content="Gratis oefenvragen voor het Wijnbrevet (SDEN niveau 3), open source.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/site.css">
 </head>
 <body>
-  <h1>wijntoets.nl</h1>
-  <p>Oefenvragen voor het Wijnbrevet niveau 3. Binnenkort online.</p>
-  <p><a href="https://github.com/niekvandenbos/wijntoets">Broncode op GitHub</a></p>
+  <header class="site-header">
+    <a class="brand" href="index.html">wijntoets<span>.nl</span></a>
+    <nav>
+      <a href="index.html" aria-current="page">Home</a>
+      <a href="oefenen.html">Oefenen</a>
+      <a href="examen.html">Oefenexamen</a>
+      <a href="graaf.html">Graaf en alle vragen</a>
+      <a href="https://github.com/niekvandenbos/wijntoets">GitHub</a>
+    </nav>
+  </header>
+  <main>
+    <section class="hero">
+      <h1>Oefenen voor het Wijnbrevet</h1>
+      <p>Gratis oefenvragen voor het examen SDEN niveau 3. Je hebt geen account nodig: je voortgang wordt opgeslagen in je browser.
+        Let op dat als je je cookies verwijdert of oefent op een nieuw apparaat, je voortgang verloren gaat.
+      </p>
+      <p class="muted"><i>Account aanmaken om voortgang bij te houden is in aanbouw</i></p>
+    </section>
+
+    <section class="cards">
+      <a class="card-link" href="oefenen.html">
+        <h2>Oefenen</h2>
+        <p>Kies een land, streek of onderwerp en krijg na elke vraag meteen uitleg.</p>
+      </a>
+      <a class="card-link" href="examen.html">
+        <h2>Oefenexamen</h2>
+        <p>54 theorievragen verdeeld zoals op het echte examen. Pas aan het eind zie je je score, en of je geslaagd bent.</p>
+      </a>
+      <a class="card-link" href="graaf.html">
+        <h2>Graaf en alle vragen</h2>
+        <p>Alle feiten als netwerk van streken, druiven en bodems, en een lijst met alle vragen en antwoorden.</p>
+      </a>
+    </section>
+
+    <section class="about">
+      <h2>Waarom deze site?</h2>
+      <p>
+        Toen ik aan het oefenen was voor mijn SDEN 3-examen vond ik maar weinig oefenmateriaal.
+        Er is één oefenexamen van de SDEN zelf, verder zijn er alleen betaalde oefenexamens te vinden online
+        (waar ik principieel niet voor wil betalen).
+        Met AI is zoiets gelukkig super makkelijk op te lossen! Vandaar dat ik deze site heb gemaakt,
+        om anderen te helpen gratis te oefenen. Het is daarnaast open source,
+        op <a href="https://github.com/niekvandenbos/wijntoets">GitHub</a> kan iedereen meelezen, fouten
+        melden of feiten/verbeteringen toevoegen.
+      </p>
+      <p>
+        De vragen op de site komen uit een graaf met wijnfeiten. Elke term, zoals een druif of een streek, is een knoop, en de
+        lijnen ertussen laten zien hoe ze samenhangen. Zo is de druif Pinot noir verbonden met de Bourgogne. Daaruit
+        maakt de site een vraag als ‘Welke druif is kenmerkend voor de Bourgogne?’ De hele graaf kan je vinden onder
+        <a href="graaf.html">Graaf en alle vragen</a>. Het nadeel hiervan is dat sommige vragen onhandig geformuleerd
+        kunnen zijn. Het voordeel echter is dat we zo erg veel oefenvragen kunnen maken.
+      </p>
+      <iframe class="mini-graph" src="viewer.html?embed=1#graaf/edge:fr-grapes-bourgogne" loading="lazy"
+        title="Stukje van de graaf: de Bourgogne met zijn druiven"></iframe>
+      <p class="disclaimer">wijntoets.nl is een onafhankelijk project en niet verbonden aan de SDEN. De feiten zijn deels
+        met de hand verzameld en deels met AI. Er kunnen dus fouten in zitten, sommige feiten horen misschien niet bij de
+        SDEN 3-stof en er kan stof ontbreken. Zie je een fout? Of mis je een type vraag? Meld het op
+        <a href="https://github.com/niekvandenbos/wijntoets/issues">GitHub</a>, dan maken wij de set steeds beter!</p>
+    </section>
+  </main>
 </body>
 </html>

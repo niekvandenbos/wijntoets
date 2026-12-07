@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- red wine glass in the brand colour (wine in css/site.css) -->
+  <g fill="none" stroke="#7b1e3a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M8 3h16c.6 8-2.2 15-8 16.2C10.2 18 7.4 11 8 3z"/>
+    <path d="M16 19.2V28M10.5 28.5h11"/>
+  </g>
+  <path fill="#7b1e3a" d="M8.4 9.5h15.2c-.8 5.2-3.4 8.6-7.6 9.5-4.2-.9-6.8-4.3-7.6-9.5z"/>
+</svg>

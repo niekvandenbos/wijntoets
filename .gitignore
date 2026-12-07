@@ -2,6 +2,7 @@
 __pycache__/
 *.db
 .DS_Store
+.env
 
 # Local only
 docs/launch-plan.html
