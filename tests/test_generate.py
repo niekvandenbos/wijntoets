@@ -2,6 +2,8 @@ import copy
 import functools
 import json
 import pathlib
+import shutil
+import tempfile
 
 from generate import cap, KEY_ORDER, N_DISTRACTORS, TEMPLATES, Generator, read_previous, write
 from graph import model as m
@@ -25,6 +27,21 @@ def questions() -> dict[str, list[dict]]:
     return copy.deepcopy(_questions())   # a copy, so a test can't change what the next one sees
 
 
+def small_facts(folder: pathlib.Path) -> pathlib.Path:
+    """The shared facts plus Austria and Germany: generates in a fraction of a second, for tests that regenerate."""
+    folder.mkdir(parents=True, exist_ok=True)
+    for path in FACTS.glob("_*.yaml"):
+        shutil.copy(path, folder)
+    for country in ("austria", "germany"):   # wrong grapes must come from another country
+        shutil.copytree(FACTS / country, folder / country)
+    return folder
+
+
+@functools.cache
+def small() -> Generator:
+    return Generator(Graph.load(small_facts(pathlib.Path(tempfile.mkdtemp()) / "facts")))
+
+
 def by_id(files):
     return {q["id"]: q for qs in files.values() for q in qs}
 
@@ -40,16 +57,15 @@ def test_questions_are_well_formed():
 
 def test_generating_from_committed_output_changes_nothing(tmp_path):
     """The CI check: running the generator on its own output is a no-op."""
-    graph = Graph.load(FACTS)
-    write(Generator(graph).all(), tmp_path)
+    write(questions(), tmp_path)
     before = {p: p.read_text() for p in tmp_path.rglob("*.*")}
-    write(Generator(graph, read_previous(tmp_path)).all(), tmp_path)
+    write(Generator(generator().g, read_previous(tmp_path)).all(), tmp_path)
     assert before == {p: p.read_text() for p in tmp_path.rglob("*.*")}
 
 
 def test_distractors_and_chosen_member_are_sticky():
-    graph = generator()
-    q = by_id(questions())["contains:niederoesterreich"]       # several right answers: one member is chosen
+    graph = small()
+    q = by_id(graph.all())["contains:niederoesterreich"]       # several right answers: one member is chosen
     other = next(c for c in ("Wachau", "Kremstal", "Kamptal") if c != q["answer"])
     old = {**q, "answer": other, "distractors": [{"text": "Burgenland"}, {"text": "Steiermark"}]}
     previous = {q["id"]: old}
@@ -109,8 +125,8 @@ def test_counting_set_members_never_gives_the_answer_away():
 
 
 def test_soil_sets_hold_only_wrong_soils():
-    graph = Graph.load(FACTS)
-    for q in (q for q in by_id(Generator(graph).all()).values() if q["kind"] == "terroir-soils"):
+    graph = generator().g
+    for q in (q for q in by_id(questions()).values() if q["kind"] == "terroir-soils"):
         edge = graph.edges[q["id"].split(":", 1)[1]]
         true = {graph.nodes[k].name.lower() for k in edge.roles["factor"]}
         assert all(not split(d["text"]) & true for d in q["distractors"]), q["id"]
@@ -138,8 +154,8 @@ def test_place_preposition():
 
 
 def test_reverse_questions_only_when_the_place_is_unique(tmp_path):
-    graph = Graph.load(FACTS)
-    qs = by_id(Generator(graph).all())
+    graph = generator().g
+    qs = by_id(questions())
     for q in qs.values():   # the given grape is linked to the answer area only (or places inside/around it)
         if q["kind"] == "grape-area":
             edge = graph.edges[q["id"].split(":", 1)[1]]
@@ -156,7 +172,7 @@ edges:
 
 
 def test_downstream_effects_and_upstream_causes_are_no_distractors():
-    graph = Graph.load(FACTS)
+    graph = generator().g
     causation = [e for e in graph.edges.values() if isinstance(e, m.Causation)]
     def reach(start, src, dst):
         out, step = set(), set(start)
@@ -164,7 +180,7 @@ def test_downstream_effects_and_upstream_causes_are_no_distractors():
             step = {k for e in causation if set(e.roles[src]) & step for k in e.roles[dst]} - out
             out |= step
         return {graph.nodes[k].name.lower() for k in out}
-    qs = by_id(Generator(graph).all())
+    qs = by_id(questions())
     for q in qs.values():
         if q["kind"] not in ("cause-effect", "cause"):
             continue
@@ -176,8 +192,8 @@ def test_downstream_effects_and_upstream_causes_are_no_distractors():
 
 
 def test_several_values_of_one_kind_are_asked_with_not():
-    graph = Graph.load(FACTS)
-    qs = by_id(Generator(graph).all())
+    graph = generator().g
+    qs = by_id(questions())
     single = {t.kind: t.factor_kind for t in TEMPLATES if t.single}
     for q in qs.values():
         if q["kind"] in single:   # one right value in the fact, else no single question
@@ -206,8 +222,8 @@ def test_similar_factors_never_appear_next_to_each_other():
 
 
 def test_claim_within_distractors_lie_inside():
-    graph = Graph.load(FACTS)
-    qs = by_id(Generator(graph).all())
+    graph = generator().g
+    qs = by_id(questions())
     assert "claim-within:at-important-suedsteiermark" not in qs   # the Steiermark has one other area: too few
     by_name = {n.name: k for k, n in graph.nodes.items()}
     for d in qs["claim-within:at-prestige-wachau"]["distractors"]:
@@ -215,8 +231,8 @@ def test_claim_within_distractors_lie_inside():
 
 
 def test_only_invalid_distractors_are_replaced():
-    gen = generator()
-    q = by_id(questions())["located-in:wachau"]
+    gen = small()
+    q = by_id(gen.all())["located-in:wachau"]
     keep = q["distractors"][0]["text"]
     old = {**q, "distractors": [{"text": keep}, {"text": "Wachau"}]}   # second one is invalid (the place itself)
     again = by_id(Generator(gen.g, {q["id"]: old}).all())["located-in:wachau"]
@@ -224,11 +240,10 @@ def test_only_invalid_distractors_are_replaced():
 
 
 def make(tmp_path, extra: str):
-    """Real facts plus one extra yaml file under austria/."""
-    import shutil
-    shutil.copytree(FACTS, tmp_path / "facts")
-    (tmp_path / "facts" / "austria" / "extra.yaml").write_text(extra, encoding="utf-8")
-    return by_id(Generator(Graph.load(tmp_path / "facts")).all())
+    """small_facts() plus one extra yaml file under austria/."""
+    facts = small_facts(tmp_path / "facts")
+    (facts / "austria" / "extra.yaml").write_text(extra, encoding="utf-8")
+    return by_id(Generator(Graph.load(facts)).all())
 
 
 def test_metadata_and_distractor_explanations():
@@ -283,9 +298,9 @@ def options(q):
 
 def test_country_wide_grape_is_never_wrong_for_an_area():
     # zweigelt is the most planted red grape of all Austria: no wrong row may pair it with an Austrian area
-    graph = Graph.load(FACTS)
+    graph = generator().g
     austrian = {cap(n.name) for k, n in graph.nodes.items() if isinstance(n, m.Place) and "austria" in [k, *graph.ancestors(k)]}
-    for q in by_id(Generator(graph).all()).values():
+    for q in by_id(questions()).values():
         if q["kind"].startswith("pair-grape"):
             rows = [d["text"].rsplit(" – ", 1) for d in q["distractors"]]
             assert not any(area in austrian and grape == "zweigelt" for area, grape in rows), q["id"]
