@@ -58,7 +58,6 @@
 <div id="bar"><button class="tab on" data-tab="graph">Graaf</button><button class="tab" data-tab="qs">Vragen</button>
  <span id="gctl" style="display:contents"><span class="find"><input id="q" type="search" placeholder="zoek…" autocomplete="off"><span id="hits"></span></span>
  <label>land <select id="land"><option value="">—</option></select></label>
- <button class="tab" id="fit" type="button" title="Zoom zo dat alle getoonde knopen in beeld zijn">passend maken</button>
  <span id="legend"></span>
  <label title="Toon de lijnen en vierkantjes die feiten (verbanden) tussen knopen voorstellen"><input id="edges" type="checkbox" checked> kanten</label>
  <label title="Toon alleen de gekozen knoop en wat binnen zoveel stappen ermee verbonden is (uit: alles)">diepte <select id="depth"><option value="0">uit</option><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
@@ -170,7 +169,7 @@ function tick(){
 function fit(){const vn=nodes.filter(vis);if(!vn.length)return;
  const xs=vn.map(n=>n.x),ys=vn.map(n=>n.y),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
  scale=Math.min(EMBED?1.5:3,Math.max(.1,Math.min((W-80)/(x1-x0||1),(H-60)/(y1-y0||1))));ox=W/2-(x0+x1)/2*scale;oy=H/2-(y0+y1)/2*scale}
-document.getElementById('fit').onclick=ctr.onclick=fit;
+ctr.onclick=fit;
 function r(n){return n.cls==='Edge'?4:4+Math.min(10,Math.sqrt(deg[n.id]||1)*1.8)}
 function draw(){
  ctx.clearRect(0,0,W,H);ctx.save();ctx.translate(ox,oy);ctx.scale(scale,scale);
