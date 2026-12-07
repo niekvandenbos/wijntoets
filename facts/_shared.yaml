@@ -117,6 +117,7 @@ grapes:
 factors:
   danube: {kind: river, name: Donau, article: de}
   noble-rot: {kind: trait, name: edelrot}
+  high-acidity: {kind: trait, name: veel zuur in de druiven}
   # generic traits of wines, used in Claim and Causation edges
   single-variety: {kind: trait, name: wijn van één druivensoort}
   blends: {kind: trait, name: mengelingen van druiven}

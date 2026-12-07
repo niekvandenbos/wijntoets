@@ -81,19 +81,29 @@ edelrot"), an order, or the wrong value in a NOT question ("Welke bodem hoort NI
 Fairness rules: a wrong set keeps one different true member and shares one wrong member with the other wrong set, so
 counting members gives nothing away (soil sets: only wrong members); a terroir fact listing several values of one kind
 gets NOT and set questions instead of "which one"; reverse questions (grape → area) only when the grape belongs to no
-other place in any fact; effects further down a cause chain (and causes further up) count as right; `within` claims
-take wrong options from inside that place. Unstated is not false: a NOT answer must be placed clearly elsewhere by
-the facts (≥ 100 km away), and soil absence (NOT, all-wrong soil sets, wrong soil rows) is only asked for subregions;
-grapes of the whole country are never wrong for one of its areas; a wrong grape, climate or location must be placed
-by the facts ≥ 100 km away and in another country, and the climate of a country or region holds for its areas;
-relative climates ("wat warmer ...") are never options; cause options are the fact's misconceptions only (skipped
-with fewer than 2) and chains only swap the order; hand-picked `distractors:` are ranked; NOT answers prefer values
-of several places; place options come from the same country when there are enough; islands are left out of
-north/south; no NOT form for location; wrong pair rows never use
-an area containing or inside another one in the question; north/south only with ≥ 0.3° latitude between options and less east-west than north-south offset; wrong soils in
-sets and rows also come from ≥ 100 km away;
-size: only "largest", no ranking; a place whose name holds its region's name is never the answer of a place question;
-multi-cause answers get wrong options with as many causes, none shared. Kinds: the `TEMPLATES` table (edge type, asked role, form) plus
+other place in any fact; effects further down a cause chain (and causes further up), other effects of the same cause
+anywhere, and every cause and effect of a fact about the same or a related place count as right; chains never put two
+effects (or two causes) of one fact side by side; `within` claims take wrong options from inside that place. Unstated
+is not false: a NOT answer must be placed clearly elsewhere by the facts (≥ 100 km away), and soil absence (NOT,
+all-wrong soil sets, wrong soil rows and statements) is only asked for subregions and appellations without areas of
+their own (not for a district like the Médoc); grapes of the whole country are never wrong for one of its areas; a
+wrong grape, climate or location must be placed by the facts ≥ 100 km away and in another country, and the climate of
+a country or region holds for its areas; a colour is only wrong for an area (or the region around it) whose facts give
+one colour (Sancerre makes red and white, so rosé is unknown there); relative climates ("wat warmer ...") are never
+options; a style never appears next to its part or whole (wit and droge witte wijn, zoet and edelzoet); label terms
+for the same sweetness (demi-sec, halbtrocken, feinherb) are never wrong definitions for each other; cause options
+are the fact's misconceptions only (skipped with fewer than 2) and chains only swap the order; hand-picked
+`distractors:` are ranked; NOT answers prefer values of several places; place options come from the same country
+when there are enough; islands are left out of north/south, which compares places of one kind only; no NOT form for
+location; wrong pair rows never use an area containing or inside another one in the question; north/south only with
+≥ 0.3° latitude between options and less east-west than north-south offset; wrong soils in sets and rows also come
+from ≥ 100 km away; size: only "largest", no ranking; "below" takes wrong options from the asked level up; a place
+whose name gives its region away (holds it, is held by it, or shares a word used only within one area: Mâcon-Villages
+/ Mâconnais, Nuits-Saint-Georges / Côte de Nuits, Languedoc / Languedoc-Roussillon) is never the answer of a place
+question, and a row whose area names its value (Muscat de Rivesaltes – muscat) is never the answer; located-in never
+offers a region that spreads around the parent (Zuidwest-Frankrijk around Bordeaux) or shares a zone with it;
+contains never offers the area itself or a place lying in a region around it without being a part like it (Côtes du
+Rhône for the Noordelijke Rhône); multi-cause answers get wrong options with as many causes, none shared. Kinds: the `TEMPLATES` table (edge type, asked role, form) plus
 `from_statements`, `from_causes` and `from_structure` (`located-in`, `contains(-all)`, `largest`,
 `noordelijkst`/`zuidelijkst`, `highest`, `order`, `below`, `definition`, `synonym(-of)`).
 Each question carries `exam_term` (SDEN toetsterm; template default, `exam_term:` on an edge overrides), `taxonomy`
