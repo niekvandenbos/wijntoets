@@ -963,11 +963,17 @@ class Generator:
                                       f"In welke regel staan de trappen van {self.the(cls)} van laag naar hoog?", keys, order,
                                       [cls, *keys], exam_term=LABELS)
             for below, level in zip(ranked, ranked[1:]):   # the level directly below
-                # lower levels lie below it as well: wrong options only from the asked level up
+                # one wrong level above and one further below: only-above options would give the lowest one away
+                up = [lv.key for lv in ranked if lv.rank > level.rank] or [level.key]
+                down = [lv.key for lv in ranked if lv.rank < below.rank]
+                if not down:
+                    continue
                 yield self.question(f"below:{level.key}", "below", self.g.country(level.key),
-                                    f"Welke trap komt direct onder {level.name}?", [below.key], {level.key},
-                                    [lv.key for lv in ranked if lv.rank >= level.rank], order,
-                                    [cls, level.key, below.key], exam_term=LABELS, why=step)
+                                    f"Welke trap komt direct onder {level.name}?", [below.key], set(),
+                                    up + down, order, [cls, level.key, below.key], exam_term=LABELS, why=step,
+                                    pick=lambda qid, a, cands, c, up=up, down=down: [
+                                        min((k for k in ks if k in cands), key=lambda k: digest(qid, k))
+                                        for ks in (up, down) if any(k in cands for k in ks)])
         defined = [n for n in self.g.nodes.values()
                    if isinstance(n, (m.Concept, m.Level)) and n.definition and n.in_scope]
         # label terms for one sweetness (demi-sec, halbtrocken, feinherb) mean the same: never wrong for each other

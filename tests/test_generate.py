@@ -460,14 +460,16 @@ def test_an_unstated_colour_is_never_wrong():
     assert "area-styles:fr-style-sancerre" not in qs
 
 
-def test_below_offers_only_levels_from_the_asked_one_up():
+def test_below_offers_one_level_above_and_one_further_below():
     gen, qs = generator(), by_id(questions())
     for q in qs.values():
         if q["kind"] == "below":
             level = gen.g.nodes[q["id"].split(":", 1)[1]]
             rank = {cap(n.name): n.rank for n in gen.g.nodes.values()
                     if isinstance(n, m.Level) and n.classification == level.classification}
-            assert all(rank[d["text"]] >= level.rank for d in q["distractors"]), q["id"]
+            answer = rank[q["answer"]]
+            ranks = sorted(rank[d["text"]] for d in q["distractors"])
+            assert ranks[0] < answer and ranks[1] >= level.rank, q["id"]
 
 
 def test_highest_explains_that_the_others_rank_lower():
