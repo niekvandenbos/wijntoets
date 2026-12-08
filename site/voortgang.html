@@ -16,14 +16,22 @@
       <a href="index.html">Home</a>
       <a href="oefenen.html">Oefenen</a>
       <a href="examen.html">Oefenexamen</a>
-      <a href="graaf.html">Graaf en alle vragen</a>
-      <a href="https://github.com/niekvandenbos/wijntoets">GitHub</a>
+      <a href="voortgang.html" aria-current="page">Voortgang</a>
+      <a href="graaf.html">Graaf</a>
+      <a href="vragen.html">Alle vragen</a>
     </nav>
   </header>
   <main>
-    <h1>Voortgang</h1>
+    <div class="title-row">
+      <h1>Voortgang</h1>
+      <button id="reset" class="button danger" type="button">Voortgang wissen</button>
+    </div>
     <p class="muted">Je voortgang staat alleen in deze browser. Een vraag telt als gekend als je hem de laatste keer goed had.</p>
+    <p id="notice" class="muted" role="status"></p>
     <div id="progress"><p class="muted">Laden…</p></div>
   </main>
+  <footer class="site-footer">
+    wijntoets.nl is open source op <a href="https://github.com/niekvandenbos/wijntoets">GitHub</a>
+  </footer>
 </body>
 </html>

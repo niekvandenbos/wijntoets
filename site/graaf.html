@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Graaf en alle vragen – wijntoets.nl</title>
+  <title>Graaf – wijntoets.nl</title>
   <meta name="description" content="Gratis oefenvragen voor het Wijnbrevet (SDEN niveau 3), open source.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/site.css">
@@ -17,17 +17,21 @@
       <a href="index.html">Home</a>
       <a href="oefenen.html">Oefenen</a>
       <a href="examen.html">Oefenexamen</a>
-      <a href="graaf.html" aria-current="page">Graaf en alle vragen</a>
-      <a href="https://github.com/niekvandenbos/wijntoets">GitHub</a>
+      <a href="voortgang.html">Voortgang</a>
+      <a href="graaf.html" aria-current="page">Graaf</a>
+      <a href="vragen.html">Alle vragen</a>
     </nav>
   </header>
   <main class="viewer">
-    <iframe id="viewer" title="Graaf en alle vragen"></iframe>
+    <iframe id="viewer" title="Graaf"></iframe>
   </main>
+  <footer class="site-footer">
+    wijntoets.nl is open source op <a href="https://github.com/niekvandenbos/wijntoets">GitHub</a>
+  </footer>
   <script>
     // pass our hash (and ?dev=1) to the viewer; the viewer mirrors its hash back into our address bar
     const viewer = document.getElementById("viewer");
-    viewer.src = "viewer.html" + location.search + location.hash;
+    viewer.src = "viewer.html" + location.search + (location.hash || "#graaf");
     addEventListener("hashchange", () => { viewer.contentWindow.location.hash = location.hash; });
   </script>
 </body>

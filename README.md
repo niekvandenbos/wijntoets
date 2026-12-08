@@ -12,7 +12,7 @@ Work in progress. See `docs/launch-plan.html` for the plan.
 - `facts/` – the facts: `_shared.yaml` and `_terroir.yaml` for shared nodes, one folder per country (`facts/austria/`). Keys are English ASCII slugs; the text content (names, definitions, explanations) is Dutch.
 - `generate.py` – generates `questions/<country>.jsonl` and `questions/index.json` from the facts.
 - `view.py` – local graph viewer and editor (`uv run python view.py`, then open http://localhost:8000).
-- `site/` – the static website (vanilla HTML/JS, no build step): practice, oefenexamen, progress, and the viewer (`viewer.html`, shown in `graaf.html`).
+- `site/` – the static website (vanilla HTML/JS, no build step): practice, oefenexamen, progress, and the viewer (`viewer.html`, shown in `graaf.html` and `vragen.html`).
 - `build_site.py` – builds `build/site/` (site + questions + graph); `--serve` serves it on http://localhost:8010 for development.
 - `wrangler.jsonc`, `.github/workflows/` – CI runs the tests and checks `questions/` is up to date; `deploy.yml` deploys
   `main` to the Cloudflare Worker `wijntoets` and each PR to a preview URL.
@@ -34,6 +34,10 @@ uv run python generate.py
 
 ```bash
 uv run pytest
+```
+
+```bash
+node --test tests/*.test.mjs
 ```
 
 ## Licence

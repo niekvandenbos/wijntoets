@@ -2,7 +2,7 @@
 
 import { EXAM_TERMS, country, loadQuestions, uniqueSorted } from './questions.js';
 import { el } from './question-card.js';
-import { known, seen } from './progress.js';
+import { known, reset, seen } from './progress.js';
 
 const box = document.getElementById('progress');
 
@@ -29,14 +29,19 @@ function groupBy(list, key) {
   return groups;
 }
 
+let questions = [];
+
 async function init() {
-  let questions;
   try {
     questions = await loadQuestions();
   } catch (error) {
     box.textContent = `De vragen konden niet worden geladen (${error.message}).`;
     return;
   }
+  render();
+}
+
+function render() {
   const byCountry = groupBy(questions, country);
   const byTerm = groupBy(questions, (q) => q.exam_term);
   box.replaceChildren(
@@ -45,5 +50,12 @@ async function init() {
     table('Per onderwerp', Object.keys(EXAM_TERMS).filter((t) => byTerm.has(t)).map((t) => [EXAM_TERMS[t], byTerm.get(t)])),
   );
 }
+
+document.getElementById('reset').addEventListener('click', () => {
+  if (!confirm('Je voortgang in deze browser wissen? Dit kan niet ongedaan worden gemaakt.')) return;
+  reset();
+  document.getElementById('notice').textContent = 'Je voortgang is gewist.';
+  if (questions.length) render();
+});
 
 init();

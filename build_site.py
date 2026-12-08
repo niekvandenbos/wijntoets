@@ -1,4 +1,4 @@
-"""Build the static site into build/site/: site/ + questions/ + the graph viewer as viewer.html (shown in graaf.html).
+"""Build the static site into build/site/: site/ + questions/ + the graph viewer as viewer.html (shown in graaf.html and vragen.html).
 
     uv run python build_site.py           # build (CI deploys build/site/)
     uv run python build_site.py --serve   # serve on http://localhost:8010 for local development
@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import functools
 import http.server
+import os
 import pathlib
 import shutil
 import socketserver
@@ -46,7 +47,7 @@ class DevHandler(http.server.SimpleHTTPRequestHandler):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--serve", action="store_true", help="serve for local development instead of building")
-    parser.add_argument("--port", type=int, default=8010)
+    parser.add_argument("--port", type=int, default=int(os.environ.get("PORT", 8010)))  # PORT: set by preview tools
     args = parser.parse_args()
     if not args.serve:
         print(f"wrote {build()}")

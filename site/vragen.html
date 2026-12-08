@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Alle vragen – wijntoets.nl</title>
+  <meta name="description" content="Gratis oefenvragen voor het Wijnbrevet (SDEN niveau 3), open source.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/site.css">
+  <!-- one scroll area on phones: the page itself never scrolls, the viewer scrolls inside -->
+  <style>body.full-height { height: 100dvh; overflow: hidden; } main.viewer { min-height: 0; }</style>
+</head>
+<body class="full-height">
+  <header class="site-header">
+    <a class="brand" href="index.html">wijntoets<span>.nl</span></a>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="oefenen.html">Oefenen</a>
+      <a href="examen.html">Oefenexamen</a>
+      <a href="voortgang.html">Voortgang</a>
+      <a href="graaf.html">Graaf</a>
+      <a href="vragen.html" aria-current="page">Alle vragen</a>
+    </nav>
+  </header>
+  <main class="viewer">
+    <iframe id="viewer" title="Alle vragen"></iframe>
+  </main>
+  <footer class="site-footer">
+    wijntoets.nl is open source op <a href="https://github.com/niekvandenbos/wijntoets">GitHub</a>
+  </footer>
+  <script>
+    // pass our hash (and ?dev=1) to the viewer; the viewer mirrors its hash back into our address bar
+    const viewer = document.getElementById("viewer");
+    viewer.src = "viewer.html" + location.search + (location.hash || "#vragen");
+    addEventListener("hashchange", () => { viewer.contentWindow.location.hash = location.hash; });
+  </script>
+</body>
+</html>
