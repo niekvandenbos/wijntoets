@@ -3,6 +3,9 @@
   "name": "wijntoets",
   "compatibility_date": "2026-12-01",
   "assets": { "directory": "./build/site" },
+  // routes turn workers.dev off by default; keep the site itself off it but keep PR preview URLs
+  "workers_dev": false,
+  "preview_urls": true,
   // Cloudflare redirects www to the apex with a dashboard Redirect Rule
   "routes": [
     { "pattern": "wijntoets.nl", "custom_domain": true },
