@@ -25,7 +25,7 @@ const COUNTRY_GROUPS = [
 ];
 const OTHER_EUROPE = ['Overig Europa', 2];
 const TERM_COUNTS = { '1.3': 2, '2a.3': 2, '2b.3': 2, '2c.3': 2, '3a.3': 2, '3b.3': 2, '5a.3': 2, '5b.3': 1, '6b.3': 1 };
-const TOP_UP = 'Aanvulling (extra wijnlandvragen: andere onderdelen hebben nog weinig vragen)';
+const TOP_UP = 'Extra wijnlanden (andere onderwerpen hebben nog te weinig vragen)';
 
 const intro = document.getElementById('intro');
 const exam = document.getElementById('exam');
@@ -193,7 +193,7 @@ function partTable() {
     return [part, inPart.filter((entry) => entry.choice?.correct).length, inPart.length];
   }).filter(([, , total]) => total > 0);
   return el('table', { className: 'parts' },
-    el('thead', {}, el('tr', {}, el('th', {}, 'Onderdeel'), el('th', {}, 'Goed'))),
+    el('thead', {}, el('tr', {}, el('th', {}, 'Onderwerp'), el('th', {}, 'Goed'))),
     el('tbody', {}, ...rows.map(([part, right, total]) =>
       el('tr', {}, el('td', {}, part), el('td', {}, `${right} / ${total}`)))));
 }

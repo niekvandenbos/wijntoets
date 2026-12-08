@@ -9,25 +9,22 @@
   <link rel="stylesheet" href="css/site.css">
 </head>
 <body>
-  <header class="site-header">
-    <a class="brand" href="index.html">wijntoets<span>.nl</span></a>
-    <nav>
-      <a href="index.html" aria-current="page">Home</a>
-      <a href="oefenen.html">Oefenen</a>
-      <a href="examen.html">Oefenexamen</a>
-      <a href="voortgang.html">Voortgang</a>
-      <a href="graaf.html">Graaf</a>
-      <a href="vragen.html">Alle vragen</a>
-    </nav>
-  </header>
+  <!-- header -->
   <main>
     <section class="hero">
-      <h1>Oefenen voor het Wijnbrevet</h1>
-      <p>Gratis oefenvragen voor het examen SDEN niveau 3. Je hebt geen account nodig: je voortgang wordt opgeslagen in je browser.
-        Let op dat als je je cookies verwijdert of oefent op een nieuw apparaat, je voortgang verloren gaat.
-      </p>
-      <p class="notice"><strong>Let op: deze site is nog in aanbouw.</strong> De vragen en feiten worden nog verbeterd, en een
-        account aanmaken om je voortgang bij te houden komt later.</p>
+      <h1>Oefenen voor het Wijnbrevet (SDEN niveau 3)</h1>
+      <p>Gratis oefenvragen voor het SDEN 3 theorie-examen. 
+        De site bevat meer dan 1500 oefenvragen, en de mogelijkheid om examens te oefenen.
+      <div class="notice">
+        <strong>Goed om te weten</strong>
+        <ul>
+          <li>De site is nog in aanbouw: de vragen en feiten worden nog verbeterd.</li>
+          <li>Je hebt geen account nodig. Je voortgang staat alleen in je browser. Wis je jouw browsergegevens, of oefen je op
+            een ander apparaat, dan begin je weer bij nul. Een account om je voortgang op meerdere apparaten te bewaren
+            komt later.</li>
+          <li>De site plaatst geen cookies.</li>
+        </ul>
+      </div>
     </section>
 
     <section class="cards">
@@ -37,7 +34,8 @@
       </a>
       <a class="card-link" href="examen.html">
         <h2>Oefenexamen</h2>
-        <p>54 theorievragen verdeeld zoals op het echte examen. Pas aan het eind zie je je score, en of je geslaagd bent.</p>
+        <p>54 theorievragen, verdeeld over de onderwerpen zoals op het echte examen.
+          Aan het eind zie je je score.</p>
       </a>
       <a class="card-link" href="vragen.html">
         <h2>Alle vragen</h2>
@@ -48,21 +46,25 @@
     <section class="about">
       <h2>Waarom deze site?</h2>
       <p>
-        Toen ik aan het oefenen was voor mijn SDEN 3-examen vond ik maar weinig oefenmateriaal.
-        Er is één oefenexamen van de SDEN zelf, verder zijn er alleen betaalde oefenexamens te vinden online
+        Toen ik aan het oefenen was voor mijn SDEN 3-examen vond ik weinig oefenmateriaal online.
+        Er is één oefenexamen van de SDEN zelf, verder zijn er alleen betaalde oefenexamens te vinden
         (waar ik principieel niet voor wil betalen).
         Met AI is zoiets gelukkig super makkelijk op te lossen! Vandaar dat ik deze site heb gemaakt,
-        om anderen te helpen gratis te oefenen. Het is daarnaast open source,
+        om anderen te helpen gratis te oefenen. Het is daarnaast open source;
         op <a href="https://github.com/niekvandenbos/wijntoets">GitHub</a> kan iedereen meelezen, fouten
         melden of feiten/verbeteringen toevoegen.
       </p>
       <p>
-        De vragen op de site komen uit een graaf met wijnfeiten. Elke term, zoals een druif of een streek, is een knoop, en de
-        lijnen ertussen laten zien hoe ze samenhangen. Zo is de druif Pinot noir verbonden met de Bourgogne. Daaruit
-        maakt de site een vraag als ‘Welke druif is kenmerkend voor de Bourgogne?’ De hele graaf kan je vinden onder
-        <a href="graaf.html">Graaf</a>. Het nadeel hiervan is dat sommige vragen onhandig geformuleerd
-        kunnen zijn. Het voordeel echter is dat we zo erg veel oefenvragen kunnen maken.
+        De vragen komen uit een graaf (een wiskundige structuur) met wijnfeiten. 
+        Elke term, zoals een druif of een streek, is een knoop, en de lijnen ertussen laten zien hoe ze samenhangen. 
+        Zo is de druif Pinot noir verbonden met de Bourgogne, en daaruit
+        maakt de site de vraag ‘Welke druif wordt veel verbouwd in de Bourgogne?’. 
+        Op deze manier kan je erg veel vragen automatisch genereren.
       </p>
+      <p>
+        Succes met oefenen!
+      </p>
+      <p>Niek</p>
       <div class="graph-teaser">
         <iframe class="mini-graph" src="viewer.html?embed=1#graaf/edge:fr-grapes-bourgogne" loading="lazy"
           title="Stukje van de graaf: de Bourgogne met zijn druiven"></iframe>
@@ -71,14 +73,13 @@
           <p>Alle feiten als netwerk van streken, druiven en bodems. Klik op een knoop om te zien wat ermee samenhangt.</p>
         </a>
       </div>
-      <p class="disclaimer">wijntoets.nl is een onafhankelijk project en niet verbonden aan de SDEN. De feiten zijn deels
+      <p class="disclaimer">wijntoets.nl is een onafhankelijk project, niet verbonden aan de SDEN.
+        De vragen komen niet uit SDEN-lesmateriaal of eerdere examens, maar zijn gegenereerd. De feiten zijn deels
         met de hand verzameld en deels met AI. Er kunnen dus fouten in zitten, sommige feiten horen misschien niet bij de
-        SDEN 3-stof en er kan stof ontbreken. Zie je een fout? Of mis je een type vraag? Meld het op
-        <a href="https://github.com/niekvandenbos/wijntoets/issues">GitHub</a>, dan maken wij de set steeds beter!</p>
+        SDEN 3-stof en er kan stof ontbreken. Zie je een fout? Of mis je een type vraag? Meld het
+        <a href="https://github.com/niekvandenbos/wijntoets/issues">hier</a>, dan maak ik de set steeds beter!</p>
     </section>
   </main>
-  <footer class="site-footer">
-    wijntoets.nl is open source op <a href="https://github.com/niekvandenbos/wijntoets">GitHub</a>
-  </footer>
+  <!-- footer -->
 </body>
 </html>

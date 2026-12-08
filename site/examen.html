@@ -10,24 +10,14 @@
   <script type="module" src="js/examen.js"></script>
 </head>
 <body>
-  <header class="site-header">
-    <a class="brand" href="index.html">wijntoets<span>.nl</span></a>
-    <nav>
-      <a href="index.html">Home</a>
-      <a href="oefenen.html">Oefenen</a>
-      <a href="examen.html" aria-current="page">Oefenexamen</a>
-      <a href="voortgang.html">Voortgang</a>
-      <a href="graaf.html">Graaf</a>
-      <a href="vragen.html">Alle vragen</a>
-    </nav>
-  </header>
+  <!-- header -->
   <main>
     <h1>Oefenexamen</h1>
     <section id="intro">
-      <p>Het echte examen heeft 60 meerkeuzevragen met elk drie antwoorden: 54 over theorie en 6 bij het proeven van
-        wijn. Je slaagt met 60% goed.</p>
-      <p>Dit oefenexamen geeft je de 54 theorievragen, verdeeld over de onderwerpen zoals op het echte examen, en
-        68 minuten. Je ziet pas aan het eind wat goed en fout was.</p>
+      <p>Het echte SDEN 3-examen duurt 75 minuten en heeft 60 meerkeuzevragen met elk drie antwoorden: 54 over theorie
+        en 6 over het proeven van wijn. Je slaagt met minstens 60% goed (36 van de 60), waarvan minstens 2 proefvragen.</p>
+      <p>Dit oefenexamen geeft je alleen de 54 theorievragen, verdeeld over de onderwerpen zoals op het echte examen, en
+        naar verhouding 68 minuten. Je slaagt met minstens 33 goed. Je ziet pas aan het eind wat goed en fout was.</p>
       <p><button id="start" class="button" type="button" disabled>Start het oefenexamen</button></p>
     </section>
 
@@ -39,16 +29,14 @@
       </details>
       <div id="card" class="question-card" aria-live="polite"></div>
       <p class="actions">
-        <button id="previous" class="button secondary" type="button">Vorige</button>
+        <button id="previous" class="button secondary" type="button">Vorige vraag</button>
         <button id="next" class="button" type="button">Volgende vraag</button>
-        <span class="muted key-hint">Toetsen: A, B, C kiest een antwoord, ← en → bladeren.</span>
+        <span class="muted key-hint">Sneltoetsen: antwoorden met A, B of C; ← en → bladeren.</span>
       </p>
     </section>
 
     <section id="results" hidden></section>
   </main>
-  <footer class="site-footer">
-    wijntoets.nl is open source op <a href="https://github.com/niekvandenbos/wijntoets">GitHub</a>
-  </footer>
+  <!-- footer -->
 </body>
 </html>
