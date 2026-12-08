@@ -1,0 +1,48 @@
+# Work in the vineyard, the yearly cycle, vine diseases and pests (exam terms 2a.3 and 2b.3).
+# Causes here hold everywhere: no `context` place.
+concepts:
+  # diseases and pests
+  downy-mildew:
+    kind: disease
+    name: valse meeldauw
+    synonyms: [{name: peronospora}]
+    definition: "Een schimmelziekte met olieachtige vlekken boven op het blad en wit pluis aan de onderkant."
+  oidium:
+    kind: disease
+    name: oïdium
+    synonyms: [{name: echte meeldauw}]
+    definition: "Een schimmelziekte die een grijswit poeder op bladeren en bessen vormt; de bessen kunnen openbarsten."
+  grey-rot: {kind: disease, name: grijze rot, definition: "De ongewenste vorm van de schimmel Botrytis cinerea: de druiven rotten en de smaak bederft."}
+  phylloxera:
+    kind: disease     # a pest; one kind with the diseases, as in the exam term
+    synonyms: [{name: druifluis}]
+    definition: "Een luis uit Noord-Amerika die de wortels van Europese wijnstokken aantast, zodat de stokken afsterven."
+  # vineyard work
+  grafting: {kind: viticulture, name: enten, definition: "Een Europese wijnstok vastzetten op een onderstam van een Amerikaanse druivensoort, waarvan de wortels bestand zijn tegen phylloxera."}
+  leaf-removal:
+    kind: viticulture
+    name: bladplukken
+    synonyms: [{name: ontbladeren}]
+    definition: "In de zomer de bladeren rond de trossen weghalen."
+  winter-pruning: {kind: viticulture, name: wintersnoei, definition: "Het hout terugsnoeien tijdens de winterrust; zo bepaalt de wijnboer hoeveel knoppen, en dus trossen, er komen."}
+
+factors:
+  warm-humid-weather: {kind: weather, name: "warm, vochtig weer"}
+  spring-frost: {kind: weather, name: voorjaarsvorst}
+  damaged-buds: {kind: effect, name: beschadigde knoppen en jonge scheuten}
+  root-damage: {kind: effect, name: aangetaste wortels}
+  sun-on-grapes: {kind: effect, name: meer zon en lucht rond de trossen}
+  # moved from france/rhone (mistral): now also a general effect
+  less-rot: {kind: trait, name: minder kans op rot en schimmel}
+
+edges:
+  - {id: vt-cause-humid-diseases, type: Causation, roles: {cause: warm-humid-weather, effect: [downy-mildew, oidium, grey-rot]},
+     exam_term: 2b.3, misconceptions: ["Strenge vorst in de winter", "Een droge, zonnige zomer"], explanation: "Schimmels groeien het best als het warm en vochtig is; dan slaan valse meeldauw, oïdium en grijze rot toe."}
+  - {id: vt-cause-phylloxera, type: Causation, roles: {cause: phylloxera, effect: root-damage}, exam_term: 2b.3,
+     explanation: "Phylloxera is een luis die de wortels van Europese wijnstokken aantast, waardoor de stok afsterft. Daarom ent men ze op Amerikaanse onderstammen."}
+  - {id: vt-cause-spring-frost, type: Causation, roles: {cause: spring-frost, effect: damaged-buds}, exam_term: 2b.3,
+     explanation: "Vriest het in het voorjaar als de knoppen al zijn uitgelopen, dan bevriezen de knoppen en jonge scheuten en gaat een deel van de oogst verloren."}
+  - {id: vt-cause-leaf-removal, type: Causation, roles: {cause: leaf-removal, effect: sun-on-grapes}, exam_term: 2a.3,
+     explanation: "Zonder bladeren eromheen hangen de trossen meer in de zon en de wind."}
+  - {id: vt-cause-sun-less-rot, type: Causation, roles: {cause: sun-on-grapes, effect: less-rot}, exam_term: 2a.3,
+     explanation: "Trossen in de zon en de wind drogen na regen of dauw snel op, zodat rot minder kans krijgt."}

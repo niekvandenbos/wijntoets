@@ -1,0 +1,6 @@
+# EU label rules and the terms on a label, valid in every country.
+# EU quality categories, valid in every member state
+concepts:
+  aop: {kind: eu_category, name: AOP (BOB), definition: "Beschermde oorsprongsbenaming: de herkomst van de wijn is gegarandeerd."}
+  igp: {kind: eu_category, name: IGP (BGA), definition: "Beschermde geografische aanduiding: de herkomst van de wijn is gegarandeerd."}
+  wine-without-gi: {kind: eu_category, name: wijn zonder geografische aanduiding}

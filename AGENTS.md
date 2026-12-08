@@ -73,7 +73,7 @@ verbouwd", "aangeplant" are one relation); superlatives are `MostPlanted` and `F
 factors that read as the same thing (heuvellandschap ~ glooiende hellingen); they never appear as a wrong option next
 to each other. `Place` carries `lat`, `lon`, `hectares`, `hectoliters` (None = not stated) and
 later `bbox`. Informal groupings (banks, north/middle/south) are `Place` nodes of kind `zone` linked via
-`ZoneMember` edges; a `ZoneSet` edge groups the zones that divide one area, and `closed: true` (also on `LevelOf`) says the member lists are complete, which allows NOT and all-of questions. Styles (white, red, sparkling, sweet, ...) are nodes, not a colour hub.
+`ZoneMember` edges; a `ZoneSet` edge groups the zones that divide one area, and `closed: true` (also on `LevelOf`) says the member lists are complete, which allows NOT and all-of questions. `Causation` takes a `Factor` or `Concept` (method, disease, practice) as cause and also an `Aroma` as effect; general causes have no `context`. `Measure` stores a number with a unit (`quantity` slug, `low`, optional `high`, `unit`; one unit per quantity) for any subject, optionally per `area` or `style`. Styles (white, red, sparkling, sweet, ...) are nodes, not a colour hub.
 
 ## Generator
 
@@ -106,10 +106,14 @@ whose name gives its region away (holds it, is held by it, or shares a word used
 question, and a row whose area names its value (Muscat de Rivesaltes – muscat) is never the answer; located-in never
 offers a region that spreads around the parent (Zuidwest-Frankrijk around Bordeaux) or shares a zone with it;
 contains never offers the area itself or a place lying in a region around it without being a part like it (Côtes du
-Rhône for the Noordelijke Rhône); multi-cause answers get wrong options with as many causes, none shared. Kinds: the `TEMPLATES` table (edge type, asked role, form) plus
+Rhône for the Noordelijke Rhône); multi-cause answers get wrong options with as many causes, none shared; a general cause question (no place) takes
+wrong effects only from general facts of its own topic file; a measure's wrong values never overlap the right one
+(other subjects of the quantity first, else the range shifted with a gap as wide as the range); numbers in Dutch
+(12,5; 12–18 °C). Kinds: the `TEMPLATES` table (edge type, asked role, form) plus
 `from_statements`, `from_causes` and `from_structure` (`located-in`, `contains(-all)`, `largest`,
-`noordelijkst`/`zuidelijkst`, `highest`, `order`, `below`, `zone(-member/-not/-all)`, `level(-member/-not/-all)`, `definition`, `synonym(-of)`).
-Each question carries `exam_term` (SDEN toetsterm; template default, `exam_term:` on an edge overrides), `taxonomy`
+`noordelijkst`/`zuidelijkst`, `highest`, `order`, `below`, `zone(-member/-not/-all)`, `level(-member/-not/-all)`, `definition`, `synonym(-of)`) and `from_measures` (`measure`, `measure-highest`/`-lowest`).
+Each question carries `exam_term` (SDEN toetsterm; template default, `exam_term:` on an edge overrides; a definition takes that of a fact about the
+term in its own file, else that of its topic file), `taxonomy`
 (kennis/inzicht), `topic` and `date_sensitive`; each distractor an `explanation`. Distractors are ranked by shared
 neighbours (IDF cosine), map distance, spelling and country; synonyms and spelling variants of the answer are never
 options. `distractors:` on an edge are used first, `misconceptions:` first in cause and statement questions.

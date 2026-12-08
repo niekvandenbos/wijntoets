@@ -180,6 +180,7 @@ class Graph:
             if parent is not None and isinstance(self.nodes[parent], m.Place) and self.nodes[parent].kind is m.PlaceKind.ZONE:
                 raise ValueError(f"{at}.located_in: {parent!r} is a zone; use a ZoneMember edge")
             self.ancestors(node.key)  # fails on cycles
+        units: dict[str, str] = {}   # Measure quantity -> its unit
         for edge in self.edges.values():
             for role, keys in edge.roles.items():
                 allowed = edge.ROLE_TYPES.get(role)
@@ -189,6 +190,14 @@ class Graph:
                 for key in edge.roles.get("zone", ()):
                     if self.nodes[key].kind is not m.PlaceKind.ZONE:
                         raise ValueError(f"{self._where(edge.id)}: {key!r} is not a place of kind zone")
+            if isinstance(edge, m.Measure):   # the generator compares and formats these numbers
+                number = lambda x: isinstance(x, (int, float)) and not isinstance(x, bool)
+                if not (SLUG.fullmatch(edge.quantity) and edge.unit and number(edge.low)
+                        and (edge.high is None or number(edge.high) and edge.high > edge.low)):
+                    raise ValueError(f"{self._where(edge.id)}: a Measure needs a quantity slug, a unit, a number low "
+                                     "and optionally a larger number high")
+                if units.setdefault(edge.quantity, edge.unit) != edge.unit:
+                    raise ValueError(f"{self._where(edge.id)}: {edge.quantity!r} is measured in {units[edge.quantity]!r}")
             if isinstance(edge, m.ZoneSet) and edge.closed:   # closed: every area lies in one zone of the set
                 seen: dict[str, str] = {}
                 for e in self.edges.values():

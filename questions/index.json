@@ -805,16 +805,50 @@
   "terroir-river:fr-river-bergerac": "ca307852",
   "terroir-river:fr-river-cahors": "468f82ec"
  },
- "general/grapes": {
+ "general/labels": {
   "definition:aop": "08ada0cb",
+  "definition:igp": "a4fbbb67"
+ },
+ "general/sparkling-fortified": {
   "definition:cuve-close": "76ce7f6f",
   "definition:fortification": "8b4a34a0",
-  "definition:igp": "a4fbbb67",
-  "definition:traditional-method": "63603ed0"
+  "definition:traditional-method": "63603ed0",
+  "measure:sf-pressure-traditional-method": "877bd60a"
  },
  "general/terroir": {
   "cause-effect-general:cause-terraces-erosion": "1d143679",
   "cause-general:cause-terraces-erosion": "c720d765"
+ },
+ "general/viticulture": {
+  "cause-effect-general:vt-cause-humid-diseases": "2fa496ac",
+  "cause-effect-general:vt-cause-leaf-removal": "f1ae699d",
+  "cause-effect-general:vt-cause-phylloxera": "8be803a0",
+  "cause-effect-general:vt-cause-spring-frost": "f0ab57aa",
+  "cause-effect-general:vt-cause-sun-less-rot": "4c2278a5",
+  "cause-general:vt-cause-humid-diseases": "f45b369d",
+  "chain:vt-cause-leaf-removal+vt-cause-sun-less-rot": "0d1b3a2a",
+  "definition:downy-mildew": "ee7cbc27",
+  "definition:grafting": "49c91400",
+  "definition:grey-rot": "6322e023",
+  "definition:leaf-removal": "7962fb52",
+  "definition:oidium": "04583dcb",
+  "definition:phylloxera": "7ed31ced",
+  "definition:winter-pruning": "803c2bd8"
+ },
+ "general/winemaking": {
+  "cause-effect-general:wm-cause-alcoholic-fermentation": "aeff69c7",
+  "cause-effect-general:wm-cause-cold-stabilisation": "0d9b1a4b",
+  "cause-effect-general:wm-cause-maceration": "7772b7bc",
+  "cause-effect-general:wm-cause-malolactic": "fb6ec03c",
+  "cause-effect-general:wm-cause-new-oak": "1a8907d4",
+  "cause-effect-general:wm-cause-sulphite": "39eae02e",
+  "definition:alcoholic-fermentation": "a8be2ce9",
+  "definition:cold-stabilisation": "d663c3e1",
+  "definition:maceration": "0dab5b82",
+  "definition:malolactic-fermentation": "4fe89673",
+  "definition:tartrate": "0c542299",
+  "measure:wm-temp-red-fermentation": "73a22a21",
+  "measure:wm-temp-white-fermentation": "124c1671"
  },
  "germany": {
   "area-style:de-style-ahr": "78edc9f6",

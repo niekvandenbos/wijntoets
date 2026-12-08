@@ -26,7 +26,7 @@ from dataclasses import dataclass
 from itertools import combinations
 
 from graph import model as m
-from graph.loader import Graph
+from graph.loader import GENERAL_TOPICS, Graph
 
 ROOT = pathlib.Path(__file__).parent
 FACTS, OUT = ROOT / "facts", ROOT / "questions"
@@ -43,6 +43,7 @@ KEY_ORDER = ("id", "version", "kind", "exam_term", "taxonomy", "topic", "questio
              "explanation", "date_sensitive", "nodes")
 GRAPE_ADJ = {"white": "witte", "red": "blauwe", "rose": "roze"}
 WINE = {"white": "witte wijn", "red": "rode wijn", "rose": "rosé"}
+QUANTITY = {"temperature": "temperatuur", "pressure": "druk in de fles"}   # Measure quantity -> Dutch noun
 
 # exam terms (SDEN toetstermen): 1.3 grapes, 2b.3 harvest/noble rot, 2c.3 climate and soil, 3a.3 winemaking,
 # 4.3 countries and regions, 5a.3 labels and terms
@@ -119,7 +120,7 @@ TEMPLATES = (
     # general causes without a place (terraces -> less erosion)
     Template("cause-effect-general", m.Causation, "effect", "Wat is een gevolg van {cause}?", without=("context",),
              pool_role="effect", exam_term=CLIMATE, taxonomy="inzicht"),
-    Template("cause-general", m.Causation, "cause", "Waardoor ontstaat {effect}?", without=("context",),
+    Template("cause-general", m.Causation, "cause", "Waardoor {ontstaat} {effect}?", without=("context",),
              pool_role="cause", form="whole", exam_term=CLIMATE, taxonomy="inzicht"),
     Template("wine-grape", m.WineContains, "grape", "Welke druif zit in {wine}?"),
     Template("claim-within", m.Claim, "subject", "Wat is binnen {within} het {trait_name}?", superlative=True,
@@ -165,6 +166,11 @@ def digest(*parts: str | tuple) -> str:
     """Stable hash; a tuple (set, row, statement option) counts as one part."""
     flat = (p if isinstance(p, str) else "+".join(map(str, p)) for p in parts)
     return hashlib.sha1("\x1f".join(flat).encode()).hexdigest()
+
+
+def dutch(x: float) -> str:
+    """A number as Dutch writes it: 12,5 and 1.500."""
+    return f"{x:,g}".translate(str.maketrans(",.", ".,"))
 
 
 def lex(a: str, b: str) -> float:
@@ -722,7 +728,11 @@ class Generator:
                     continue
                 pool = None
                 if t.pool_role:   # e.g. all effects; fall back to nodes of the same sort when there are too few
+                    # a general question takes them from general facts of its own topic: an effect of a local fact
+                    # (rondere en zachtere wijn) may well hold in general too, one of winemaking is silly for terraces
                     pool = list(dict.fromkeys(k for e in self.g.edges.values() if type(e) is type(edge) and e.in_scope
+                                              and not (t.without and (set(t.without) & set(e.roles)
+                                                                      or self.g.country(e.id) != country))
                                               for k in e.roles.get(t.pool_role, ())))
                     if len(set(pool) - exclude) < N_DISTRACTORS:
                         pool = None
@@ -771,7 +781,8 @@ class Generator:
     def fill(self, given: dict[str, tuple[str, ...]]) -> dict[str, str]:
         fill = {r: join([self.the(k) for k in ks]) for r, ks in given.items()}
         plural = any(len(ks) > 1 for ks in given.values())
-        fill |= {"is": "zijn" if plural else "is", "wordt": "worden" if plural else "wordt"}
+        fill |= {"is": "zijn" if plural else "is", "wordt": "worden" if plural else "wordt",
+                 "ontstaat": "ontstaan" if plural else "ontstaat"}
         fill |= {f"{r}_name": join([self.name(k) for k in ks]) for r, ks in given.items()}
         fill |= {f"in_{r}": join([self.in_(k) for k in ks]) for r, ks in given.items()}
         if "style" in given:
@@ -865,7 +876,7 @@ class Generator:
                                     [e1.id, e2.id, a, b, c, *(ctx or ())], names=say,
                                     pick=lambda qid, ans, cands, country, b=b: sorted(   # the swapped order first
                                         cands, key=lambda x: (x[0] != b, digest(qid, *x)))[:N_DISTRACTORS],
-                                    why=why, exam_term=CLIMATE, taxonomy="inzicht")
+                                    why=why, exam_term=e1.exam_term or CLIMATE, taxonomy="inzicht")
 
     def order_question(self, qid, kind, country, text, ordered: list[str], explanation, nodes, **meta):
         """Order as one option ("Spätlese, Auslese, ..."); each wrong option swaps two neighbours."""
@@ -1095,7 +1106,7 @@ class Generator:
             yield self.question(f"definition:{n.key}", "definition", self.g.country(n.key),
                                 f"Wat betekent '{n.name}'?", [n.key], same, [d.key for d in defined],
                                 f"{n.name}: {n.definition}", [n.key], names=lambda k: self.g.nodes[k].definition,
-                                why=lambda k: f"Dat is {self.name(k)}.", avoid=[n.name], exam_term=LABELS)
+                                why=lambda k: f"Dat is {self.name(k)}.", avoid=[n.name], exam_term=self.term_of(n.key))
         for grape in self.g.nodes.values():   # local grape names
             if not isinstance(grape, m.Grape):
                 continue
@@ -1122,9 +1133,64 @@ class Generator:
                                         [g.key for g in same], explanation, [grape.key, where], exam_term=GRAPES,
                                         names=self.name)   # the local name in the question is the point, no leak
 
+    def term_of(self, key: str) -> str:
+        """Exam term of a defined term: that of a fact about it in its own file (valse meeldauw: 2b.3), else that of its
+        general topic file (wintersnoei: 2a.3), else labels."""
+        file = self.g.files.get(key)
+        return next((e.exam_term for e in self.g.edges_of(key) if e.exam_term and self.g.files[e.id] == file),
+                    GENERAL_TOPICS.get(file, (None, None, (LABELS,)))[2][0])
+
+    def from_measures(self):
+        """Measure edges: the value of one subject ("Welke temperatuur hoort bij ...?"; wrong values of other subjects
+        or shifted ranges, never overlapping the right one) and per quantity the subject with the highest and the
+        lowest value (computed, like the largest area; only options that don't overlap the answer)."""
+        by_quantity: dict[str, list[m.Measure]] = {}
+        for e in self.g.edges.values():
+            if (isinstance(e, m.Measure) and e.in_scope and e.quantity != "month"   # months: own questions later (B4)
+                    and all(self.g.nodes[k].in_scope for k in self.keys(e))):
+                by_quantity.setdefault(e.quantity, []).append(e)
+        for quantity, edges in by_quantity.items():
+            noun, unit = QUANTITY[quantity], edges[0].unit
+            span = {e.id: (e.low, e.low if e.high is None else e.high) for e in edges}
+            apart = lambda a, b: a[1] < b[0] or b[1] < a[0]
+            say = lambda r, unit=unit: f"{dutch(r[0])}{'' if r[0] == r[1] else '–' + dutch(r[1])} {unit}"
+            label = lambda e: " ".join([self.the(e.roles["subject"][0]),
+                                        *(f"van {WINE.get(self.g.style(s).color) or self.name(s)}" for s in e.roles.get("style", ())),
+                                        *(self.in_(a) for a in e.roles.get("area", ()))])
+            for e in edges:
+                mine = span[e.id]
+                others = {span[o.id]: o for o in edges if apart(span[o.id], mine)}
+                # too few other subjects: the same range shifted up or down, a gap as wide as the range in between
+                width = mine[1] - mine[0] or abs(mine[0]) / 4
+                shifted = [r for d in (2 * width, -2 * width, 4 * width) if (r := (mine[0] + d, mine[1] + d))[0] >= 0
+                           or mine[0] < 0]
+                shifted = [r for r in shifted if all(apart(r, x) for x in span.values())]
+                why = lambda r, mine=mine, others=others: (
+                    f"{say(r)} hoort bij {label(others[r])}." if r in others
+                    else f"{say(r)} is te {'hoog' if r[0] > mine[0] else 'laag'}.")
+                yield self.question(f"measure:{e.id}", "measure", self.g.country(e.id),
+                                    f"Welke {noun} hoort bij {label(e)}?", [mine], set(), [*others, *shifted],
+                                    e.explanation, [e.id, *self.keys(e)], names=say, why=why,
+                                    pick=lambda qid, a, cands, c, others=others: sorted(
+                                        cands, key=lambda r: (r not in others, abs(r[0] - a[0]), r))[:N_DISTRACTORS],
+                                    exam_term=e.exam_term or MAKING, date_sensitive=e.date_sensitive)
+            files = [self.g.country(e.id) for e in edges]
+            for word, sign in (("highest", 1), ("lowest", -1)):
+                top = max(edges, key=lambda e: sign * span[e.id][sign > 0])
+                below = [e.id for e in edges if (span[e.id][1] < span[top.id][0] if sign > 0
+                                                 else span[e.id][0] > span[top.id][1])]
+                values = {e.id: f"{cap(label(e))}: {say(span[e.id])}." for e in edges}
+                yield self.question(f"measure-{word}:{quantity}", f"measure-{word}", max(files, key=files.count),
+                                    f"Waarbij is de {noun} het {'hoogst' if sign > 0 else 'laagst'}?", [top.id], set(),
+                                    below, " ".join(values[k] for k in [top.id, *below]),
+                                    [k for e in edges for k in (e.id, *self.keys(e))], names=lambda k: label(self.g.edges[k]),
+                                    why=values.get, exam_term=top.exam_term or MAKING,
+                                    pick=lambda qid, a, cands, c: sorted(cands, key=lambda k: digest(qid, k))[:N_DISTRACTORS])
+
     def all(self) -> dict[str, list[dict]]:
         files: dict[str, list[dict]] = {}
-        for made in [*self.from_templates(), *self.from_statements(), *self.from_causes(), *self.from_structure()]:
+        for made in [*self.from_templates(), *self.from_statements(), *self.from_causes(), *self.from_structure(),
+                     *self.from_measures()]:
             if made:
                 files.setdefault(made[0], []).append(made[1])
         for qs in files.values():

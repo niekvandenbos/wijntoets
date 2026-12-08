@@ -2,7 +2,6 @@
 
 factors:
   mistral: {kind: climate, name: mistral, article: de}
-  less-rot: {kind: trait, name: minder kans op rot en schimmel}
   galets: {kind: soil, name: grote ronde kiezels (galets), similar: [gravel]}
   warmth-at-night: {kind: trait, name: warmte die 's nachts weer vrijkomt}
 

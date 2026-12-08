@@ -163,9 +163,9 @@ class Edge:
 def _edge(name, roles, required, **fields):
     """roles: role name -> node classes allowed in that role (checked by the loader).
     required: roles that must be filled; the generator relies on them.
-    fields: extra fields of this edge type with their default (closed=False)."""
+    fields: extra fields of this edge type with their default (closed=False); a None default is an optional number."""
     ns = {"ROLES": frozenset(roles), "ROLE_TYPES": roles, "REQUIRED": frozenset(required), "__qualname__": name,
-          "__annotations__": {f: type(d).__name__ for f, d in fields.items()}, **fields}
+          "__annotations__": {f: "float | None" if d is None else type(d).__name__ for f, d in fields.items()}, **fields}
     return dataclass(frozen=True, slots=True, kw_only=True)(type(name, (Edge,), ns))
 
 
@@ -196,7 +196,13 @@ DesignationFor = _edge("DesignationFor", {"designation": (Concept,), "area": (Pl
                                            "style": (Style,)}, {"designation", "area"})   # DAC Mittelburgenland <- blaufränkisch
 AppliesTo = _edge("AppliesTo", {"rule": (Concept,), "classification": (Concept,), "area": (Place,)}, {"area"})
 Terroir = _edge("Terroir", {"area": (Place,), "factor": (Factor,)}, {"area", "factor"})   # soil, location, climate
-Causation = _edge("Causation", {"cause": (Factor,), "effect": (Factor,), "context": (Place,)}, {"cause", "effect"})
+# cause and effect: a terroir factor, or a concept (method, disease, practice); an aroma can be an effect (new oak -> vanilla)
+Causation = _edge("Causation", {"cause": (Factor, Concept), "effect": (Factor, Concept, Aroma), "context": (Place,)},
+                  {"cause", "effect"})
+# a number with a unit: low alone is one value, low-high a range (white wine ferments at 12-18 °C). quantity is a slug
+# (temperature, pressure); one unit per quantity, so the generator compares values of one quantity
+Measure = _edge("Measure", {"subject": (Node,), "area": (Place,), "style": (Style,)}, {"subject"},
+                quantity="", low=None, high=None, unit="")
 # Claim: a trait of a subject, optionally only within a place (most prestigious area *of Austria*) or for one style.
 # Rankings that follow from numbers (largest area) are not claims: the generator computes them from `hectares`.
 Claim = _edge("Claim", {"subject": (Grape, Place, Wine), "trait": (Factor,), "within": (Place,), "style": (Style,)},

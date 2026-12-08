@@ -26,29 +26,6 @@ styles:
   # --- added for france ---
   sweet-fortified: {name: versterkte zoete wijn, sweetness: sweet, fortified: true, components: [sweet]}
 
-# EU quality categories, valid in every member state
-concepts:
-  aop: {kind: eu_category, name: AOP (BOB), definition: "Beschermde oorsprongsbenaming: de herkomst van de wijn is gegarandeerd."}
-  igp: {kind: eu_category, name: IGP (BGA), definition: "Beschermde geografische aanduiding: de herkomst van de wijn is gegarandeerd."}
-  # --- added for italy ---
-  wine-without-gi: {kind: eu_category, name: wijn zonder geografische aanduiding}
-  # methods for sparkling wine, valid in every country (traditional-method: below)
-  cuve-close: {kind: method, name: cuve close, definition: "De tweede gisting vindt plaats onder druk in een afgesloten tank."}
-  # --- added for spain ---
-  traditional-method:
-    kind: method
-    article: de
-    name: traditionele methode
-    synonyms: [{name: méthode traditionnelle, language: fr}]
-    definition: "Mousserende wijn waarvan de tweede gisting in de fles plaatsvindt; daarbij ontstaat het koolzuurgas."
-  fortification:
-    kind: method
-    name: versterking
-    definition: "Het toevoegen van druivenbrandewijn aan wijn of gistende most, waardoor het alcoholgehalte stijgt."
-  # --- added for france ---
-  tank-method: {kind: method, name: tweede gisting in een gesloten tank (cuve close)}
-  carbonation: {kind: method, name: koolzuurinjectie}
-
 # Grapes from the SDEN book: white first, then red, each alphabetical.
 # Names used in only some countries (shiraz, garnacha, ...) go in that country's `synonyms:` section.
 grapes:

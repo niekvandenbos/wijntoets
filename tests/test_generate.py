@@ -600,3 +600,41 @@ def test_general_causes_are_asked_without_a_place():
     general = by_id({"general/terroir": questions()["general/terroir"]})
     assert general["cause-effect-general:cause-terraces-erosion"]["answer"] == "Minder erosie"
     assert general["cause-general:cause-terraces-erosion"]["answer"] == "Terrassen"
+
+
+def test_measure_values_never_overlap_and_extremes_are_computed(tmp_path):
+    qs = by_id(questions())
+    white = qs["measure:wm-temp-white-fermentation"]
+    assert white["question"] == "Welke temperatuur hoort bij de alcoholische gisting van witte wijn?"
+    assert white["answer"] == "12–18 °C" and "20–32 °C" in {d["text"] for d in white["distractors"]}
+    # one subject of its quantity: the range shifted up and down, a gap as wide as the range in between
+    assert {d["text"] for d in qs["measure:sf-pressure-traditional-method"]["distractors"]} == {"3–4 bar", "7–8 bar"}
+    assert "measure-highest:temperature" not in qs   # two subjects: too few options
+    extra = """concepts:
+  test-cold: {kind: winemaking, name: proef koud}
+  test-cool: {kind: winemaking, name: proef koel}
+edges:
+  - {id: at-test-cold, type: Measure, roles: {subject: test-cold}, quantity: temperature, low: -4, high: 0, unit: "°C", explanation: "Test."}
+  - {id: at-test-cool, type: Measure, roles: {subject: test-cool}, quantity: temperature, low: 2.5, unit: "°C", explanation: "Test."}
+"""
+    made = make(tmp_path, extra)
+    assert made["measure:at-test-cool"]["answer"] == "2,5 °C"
+    highest, lowest = made["measure-highest:temperature"], made["measure-lowest:temperature"]
+    assert highest["answer"] == "De alcoholische gisting van rode wijn" and lowest["answer"] == "Proef koud"
+    assert lowest["question"] == "Waarbij is de temperatuur het laagst?"
+
+
+def test_general_causes_take_wrong_options_from_their_own_topic():
+    graph, files = generator().g, questions()
+    for name in ("general/viticulture", "general/winemaking"):
+        effects = {cap(graph.nodes[k].name) for e in graph.edges.values() if isinstance(e, m.Causation)
+                   and graph.country(e.id) == name and "context" not in e.roles for k in e.roles["effect"]}
+        asked = [q for q in files[name] if q["kind"] == "cause-effect-general"]
+        assert asked and all(d["text"] in effects for q in asked for d in q["distractors"]), name
+
+
+def test_definitions_take_the_exam_term_of_their_topic():
+    qs = by_id(questions())
+    assert qs["definition:downy-mildew"]["exam_term"] == "2b.3"   # from its fact (vt-cause-humid-diseases)
+    assert qs["definition:grafting"]["exam_term"] == "2a.3"       # no fact: the topic's first term
+    assert qs["definition:cuve-close"]["exam_term"] == "3b.3" and qs["definition:aop"]["exam_term"] == "5a.3"

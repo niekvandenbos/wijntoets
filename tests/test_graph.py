@@ -116,3 +116,23 @@ def test_closed_zone_set_rejects_an_area_in_two_zones(tmp_path):
     edges[2]["closed"] = True
     with pytest.raises(ValueError, match="two zones"):
         load(tmp_path, a={"places": places, "edges": edges})
+
+
+def test_measure_numbers_and_one_unit_per_quantity(tmp_path):
+    ok = {"id": "m1", "type": "Measure", "roles": {"subject": "riesling"}, "quantity": "temperature", "low": 12,
+          "high": 18, "unit": "°C", "explanation": "x"}
+    assert load(tmp_path, a={"edges": [ok]}).edges["m1"].high == 18
+    with pytest.raises(ValueError, match="larger number high"):
+        load(tmp_path, a={"edges": [{**ok, "high": 10}]})
+    with pytest.raises(ValueError, match="quantity slug, a unit"):
+        load(tmp_path, a={"edges": [{**ok, "unit": ""}]})
+    with pytest.raises(ValueError, match="measured in"):
+        load(tmp_path, a={"edges": [ok, {**ok, "id": "m2", "unit": "°F"}]})
+
+
+def test_causation_takes_concepts_and_aromas(tmp_path):
+    facts = {"concepts": {"oak": {"kind": "winemaking"}}, "aromas": {"vanilla": {"depth": 3}}}
+    edge = {"id": "c", "type": "Causation", "roles": {"cause": "oak", "effect": "vanilla"}, "explanation": "x"}
+    assert load(tmp_path, a={**facts, "edges": [edge]}).edges["c"].roles["effect"] == ("vanilla",)
+    with pytest.raises(ValueError, match="expected Factor/Concept"):
+        load(tmp_path, a={**facts, "edges": [{**edge, "roles": {"cause": "riesling", "effect": "vanilla"}}]})

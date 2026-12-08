@@ -1,0 +1,50 @@
+# Making red, white and rosé wine (exam term 3a.3). Causes here hold everywhere: no `context` place.
+concepts:
+  alcoholic-fermentation: {kind: winemaking, article: de, name: alcoholische gisting, definition: "Gist zet de suiker in de most om in alcohol en koolzuurgas."}
+  malolactic-fermentation:
+    kind: winemaking
+    article: de
+    name: melkzure gisting
+    synonyms: [{name: malolactische gisting}]
+    definition: "Melkzuurbacteriën zetten het scherpe appelzuur om in het zachtere melkzuur."
+  maceration:
+    kind: winemaking
+    name: inweking
+    synonyms: [{name: schilcontact}]
+    definition: "De schillen laten meeweken in de most of de gistende wijn."
+  cold-stabilisation: {kind: winemaking, name: koudestabilisatie, definition: "De wijn vóór het bottelen een tijd sterk koelen, zodat de wijnsteen al in de tank uitkristalliseert."}
+  tartrate: {kind: winemaking, name: wijnsteen, definition: "Onschuldige kristallen van een natuurlijk zuur uit de druif, die in een koude fles kunnen neerslaan."}
+  new-oak-ageing: {kind: winemaking, article: de, name: rijping op nieuw eikenhout}
+  sulphite-addition: {kind: winemaking, article: het, name: toevoegen van sulfiet (SO₂)}
+
+# minimal for now: the aroma wheel (parents, groups) comes later
+aromas:
+  vanilla: {name: vanille, depth: 3}
+  toast: {depth: 3}
+  butter: {name: boter, depth: 3}
+
+factors:
+  sugar-to-alcohol: {kind: effect, article: de, name: omzetting van suiker in alcohol en koolzuurgas}
+  softer-acidity: {kind: effect, name: zachter zuur}
+  no-tartrate-crystals: {kind: effect, name: geen wijnsteenkristallen in de fles}
+  protection-oxidation: {kind: effect, name: bescherming tegen oxidatie}
+  protection-microbes: {kind: effect, name: bescherming tegen bacteriën en wilde gisten}
+  colour-and-tannin: {kind: effect, name: kleur en tannine uit de schillen}
+
+edges:
+  - {id: wm-cause-alcoholic-fermentation, type: Causation, roles: {cause: alcoholic-fermentation, effect: sugar-to-alcohol}, exam_term: 3a.3,
+     explanation: "Bij de alcoholische gisting eet de gist de suiker uit de most op; daarbij ontstaan alcohol en koolzuurgas."}
+  - {id: wm-cause-malolactic, type: Causation, roles: {cause: malolactic-fermentation, effect: [softer-acidity, butter]}, exam_term: 3a.3,
+     explanation: "Bij de melkzure gisting wordt het scherpe appelzuur zachter melkzuur. Daarbij kan een aroma van boter ontstaan."}
+  - {id: wm-cause-maceration, type: Causation, roles: {cause: maceration, effect: colour-and-tannin}, exam_term: 3a.3,
+     explanation: "Kleurstof en tannine zitten in de schillen. Bij rode wijn weken de schillen mee, zodat de wijn kleur en tannine krijgt."}
+  - {id: wm-cause-cold-stabilisation, type: Causation, roles: {cause: cold-stabilisation, effect: no-tartrate-crystals}, exam_term: 3a.3,
+     explanation: "Door de wijn vooraf sterk te koelen slaat de wijnsteen al in de tank neer en niet later in de fles."}
+  - {id: wm-cause-new-oak, type: Causation, roles: {cause: new-oak-ageing, effect: [vanilla, toast]}, exam_term: 3a.3,
+     explanation: "Nieuwe eikenhouten vaten geven aroma's van vanille en toast af aan de wijn; gebruikte vaten doen dat steeds minder."}
+  - {id: wm-cause-sulphite, type: Causation, roles: {cause: sulphite-addition, effect: [protection-oxidation, protection-microbes]}, exam_term: 3a.3,
+     explanation: "Sulfiet beschermt most en wijn tegen oxidatie en remt bacteriën en wilde gisten."}
+  - {id: wm-temp-white-fermentation, type: Measure, roles: {subject: alcoholic-fermentation, style: white}, quantity: temperature,
+     low: 12, high: 18, unit: "°C", explanation: "Witte wijn gist koel, rond 12 tot 18 °C, zodat de frisse, fruitige aroma's bewaard blijven."}
+  - {id: wm-temp-red-fermentation, type: Measure, roles: {subject: alcoholic-fermentation, style: red}, quantity: temperature,
+     low: 20, high: 32, unit: "°C", explanation: "Rode wijn gist warmer, rond 20 tot 32 °C, zodat kleur en tannine goed uit de schillen komen."}

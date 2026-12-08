@@ -1,0 +1,20 @@
+# Making sparkling and fortified wine: methods valid in every country.
+concepts:
+  # methods for sparkling wine
+  cuve-close: {kind: method, name: cuve close, definition: "De tweede gisting vindt plaats onder druk in een afgesloten tank."}
+  traditional-method:
+    kind: method
+    article: de
+    name: traditionele methode
+    synonyms: [{name: méthode traditionnelle, language: fr}]
+    definition: "Mousserende wijn waarvan de tweede gisting in de fles plaatsvindt; daarbij ontstaat het koolzuurgas."
+  tank-method: {kind: method, name: tweede gisting in een gesloten tank (cuve close)}
+  carbonation: {kind: method, name: koolzuurinjectie}
+  fortification:
+    kind: method
+    name: versterking
+    definition: "Het toevoegen van druivenbrandewijn aan wijn of gistende most, waardoor het alcoholgehalte stijgt."
+
+edges:
+  - {id: sf-pressure-traditional-method, type: Measure, roles: {subject: traditional-method}, quantity: pressure, low: 5,
+     high: 6, unit: bar, exam_term: 3b.3, explanation: "Door de tweede gisting in de fles staat mousserende wijn volgens de traditionele methode onder een druk van ongeveer 5 tot 6 bar."}
