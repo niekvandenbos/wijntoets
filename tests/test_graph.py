@@ -87,7 +87,7 @@ def test_folder_decides_country(tmp_path):
     (tmp_path / "austria" / "places.yaml").write_text("places:\n  austria: {kind: country}\n", encoding="utf-8")
     graph = load(tmp_path)
     assert graph.country("austria") == "austria"
-    assert graph.country("riesling") is None
+    assert graph.country("riesling") == "general/grapes"   # _shared.yaml
 
 
 def test_region_folder_inside_country(tmp_path):

@@ -49,8 +49,11 @@ enter this repo or its history: `../data/bank.json`, `../index.html`, `ingest/`,
 
 - `facts/_*.yaml` hold shared nodes (styles, grapes, EU categories, terroir factors). `facts/<country>/*.yaml` hold a
   country, split by topic (`places`, `labels`, `grapes`, `terroir`). The folder decides the country and so the
-  questions file: everything under `facts/austria/` ends up in `questions/austria.jsonl`; shared files go to
-  `questions/general.jsonl`.
+  questions file: everything under `facts/austria/` ends up in `questions/austria.jsonl`. Each shared file is one
+  topic and writes to `questions/general/<topic>.jsonl` (`GENERAL_TOPICS` in `graph/loader.py`: file, Dutch name,
+  exam terms; `_shared.yaml` is `grapes`, `_terroir.yaml` is `terroir`). A question goes to the file of the node or
+  edge in its ID (the anchor; a chain: its first edge, a synonym: the place), so moving a fact to another topic file
+  moves its questions and keeps their IDs and sticky distractors.
 - Node keys and edge IDs are lowercase ASCII slugs (`gruener-veltliner`, `niederoesterreich`; ä/ö/ü as ae/oe/ue).
   Display text goes in `name:`. The loader rejects anything else.
 - Country prefix (`at-`) on every edge ID and on keys whose meaning is country-specific (levels, classifications:

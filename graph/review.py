@@ -117,7 +117,7 @@ def unused(graph: Graph) -> list[Finding]:
         used.update(getattr(node, "similar", ()) or ())
         used.update(k for s in node.synonyms for k in s.where)
     return [Finding("unused", n.key, "not used by any fact") for n in graph.nodes.values()
-            if n.in_scope and graph.country(n.key) and n.key not in used
+            if n.in_scope and "/" in graph.files.get(n.key, "") and n.key not in used   # shared nodes may wait for a fact
             and not isinstance(n, (m.Place, m.Level)) and not getattr(n, "definition", None)]
 
 

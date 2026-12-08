@@ -805,14 +805,16 @@
   "terroir-river:fr-river-bergerac": "ca307852",
   "terroir-river:fr-river-cahors": "468f82ec"
  },
- "general": {
-  "cause-effect-general:cause-terraces-erosion": "1d143679",
-  "cause-general:cause-terraces-erosion": "c720d765",
+ "general/grapes": {
   "definition:aop": "08ada0cb",
   "definition:cuve-close": "76ce7f6f",
   "definition:fortification": "8b4a34a0",
   "definition:igp": "a4fbbb67",
   "definition:traditional-method": "63603ed0"
+ },
+ "general/terroir": {
+  "cause-effect-general:cause-terraces-erosion": "1d143679",
+  "cause-general:cause-terraces-erosion": "c720d765"
  },
  "germany": {
   "area-style:de-style-ahr": "78edc9f6",

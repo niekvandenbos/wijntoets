@@ -17,6 +17,18 @@ NODE_SECTIONS = {
 }
 EDGE_TYPES = {e.__name__: e for e in m.Edge.__subclasses__()}
 SECTIONS = {*NODE_SECTIONS, "edges", "synonyms"}
+# shared facts file at the top of facts/ -> (questions file general/<topic>, Dutch display name, SDEN exam terms)
+GENERAL_TOPICS = {
+    "_viticulture.yaml": ("viticulture", "Wijnbouw", ("2a.3", "2b.3")),
+    "_terroir.yaml": ("terroir", "Terroir", ("2c.3",)),
+    "_winemaking.yaml": ("winemaking", "Wijnmaken", ("3a.3",)),
+    "_sparkling-fortified.yaml": ("sparkling-fortified", "Mousserend en versterkt", ("3b.3",)),
+    "_shared.yaml": ("grapes", "Druiven", ("1.3",)),
+    "_aromas.yaml": ("aromas", "Aroma's", ("6a.3",)),
+    "_service.yaml": ("service", "Service", ("6b.3",)),
+    "_labels.yaml": ("labels", "Etiketten", ("5a.3",)),
+    "_alcohol.yaml": ("alcohol", "Alcohol en gezondheid", ("5b.3",)),
+}
 
 
 class StrictLoader(getattr(yaml, "CSafeLoader", yaml.SafeLoader)):   # libyaml when installed: ~10x faster
@@ -121,9 +133,12 @@ class Graph:
 
     def country(self, key: str) -> str | None:
         """Folder a node or edge comes from ("austria", or "france/bordeaux" for a region folder inside a country);
-        None for the shared files at the top of facts/. It names the questions file."""
-        folder = self.files.get(key, "").rpartition("/")[0]
-        return folder or None
+        "general/<topic>" for the shared files at the top of facts/ (GENERAL_TOPICS, else the file name without "_").
+        None for a key without a file. It names the questions file."""
+        folder, _, name = self.files.get(key, "").rpartition("/")
+        if folder or not name:
+            return folder or None
+        return f"general/{GENERAL_TOPICS[name][0] if name in GENERAL_TOPICS else name.removesuffix('.yaml').lstrip('_')}"
 
     def _check(self, where: str, key: str, expected: tuple[type, ...]):
         node = self.nodes.get(key)

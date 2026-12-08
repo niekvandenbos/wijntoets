@@ -588,7 +588,15 @@ def test_classification_questions():
     assert "level-not:it-docg" not in qs   # open level: no NOT question
 
 
+def test_shared_terroir_fact_lands_in_its_topic_file(tmp_path):
+    assert generator().g.files["cause-terraces-erosion"] == "_terroir.yaml"
+    write(questions(), tmp_path)
+    lines = (tmp_path / "general" / "terroir.jsonl").read_text(encoding="utf-8").splitlines()
+    assert "cause-general:cause-terraces-erosion" in {json.loads(line)["id"] for line in lines}
+    assert not (tmp_path / "general.jsonl").exists()
+
+
 def test_general_causes_are_asked_without_a_place():
-    general = by_id({"general": questions()["general"]})
+    general = by_id({"general/terroir": questions()["general/terroir"]})
     assert general["cause-effect-general:cause-terraces-erosion"]["answer"] == "Minder erosie"
     assert general["cause-general:cause-terraces-erosion"]["answer"] == "Terrassen"

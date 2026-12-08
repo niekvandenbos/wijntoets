@@ -30,7 +30,7 @@ from graph.loader import Graph
 
 ROOT = pathlib.Path(__file__).parent
 FACTS, OUT = ROOT / "facts", ROOT / "questions"
-GENERAL = "general"          # questions file for facts in the shared files at the top of facts/
+GENERAL = "general"          # questions file for nodes without a facts file (shared files go to general/<topic>)
 N_DISTRACTORS = 2
 SET_SIZE = 3                 # members shown in a set option (fewer when the fact has fewer)
 SPELLING_VARIANT = 0.92      # text this similar to the answer is a spelling variant, never a fair distractor
