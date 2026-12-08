@@ -1,14 +1,16 @@
 // Practice: pick countries, a region and/or topics, then answer questions one by one with immediate feedback.
+// Smart picks the questions you need most (progress.priority), random picks any; both take `count` of the selection.
 // Keys: A/B/C answer, → (or Enter on the button) goes to the next question. The filters are remembered.
 
 import { EXAM_TERMS, country, loadQuestions, region, shuffle, uniqueSorted } from './questions.js';
 import { el, onKeys, showQuestion } from './question-card.js';
-import { known, record, reset, seen } from './progress.js';
+import { known, priority, record, reset, seen } from './progress.js';
 
 const ALL = '';
 const WHOLE_COUNTRY = '-';  // region filter value: questions about the country itself, not one of its regions
 const FILTERS_KEY = 'wijntoets.filters';
 
+const setup = document.getElementById('setup');
 const form = document.getElementById('filters');
 const countryList = document.getElementById('countries');
 const termList = document.getElementById('terms');
@@ -16,6 +18,7 @@ const regionSelect = form.elements.region;
 const skipKnown = form.elements.skipKnown;
 const matchCount = document.getElementById('match-count');
 const notice = document.getElementById('notice');
+const mistakesButton = document.getElementById('mistakes');
 const session = document.getElementById('session');
 const card = document.getElementById('card');
 const status = document.getElementById('status');
@@ -66,7 +69,7 @@ function fillRegions(wanted = regionSelect.value) {
 
 function saveFilters() {
   const filters = { countriesOff: unchecked(countryList), termsOff: unchecked(termList),
-    region: regionSelect.value, skipKnown: skipKnown.checked };
+    region: regionSelect.value, skipKnown: skipKnown.checked, count: form.elements.count.value };
   try {
     localStorage.setItem(FILTERS_KEY, JSON.stringify(filters));
   } catch {
@@ -82,17 +85,38 @@ function savedFilters() {
   }
 }
 
+const wrongLastTime = () => questions.filter((q) => seen(q) && !known(q));
+
 function update() {
   const n = matching().length;
-  matchCount.textContent = n === 1 ? '1 vraag' : `${n} vragen`;
-  form.elements.start.disabled = n === 0;
+  const take = Number(form.elements.count.value) || n;
+  matchCount.textContent = n === 0 ? 'Geen vragen in deze selectie'
+    : n <= take ? `${n === 1 ? '1 vraag' : `${n} vragen`} in deze selectie` : `${take} van ${n} vragen in deze selectie`;
+  form.elements.smart.disabled = form.elements.random.disabled = n === 0;
   saveFilters();
+  updateSummary();
 }
 
-/** New questions first, then ones answered wrong last time, then the rest; random within each group. */
-function order(list) {
-  const rank = (q) => (!seen(q) ? 0 : known(q) ? 2 : 1);
-  return [0, 1, 2].flatMap((r) => shuffle(list.filter((q) => rank(q) === r)));
+function updateSummary() {
+  const seenCount = questions.filter(seen).length;
+  const mistakes = wrongLastTime().length;
+  document.getElementById('sum-seen').textContent = `${seenCount} / ${questions.length}`;
+  document.getElementById('sum-known').textContent = questions.filter(known).length;
+  document.getElementById('sum-wrong').textContent = mistakes;
+  document.getElementById('mistakes-text').textContent = mistakes
+    ? `${mistakes === 1 ? '1 vraag' : `${mistakes} vragen`} die je de laatste keer fout had, uit alle landen en onderwerpen.`
+    : 'Nog geen foute vragen. Doe eerst een ronde.';
+  mistakesButton.disabled = mistakes === 0;
+}
+
+/** `count` questions of the selection: smart = highest priority first, random = any. Shown in random order. */
+function pick(mode) {
+  const list = matching();
+  const take = Number(form.elements.count.value) || list.length;
+  if (mode === 'random') return shuffle(list).slice(0, take);
+  const now = Date.now();
+  const ranked = list.map((q) => [priority(q, now), q]).sort((a, b) => b[0] - a[0]);
+  return shuffle(ranked.slice(0, take).map(([, q]) => q));
 }
 
 function play(list) {
@@ -100,7 +124,7 @@ function play(list) {
   queue = [...list];
   wrong = [];
   score = { asked: 0, right: 0 };
-  form.hidden = true;
+  setup.hidden = true;
   session.hidden = false;
   next();
 }
@@ -144,7 +168,7 @@ function finish() {
     el('p', {}, `Je had ${score.right} van de ${score.asked} vragen goed (${percent}%).`),
     el('p', { className: 'actions' },
       wrong.length ? button(`Herhaal foute vragen (${wrong.length})`, () => play(shuffle(wrong)), false) : '',
-      button('Opnieuw', () => play(order(round)), wrong.length > 0),
+      button('Opnieuw', () => play(shuffle(round)), wrong.length > 0),
       button('Andere selectie', stop),
       el('a', { href: 'voortgang.html' }, 'Voortgang')),
   );
@@ -153,7 +177,7 @@ function finish() {
 function stop() {
   current = null;
   session.hidden = true;
-  form.hidden = false;
+  setup.hidden = false;
   update();
 }
 
@@ -176,6 +200,7 @@ async function init() {
   const present = new Set(questions.map((q) => q.exam_term));
   fillChoices(termList, Object.entries(EXAM_TERMS).filter(([code]) => present.has(code)), saved.termsOff);
   skipKnown.checked = Boolean(saved.skipKnown);
+  if (saved.count) form.elements.count.value = saved.count;
   fillRegions(saved.region ?? ALL);
   update();
 }
@@ -192,9 +217,10 @@ countryList.addEventListener('change', () => fillRegions());
 form.addEventListener('change', update);
 form.addEventListener('submit', (event) => {
   event.preventDefault();
-  play(order(matching()));
+  play(pick(event.submitter?.name === 'random' ? 'random' : 'smart'));
 });
 nextButton.addEventListener('click', next);
+mistakesButton.addEventListener('click', () => play(shuffle(wrongLastTime())));
 document.getElementById('stop').addEventListener('click', stop);
 document.getElementById('reset').addEventListener('click', () => {
   if (!confirm('Je voortgang in deze browser wissen?')) return;

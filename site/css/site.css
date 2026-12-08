@@ -137,18 +137,39 @@ body.full-height { height: 100vh; }
 main.viewer { max-width: none; padding: 0; display: flex; }
 main.viewer iframe { flex: 1; border: 0; }
 
-/* ---- practice filters ---- */
+/* ---- practice: progress summary, round settings ---- */
 
-.filters { display: grid; gap: 14px; }
-.filters > label { max-width: 420px; }
-.filters label { display: grid; gap: 4px; font-weight: 600; }
-.filters label.check, .choice-list label { display: flex; gap: 8px; align-items: center; font-weight: 400; }
-.filters .hint { font-weight: 400; color: var(--muted); font-size: 0.85rem; }
-.choices { margin: 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius); }
-.choices legend { font-weight: 600; padding: 0 4px; }
-.select-all { margin: 0 0 6px; font-size: 0.9rem; }
-.choice-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 2px 12px; }
-.start-bar { position: sticky; bottom: 0; margin: 0; padding: 10px 0; background: var(--bg); border-top: 1px solid var(--line); }
+.counts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.counts div { background: #fff; padding: 10px 14px; }
+.counts b { display: block; font-size: 1.25rem; }
+.counts span { color: var(--muted); font-size: 0.85rem; }
+.summary-links { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 8px 0 22px; font-size: 0.95rem; }
+
+.mode {
+  margin: 0 0 16px;
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+}
+.mode h2 { margin: 0 0 2px; }
+.mode > p.muted { margin: 0 0 14px; }
+
+.filters { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.filters fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+.filters legend { padding: 0; margin-bottom: 8px; font-weight: 600; }
+.filters label.region { display: grid; gap: 4px; max-width: 420px; font-weight: 600; }
+.filters label.check { display: flex; gap: 8px; align-items: center; }
+.filters .hint { margin: 0; font-weight: 400; color: var(--muted); font-size: 0.85rem; }
+.select-all { margin-left: 8px; font-weight: 400; font-size: 0.85rem; }
 .filters select {
   padding: 8px;
   border: 1px solid var(--line);
@@ -156,6 +177,29 @@ main.viewer iframe { flex: 1; border: 0; }
   background: #fff;
   font: inherit;
 }
+
+/* radios and checkboxes drawn as a segmented control and chips; the input stays for keyboard and screen readers */
+.seg input, .choice-list input { position: absolute; opacity: 0; pointer-events: none; }
+.seg { display: inline-flex; border: 1px solid var(--wine); border-radius: 999px; overflow: hidden; }
+.seg label { padding: 6px 16px; cursor: pointer; }
+.seg label + label { border-left: 1px solid var(--wine); }
+.seg label:has(input:checked) { background: var(--wine); color: #fff; }
+.choice-list { display: flex; flex-wrap: wrap; gap: 8px; }
+.choice-list label {
+  padding: 5px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 0.92rem;
+  cursor: pointer;
+  user-select: none;
+}
+.choice-list label:hover { border-color: var(--wine); }
+.choice-list label:has(input:checked) { border-color: var(--wine); background: var(--wine-light); color: var(--wine-dark); }
+.seg label:has(input:focus-visible), .choice-list label:has(input:focus-visible) { outline: 2px solid var(--wine); outline-offset: 2px; }
+
+.start-bar { position: sticky; bottom: 0; margin: 0 -20px -18px; padding: 12px 20px; background: #fff; border-top: 1px solid var(--line); border-radius: 0 0 14px 14px; }
+.start-bar .actions { margin: 0; gap: 8px; }
+.mode .start-bar .button { margin: 0; }
 
 /* ---- question card ---- */
 

@@ -16,35 +16,67 @@
       <a href="index.html">Home</a>
       <a href="oefenen.html" aria-current="page">Oefenen</a>
       <a href="examen.html">Oefenexamen</a>
-      <a href="graaf.html">Graaf en alle vragen</a>
+      <a href="voortgang.html">Voortgang</a>
+      <a href="graaf.html">Graaf</a>
+      <a href="vragen.html">Alle vragen</a>
       <a href="https://github.com/niekvandenbos/wijntoets">GitHub</a>
     </nav>
   </header>
   <main>
     <h1>Oefenen</h1>
-    <form id="filters" class="filters">
+    <div id="setup">
+    <section class="summary" aria-label="Je voortgang">
+      <div class="counts">
+        <div><b id="sum-seen">–</b><span>gezien</span></div>
+        <div><b id="sum-known">–</b><span>laatst goed</span></div>
+        <div><b id="sum-wrong">–</b><span>laatst fout</span></div>
+      </div>
+      <p class="summary-links"><a href="voortgang.html">Voortgang per land en onderwerp</a>
+        <button id="reset" class="link" type="button">Voortgang wissen</button>
+        <span id="notice" class="muted" role="status"></span></p>
+    </section>
+
+    <form id="filters" class="mode filters">
+      <h2>Oefenronde</h2>
+      <p class="muted">Na elke vraag zie je meteen of je goed zat, met uitleg.</p>
+      <fieldset class="seg-field">
+        <legend>Aantal vragen</legend>
+        <div class="seg">
+          <label><input type="radio" name="count" value="10">10</label>
+          <label><input type="radio" name="count" value="20" checked>20</label>
+          <label><input type="radio" name="count" value="30">30</label>
+          <label><input type="radio" name="count" value="0">Alle</label>
+        </div>
+      </fieldset>
       <fieldset class="choices">
-        <legend>Landen</legend>
-        <p class="select-all"><button class="link" type="button" data-select="all">Alles</button> · <button class="link" type="button" data-select="none">Niets</button></p>
+        <legend>Landen <span class="select-all"><button class="link" type="button" data-select="all">alles</button> · <button class="link" type="button" data-select="none">niets</button></span></legend>
         <div id="countries" class="choice-list"></div>
       </fieldset>
-      <label>Streek
+      <label class="region">Streek
         <select name="region" disabled><option value="">Alle streken</option></select>
-        <span class="hint">Kies één land om op streek te filteren. Met meer landen geldt de streek niet.</span>
+        <span class="hint">Kies één land om op streek te filteren.</span>
       </label>
       <fieldset class="choices">
-        <legend>Onderwerpen</legend>
-        <p class="select-all"><button class="link" type="button" data-select="all">Alles</button> · <button class="link" type="button" data-select="none">Niets</button></p>
+        <legend>Onderwerpen <span class="select-all"><button class="link" type="button" data-select="all">alles</button> · <button class="link" type="button" data-select="none">niets</button></span></legend>
         <div id="terms" class="choice-list"></div>
       </fieldset>
       <label class="check"><input type="checkbox" name="skipKnown"> Sla vragen over die ik al goed had</label>
-      <p class="actions start-bar">
-        <button class="button" name="start" disabled>Start</button>
-        <span id="match-count" class="muted">Vragen laden…</span>
-      </p>
-      <p class="actions"><a href="voortgang.html">Voortgang</a> <button id="reset" class="link" type="button">Voortgang wissen</button>
-        <span id="notice" class="muted" role="status"></span></p>
+      <p class="hint">Slim oefenen kiest eerst vragen die je fout had, nog nooit zag of lang niet hebt gedaan.</p>
+      <div class="start-bar">
+        <p class="actions">
+          <button class="button" name="smart" disabled>Slim oefenen</button>
+          <button class="button secondary" name="random" disabled>Willekeurig</button>
+          <span id="match-count" class="muted">Vragen laden…</span>
+        </p>
+      </div>
     </form>
+
+    <section id="mistakes-box" class="mode">
+      <h2>Fouten herhalen</h2>
+      <p id="mistakes-text" class="muted"></p>
+      <button id="mistakes" class="button secondary" type="button" disabled>Herhaal mijn fouten</button>
+    </section>
+    </div>
 
     <section id="session" hidden>
       <p class="session-bar"><span id="status"></span> <button id="stop" class="link" type="button">Andere selectie</button></p>

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Graaf en alle vragen – wijntoets.nl</title>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Graaf en vragen – wijntoets.nl</title>
 <style>
  html,body{margin:0;height:100%;font:13px system-ui,sans-serif;background:#fafafa;color:#222}
  #bar{position:fixed;top:0;left:0;right:0;padding:8px 12px;background:#fff;border-bottom:1px solid #ddd;z-index:3;display:flex;gap:8px 14px;flex-wrap:wrap;align-items:center}
@@ -154,7 +154,7 @@ function recompute(){const d=+depthEl.value;
  if(!sel||!d){depthSet=null;alpha=.5;return}
  depthSet=new Set([sel.id]);let front=[sel.id];
  for(let i=0;i<d;i++){const nx=[];for(const l of links){for(const [x,y] of [[l.s,l.t],[l.t,l.s]])if(front.includes(x)&&!depthSet.has(y)){depthSet.add(y);nx.push(y)}}front=nx}
- alpha=.7;autofit=true}
+ alpha=.4;autofit=true}
 depthEl.onchange=recompute;
 document.getElementById('degf').onchange=e=>{maxDeg=+e.target.value;alpha=.5};
 let alpha=1,scale=1,ox=0,oy=0;
@@ -164,9 +164,10 @@ function tick(){
   for(let j=i+1;j<vn.length;j++){const b=vn[j];let dx=a.x-b.x,dy=a.y-b.y,d2=Math.max(25,dx*dx+dy*dy);if(d2>90000)continue;  // floor: near-equal positions would fling nodes away
    const f=900/d2,d=Math.sqrt(d2);dx/=d;dy/=d;a.vx+=dx*f;a.vy+=dy*f;b.vx-=dx*f;b.vy-=dy*f}
   a.vx+=(W/2-a.x)*.002;a.vy+=(H/2-a.y)*.002}
- for(const l of links){if(!vis(l.a)||!vis(l.b))continue;const dx=l.b.x-l.a.x,dy=l.b.y-l.a.y,d=Math.hypot(dx,dy)+.01,k=(d-(l.edge?45:70))*.02;
+ for(const l of links){if(!vis(l.a)||!vis(l.b))continue;const dx=l.b.x-l.a.x,dy=l.b.y-l.a.y,d=Math.hypot(dx,dy)+.01,k=(d-(l.edge?45:70))*.01;
   const fx=dx/d*k,fy=dy/d*k;l.a.vx+=fx;l.a.vy+=fy;l.b.vx-=fx;l.b.vy-=fy}
- for(const n of vn){if(n===drag)continue;n.vx*=.8;n.vy*=.8;n.x+=n.vx*alpha;n.y+=n.vy*alpha}
+ for(const n of vn){if(n===drag)continue;n.vx*=.6;n.vy*=.6;  // heavy friction: calm, slow settling instead of springy jumps
+ n.x+=n.vx*alpha;n.y+=n.vy*alpha}
  alpha*=.985;
  if(alpha<.03&&!drag){alpha=0;if(autofit){fit();autofit=false}}}  // cooled down: stop, so the layout no longer drifts
 function fit(){const vn=nodes.filter(vis);if(!vn.length)return;
@@ -193,7 +194,7 @@ const pos=e=>({x:(e.offsetX-ox)/scale,y:(e.offsetY-oy)/scale});
 function pick(e){const p=pos(e);let best=null,bd=1e9;for(const n of nodes){if(!vis(n))continue;const d=Math.hypot(n.x-p.x,n.y-p.y);if(d<r(n)+4&&d<bd){best=n;bd=d}}return best}
 cv.onpointerdown=e=>{moved=false;down={x:e.offsetX,y:e.offsetY};drag=pick(e);if(!drag)pan={x:e.offsetX-ox,y:e.offsetY-oy};cv.setPointerCapture(e.pointerId)};
 cv.onpointermove=e=>{if(!down)return;if(Math.hypot(e.offsetX-down.x,e.offsetY-down.y)>4)moved=true;if(!moved)return;
- if(drag){const p=pos(e);drag.x=p.x;drag.y=p.y;alpha=Math.max(alpha,.3)}else if(pan){ox=e.offsetX-pan.x;oy=e.offsetY-pan.y}};
+ if(drag){const p=pos(e);drag.x=p.x;drag.y=p.y;alpha=Math.max(alpha,.15)}else if(pan){ox=e.offsetX-pan.x;oy=e.offsetY-pan.y}};
 // public: a click on empty space keeps the selection (deselecting would show the whole graph); Esc deselects
 cv.onpointerup=e=>{if(!moved&&!EMBED){const n=pick(e);if(n||!PUBLIC)select(n,true)}drag=null;pan=null;down=null};
 cv.onwheel=e=>{if(EMBED)return;e.preventDefault();const f=e.deltaY<0?1.1:.9,p=pos(e);scale*=f;ox=e.offsetX-p.x*scale;oy=e.offsetY-p.y*scale};
@@ -301,13 +302,17 @@ function showTab(t,push){document.querySelectorAll('.tab[data-tab]').forEach(b=>
 document.querySelectorAll('.tab[data-tab]').forEach(b=>b.onclick=()=>showTab(b.dataset.tab,true));
 
 // ---- url state: #graaf/<node id>, #vragen?groep=country&zoek=wachau&toon=bad ----
-// Framed by graaf.html (same origin): the parent's address bar mirrors this hash, so it can be shared.
+// Framed by graaf.html or vragen.html (same origin): the parent's address bar mirrors this hash, so it can be shared.
 const TABS={graph:'graaf',qs:'vragen'},QPARAMS=DEV?{groep:'qgroup',zoek:'qq',toon:'qrate'}:{groep:'qgroup',zoek:'qq'};
 function hashFor(){if(cv.style.display==='none'){const p=new URLSearchParams();
   for(const [k,i] of Object.entries(QPARAMS)){const v=document.getElementById(i).value;if(v&&!(k==='groep'&&v===GROUP0))p.set(k,v)}
   return '#vragen'+(p.size?'?'+p:'')}
  return '#graaf'+(sel?'/'+encodeURI(sel.id):'')}
-function mirror(){if(parent!==window&&!EMBED)try{parent.history.replaceState(null,'',location.hash||parent.location.pathname+parent.location.search)}catch(e){}}
+// on the site the graph and the questions are two pages (graaf.html, vragen.html): a switch to the other tab loads that page
+const FRAMED=PUBLIC&&parent!==window&&!EMBED;if(FRAMED)document.querySelectorAll('.tab[data-tab]').forEach(b=>b.hidden=true);
+function mirror(){if(parent!==window&&!EMBED)try{const page=location.hash.startsWith('#vragen')?'vragen.html':'graaf.html';
+  if(FRAMED&&!parent.location.pathname.endsWith(page))parent.location.href=page+parent.location.search+location.hash;
+  else parent.history.replaceState(null,'',location.hash||parent.location.pathname+parent.location.search)}catch(e){}}
 function writeHash(push){if(EMBED)return;const h=hashFor();if(h!==location.hash)history[push?'pushState':'replaceState'](null,'',h);mirror()}
 function applyHash(){const h=location.hash.slice(1);
  if(h.startsWith('vragen')){const p=new URLSearchParams(h.split('?')[1]||'');
