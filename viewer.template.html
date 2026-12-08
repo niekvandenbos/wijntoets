@@ -167,15 +167,17 @@ function tick(){
   for(let j=i+1;j<vn.length;j++){const b=vn[j];let dx=a.x-b.x,dy=a.y-b.y,d2=Math.max(25,dx*dx+dy*dy);if(d2>90000)continue;  // floor: near-equal positions would fling nodes away
    const f=900/d2,d=Math.sqrt(d2);dx/=d;dy/=d;a.vx+=dx*f;a.vy+=dy*f;b.vx-=dx*f;b.vy-=dy*f}
   a.vx+=(W/2-a.x)*.002;a.vy+=(H/2-a.y)*.002}
- for(const l of links){if(!vis(l.a)||!vis(l.b))continue;const dx=l.b.x-l.a.x,dy=l.b.y-l.a.y,d=Math.hypot(dx,dy)+.01,k=(d-(l.edge?45:70))*.01;
+ for(const l of links){if(!vis(l.a)||!vis(l.b))continue;const dx=l.b.x-l.a.x,dy=l.b.y-l.a.y,d=Math.hypot(dx,dy)+.01,k=(d-(l.edge?45:70)*(EMBED?.5:1))*.01;  // home page: a few nodes, drawn close so they can be shown large
   const fx=dx/d*k,fy=dy/d*k;l.a.vx+=fx;l.a.vy+=fy;l.b.vx-=fx;l.b.vy-=fy}
  for(const n of vn){if(n===drag)continue;n.vx*=.6;n.vy*=.6;  // heavy friction: calm, slow settling instead of springy jumps
  n.x+=n.vx*alpha;n.y+=n.vy*alpha}
  alpha*=.985;
  if(alpha<.03&&!drag){alpha=0;if(autofit){fit();autofit=false}}}  // cooled down: stop, so the layout no longer drifts
 function fit(){const vn=nodes.filter(vis);if(!vn.length)return;
- const xs=vn.map(n=>n.x),ys=vn.map(n=>n.y),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
- const s=Math.min(EMBED?1.5:3,Math.max(.1,Math.min((W-80)/(x1-x0||1),(H-60)/(y1-y0||1))));moveCam(s,W/2-(x0+x1)/2*s,H/2-(y0+y1)/2*s)}
+ ctx.font='11px sans-serif';  // home page: every label shows, so its right end must fit too
+ const xs=vn.map(n=>n.x),ys=vn.map(n=>n.y),x0=Math.min(...xs),y0=Math.min(...ys),y1=Math.max(...ys),
+  x1=Math.max(...vn.map(n=>EMBED&&n.cls!=='Edge'?n.x+r(n)+2+ctx.measureText(n.label).width:n.x));
+ const s=Math.min(EMBED?1.6:3,Math.max(.1,Math.min((W-80)/(x1-x0||1),(H-60)/(y1-y0||1))));moveCam(s,W/2-(x0+x1)/2*s,H/2-(y0+y1)/2*s)}
 ctr.onclick=fit;
 function r(n){return n.cls==='Edge'?4:4+Math.min(10,Math.sqrt(deg[n.id]||1)*1.8)}
 function draw(){
@@ -328,7 +330,7 @@ if(PUBLIC)depthEl.value=EMBED?'1':'2';
 if(location.hash||PUBLIC)applyHash();
 autofit=EMBED;
 // home page: settle the layout before the first frame, so the piece of graph opens centred instead of drifting into place
-if(EMBED){while(alpha)tick();if(cam){scale=cam.s;ox=cam.x;oy=cam.y;cam=null}}
+if(EMBED){for(let i=0;i<400;i++){alpha=1;tick()}while(alpha)tick();if(cam){scale=cam.s;ox=cam.x;oy=cam.y;cam=null}}  // hot first: pull the few nodes together
 
 // ---- editor popup (needs `uv run python view.py`, not the --build file) ----
 const ed=document.getElementById('ed');
