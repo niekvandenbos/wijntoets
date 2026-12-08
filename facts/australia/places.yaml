@@ -15,3 +15,6 @@ places:
   yarra-valley: {name: Yarra Valley, kind: region, located_in: victoria, article: de, lat: -37.70, lon: 145.45}
   margaret-river: {name: Margaret River, kind: region, located_in: western-australia, lat: -33.95, lon: 115.07}
   hunter-valley: {name: Hunter Valley, kind: region, located_in: new-south-wales, article: de, lat: -32.78, lon: 151.30}
+
+edges:
+  - {id: au-hemisphere, type: ZoneMember, roles: {zone: southern-hemisphere, area: australia}, explanation: "Australië ligt op het zuidelijk halfrond."}

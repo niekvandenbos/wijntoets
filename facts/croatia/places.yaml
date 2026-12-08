@@ -2,3 +2,6 @@
 
 places:
   croatia: {name: Kroatië, kind: country, lat: 45.1, lon: 15.2}
+
+edges:
+  - {id: hr-hemisphere, type: ZoneMember, roles: {zone: northern-hemisphere, area: croatia}, explanation: "Kroatië ligt op het noordelijk halfrond."}

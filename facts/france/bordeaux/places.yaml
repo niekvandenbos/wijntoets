@@ -28,8 +28,8 @@ places:
   cotes-de-bordeaux: {name: Côtes de Bordeaux, kind: appellation, located_in: bordeaux, lat: 44.85, lon: -0.35}
   premieres-cotes-de-bordeaux: {name: Premières Côtes de Bordeaux, kind: appellation, located_in: bordeaux, lat: 44.72, lon: -0.40}
   # zones
-  left-bank: {name: linkeroever, kind: zone, article: de, synonyms: [{name: rive gauche, language: fr}], lat: 44.95, lon: -0.75}
-  right-bank: {name: rechteroever, kind: zone, article: de, synonyms: [{name: rive droite, language: fr}], lat: 44.95, lon: -0.30}
+  left-bank: {name: linkeroever, kind: zone, article: de, preposition: op, synonyms: [{name: rive gauche, language: fr}], lat: 44.95, lon: -0.75}
+  right-bank: {name: rechteroever, kind: zone, article: de, preposition: op, synonyms: [{name: rive droite, language: fr}], lat: 44.95, lon: -0.30}
 
 # top châteaux (the exam asks to know a few)
 producers:

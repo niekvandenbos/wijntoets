@@ -87,7 +87,7 @@ def test_folder_decides_country(tmp_path):
     (tmp_path / "austria" / "places.yaml").write_text("places:\n  austria: {kind: country}\n", encoding="utf-8")
     graph = load(tmp_path)
     assert graph.country("austria") == "austria"
-    assert graph.country("riesling") is None
+    assert graph.country("riesling") == "general/grapes"   # _shared.yaml
 
 
 def test_region_folder_inside_country(tmp_path):
@@ -104,3 +104,60 @@ def test_duplicate_key_in_one_file_is_rejected(tmp_path):
     (tmp_path / "a.yaml").write_text("grapes:\n  gamay: {style: red}\n  gamay: {style: white}\n", encoding="utf-8")
     with pytest.raises(ValueError, match="duplicate key"):
         load(tmp_path)
+
+
+def test_closed_zone_set_rejects_an_area_in_two_zones(tmp_path):
+    places = {"l": {"kind": "country"}, "a": {"kind": "region", "located_in": "l"},
+              "z1": {"kind": "zone"}, "z2": {"kind": "zone"}}
+    edges = [{"id": "m1", "type": "ZoneMember", "roles": {"zone": "z1", "area": ["a"]}, "explanation": "x"},
+             {"id": "m2", "type": "ZoneMember", "roles": {"zone": "z2", "area": ["a"]}, "explanation": "x"},
+             {"id": "s", "type": "ZoneSet", "roles": {"area": "l", "zone": ["z1", "z2"]}, "explanation": "x"}]
+    assert load(tmp_path, a={"places": places, "edges": edges}).edges["s"].closed is False   # open: fine
+    edges[2]["closed"] = True
+    with pytest.raises(ValueError, match="two zones"):
+        load(tmp_path, a={"places": places, "edges": edges})
+
+
+def test_measure_numbers_and_one_unit_per_quantity(tmp_path):
+    ok = {"id": "m1", "type": "Measure", "roles": {"subject": "riesling"}, "quantity": "temperature", "low": 12,
+          "high": 18, "unit": "°C", "explanation": "x"}
+    assert load(tmp_path, a={"edges": [ok]}).edges["m1"].high == 18
+    with pytest.raises(ValueError, match="larger number high"):
+        load(tmp_path, a={"edges": [{**ok, "high": 10}]})
+    with pytest.raises(ValueError, match="quantity slug, a unit"):
+        load(tmp_path, a={"edges": [{**ok, "unit": ""}]})
+    with pytest.raises(ValueError, match="measured in"):
+        load(tmp_path, a={"edges": [ok, {**ok, "id": "m2", "unit": "°F"}]})
+
+
+def test_causation_takes_concepts_and_aromas(tmp_path):
+    facts = {"concepts": {"oak": {"kind": "winemaking"}}, "aromas": {"vanilla": {"depth": 3}}}
+    edge = {"id": "c", "type": "Causation", "roles": {"cause": "oak", "effect": "vanilla"}, "explanation": "x"}
+    assert load(tmp_path, a={**facts, "edges": [edge]}).edges["c"].roles["effect"] == ("vanilla",)
+    with pytest.raises(ValueError, match="expected Factor/Concept"):
+        load(tmp_path, a={**facts, "edges": [{**edge, "roles": {"cause": "riesling", "effect": "vanilla"}}]})
+
+
+def test_group_sequence_and_month_checks(tmp_path):
+    concepts = {"g": {"kind": "group"}, "x": {"kind": "disease", "group": "g"}}
+    assert load(tmp_path, a={"concepts": concepts}).nodes["x"].group == "g"
+    with pytest.raises(ValueError, match="not a concept of kind group"):
+        load(tmp_path, a={"concepts": {**concepts, "g": {"kind": "method"}}})
+    with pytest.raises(ValueError, match="needs a rank"):
+        load(tmp_path, a={"concepts": {"p": {"kind": "method"}, "s": {"kind": "step", "sequence": "p"}}})
+    month = {"id": "m", "type": "Measure", "roles": {"subject": "riesling"}, "quantity": "month", "low": 9, "high": 13,
+             "unit": "maand", "explanation": "x"}
+    with pytest.raises(ValueError, match="1-12"):
+        load(tmp_path, a={"edges": [month]})
+
+
+def test_profile_scales_and_aroma_edge(tmp_path):
+    grape = {"g": {"style": "white", "profile": {"acidity": 9}}}
+    assert load(tmp_path, a={"grapes": grape}).nodes["g"].profile == {"acidity": 9}
+    with pytest.raises(ValueError, match="values 0-10"):
+        load(tmp_path, a={"grapes": {"g": {"style": "white", "profile": {"zuur": 9}}}})
+    with pytest.raises(ValueError, match="values 0-10"):
+        load(tmp_path, a={"grapes": {"g": {"style": "white", "profile": {"acidity": 11}}}})
+    edge = {"id": "h", "type": "HasAroma", "roles": {"subject": "riesling", "aroma": "lime"}, "explanation": "x"}
+    with pytest.raises(ValueError, match="expected Aroma"):
+        load(tmp_path, a={"edges": [{**edge, "roles": {"subject": "riesling", "aroma": "white"}}]})

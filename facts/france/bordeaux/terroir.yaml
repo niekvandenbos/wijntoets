@@ -22,7 +22,9 @@ edges:
   - {id: fr-left-bank, type: ZoneMember,
      roles: {zone: left-bank, area: [medoc, haut-medoc, margaux, pauillac, saint-julien, saint-estephe, listrac, moulis, graves, pessac-leognan, sauternes, barsac]}, explanation: "De Médoc en de Graves met hun AOP's liggen op de linkeroever (rive gauche)."}
   - {id: fr-right-bank, type: ZoneMember,
-     roles: {zone: right-bank, area: [pomerol, saint-emilion, lalande-de-pomerol, fronsac, bourg, blaye, cotes-de-bordeaux, premieres-cotes-de-bordeaux]}, explanation: "Pomerol, Saint-Émilion en de andere AOP's ten oosten van de rivieren liggen op de rechteroever (rive droite)."}
+     roles: {zone: right-bank, area: [pomerol, saint-emilion, lalande-de-pomerol, fronsac, bourg, blaye]}, explanation: "Pomerol, Saint-Émilion en de andere AOP's ten oosten van de rivieren liggen op de rechteroever (rive droite)."}
+  - {id: fr-banks, type: ZoneSet, roles: {area: bordeaux, zone: [left-bank, right-bank]}, closed: true,
+     explanation: "De Gironde, Garonne en Dordogne verdelen Bordeaux in een linker- en een rechteroever."}
 
   # --- soils ---
   - {id: fr-soil-graves, type: Terroir, roles: {area: graves, factor: gravel},

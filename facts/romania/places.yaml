@@ -2,3 +2,6 @@
 
 places:
   romania: {name: Roemenië, kind: country, lat: 45.9, lon: 25.0}
+
+edges:
+  - {id: ro-hemisphere, type: ZoneMember, roles: {zone: northern-hemisphere, area: romania}, explanation: "Roemenië ligt op het noordelijk halfrond."}

@@ -17,3 +17,6 @@ places:
   san-antonio: {name: San Antonio, kind: valley, located_in: chile, lat: -33.59, lon: -71.61}
   colchagua: {name: Colchagua, kind: valley, located_in: rapel, lat: -34.60, lon: -71.30}
   cachapoal: {name: Cachapoal, kind: valley, located_in: rapel, lat: -34.20, lon: -70.90}
+
+edges:
+  - {id: cl-hemisphere, type: ZoneMember, roles: {zone: southern-hemisphere, area: chile}, explanation: "Chili ligt op het zuidelijk halfrond."}

@@ -7,3 +7,6 @@ places:
   # TODO: coordinates below are approximate, check them
   lujan-de-cuyo: {name: Luján de Cuyo, kind: subregion, located_in: mendoza, lat: -33.03, lon: -68.88}
   valle-de-uco: {name: Valle de Uco, kind: subregion, located_in: mendoza, synonyms: [{name: Uco Valley}], lat: -33.60, lon: -69.15}
+
+edges:
+  - {id: ar-hemisphere, type: ZoneMember, roles: {zone: southern-hemisphere, area: argentina}, explanation: "Argentinië ligt op het zuidelijk halfrond."}

@@ -49,8 +49,11 @@ enter this repo or its history: `../data/bank.json`, `../index.html`, `ingest/`,
 
 - `facts/_*.yaml` hold shared nodes (styles, grapes, EU categories, terroir factors). `facts/<country>/*.yaml` hold a
   country, split by topic (`places`, `labels`, `grapes`, `terroir`). The folder decides the country and so the
-  questions file: everything under `facts/austria/` ends up in `questions/austria.jsonl`; shared files go to
-  `questions/general.jsonl`.
+  questions file: everything under `facts/austria/` ends up in `questions/austria.jsonl`. Each shared file is one
+  topic and writes to `questions/general/<topic>.jsonl` (`GENERAL_TOPICS` in `graph/loader.py`: file, Dutch name,
+  exam terms; `_shared.yaml` is `grapes`, `_terroir.yaml` is `terroir`). A question goes to the file of the node or
+  edge in its ID (the anchor; a chain: its first edge, a synonym: the place), so moving a fact to another topic file
+  moves its questions and keeps their IDs and sticky distractors.
 - Node keys and edge IDs are lowercase ASCII slugs (`gruener-veltliner`, `niederoesterreich`; ä/ö/ü as ae/oe/ue).
   Display text goes in `name:`. The loader rejects anything else.
 - Country prefix (`at-`) on every edge ID and on keys whose meaning is country-specific (levels, classifications:
@@ -70,7 +73,7 @@ verbouwd", "aangeplant" are one relation); superlatives are `MostPlanted` and `F
 factors that read as the same thing (heuvellandschap ~ glooiende hellingen); they never appear as a wrong option next
 to each other. `Place` carries `lat`, `lon`, `hectares`, `hectoliters` (None = not stated) and
 later `bbox`. Informal groupings (banks, north/middle/south) are `Place` nodes of kind `zone` linked via
-`ZoneMember` edges. Styles (white, red, sparkling, sweet, ...) are nodes, not a colour hub.
+`ZoneMember` edges; a `ZoneSet` edge groups the zones that divide one area, and `closed: true` (also on `LevelOf`) says the member lists are complete, which allows NOT and all-of questions. `Causation` takes a `Factor` or `Concept` (method, disease, practice) as cause and also an `Aroma` as effect; general causes have no `context`. `Measure` stores a number with a unit (`quantity` slug, `low`, optional `high`, `unit`; one unit per quantity) for any subject, optionally per `area` or `style`; `quantity: month` holds month numbers 1-12 per hemisphere (`northern-hemisphere`/`southern-hemisphere`, a closed zone set; each country's `ZoneMember` sits in its own `places.yaml`). `Remedy` links a problem to what helps against it. `HasAroma` links a grape, wine or place (optionally per `area` or `style`) to its typical aromas; the aroma wheel is in `facts/_aromas.yaml` (`Aroma` depth 1 category, 2 group, 3 aroma, via `parent`). `Grape.profile` and `Wine.profile` score `PROFILE_SCALES` (acidity, tannin, body, sweetness, alcohol) 0-10. A `Concept` of kind `group` (with `closed`) groups the concepts whose `group:` points at it; `sequence` + `rank` on a `Concept` make it a step of a process. Styles (white, red, sparkling, sweet, ...) are nodes, not a colour hub.
 
 ## Generator
 
@@ -103,10 +106,15 @@ whose name gives its region away (holds it, is held by it, or shares a word used
 question, and a row whose area names its value (Muscat de Rivesaltes – muscat) is never the answer; located-in never
 offers a region that spreads around the parent (Zuidwest-Frankrijk around Bordeaux) or shares a zone with it;
 contains never offers the area itself or a place lying in a region around it without being a part like it (Côtes du
-Rhône for the Noordelijke Rhône); multi-cause answers get wrong options with as many causes, none shared. Kinds: the `TEMPLATES` table (edge type, asked role, form) plus
+Rhône for the Noordelijke Rhône); multi-cause answers get wrong options with as many causes, none shared; a general cause or remedy question (no place) takes
+wrong options only from general facts of its own topic file; a measure's wrong values never overlap the right one
+and are values of other subjects of the quantity (too few: no question); numbers in Dutch (12,5; 12–18 °C; months as
+september–oktober), a month measure is asked per hemisphere only (per country it is the same question); wrong options of a
+group question are members of sibling groups (members of the same kind); wrong aromas are aromas of other subjects of the same colour (another colour only when there are too few), never from a wheel group of any aroma the subject has; "most tannin" (computed from profiles) only offers grapes scoring at least 3 lower than the top. Kinds: the `TEMPLATES` table (edge type, asked role, form) plus
 `from_statements`, `from_causes` and `from_structure` (`located-in`, `contains(-all)`, `largest`,
-`noordelijkst`/`zuidelijkst`, `highest`, `order`, `below`, `definition`, `synonym(-of)`).
-Each question carries `exam_term` (SDEN toetsterm; template default, `exam_term:` on an edge overrides), `taxonomy`
+`noordelijkst`/`zuidelijkst`, `highest`, `order` (levels, and `Concept.sequence` steps by `rank`), `below`, `zone(-member/-not/-all)` (NOT only with 3+ zones: with two it repeats zone-member of the other; no all-of over countries), `group(-not/-all)`, `level(-member/-not/-all)` (château questions end in `:producer`, so the ID stays when a level gains a place; a château holding a like-named level anywhere, out of scope too, is never a wrong option), `definition`, `synonym(-of)`) `from_measures` (`measure`, `measure-highest`/`-lowest`), `from_aromas` (`aroma`) and `from_profiles` (`profile-most`).
+Each question carries `exam_term` (SDEN toetsterm; template default, `exam_term:` on an edge overrides; a definition takes that of a fact about the
+term in its own file, else that of its topic file), `taxonomy`
 (kennis/inzicht), `topic` and `date_sensitive`; each distractor an `explanation`. Distractors are ranked by shared
 neighbours (IDF cosine), map distance, spelling and country; synonyms and spelling variants of the answer are never
 options. `distractors:` on an edge are used first, `misconceptions:` first in cause and statement questions.

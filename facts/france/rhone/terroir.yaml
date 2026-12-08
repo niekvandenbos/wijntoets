@@ -2,7 +2,6 @@
 
 factors:
   mistral: {kind: climate, name: mistral, article: de}
-  less-rot: {kind: trait, name: minder kans op rot en schimmel}
   galets: {kind: soil, name: grote ronde kiezels (galets), similar: [gravel]}
   warmth-at-night: {kind: trait, name: warmte die 's nachts weer vrijkomt}
 
@@ -23,3 +22,5 @@ edges:
      explanation: "In de noordelijke Rhône liggen Hermitage en Crozes-Hermitage op de linkeroever (oostoever)."}
   - {id: fr-rhone-right-bank, type: ZoneMember, roles: {zone: rhone-right-bank, area: [cote-rotie, condrieu]},
      explanation: "Côte-Rôtie en Condrieu liggen in de noordelijke Rhône op de rechteroever (westoever)."}
+  - {id: fr-rhone-banks, type: ZoneSet, roles: {area: northern-rhone, zone: [rhone-left-bank, rhone-right-bank]}, closed: true,
+     explanation: "De Rhône verdeelt de noordelijke appellations in een linker- en een rechteroever."}

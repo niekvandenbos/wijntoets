@@ -17,3 +17,6 @@ places:
   # TODO: coordinates below are approximate, check them
   mittelburgenland: {name: Mittelburgenland, kind: subregion, located_in: burgenland, lat: 47.55, lon: 16.50}
   suedsteiermark: {name: Südsteiermark, kind: subregion, located_in: steiermark, lat: 46.75, lon: 15.55}
+
+edges:
+  - {id: at-hemisphere, type: ZoneMember, roles: {zone: northern-hemisphere, area: austria}, explanation: "Oostenrijk ligt op het noordelijk halfrond."}

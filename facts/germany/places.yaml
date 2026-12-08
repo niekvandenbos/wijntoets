@@ -20,3 +20,6 @@ places:
   johannisberg: {name: Johannisberg, kind: subregion, located_in: rheingau, in_scope: false}
   roter-hang: {name: Roter Hang, kind: subregion, located_in: rheinhessen, article: de, in_scope: false}
   kaiserstuhl: {name: Kaiserstuhl, kind: subregion, located_in: baden, article: de, in_scope: false}
+
+edges:
+  - {id: de-hemisphere, type: ZoneMember, roles: {zone: northern-hemisphere, area: germany}, explanation: "Duitsland ligt op het noordelijk halfrond."}

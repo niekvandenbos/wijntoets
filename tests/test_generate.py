@@ -311,7 +311,7 @@ def test_not_answers_belong_far_away():
     gen = generator()
     by_name = {n.name.lower(): k for k, n in gen.g.nodes.items()}
     for q in by_id(questions()).values():
-        if q["kind"].endswith("-not"):
+        if q["kind"].endswith("-not") and q["kind"] not in ("zone-not", "level-not", "group-not"):   # closed sets
             area = next(n for n in q["nodes"] if n in gen.g.nodes and isinstance(gen.g.nodes[n], m.Place))
             assert gen.outliers([area], [by_name[q["answer"].lower()]]), q["id"]
 
@@ -561,3 +561,157 @@ def test_definitions_never_offer_a_term_of_the_same_sweetness():
             for d in q["distractors"]:
                 same = sweet.get(by_definition[d["text"]], set()) & sweet.get(term, set()) - {None}
                 assert not same, (q["id"], d["text"])
+
+
+def test_zone_sets_ask_the_zone_and_closed_sets_also_not_and_all():
+    qs = by_id(questions())
+    zone = qs["zone:cl-zones:casablanca"]
+    assert zone["answer"] == "Costa" and {d["text"] for d in zone["distractors"]} == {"Andes", "Entre Cordilleras"}
+    assert not any(i.startswith(("zone-not:costa", "zone-all:costa")) for i in qs)   # the Chile set is open
+    left, right = {"Hermitage", "Crozes-Hermitage"}, {"Côte-Rôtie", "Condrieu"}
+    q = qs["zone-member:rhone-right-bank"]
+    assert q["answer"] in right and {d["text"] for d in q["distractors"]} <= left
+    assert "zone-not:rhone-left-bank" not in qs   # two zones: the same question as zone-member:rhone-right-bank
+    assert qs["zone-all:rhone-left-bank"]["answer"] == "Crozes-Hermitage en Hermitage"
+    # the member's own sentence, so plurals read right; no all-of over the countries of the world
+    said = {e.explanation for e in generator().g.edges.values() if isinstance(e, m.ZoneMember)}
+    assert "De Verenigde Staten liggen op het noordelijk halfrond." in said
+    assert all(d["explanation"] in said for d in qs["zone-member:southern-hemisphere"]["distractors"])
+    assert "zone-all:northern-hemisphere" not in qs
+    assert not any("De Verenigde Staten ligt" in json.dumps(q, ensure_ascii=False) for q in qs.values())
+
+
+def test_classification_questions():
+    qs = by_id(questions())
+    latour = qs["level:fr-level-1855-premiers:chateau-latour"]
+    assert latour["answer"] == "Premier Grand Cru Classé"
+    assert {d["text"] for d in latour["distractors"]} == {"Grand Cru Classé", "Cru Bourgeois"}   # not "gemeente"
+    assert "level:fr-level-saint-emilion-top:chateau-cheval-blanc" not in qs   # left the classification: out of scope
+    premiers = {"Château Lafite Rothschild", "Château Latour", "Château Margaux", "Château Haut-Brion",
+                "Château Mouton Rothschild"}   # Mouton has its own edge: the closed level takes both together
+    q = qs["level-not:fr-bx-premier-grand-cru-classe:producer"]   # fixed suffix per type: stable when places join
+    assert q["answer"] not in premiers and {d["text"] for d in q["distractors"]} <= premiers
+    # Cheval Blanc held Saint-Émilion Premier Grand Cru Classé (out of scope): never a "not" or a wrong option here
+    assert not any("Cheval Blanc" in json.dumps(q, ensure_ascii=False) for i, q in qs.items()
+                   if i.startswith(("level-not:fr-bx-premier-grand-cru-classe", "level-all:fr-bx-premier-grand-cru-classe")))
+    assert qs["level-member:fr-rhone-cru"]["question"].startswith("Welk gebied heeft de klasse Cru van de Rhône")
+    assert "level-member:fr-bx-premier-grand-cru-classe" not in qs   # Yquem is the only other château: too few wrong options
+    assert "level-not:it-docg" not in qs   # open level: no NOT question
+
+
+def test_shared_terroir_fact_lands_in_its_topic_file(tmp_path):
+    assert generator().g.files["cause-terraces-erosion"] == "_terroir.yaml"
+    write(questions(), tmp_path)
+    lines = (tmp_path / "general" / "terroir.jsonl").read_text(encoding="utf-8").splitlines()
+    assert "cause-general:cause-terraces-erosion" in {json.loads(line)["id"] for line in lines}
+    assert not (tmp_path / "general.jsonl").exists()
+
+
+def test_general_causes_are_asked_without_a_place():
+    general = by_id({"general/terroir": questions()["general/terroir"]})
+    assert general["cause-effect-general:cause-terraces-erosion"]["answer"] == "Minder erosie"
+    assert general["cause-general:cause-terraces-erosion"]["answer"] == "Terrassen"
+
+
+def test_measure_values_never_overlap_and_extremes_are_computed(tmp_path):
+    qs = by_id(questions())
+    # too few other subjects of the quantity: no question (no made-up shifted values)
+    assert "measure:wm-temp-white-fermentation" not in qs and "measure:sf-pressure-traditional-method" not in qs
+    assert "measure-highest:temperature" not in qs
+    extra = """concepts:
+  test-cold: {kind: winemaking, name: proef koud}
+  test-cool: {kind: winemaking, name: proef koel}
+edges:
+  - {id: at-test-cold, type: Measure, roles: {subject: test-cold}, quantity: temperature, low: -4, high: 0, unit: "°C", explanation: "Test."}
+  - {id: at-test-cool, type: Measure, roles: {subject: test-cool}, quantity: temperature, low: 2.5, unit: "°C", explanation: "Test."}
+"""
+    made = make(tmp_path, extra)
+    assert made["measure:at-test-cool"]["answer"] == "2,5 °C"
+    white = made["measure:wm-temp-white-fermentation"]
+    assert white["question"] == "Welke temperatuur hoort bij de alcoholische gisting van witte wijn?"
+    assert white["answer"] == "16–22 °C" and {d["text"] for d in white["distractors"]} == {"2,5 °C", "26–32 °C"}
+    highest, lowest = made["measure-highest:temperature"], made["measure-lowest:temperature"]
+    assert highest["answer"] == "De alcoholische gisting van rode wijn" and lowest["answer"] == "Proef koud"
+    assert lowest["question"] == "Waarbij is de temperatuur het laagst?"
+
+
+def test_general_causes_take_wrong_options_from_their_own_topic():
+    graph, files = generator().g, questions()
+    for name in ("general/viticulture", "general/winemaking"):
+        effects = {cap(graph.nodes[k].name) for e in graph.edges.values() if isinstance(e, m.Causation)
+                   and graph.country(e.id) == name and "context" not in e.roles for k in e.roles["effect"]}
+        asked = [q for q in files[name] if q["kind"] == "cause-effect-general" and not q["question"].startswith("Welk aroma")]
+        assert asked and all(d["text"] in effects for q in asked for d in q["distractors"]), name
+    # aroma effects: wrong options are aromas (of other general causes), never "zachter zuur" next to vanille
+    aromas = {cap(n.name) for n in graph.nodes.values() if isinstance(n, m.Aroma)}
+    oak = by_id(files)["cause-effect-general:wm-cause-new-oak"]
+    assert oak["question"] == "Welk aroma krijgt een wijn door de rijping op nieuw eikenhout?"
+    assert {d["text"] for d in oak["distractors"]} <= aromas
+
+
+def test_definitions_take_the_exam_term_of_their_topic():
+    qs = by_id(questions())
+    assert qs["definition:downy-mildew"]["exam_term"] == "2b.3"   # from its fact (vt-cause-humid-diseases)
+    assert qs["definition:winter-pruning"]["exam_term"] == "2a.3"  # no fact: the topic's first term
+    assert qs["definition:cuve-close"]["exam_term"] == "3b.3" and qs["definition:aop"]["exam_term"] == "5a.3"
+
+
+def test_months_per_hemisphere_only():
+    qs = by_id(questions())
+    south = qs["measure:vt-harvest-south"]
+    assert south["question"] == "Wanneer valt de oogst op het zuidelijk halfrond?" and south["answer"] == "Februari–april"
+    assert "September–oktober" in {d["text"] for d in south["distractors"]}
+    assert qs["measure:vt-harvest-north"]["answer"] == "September–oktober"
+    assert "measure:vt-harvest-south:chile" not in qs   # per country: the same question again
+    assert "measure-highest:month" not in qs   # "the highest month" means nothing
+
+
+def test_sequence_order_remedies_and_groups():
+    qs = by_id(questions())
+    assert qs["order:growth-cycle"]["answer"] == "Uitbotten, bloei, vruchtzetting, véraison, oogst"
+    remedy = qs["remedy:vt-remedy-oidium"]
+    assert remedy["question"] == "Wat helpt tegen oïdium?" and remedy["answer"] == "Spuiten met zwavel"
+    oxidation = qs["remedy:wm-remedy-oxidation"]
+    assert oxidation["answer"] in {"Toevoegen van sulfiet (SO₂)", "Afdekken met inert gas (zoals stikstof)"}
+    vineyard = {cap(n.name) for n in generator().g.nodes.values() if getattr(n, "kind", None) == "viticulture"}
+    assert not {d["text"] for d in oxidation["distractors"]} & vineyard   # a cellar problem: cellar options only
+    mandatory = {"Alcoholpercentage", "Allergenen (zoals sulfieten)", "Botteleerder", "Nominale inhoud", "Herkomst"}
+    q = qs["group:label-mandatory"]
+    assert q["answer"] in mandatory and not {d["text"] for d in q["distractors"]} & mandatory
+    q = qs["group-not:label-mandatory"]
+    assert q["answer"] not in mandatory and {d["text"] for d in q["distractors"]} <= mandatory
+    assert qs["group:pests"]["answer"] == "Phylloxera" and qs["group:pests"]["explanation"] == "Bij de plagen hoort phylloxera."
+    assert "group-not:pests" not in qs and "group:fungal-diseases" not in qs   # open; one pest: too few wrong options
+
+
+def test_aromas_take_wrong_options_from_other_groups_of_the_same_colour():
+    graph, qs = generator().g, by_id(questions())
+    q = qs["aroma:aroma-sauvignon-blanc"]
+    assert q["question"] == "Welk aroma hoort typisch bij sauvignon blanc?" and q["answer"] in {"Kruisbes", "Gras"}
+    assert qs["aroma:nz-aroma-marlborough"]["question"] == "Welk aroma hoort typisch bij sauvignon blanc in Marlborough?"
+    by_name = {cap(n.name): n for n in graph.nodes.values() if isinstance(n, m.Aroma) and n.depth == 3}
+    for q in (q for q in qs.values() if q["kind"] == "aroma"):
+        edge = graph.edges[q["nodes"][0]]
+        subject = graph.nodes[edge.roles["subject"][0]]
+        mine = {a for e in graph.edges.values() if isinstance(e, m.HasAroma) and subject.key in e.roles["subject"]
+                for a in e.roles["aroma"]}
+        for d in q["distractors"]:
+            wrong = by_name[d["text"]]
+            assert wrong.key not in mine and wrong.parent not in {graph.nodes[a].parent for a in mine}, q["id"]
+            owners = [graph.nodes[e.roles["subject"][0]] for e in graph.edges.values()
+                      if isinstance(e, m.HasAroma) and wrong.key in e.roles["aroma"]]
+            # same colour, or "which one is a white-wine aroma" gives it away (every subject here has enough)
+            assert any(o.style == subject.style for o in owners), q["id"]
+    assert qs["cause-effect-general:fr-aroma-maceration-carbonique"]["question"] == \
+        "Welk aroma krijgt een wijn door macération carbonique?"
+    assert qs["cause-general:fr-aroma-maceration-carbonique"]["question"] == \
+        "Waardoor krijgt een wijn tonen van banaan en kersensnoep?"
+
+
+def test_profile_most_only_with_a_clear_gap():
+    graph, qs = generator().g, by_id(questions())
+    q = qs["profile-most:tannin"]
+    assert q["question"] == "Welke druif geeft doorgaans de meeste tannine?" and q["answer"] in {"Nebbiolo", "Tannat"}
+    score = {cap(n.name): n.profile.get("tannin") for n in graph.nodes.values() if isinstance(n, m.Grape) and n.profile}
+    assert all(score[d["text"]] <= 9 - 3 for d in q["distractors"])
+    assert "Cabernet sauvignon" not in {d["text"] for d in q["distractors"]}   # 8: too close to call

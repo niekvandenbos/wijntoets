@@ -1,7 +1,7 @@
 # China: grapes and wines.
 
 wines:
-  chinese-bordeaux-blend: {name: Chinese bordeauxblend, styles: [red], definition: "Rode blend in Bordeaux-stijl, de belangrijkste wijn van China."}
+  chinese-bordeaux-blend: {name: Chinese bordeauxblend, article: de, styles: [red], definition: "Rode blend in Bordeaux-stijl, de belangrijkste wijn van China."}
 
 # Names used in China for grapes defined in _shared.yaml
 synonyms:

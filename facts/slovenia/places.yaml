@@ -2,3 +2,6 @@
 
 places:
   slovenia: {name: Slovenië, kind: country, lat: 46.1, lon: 14.8}
+
+edges:
+  - {id: si-hemisphere, type: ZoneMember, roles: {zone: northern-hemisphere, area: slovenia}, explanation: "Slovenië ligt op het noordelijk halfrond."}

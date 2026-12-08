@@ -3,3 +3,6 @@
 places:
   hungary: {name: Hongarije, kind: country, lat: 47.5, lon: 20.0}
   tokaj: {name: Tokaj, kind: region, located_in: hungary, lat: 48.12, lon: 21.41}
+
+edges:
+  - {id: hu-hemisphere, type: ZoneMember, roles: {zone: northern-hemisphere, area: hungary}, explanation: "Hongarije ligt op het noordelijk halfrond."}

@@ -1,5 +1,11 @@
 # Shared terroir factors: soils, climate and landscape that several countries use.
 # Country-specific factors (e.g. cool air from the Waldviertel) stay in the country folder.
+# the hemispheres: every country is a member (ZoneMember edge in its own places.yaml)
+places:
+  world: {name: wereld, kind: zone, article: de, in_scope: false}
+  northern-hemisphere: {name: noordelijk halfrond, kind: zone, article: het, preposition: op}
+  southern-hemisphere: {name: zuidelijk halfrond, kind: zone, article: het, preposition: op}
+
 factors:
   # soils
   loess: {kind: soil, name: löss}
@@ -45,6 +51,8 @@ factors:
   atlantic-island: {kind: location, name: ligging op een eiland in de Atlantische Oceaan, article: een}
 
 edges:
-  # general: no context, so no question until the generator asks context-free causes
+  # general: no context, asked without a place
   - {id: cause-terraces-erosion, type: Causation, roles: {cause: terraces, effect: less-erosion},
-     explanation: "Terrassen maken het mogelijk steile hellingen te beplanten en houden de grond vast, zodat regen die niet wegspoelt."}
+     misconceptions: ["Kale grond tussen de rijen", "Diep ploegen in de lengte van de helling"], explanation: "Terrassen maken het mogelijk steile hellingen te beplanten en houden de grond vast, zodat regen die niet wegspoelt."}
+  - {id: hemispheres, type: ZoneSet, roles: {area: world, zone: [northern-hemisphere, southern-hemisphere]}, closed: true,
+     explanation: "De evenaar verdeelt de wereld in een noordelijk en een zuidelijk halfrond; daar vallen de seizoenen een half jaar uit elkaar."}

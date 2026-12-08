@@ -5,7 +5,7 @@ grapes:
   harslevelu: {name: hárslevelű, style: white}
 
 wines:
-  tokaji-aszu: {name: Tokaji Aszú, styles: [white-noble-sweet]}
+  tokaji-aszu: {name: Tokaji Aszú, styles: [white-noble-sweet], profile: {acidity: 8, tannin: 0, sweetness: 9}}
 
 # Names used only in Hongarije for grapes defined elsewhere
 synonyms:

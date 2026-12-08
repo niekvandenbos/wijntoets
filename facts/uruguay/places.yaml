@@ -2,3 +2,6 @@
 
 places:
   uruguay: {name: Uruguay, kind: country, lat: -34.6, lon: -56.2}
+
+edges:
+  - {id: uy-hemisphere, type: ZoneMember, roles: {zone: southern-hemisphere, area: uruguay}, explanation: "Uruguay ligt op het zuidelijk halfrond."}

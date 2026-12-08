@@ -34,6 +34,10 @@ class Color(str, Enum):
     ROSE = "rose"
 
 
+# Grape.profile / Wine.profile: typical value 0-10 per scale (ordinal, not a measurement)
+PROFILE_SCALES = ("acidity", "tannin", "body", "sweetness", "alcohol")
+
+
 class Sweetness(str, Enum):
     DRY = "dry"
     OFF_DRY = "off_dry"
@@ -85,7 +89,7 @@ class Style(Node):
 class Grape(Node):
     style: str | None = None         # key of a Style (white/red)
     origin: str | None = None        # key of a Place
-    profile: dict[str, float] | None = None
+    profile: dict[str, float] | None = None   # PROFILE_SCALES -> 0-10
     definition: str | None = None
 
 
@@ -106,9 +110,12 @@ class Level(Node):
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class Concept(Node):
-    kind: str                        # classification, method, label_term, rule, designation, ...
+    kind: str                        # classification, method, label_term, rule, designation, group, ...
     definition: str | None = None
-    group: str | None = None
+    group: str | None = None         # key of a Concept of kind group this one belongs to (fungal diseases)
+    closed: bool = False             # a group: its members are all listed, so NOT and "all of" questions are fair
+    sequence: str | None = None      # key of the process Concept this is a step of (traditional method)
+    rank: int | None = None          # position of the step in its sequence
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -160,21 +167,21 @@ class Edge:
             raise ValueError(f"{self.id}: missing required role(s) {sorted(missing)}")
 
 
-def _edge(name, roles, required):
+def _edge(name, roles, required, **fields):
     """roles: role name -> node classes allowed in that role (checked by the loader).
-    required: roles that must be filled; the generator relies on them."""
-    @dataclass(frozen=True, slots=True, kw_only=True)
-    class _E(Edge):
-        ROLES = frozenset(roles)
-        ROLE_TYPES = roles
-        REQUIRED = frozenset(required)
-    _E.__name__ = _E.__qualname__ = name
-    return _E
+    required: roles that must be filled; the generator relies on them.
+    fields: extra fields of this edge type with their default (closed=False); a None default is an optional number."""
+    ns = {"ROLES": frozenset(roles), "ROLE_TYPES": roles, "REQUIRED": frozenset(required), "__qualname__": name,
+          "__annotations__": {f: "float | None" if d is None else type(d).__name__ for f, d in fields.items()}, **fields}
+    return dataclass(frozen=True, slots=True, kw_only=True)(type(name, (Edge,), ns))
 
 
 # One thin class per edge type, with fixed roles, the node types allowed in each role and the required roles.
 # Places are anything from country to appellation; "wine" may be a Wine or an appellation Place.
 ZoneMember = _edge("ZoneMember", {"zone": (Place,), "area": (Place,)}, {"zone", "area"})   # Left bank <- Pauillac
+# the zones that divide one area (Rhône: left and right bank). closed: every member area lies in exactly one zone of
+# the set and the ZoneMember edges list them all, so NOT and "all of" questions are fair too.
+ZoneSet = _edge("ZoneSet", {"area": (Place,), "zone": (Place,)}, {"area", "zone"}, closed=False)
 WineContains = _edge("WineContains", {"wine": (Wine, Place), "grape": (Grape,), "area": (Place,)}, {"wine", "grape"})
 # the important grapes of an area ("kenmerkend", "veel verbouwd", "aangeplant"): one type, the book uses these
 # words interchangeably. Superlatives (most planted, showpiece) are their own types.
@@ -187,14 +194,28 @@ GrapeStyle = _edge("GrapeStyle", {"grape": (Grape,), "style": (Style,)}, {"grape
 AreaStyle = _edge("AreaStyle", {"area": (Place,), "style": (Style,)}, {"area", "style"})       # Neusiedlersee -> sweet
 Production = _edge("Production", {"wine": (Wine, Place), "area": (Place,), "method": (Concept,), "style": (Style,)},
                    {"method"})
-LevelOf = _edge("LevelOf", {"wine": (Wine, Place, Producer), "region": (Place,), "level": (Level,)}, {"level"})
+# closed: the LevelOf edges of this level list all its members (the five 1855 premiers): NOT and "all of" questions
+LevelOf = _edge("LevelOf", {"wine": (Wine, Place, Producer), "region": (Place,), "level": (Level,)}, {"level"},
+                closed=False)
 EuCategory = _edge("EuCategory", {"level": (Level,), "eu": (Concept,)}, {"level", "eu"})       # Landwein -> IGP
 LabelTerm = _edge("LabelTerm", {"term": (Concept,), "area": (Place,), "style": (Style,)}, {"term", "area"})   # Trocken -> dry
 DesignationFor = _edge("DesignationFor", {"designation": (Concept,), "area": (Place,), "grape": (Grape,),
                                            "style": (Style,)}, {"designation", "area"})   # DAC Mittelburgenland <- blaufränkisch
 AppliesTo = _edge("AppliesTo", {"rule": (Concept,), "classification": (Concept,), "area": (Place,)}, {"area"})
 Terroir = _edge("Terroir", {"area": (Place,), "factor": (Factor,)}, {"area", "factor"})   # soil, location, climate
-Causation = _edge("Causation", {"cause": (Factor,), "effect": (Factor,), "context": (Place,)}, {"cause", "effect"})
+# cause and effect: a terroir factor, or a concept (method, disease, practice); an aroma can be an effect (new oak -> vanilla)
+Causation = _edge("Causation", {"cause": (Factor, Concept), "effect": (Factor, Concept, Aroma), "context": (Place,)},
+                  {"cause", "effect"})
+# typical aromas of a grape, wine or place, optionally only in an area (sauvignon blanc in Marlborough) or style
+HasAroma = _edge("HasAroma", {"subject": (Grape, Wine, Place), "aroma": (Aroma,), "area": (Place,), "style": (Style,)},
+                 {"subject", "aroma"})
+# what helps against a problem (downy mildew -> copper)
+Remedy = _edge("Remedy", {"problem": (Concept, Factor), "remedy": (Concept,)}, {"problem", "remedy"})
+# a number with a unit: low alone is one value, low-high a range (white wine ferments at 12-18 °C). quantity is a slug
+# (temperature, pressure); one unit per quantity, so the generator compares values of one quantity. quantity month:
+# low-high are month numbers 1-12 (harvest September-October), per hemisphere as area
+Measure = _edge("Measure", {"subject": (Node,), "area": (Place,), "style": (Style,)}, {"subject"},
+                quantity="", low=None, high=None, unit="")
 # Claim: a trait of a subject, optionally only within a place (most prestigious area *of Austria*) or for one style.
 # Rankings that follow from numbers (largest area) are not claims: the generator computes them from `hectares`.
 Claim = _edge("Claim", {"subject": (Grape, Place, Wine), "trait": (Factor,), "within": (Place,), "style": (Style,)},

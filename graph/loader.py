@@ -17,6 +17,18 @@ NODE_SECTIONS = {
 }
 EDGE_TYPES = {e.__name__: e for e in m.Edge.__subclasses__()}
 SECTIONS = {*NODE_SECTIONS, "edges", "synonyms"}
+# shared facts file at the top of facts/ -> (questions file general/<topic>, Dutch display name, SDEN exam terms)
+GENERAL_TOPICS = {
+    "_viticulture.yaml": ("viticulture", "Wijnbouw", ("2a.3", "2b.3")),
+    "_terroir.yaml": ("terroir", "Terroir", ("2c.3",)),
+    "_winemaking.yaml": ("winemaking", "Wijnmaken", ("3a.3",)),
+    "_sparkling-fortified.yaml": ("sparkling-fortified", "Mousserend en versterkt", ("3b.3",)),
+    "_shared.yaml": ("grapes", "Druiven", ("1.3",)),
+    "_aromas.yaml": ("aromas", "Aroma's", ("6a.3",)),
+    "_service.yaml": ("service", "Service", ("6b.3",)),
+    "_labels.yaml": ("labels", "Etiketten", ("5a.3",)),
+    "_alcohol.yaml": ("alcohol", "Alcohol en gezondheid", ("5b.3",)),
+}
 
 
 class StrictLoader(getattr(yaml, "CSafeLoader", yaml.SafeLoader)):   # libyaml when installed: ~10x faster
@@ -32,7 +44,7 @@ SLUG = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
 # Keys stay plain strings (YAML-friendly, frozen); the loader checks them.
 REFERENCES = {
     "located_in": m.Place, "origin": m.Place, "style": m.Style, "classification": m.Concept,
-    "parent": m.Aroma, "part_of": m.Level,
+    "parent": m.Aroma, "part_of": m.Level, "sequence": m.Concept,
 }
 LIST_REFERENCES = {"styles": m.Style, "components": m.Style, "similar": m.Factor}
 
@@ -121,9 +133,12 @@ class Graph:
 
     def country(self, key: str) -> str | None:
         """Folder a node or edge comes from ("austria", or "france/bordeaux" for a region folder inside a country);
-        None for the shared files at the top of facts/. It names the questions file."""
-        folder = self.files.get(key, "").rpartition("/")[0]
-        return folder or None
+        "general/<topic>" for the shared files at the top of facts/ (GENERAL_TOPICS, else the file name without "_").
+        None for a key without a file. It names the questions file."""
+        folder, _, name = self.files.get(key, "").rpartition("/")
+        if folder or not name:
+            return folder or None
+        return f"general/{GENERAL_TOPICS[name][0] if name in GENERAL_TOPICS else name.removesuffix('.yaml').lstrip('_')}"
 
     def _check(self, where: str, key: str, expected: tuple[type, ...]):
         node = self.nodes.get(key)
@@ -154,6 +169,9 @@ class Graph:
                 self._check(f"{at}.style_shares", key, (m.Style,))
                 if not 0 <= share <= 1:
                     raise ValueError(f"{at}.style_shares[{key!r}]: {share} is not between 0 and 1")
+            for scale, value in (getattr(node, "profile", None) or {}).items():
+                if scale not in m.PROFILE_SCALES or not 0 <= value <= 10:
+                    raise ValueError(f"{at}.profile[{scale!r}]: scales are {m.PROFILE_SCALES}, values 0-10")
             if sum(shares.values()) > 1.01:
                 raise ValueError(f"{at}.style_shares add up to more than 1")
             for syn in node.synonyms:
@@ -161,20 +179,45 @@ class Graph:
                     self._check(f"{at}: synonym {syn.name!r} where", key, (m.Place,))
             if isinstance(node, m.Level) and self.nodes[node.classification].kind != "classification":
                 raise ValueError(f"{at}.classification: {node.classification!r} is not a concept of kind classification")
+            if isinstance(node, m.Concept) and node.group:
+                self._check(f"{at}.group", node.group, (m.Concept,))
+                if self.nodes[node.group].kind != "group":
+                    raise ValueError(f"{at}.group: {node.group!r} is not a concept of kind group")
+            if isinstance(node, m.Concept) and node.sequence and node.rank is None:
+                raise ValueError(f"{at}: a step of a sequence needs a rank")
             parent = getattr(node, "located_in", None)
             if parent is not None and isinstance(self.nodes[parent], m.Place) and self.nodes[parent].kind is m.PlaceKind.ZONE:
                 raise ValueError(f"{at}.located_in: {parent!r} is a zone; use a ZoneMember edge")
             self.ancestors(node.key)  # fails on cycles
+        units: dict[str, str] = {}   # Measure quantity -> its unit
         for edge in self.edges.values():
             for role, keys in edge.roles.items():
                 allowed = edge.ROLE_TYPES.get(role)
                 for key in keys:
                     self._check(f"{self._where(edge.id)}, role {role!r}", key, allowed or (m.Node,))
-            zone = edge if isinstance(edge, m.ZoneMember) else None
-            if zone:
-                for key in zone.roles.get("zone", ()):
+            if isinstance(edge, (m.ZoneMember, m.ZoneSet)):
+                for key in edge.roles.get("zone", ()):
                     if self.nodes[key].kind is not m.PlaceKind.ZONE:
                         raise ValueError(f"{self._where(edge.id)}: {key!r} is not a place of kind zone")
+            if isinstance(edge, m.Measure):   # the generator compares and formats these numbers
+                number = lambda x: isinstance(x, (int, float)) and not isinstance(x, bool)
+                if not (SLUG.fullmatch(edge.quantity) and edge.unit and number(edge.low)
+                        and (edge.high is None or number(edge.high) and edge.high > edge.low)):
+                    raise ValueError(f"{self._where(edge.id)}: a Measure needs a quantity slug, a unit, a number low "
+                                     "and optionally a larger number high")
+                if edge.quantity == "month" and not all(1 <= x <= 12 for x in (edge.low, edge.high or edge.low)):
+                    raise ValueError(f"{self._where(edge.id)}: months are numbered 1-12")
+                if units.setdefault(edge.quantity, edge.unit) != edge.unit:
+                    raise ValueError(f"{self._where(edge.id)}: {edge.quantity!r} is measured in {units[edge.quantity]!r}")
+            if isinstance(edge, m.ZoneSet) and edge.closed:   # closed: every area lies in one zone of the set
+                seen: dict[str, str] = {}
+                for e in self.edges.values():
+                    if isinstance(e, m.ZoneMember) and set(e.roles["zone"]) & set(edge.roles["zone"]):
+                        for area in e.roles["area"]:
+                            for zone in e.roles["zone"]:
+                                if seen.setdefault(area, zone) != zone:
+                                    raise ValueError(f"{self._where(edge.id)}: {area!r} lies in two zones of a closed "
+                                                     f"set ({seen[area]}, {zone})")
 
     def ancestors(self, key: str) -> list[str]:
         if key in self._ancestors:   # the graph doesn't change after loading
