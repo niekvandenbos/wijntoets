@@ -144,8 +144,8 @@ aromas:
 
 edges:
   # typical aromas of grapes (the classic textbook pairs only)
-  - {id: aroma-sauvignon-blanc, type: HasAroma, roles: {subject: sauvignon-blanc, aroma: [gooseberry, grass]},
-     explanation: "Sauvignon blanc is een aromatische druif met een frisse, groene geur van kruisbes en vers gemaaid gras."}
+  - {id: aroma-sauvignon-blanc, type: HasAroma, roles: {subject: sauvignon-blanc, aroma: [gooseberry, grass, grapefruit]},
+     explanation: "Sauvignon blanc is een aromatische druif met een frisse, groene geur van kruisbes en vers gemaaid gras, vaak met wat grapefruit."}
   - {id: aroma-riesling, type: HasAroma, roles: {subject: riesling, aroma: [lime, petrol]},
      explanation: "Riesling ruikt jong vaak naar citrus zoals limoen; na enkele jaren op fles komt er een geur van petroleum bij."}
   - {id: aroma-gewuerztraminer, type: HasAroma, roles: {subject: gewuerztraminer, aroma: [lychee, roses]},
@@ -160,8 +160,8 @@ edges:
      explanation: "Pinot noir geeft lichte rode wijn met een geur van rood fruit, zoals rode kers en aardbei."}
   - {id: aroma-syrah, type: HasAroma, roles: {subject: syrah, aroma: [black-pepper, blackberry]},
      explanation: "Syrah ruikt naar donker fruit zoals braam en heeft vaak een kruidige toon van zwarte peper."}
-  - {id: aroma-nebbiolo, type: HasAroma, roles: {subject: nebbiolo, aroma: [tar, roses]},
-     explanation: "Nebbiolo staat bekend om de combinatie van teer en rozen in de geur."}
+  - {id: aroma-nebbiolo, type: HasAroma, roles: {subject: nebbiolo, aroma: [tar, roses, red-cherry]},
+     explanation: "Nebbiolo staat bekend om de combinatie van teer en rozen in de geur, met rood fruit zoals rode kers."}
 
   # aromas from winemaking and ageing (secondary and tertiary aromas)
   - {id: aroma-cause-lees-ageing, type: Causation, roles: {cause: lees-ageing, effect: [brioche, yeast-bread]}, exam_term: 6a.3,

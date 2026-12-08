@@ -37,6 +37,7 @@ edges:
   - {id: wm-cause-cold-stabilisation, type: Causation, roles: {cause: cold-stabilisation, effect: no-tartrate-crystals}, exam_term: 3a.3,
      explanation: "Door de wijn vooraf sterk te koelen slaat de wijnsteen al in de tank neer en niet later in de fles."}
   - {id: wm-cause-new-oak, type: Causation, roles: {cause: new-oak-ageing, effect: [vanilla, toast]}, exam_term: 3a.3,
+     distractors: [banana, mushroom],
      explanation: "Nieuwe eikenhouten vaten geven aroma's van vanille en toast af aan de wijn; gebruikte vaten doen dat steeds minder."}
   - {id: wm-cause-sulphite, type: Causation, roles: {cause: sulphite-addition, effect: [protection-oxidation, protection-microbes]}, exam_term: 3a.3,
      explanation: "Sulfiet beschermt most en wijn tegen oxidatie en remt bacteriën en wilde gisten."}

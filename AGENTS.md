@@ -106,13 +106,13 @@ whose name gives its region away (holds it, is held by it, or shares a word used
 question, and a row whose area names its value (Muscat de Rivesaltes – muscat) is never the answer; located-in never
 offers a region that spreads around the parent (Zuidwest-Frankrijk around Bordeaux) or shares a zone with it;
 contains never offers the area itself or a place lying in a region around it without being a part like it (Côtes du
-Rhône for the Noordelijke Rhône); multi-cause answers get wrong options with as many causes, none shared; a general cause question (no place) takes
-wrong effects only from general facts of its own topic file; a measure's wrong values never overlap the right one
+Rhône for the Noordelijke Rhône); multi-cause answers get wrong options with as many causes, none shared; a general cause or remedy question (no place) takes
+wrong options only from general facts of its own topic file; a measure's wrong values never overlap the right one
 and are values of other subjects of the quantity (too few: no question); numbers in Dutch (12,5; 12–18 °C; months as
-september–oktober), a month measure per hemisphere zone is also asked for every country in it; wrong options of a
-group question are members of sibling groups (members of the same kind); wrong aromas are aromas of subjects of another colour, never from a wheel group of any aroma the subject has; "most tannin" (computed from profiles) only offers grapes scoring at least 3 lower than the top. Kinds: the `TEMPLATES` table (edge type, asked role, form) plus
+september–oktober), a month measure is asked per hemisphere only (per country it is the same question); wrong options of a
+group question are members of sibling groups (members of the same kind); wrong aromas are aromas of other subjects of the same colour (another colour only when there are too few), never from a wheel group of any aroma the subject has; "most tannin" (computed from profiles) only offers grapes scoring at least 3 lower than the top. Kinds: the `TEMPLATES` table (edge type, asked role, form) plus
 `from_statements`, `from_causes` and `from_structure` (`located-in`, `contains(-all)`, `largest`,
-`noordelijkst`/`zuidelijkst`, `highest`, `order` (levels, and `Concept.sequence` steps by `rank`), `below`, `zone(-member/-not/-all)`, `group(-not/-all)`, `level(-member/-not/-all)`, `definition`, `synonym(-of)`) `from_measures` (`measure`, `measure-highest`/`-lowest`), `from_aromas` (`aroma`) and `from_profiles` (`profile-most`).
+`noordelijkst`/`zuidelijkst`, `highest`, `order` (levels, and `Concept.sequence` steps by `rank`), `below`, `zone(-member/-not/-all)` (NOT only with 3+ zones: with two it repeats zone-member of the other; no all-of over countries), `group(-not/-all)`, `level(-member/-not/-all)` (château questions end in `:producer`, so the ID stays when a level gains a place; a château holding a like-named level anywhere, out of scope too, is never a wrong option), `definition`, `synonym(-of)`) `from_measures` (`measure`, `measure-highest`/`-lowest`), `from_aromas` (`aroma`) and `from_profiles` (`profile-most`).
 Each question carries `exam_term` (SDEN toetsterm; template default, `exam_term:` on an edge overrides; a definition takes that of a fact about the
 term in its own file, else that of its topic file), `taxonomy`
 (kennis/inzicht), `topic` and `date_sensitive`; each distractor an `explanation`. Distractors are ranked by shared

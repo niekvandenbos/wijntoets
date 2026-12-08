@@ -66,7 +66,7 @@ edges:
   - {id: vt-harvest-north, type: Measure, roles: {subject: harvest, area: northern-hemisphere}, quantity: month, low: 9, high: 10,
      unit: maand, exam_term: 2b.3, explanation: "Op het noordelijk halfrond valt de oogst meestal in september en oktober."}
   - {id: vt-harvest-south, type: Measure, roles: {subject: harvest, area: southern-hemisphere}, quantity: month, low: 4, high: 5,
-     unit: maand, exam_term: 2b.3, explanation: "Op het zuidelijk halfrond zijn de seizoenen omgekeerd; daar valt de oogst rond april en mei."}
+     unit: maand, exam_term: 2b.3, explanation: "Ten zuiden van de evenaar is het zomer als het bij ons winter is. Daar plukt men de druiven daarom rond april en mei."}
   - {id: vt-flowering-north, type: Measure, roles: {subject: flowering, area: northern-hemisphere}, quantity: month, low: 6,
      unit: maand, exam_term: 2a.3, explanation: "Op het noordelijk halfrond bloeit de wijnstok meestal in juni."}
   # what helps against diseases, pests and frost
@@ -77,4 +77,4 @@ edges:
   - {id: vt-remedy-phylloxera, type: Remedy, roles: {problem: phylloxera, remedy: grafting}, exam_term: 2b.3,
      explanation: "Tegen phylloxera helpt geen spuitmiddel: Europese stokken worden geënt op Amerikaanse onderstammen, waarvan de wortels tegen de luis bestand zijn."}
   - {id: vt-remedy-spring-frost, type: Remedy, roles: {problem: spring-frost, remedy: [wind-machines, sprinkling]}, exam_term: 2b.3,
-     explanation: "Windmachines mengen de koude lucht bij de grond met warmere lucht erboven. Bij beregenen bevriest het water op de knoppen; die ijslaag houdt de knop zelf rond het vriespunt."}
+     explanation: "Bij een heldere, windstille nacht hangt de kou laag tussen de stokken. Een grote propeller op een paal blaast de iets warmere lucht van een paar meter hoogte naar beneden. Sproeiers werken andersom: zolang er water op de jonge scheut bevriest, komt er warmte vrij en zakt de temperatuur in het ijs niet onder 0 °C."}

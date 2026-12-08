@@ -569,9 +569,16 @@ def test_zone_sets_ask_the_zone_and_closed_sets_also_not_and_all():
     assert zone["answer"] == "Costa" and {d["text"] for d in zone["distractors"]} == {"Andes", "Entre Cordilleras"}
     assert not any(i.startswith(("zone-not:costa", "zone-all:costa")) for i in qs)   # the Chile set is open
     left, right = {"Hermitage", "Crozes-Hermitage"}, {"Côte-Rôtie", "Condrieu"}
-    q = qs["zone-not:rhone-left-bank"]
+    q = qs["zone-member:rhone-right-bank"]
     assert q["answer"] in right and {d["text"] for d in q["distractors"]} <= left
+    assert "zone-not:rhone-left-bank" not in qs   # two zones: the same question as zone-member:rhone-right-bank
     assert qs["zone-all:rhone-left-bank"]["answer"] == "Crozes-Hermitage en Hermitage"
+    # the member's own sentence, so plurals read right; no all-of over the countries of the world
+    said = {e.explanation for e in generator().g.edges.values() if isinstance(e, m.ZoneMember)}
+    assert "De Verenigde Staten liggen op het noordelijk halfrond." in said
+    assert all(d["explanation"] in said for d in qs["zone-member:southern-hemisphere"]["distractors"])
+    assert "zone-all:northern-hemisphere" not in qs
+    assert not any("De Verenigde Staten ligt" in json.dumps(q, ensure_ascii=False) for q in qs.values())
 
 
 def test_classification_questions():
@@ -582,8 +589,12 @@ def test_classification_questions():
     assert "level:fr-level-saint-emilion-top:chateau-cheval-blanc" not in qs   # left the classification: out of scope
     premiers = {"Château Lafite Rothschild", "Château Latour", "Château Margaux", "Château Haut-Brion",
                 "Château Mouton Rothschild"}   # Mouton has its own edge: the closed level takes both together
-    q = qs["level-not:fr-bx-premier-grand-cru-classe"]
+    q = qs["level-not:fr-bx-premier-grand-cru-classe:producer"]   # fixed suffix per type: stable when places join
     assert q["answer"] not in premiers and {d["text"] for d in q["distractors"]} <= premiers
+    # Cheval Blanc held Saint-Émilion Premier Grand Cru Classé (out of scope): never a "not" or a wrong option here
+    assert not any("Cheval Blanc" in json.dumps(q, ensure_ascii=False) for i, q in qs.items()
+                   if i.startswith(("level-not:fr-bx-premier-grand-cru-classe", "level-all:fr-bx-premier-grand-cru-classe")))
+    assert qs["level-member:fr-rhone-cru"]["question"].startswith("Welk gebied heeft de klasse Cru van de Rhône")
     assert "level-member:fr-bx-premier-grand-cru-classe" not in qs   # Yquem is the only other château: too few wrong options
     assert "level-not:it-docg" not in qs   # open level: no NOT question
 
@@ -629,8 +640,13 @@ def test_general_causes_take_wrong_options_from_their_own_topic():
     for name in ("general/viticulture", "general/winemaking"):
         effects = {cap(graph.nodes[k].name) for e in graph.edges.values() if isinstance(e, m.Causation)
                    and graph.country(e.id) == name and "context" not in e.roles for k in e.roles["effect"]}
-        asked = [q for q in files[name] if q["kind"] == "cause-effect-general"]
+        asked = [q for q in files[name] if q["kind"] == "cause-effect-general" and not q["question"].startswith("Welk aroma")]
         assert asked and all(d["text"] in effects for q in asked for d in q["distractors"]), name
+    # aroma effects: wrong options are aromas (of other general causes), never "zachter zuur" next to vanille
+    aromas = {cap(n.name) for n in graph.nodes.values() if isinstance(n, m.Aroma)}
+    oak = by_id(files)["cause-effect-general:wm-cause-new-oak"]
+    assert oak["question"] == "Welk aroma krijgt een wijn door de rijping op nieuw eikenhout?"
+    assert {d["text"] for d in oak["distractors"]} <= aromas
 
 
 def test_definitions_take_the_exam_term_of_their_topic():
@@ -640,12 +656,13 @@ def test_definitions_take_the_exam_term_of_their_topic():
     assert qs["definition:cuve-close"]["exam_term"] == "3b.3" and qs["definition:aop"]["exam_term"] == "5a.3"
 
 
-def test_months_per_hemisphere_and_for_its_countries():
+def test_months_per_hemisphere_only():
     qs = by_id(questions())
-    chile = qs["measure:vt-harvest-south:chile"]
-    assert chile["question"] == "Wanneer valt de oogst in Chili?" and chile["answer"] == "April–mei"
-    assert "September–oktober" in {d["text"] for d in chile["distractors"]}
+    south = qs["measure:vt-harvest-south"]
+    assert south["question"] == "Wanneer valt de oogst op het zuidelijk halfrond?" and south["answer"] == "April–mei"
+    assert "September–oktober" in {d["text"] for d in south["distractors"]}
     assert qs["measure:vt-harvest-north"]["answer"] == "September–oktober"
+    assert "measure:vt-harvest-south:chile" not in qs   # per country: the same question again
     assert "measure-highest:month" not in qs   # "the highest month" means nothing
 
 
@@ -654,17 +671,20 @@ def test_sequence_order_remedies_and_groups():
     assert qs["order:growth-cycle"]["answer"] == "Uitbotten, bloei, vruchtzetting, véraison, oogst"
     remedy = qs["remedy:vt-remedy-oidium"]
     assert remedy["question"] == "Wat helpt tegen oïdium?" and remedy["answer"] == "Spuiten met zwavel"
-    assert qs["remedy:wm-remedy-oxidation"]["answer"] in {"Toevoegen van sulfiet (SO₂)", "Afdekken met inert gas (zoals stikstof)"}
+    oxidation = qs["remedy:wm-remedy-oxidation"]
+    assert oxidation["answer"] in {"Toevoegen van sulfiet (SO₂)", "Afdekken met inert gas (zoals stikstof)"}
+    vineyard = {cap(n.name) for n in generator().g.nodes.values() if getattr(n, "kind", None) == "viticulture"}
+    assert not {d["text"] for d in oxidation["distractors"]} & vineyard   # a cellar problem: cellar options only
     mandatory = {"Alcoholpercentage", "Allergenen (zoals sulfieten)", "Botteleerder", "Nominale inhoud", "Herkomst"}
     q = qs["group:label-mandatory"]
     assert q["answer"] in mandatory and not {d["text"] for d in q["distractors"]} & mandatory
     q = qs["group-not:label-mandatory"]
     assert q["answer"] not in mandatory and {d["text"] for d in q["distractors"]} <= mandatory
-    assert qs["group:pests"]["answer"] == "Phylloxera"
+    assert qs["group:pests"]["answer"] == "Phylloxera" and qs["group:pests"]["explanation"] == "Bij de plagen hoort phylloxera."
     assert "group-not:pests" not in qs and "group:fungal-diseases" not in qs   # open; one pest: too few wrong options
 
 
-def test_aromas_take_wrong_options_from_other_groups_and_colours():
+def test_aromas_take_wrong_options_from_other_groups_of_the_same_colour():
     graph, qs = generator().g, by_id(questions())
     q = qs["aroma:aroma-sauvignon-blanc"]
     assert q["question"] == "Welk aroma hoort typisch bij sauvignon blanc?" and q["answer"] in {"Kruisbes", "Gras"}
@@ -680,7 +700,12 @@ def test_aromas_take_wrong_options_from_other_groups_and_colours():
             assert wrong.key not in mine and wrong.parent not in {graph.nodes[a].parent for a in mine}, q["id"]
             owners = [graph.nodes[e.roles["subject"][0]] for e in graph.edges.values()
                       if isinstance(e, m.HasAroma) and wrong.key in e.roles["aroma"]]
-            assert all(o.style != subject.style for o in owners), q["id"]
+            # same colour, or "which one is a white-wine aroma" gives it away (every subject here has enough)
+            assert any(o.style == subject.style for o in owners), q["id"]
+    assert qs["cause-effect-general:fr-aroma-maceration-carbonique"]["question"] == \
+        "Welk aroma krijgt een wijn door macération carbonique?"
+    assert qs["cause-general:fr-aroma-maceration-carbonique"]["question"] == \
+        "Waardoor krijgt een wijn tonen van banaan en kersensnoep?"
 
 
 def test_profile_most_only_with_a_clear_gap():
