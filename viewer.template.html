@@ -310,8 +310,9 @@ function hashFor(){if(cv.style.display==='none'){const p=new URLSearchParams();
  return '#graaf'+(sel?'/'+encodeURI(sel.id):'')}
 // on the site the graph and the questions are two pages (graaf.html, vragen.html): a switch to the other tab loads that page
 const FRAMED=PUBLIC&&parent!==window&&!EMBED;if(FRAMED)document.querySelectorAll('.tab[data-tab]').forEach(b=>b.hidden=true);
-function mirror(){if(parent!==window&&!EMBED)try{const page=location.hash.startsWith('#vragen')?'vragen.html':'graaf.html';
-  if(FRAMED&&!parent.location.pathname.endsWith(page))parent.location.href=page+parent.location.search+location.hash;
+// Cloudflare serves graaf.html as /graaf, so compare without the extension (else every load redirects again)
+function mirror(){if(parent!==window&&!EMBED)try{const page=location.hash.startsWith('#vragen')?'vragen':'graaf';
+  if(FRAMED&&!parent.location.pathname.replace(/\.html$/,'').endsWith(page))parent.location.href=page+'.html'+parent.location.search+location.hash;
   else parent.history.replaceState(null,'',location.hash||parent.location.pathname+parent.location.search)}catch(e){}}
 function writeHash(push){if(EMBED)return;const h=hashFor();if(h!==location.hash)history[push?'pushState':'replaceState'](null,'',h);mirror()}
 function applyHash(){const h=location.hash.slice(1);
