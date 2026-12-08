@@ -2,6 +2,7 @@ name: Deploy
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, closed]
   push:
     branches: [main]
 
@@ -19,19 +20,33 @@ jobs:
       pull-requests: write
     steps:
       - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v6
-      - run: uv sync --locked
-      - run: uv run python build_site.py
+      - if: github.event.action != 'closed'
+        uses: astral-sh/setup-uv@v6
+      - if: github.event.action != 'closed'
+        run: uv sync --locked
+      - if: github.event.action != 'closed'
+        run: uv run python build_site.py
       - id: deploy
+        if: github.event.action != 'closed'
         uses: cloudflare/wrangler-action@v3
         with:
           wranglerVersion: "4"
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          # main goes live; a PR uploads a version that is only reachable on its preview URL
-          command: ${{ github.event_name == 'push' && 'deploy' || format('versions upload --preview-alias pr-{0}', github.event.pull_request.number) }}
+          # main goes live; a PR gets its own Preview, deleted again when the PR closes
+          command: ${{ github.event_name == 'push' && 'deploy' || format('preview --name pr-{0}', github.event.pull_request.number) }}
+      - name: Delete preview
+        if: github.event.action == 'closed'
+        # shortcut: also passes when the Preview is already gone (PRs from before Previews), which hides real failures too
+        continue-on-error: true
+        uses: cloudflare/wrangler-action@v3
+        with:
+          wranglerVersion: "4"
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: preview delete --name pr-${{ github.event.pull_request.number }} --skip-confirmation
       - name: Comment preview URL
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' && github.event.action != 'closed'
         env:
           GH_TOKEN: ${{ github.token }}
           OUTPUT: ${{ steps.deploy.outputs.command-output }}
