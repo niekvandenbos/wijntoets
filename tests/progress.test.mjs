@@ -8,7 +8,7 @@ globalThis.localStorage = {
   setItem: (key, value) => { store[key] = value; },
   removeItem: (key) => { delete store[key]; },
 };
-const { priority, record, reset } = await import('../site/js/progress.js');
+const { priority, record, reset, smartRound } = await import('../site/js/progress.js');
 
 const DAY = 864e5;
 const q = (id) => ({ id });
@@ -43,13 +43,28 @@ test('progress saved before timestamps counts as long ago', () => {
   });
 });
 
-test('a smart round of 20 picks every question answered wrong first', () => {
+test('a smart round is at most half failed questions, the rest by priority', () => {
   const all = Array.from({ length: 100 }, (_, i) => q(`q${i}`));
-  const wrongOnes = all.slice(0, 5);
   all.slice(0, 60).forEach((x) => record(x, true));
-  wrongOnes.forEach((x) => record(x, false));
-  const now = Date.now();
-  const round = all.map((x) => [priority(x, now), x]).sort((a, b) => b[0] - a[0]).slice(0, 20).map(([, x]) => x);
-  for (const x of wrongOnes) assert.ok(round.includes(x));
-  assert.equal(round.filter((x) => Number(x.id.slice(1)) >= 60).length, 15, 'the rest are unseen questions');
+  all.slice(0, 20).forEach((x) => record(x, false));  // q0-q19 failed, q20-q59 right, q60-q99 unseen
+  const round = smartRound(all, 10);
+  const num = (x) => Number(x.id.slice(1));
+  assert.equal(round.length, 10);
+  assert.equal(round.filter((x) => num(x) < 20).length, 5);
+  assert.equal(round.filter((x) => num(x) >= 60).length, 5, 'the other half are unseen questions');
+});
+
+test('few other questions: the round is topped up with failed ones', () => {
+  const all = Array.from({ length: 12 }, (_, i) => q(`q${i}`));
+  all.slice(0, 10).forEach((x) => record(x, false));
+  const round = smartRound(all, 10);
+  assert.equal(round.length, 10);
+  assert.ok(round.includes(all[10]) && round.includes(all[11]));
+  assert.equal(new Set(round).size, 10);
+});
+
+test('a small selection gives all its questions once', () => {
+  const all = [q('a'), q('b'), q('c')];
+  record(all[0], false);
+  assert.deepEqual(new Set(smartRound(all, 10)), new Set(all));
 });

@@ -4,7 +4,7 @@
 
 import { EXAM_TERMS, country, loadQuestions, region, shuffle, uniqueSorted } from './questions.js';
 import { el, feedbackFor, onKeys, reportButton, showQuestion } from './question-card.js';
-import { known, priority, record, seen } from './progress.js';
+import { known, record, seen, smartRound } from './progress.js';
 
 const ALL = '';
 const WHOLE_COUNTRY = '-';  // region filter value: questions about the country itself, not one of its regions
@@ -110,14 +110,12 @@ function updateSummary() {
   mistakesButton.disabled = mistakes === 0;
 }
 
-/** `count` questions of the selection: smart = highest priority first, random = any. Shown in random order. */
+/** `count` questions of the selection: smart = progress.smartRound, random = any. Shown in random order. */
 function pick(mode) {
   const list = matching();
   const take = Number(form.elements.count.value) || list.length;
   if (mode === 'random') return shuffle(list).slice(0, take);
-  const now = Date.now();
-  const ranked = list.map((q) => [priority(q, now), q]).sort((a, b) => b[0] - a[0]);
-  return shuffle(ranked.slice(0, take).map(([, q]) => q));
+  return shuffle(smartRound(list, take));
 }
 
 function play(list) {

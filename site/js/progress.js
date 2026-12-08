@@ -45,6 +45,20 @@ export function priority(question, now = Date.now()) {
   return (entry.last ? 0 : 60) + Math.min(days, 30) * 1.5 + (1 - share) * 25 + Math.random() * 8;
 }
 
+/**
+ * The questions of a smart round, highest priority first, but at most half of them answered wrong last time:
+ * a round never repeats only failed questions, so redoing 10 failed ones takes at least 2 rounds of 10.
+ * Fewer other questions than needed: topped up with more failed ones.
+ */
+export function smartRound(list, take, now = Date.now()) {
+  const ranked = (qs) => qs.map((q) => [priority(q, now), q]).sort((a, b) => b[0] - a[0]).map(([, q]) => q);
+  const failed = ranked(list.filter((q) => seen(q) && !known(q)));
+  const others = ranked(list.filter((q) => !seen(q) || known(q)));
+  const half = Math.floor(take / 2);
+  const round = [...failed.slice(0, half), ...others.slice(0, take - Math.min(half, failed.length))];
+  return [...round, ...failed.slice(half, half + take - round.length)];
+}
+
 export function reset() {
   progress = {};
   localStorage.removeItem(KEY);
