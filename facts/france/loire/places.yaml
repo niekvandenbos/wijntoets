@@ -16,3 +16,5 @@ places:
   sancerre: {name: Sancerre, kind: appellation, located_in: loire, lat: 47.33, lon: 2.84}
   pouilly-fume: {name: Pouilly-Fumé, kind: appellation, located_in: loire, lat: 47.28, lon: 2.95}
   menetou-salon: {name: Menetou-Salon, kind: appellation, located_in: loire, lat: 47.23, lon: 2.49}
+  sauvignon-de-touraine: {name: Sauvignon de Touraine, kind: appellation, located_in: touraine}
+  centre-loire: {name: Centre-Loire, kind: zone, lat: 47.25, lon: 2.85}

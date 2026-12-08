@@ -5,9 +5,10 @@ levels:
   de-landwein: {name: Landwein, classification: de-quality-categories, rank: 2}
   de-qualitaetswein:
     name: Qualitätswein
+    synonyms: [{name: Qualitätswein b.A.}]
     classification: de-quality-categories
     rank: 3
-    definition: "Duitse wijn uit een aangewezen wijngebied, waarbij de most met suiker verrijkt mag worden."
+    definition: "Duitse wijn uit een aangewezen wijngebied (b.A., bestimmtes Anbaugebiet), waarbij de most met suiker verrijkt mag worden."
   de-praedikatswein:
     name: Prädikatswein
     classification: de-quality-categories
@@ -83,3 +84,7 @@ edges:
      explanation: "Sekt is de Duitse naam voor mousserende wijn; Deutscher Sekt komt van Duitse druiven en Winzersekt wordt op de traditionele manier in de fles gemaakt."}
   - {id: de-bottle-franken, type: LabelTerm, roles: {term: bocksbeutel, area: franken},
      explanation: "De platte, bolle Bocksbeutel is het herkenningsteken van Franken."}
+  - {id: de-term-halbtrocken, type: LabelTerm, roles: {term: halbtrocken, area: germany, style: off-dry},
+     explanation: "Halbtrocken op een Duits etiket betekent halfdroog: meer restsuiker dan trocken."}
+  - {id: de-eu-landwein, type: EuCategory, roles: {level: de-landwein, eu: igp},
+     explanation: "Landwein is de Duitse naam voor wijn met een beschermde geografische aanduiding (IGP/BGA)."}

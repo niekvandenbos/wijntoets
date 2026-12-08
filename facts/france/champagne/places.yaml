@@ -6,3 +6,12 @@ places:
   vallee-de-la-marne: {name: Vallée de la Marne, kind: subregion, located_in: champagne, article: de, lat: 49.05, lon: 3.90}
   cote-des-blancs: {name: Côte des Blancs, kind: subregion, located_in: champagne, article: de, lat: 48.95, lon: 4.00}
   cote-des-bar: {name: Côte des Bar, kind: subregion, located_in: champagne, article: de, lat: 48.10, lon: 4.40}
+  reims: {name: Reims, kind: municipality, located_in: champagne, lat: 49.26, lon: 4.03}
+  epernay: {name: Épernay, kind: municipality, located_in: champagne, lat: 49.04, lon: 3.96}
+
+factors:
+  champagne-houses-centre: {kind: reputation, name: thuisbasis van de grote champagnehuizen}
+
+edges:
+  - {id: fr-champagne-houses, type: Claim, roles: {subject: [reims, epernay], trait: champagne-houses-centre},
+     explanation: "De meeste grote champagnehuizen zitten in Reims en Épernay, waar ze hun wijn in kilometers kelders laten rijpen."}

@@ -4,6 +4,7 @@ factors:
   cool-maritime-climate: {kind: climate, name: koel zeeklimaat, article: een, similar: [cool-climate]}
   early-ripening-cabernet-franc: {kind: trait, name: cabernet franc die eerder rijpt dan cabernet sauvignon}
   cabernet-franc-preferred: {kind: trait, name: voorkeur voor cabernet franc boven cabernet sauvignon}
+  near-tours: {kind: location, name: ligging bij de stad Tours, article: een}
 
 edges:
   - {id: fr-climate-pays-nantais, type: Terroir, roles: {area: pays-nantais, factor: cool-maritime-climate},
@@ -12,3 +13,5 @@ edges:
      misconceptions: ["Warme, droge zomers", "Laat geoogste, overrijpe druiven"], explanation: "Door het koele zeeklimaat houden de druiven veel zuur, zodat de wijnen fris zijn."}
   - {id: fr-cause-loire-cabernet-franc, type: Causation, roles: {cause: early-ripening-cabernet-franc, effect: cabernet-franc-preferred, context: loire},
      misconceptions: ["Grindbodems die warmte vasthouden", "Meer tannine in cabernet franc"], explanation: "Cabernet franc rijpt eerder dan cabernet sauvignon en past daardoor beter bij het koelere klimaat van de Loire."}
+  - {id: fr-location-vouvray, type: Terroir, roles: {area: vouvray, factor: near-tours},
+     explanation: "Vouvray ligt in de Touraine, net ten oosten van de stad Tours."}

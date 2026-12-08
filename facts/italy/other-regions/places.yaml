@@ -106,3 +106,5 @@ edges:
      explanation: "Franciacorta (Lombardije) en Montefalco Sagrantino (Umbrië) zijn DOCG-wijnen."}
   - {id: it-doc-other-regions, type: LevelOf,
      roles: {wine: [orvieto, verdicchio-dei-castelli-di-jesi, montepulciano-dabruzzo, trebbiano-dabruzzo, etna], level: it-doc}, explanation: "Orvieto, Verdicchio dei Castelli di Jesi, Montepulciano d'Abruzzo, Trebbiano d'Abruzzo en Etna zijn DOC-wijnen."}
+  - {id: it-location-puglia, type: Terroir, roles: {area: puglia, factor: between-adriatic-and-ionian},
+     explanation: "Puglia vormt de hak van de Italiaanse laars, tussen de Adriatische en de Ionische Zee."}

@@ -23,3 +23,6 @@ factors:
   new-oak: {kind: method, name: rijping op nieuwe eikenhouten barriques, article: de}
   vanilla-toast: {kind: trait, name: "aroma's van vanille, toast en kruiden"}
   long-mandatory-ageing: {kind: moment, name: verplichte rijping van jaren vóór de verkoop, article: een}
+  foot-of-the-alps: {kind: location, name: ligging aan de voet van de Alpen, article: een}
+  between-adriatic-and-ionian: {kind: location, name: ligging tussen de Adriatische en de Ionische Zee, article: een}
+  wine-trade-centre: {kind: reputation, name: centrum van de wijnhandel}

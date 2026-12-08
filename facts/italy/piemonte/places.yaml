@@ -10,8 +10,13 @@ places:
   nebbiolo-dalba: {name: Nebbiolo d'Alba, kind: appellation, located_in: piemonte, lat: 44.70, lon: 8.03}
   asti: {name: Asti, kind: appellation, located_in: piemonte, lat: 44.90, lon: 8.21, synonyms: [{name: Asti Spumante}]}
   moscato-dasti: {name: Moscato d'Asti, kind: appellation, located_in: piemonte, lat: 44.75, lon: 8.25}
+  alba: {name: Alba, kind: municipality, located_in: piemonte, lat: 44.70, lon: 8.03}
 
 edges:
   - {id: it-zone-langhe, type: ZoneMember, roles: {zone: langhe, area: [barolo, barbaresco]},
      explanation: "Barolo en Barbaresco liggen allebei in de heuvels van de Langhe."}
+  - {id: it-location-piemonte, type: Terroir, roles: {area: piemonte, factor: foot-of-the-alps},
+     explanation: "Piemonte betekent 'aan de voet van de bergen': het ligt in het noordwesten van Italië, omringd door de Alpen."}
+  - {id: it-alba-langhe, type: Claim, roles: {subject: alba, trait: wine-trade-centre, within: langhe},
+     explanation: "Het stadje Alba is het centrum van de Langhe, tussen de wijngaarden van Barolo en Barbaresco."}
 

@@ -24,7 +24,7 @@ edges:
   # --- other regions ---
   - {id: de-climate-baden, type: Terroir, roles: {area: baden, factor: warm-climate},
      explanation: "Baden, in het uiterste zuiden tot aan de Bodensee en Bazel, is het warmste Duitse wijngebied."}
-  - {id: de-soil-kaiserstuhl, type: Terroir, roles: {area: kaiserstuhl, factor: volcanic},
+  - {id: de-soil-kaiserstuhl, type: Terroir, roles: {area: kaiserstuhl, factor: volcanic}, in_scope: false,
      explanation: "De Kaiserstuhl in Baden is van vulkanische oorsprong."}
   - {id: de-river-franken, type: Terroir, roles: {area: franken, factor: main},
      explanation: "De wijngaarden van Franken liggen langs de Main."}

@@ -10,7 +10,7 @@ concepts:
     kind: label_term
     name: millésime
     synonyms: [{name: champagne met jaartal}]
-    definition: "Champagne van wijn uit één oogstjaar, dat op het etiket staat; rijpt minstens 36 maanden."
+    definition: "Champagne van wijn uit één oogstjaar, dat op het etiket staat; rijpt minstens 36 maanden op de gist."
   blanc-de-blancs: {kind: label_term, name: blanc de blancs, definition: "Witte champagne die alleen van witte druiven is gemaakt."}
   blanc-de-noirs: {kind: label_term, name: blanc de noirs, definition: "Witte champagne gemaakt van blauwe druiven (pinot noir en/of meunier), zonder witte druiven."}
   brut-nature: {kind: label_term, name: brut nature, definition: "Champagne waaraan bijna geen suiker is toegevoegd."}

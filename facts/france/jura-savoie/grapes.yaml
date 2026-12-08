@@ -12,7 +12,7 @@ concepts:
   vin-jaune:
     kind: wine_type
     name: vin jaune
-    definition: "Witte wijn uit de Jura, alleen van savagnin, die jarenlang in het vat rijpt onder een laagje gist (flor)."
+    definition: "Witte wijn uit de Jura, alleen van savagnin, die minstens zes jaar in het vat rijpt onder een laagje gist (flor) en wordt gebotteld in een clavelin, een fles van 62 cl."
   vin-de-paille:
     kind: wine_type
     name: vin de paille

@@ -4,3 +4,7 @@ factors:
   good-drainage: {kind: soil_trait, name: goede afwatering}
   much-sun: {kind: trait, name: veel zon}
   ripe-grapes: {kind: trait, name: volledig rijpe druiven}
+  dordogne: {kind: river, name: Dordogne, article: de}
+  garonne: {kind: river, name: Garonne, article: de}
+  lot: {kind: river, name: Lot, article: de}
+  mediterranean-coast: {kind: location, name: ligging aan de Middellandse Zee, article: een}

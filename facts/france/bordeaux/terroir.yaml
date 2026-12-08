@@ -9,6 +9,9 @@ factors:
   ageing-potential: {kind: trait, name: groot bewaarpotentieel, article: een}
   merlot-in-blend: {kind: trait, name: merlot in de assemblage}
   rounder-wine: {kind: trait, name: rondere en zachtere wijn}
+  near-libourne: {kind: location, name: ligging rond de stad Libourne, article: een}
+  upstream-medoc: {kind: location, name: "ligging stroomopwaarts, in het zuidelijke deel van de Médoc", article: een}
+  no-chateau-classification: {kind: reputation, name: topgebied zonder officiële classificatie van châteaus}
 
 synonyms:
   gravel: [{name: grind}]
@@ -43,3 +46,12 @@ edges:
      misconceptions: ["Veel verschillende druivenrassen in één wijngaard", "Oogstmachines die maar een deel per dag aankunnen"], explanation: "Edelrot slaat niet overal tegelijk toe, dus de plukkers gaan meerdere keren door de wijngaard en kiezen telkens de aangetaste druiven."}
   - {id: fr-cause-sauternes-noble-rot, type: Causation, roles: {cause: noble-rot, effect: concentrated-sweet-wine, context: sauternes},
      misconceptions: ["Valse meeldauw", "Echte meeldauw (oïdium)", "Grauwe rot"], explanation: "Edelrot (pourriture noble, Botrytis cinerea) laat de druiven indrogen, waardoor suiker en smaak geconcentreerd raken."}
+  # --- rivers and location ---
+  - {id: fr-river-entre-deux-mers, type: Terroir, roles: {area: entre-deux-mers, factor: [dordogne, garonne]},
+     explanation: "Entre-Deux-Mers betekent 'tussen twee zeeën': het gebied ligt tussen de Dordogne en de Garonne."}
+  - {id: fr-river-saint-emilion, type: Terroir, roles: {area: saint-emilion, factor: dordogne},
+     explanation: "Saint-Émilion ligt op de rechteroever, boven het dal van de Dordogne."}
+  - {id: fr-location-saint-emilion, type: Terroir, roles: {area: saint-emilion, factor: near-libourne},
+     explanation: "De wijngaarden van Saint-Émilion liggen rond de stad Libourne, net als die van Pomerol."}
+  - {id: fr-location-haut-medoc, type: Terroir, roles: {area: haut-medoc, factor: upstream-medoc},
+     explanation: "'Haut' wijst op de ligging stroomopwaarts langs de Gironde: de Haut-Médoc is het zuidelijke deel van de Médoc, dichter bij de stad Bordeaux."}

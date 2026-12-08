@@ -20,8 +20,8 @@ edges:
   # --- grapes per area ---
   - {id: at-typical-niederoesterreich, type: GrapeSet, roles: {area: niederoesterreich, grape: [gruener-veltliner, riesling]},
      explanation: "Niederösterreich (met onder meer Kremstal, Kamptal en Wachau) draait vooral om grüner veltliner en riesling."}
-  - {id: at-typical-wachau, type: GrapeSet, roles: {area: wachau, grape: gruener-veltliner},
-     explanation: "In de Wachau is grüner veltliner de belangrijkste druif."}
+  - {id: at-typical-wachau, type: GrapeSet, roles: {area: wachau, grape: [gruener-veltliner, riesling]},
+     explanation: "In de Wachau zijn grüner veltliner en riesling de belangrijkste druiven."}
   - {id: at-typical-neusiedlersee, type: GrapeSet, roles: {area: neusiedlersee, grape: welschriesling},
      explanation: "Rond de Neusiedlersee wordt vaak welschriesling gebruikt voor edelzoete wijn."}
   - {id: at-grapes-burgenland, type: GrapeSet, roles: {area: burgenland, grape: [blaufraenkisch, zweigelt, welschriesling, gruener-veltliner]},

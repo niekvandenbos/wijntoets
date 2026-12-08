@@ -47,3 +47,14 @@ edges:
      explanation: "Gewone Saint-Émilion is de onderste trap van de classificatie van Saint-Émilion."}
   - {id: fr-term-mis-en-bouteille, type: LabelTerm, roles: {term: mis-en-bouteille-au-chateau, area: bordeaux},
      explanation: "Mis en bouteille au château betekent dat de wijn op het château zelf is gebotteld."}
+  # --- châteaux and their class ---
+  - {id: fr-level-1855-premiers, type: LevelOf, roles: {wine: [chateau-lafite-rothschild, chateau-latour, chateau-margaux, chateau-haut-brion], level: fr-bx-premier-grand-cru-classe},
+     explanation: "Lafite Rothschild, Latour, Margaux en Haut-Brion staan sinds 1855 in de hoogste klasse van het klassement; Mouton Rothschild kwam er in 1973 bij."}
+  - {id: fr-level-mouton-1973, type: LevelOf, roles: {wine: chateau-mouton-rothschild, level: fr-bx-premier-grand-cru-classe},
+     explanation: "Mouton Rothschild stond in 1855 in de tweede klasse en werd in 1973 als enige château alsnog opgewaardeerd tot premier cru."}
+  - {id: fr-level-yquem, type: LevelOf, roles: {wine: chateau-d-yquem, level: fr-sa-premier-cru-superieur},
+     explanation: "Château d'Yquem is het enige château met de klasse premier cru supérieur in het Sauternes-klassement."}
+  - {id: fr-level-saint-emilion-top, type: LevelOf, roles: {wine: chateau-cheval-blanc, level: fr-se-premier-grand-cru-classe}, date_sensitive: true,
+     explanation: "Cheval Blanc stond in de hoogste klasse van Saint-Émilion; sinds de herziening van 2022 doet het niet meer mee aan de classificatie."}
+  - {id: fr-pomerol-no-classification, type: Claim, roles: {subject: pomerol, trait: no-chateau-classification}, distractors: [saint-emilion, pauillac],
+     explanation: "Pomerol, met châteaus als Pétrus, heeft geen officiële classificatie van châteaus."}

@@ -90,7 +90,7 @@ grapes:
   nebbiolo: {style: red}
   pinot-noir: {name: pinot noir, style: red}
   pinotage: {style: red}
-  primitivo: {style: red}
+  primitivo: {style: red, definition: "Blauwe druif uit Puglia; de naam verwijst naar de vroege rijping (primo = eerste)."}
   sangiovese: {style: red}
   syrah: {style: red}
   tempranillo: {style: red}

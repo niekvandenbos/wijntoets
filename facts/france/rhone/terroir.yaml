@@ -19,3 +19,7 @@ edges:
      misconceptions: ["Een vochtige zeewind", "Veel herfstmist"], explanation: "De droge mistral houdt druiven en bladeren droog, zodat rot en schimmel minder kans krijgen."}
   - {id: fr-cause-chateauneuf-galets, type: Causation, roles: {cause: galets, effect: warmth-at-night, context: chateauneuf-du-pape},
      misconceptions: ["Een kalkrijke bodem", "Een koele, vochtige bodem"], explanation: "De kiezels nemen overdag zonnewarmte op en geven die 's nachts weer af, wat de rijping helpt."}
+  - {id: fr-rhone-left-bank, type: ZoneMember, roles: {zone: rhone-left-bank, area: [hermitage, crozes-hermitage]},
+     explanation: "In de noordelijke Rhône liggen Hermitage en Crozes-Hermitage op de linkeroever (oostoever)."}
+  - {id: fr-rhone-right-bank, type: ZoneMember, roles: {zone: rhone-right-bank, area: [cote-rotie, condrieu]},
+     explanation: "Côte-Rôtie en Condrieu liggen in de noordelijke Rhône op de rechteroever (westoever)."}

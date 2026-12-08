@@ -16,3 +16,5 @@ places:
   tavel: {name: Tavel, kind: appellation, located_in: southern-rhone, lat: 44.01, lon: 4.70}
   cotes-du-rhone: {name: Côtes du Rhône, kind: appellation, located_in: rhone, lat: 44.30, lon: 4.80}
   cotes-du-rhone-villages: {name: Côtes du Rhône Villages, kind: appellation, located_in: rhone}
+  rhone-left-bank: {name: linkeroever van de Rhône, kind: zone, article: de, lat: 45.10, lon: 4.86}
+  rhone-right-bank: {name: rechteroever van de Rhône, kind: zone, article: de, lat: 45.40, lon: 4.76}

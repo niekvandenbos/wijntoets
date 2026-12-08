@@ -21,7 +21,7 @@ levels:
     name: DOCG
     classification: it-quality-pyramid
     rank: 4
-    definition: "Denominazione di Origine Controllata e Garantita: herkomst en kwaliteit worden extra gecontroleerd en gegarandeerd; de strengste trap binnen AOP (BOB)."
+    definition: "Denominazione di Origine Controllata e Garantita: herkomst en kwaliteit worden extra gecontroleerd en gegarandeerd, onder meer door een proeving vóór de verkoop; de strengste trap binnen AOP (BOB)."
 
 concepts:
   it-quality-pyramid: {kind: classification, article: de, name: Italiaanse kwaliteitspiramide}

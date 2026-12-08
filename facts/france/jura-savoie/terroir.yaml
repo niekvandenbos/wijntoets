@@ -1,0 +1,8 @@
+# Jura and Savoie: location.
+
+factors:
+  italian-border: {kind: location, name: ligging in de Alpen tegen de grens met Italië, article: een}
+
+edges:
+  - {id: fr-location-savoie, type: Terroir, roles: {area: savoie, factor: italian-border},
+     explanation: "De Savoie ligt in de Franse Alpen, tegen de grens met Zwitserland en Italië."}
