@@ -45,6 +45,6 @@ factors:
   atlantic-island: {kind: location, name: ligging op een eiland in de Atlantische Oceaan, article: een}
 
 edges:
-  # general: no context, so no question until the generator asks context-free causes
+  # general: no context, asked without a place
   - {id: cause-terraces-erosion, type: Causation, roles: {cause: terraces, effect: less-erosion},
-     explanation: "Terrassen maken het mogelijk steile hellingen te beplanten en houden de grond vast, zodat regen die niet wegspoelt."}
+     misconceptions: ["Kale grond tussen de rijen", "Diep ploegen in de lengte van de helling"], explanation: "Terrassen maken het mogelijk steile hellingen te beplanten en houden de grond vast, zodat regen die niet wegspoelt."}

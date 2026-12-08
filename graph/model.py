@@ -160,21 +160,21 @@ class Edge:
             raise ValueError(f"{self.id}: missing required role(s) {sorted(missing)}")
 
 
-def _edge(name, roles, required):
+def _edge(name, roles, required, **fields):
     """roles: role name -> node classes allowed in that role (checked by the loader).
-    required: roles that must be filled; the generator relies on them."""
-    @dataclass(frozen=True, slots=True, kw_only=True)
-    class _E(Edge):
-        ROLES = frozenset(roles)
-        ROLE_TYPES = roles
-        REQUIRED = frozenset(required)
-    _E.__name__ = _E.__qualname__ = name
-    return _E
+    required: roles that must be filled; the generator relies on them.
+    fields: extra fields of this edge type with their default (closed=False)."""
+    ns = {"ROLES": frozenset(roles), "ROLE_TYPES": roles, "REQUIRED": frozenset(required), "__qualname__": name,
+          "__annotations__": {f: type(d).__name__ for f, d in fields.items()}, **fields}
+    return dataclass(frozen=True, slots=True, kw_only=True)(type(name, (Edge,), ns))
 
 
 # One thin class per edge type, with fixed roles, the node types allowed in each role and the required roles.
 # Places are anything from country to appellation; "wine" may be a Wine or an appellation Place.
 ZoneMember = _edge("ZoneMember", {"zone": (Place,), "area": (Place,)}, {"zone", "area"})   # Left bank <- Pauillac
+# the zones that divide one area (Rhône: left and right bank). closed: every member area lies in exactly one zone of
+# the set and the ZoneMember edges list them all, so NOT and "all of" questions are fair too.
+ZoneSet = _edge("ZoneSet", {"area": (Place,), "zone": (Place,)}, {"area", "zone"}, closed=False)
 WineContains = _edge("WineContains", {"wine": (Wine, Place), "grape": (Grape,), "area": (Place,)}, {"wine", "grape"})
 # the important grapes of an area ("kenmerkend", "veel verbouwd", "aangeplant"): one type, the book uses these
 # words interchangeably. Superlatives (most planted, showpiece) are their own types.
@@ -187,7 +187,9 @@ GrapeStyle = _edge("GrapeStyle", {"grape": (Grape,), "style": (Style,)}, {"grape
 AreaStyle = _edge("AreaStyle", {"area": (Place,), "style": (Style,)}, {"area", "style"})       # Neusiedlersee -> sweet
 Production = _edge("Production", {"wine": (Wine, Place), "area": (Place,), "method": (Concept,), "style": (Style,)},
                    {"method"})
-LevelOf = _edge("LevelOf", {"wine": (Wine, Place, Producer), "region": (Place,), "level": (Level,)}, {"level"})
+# closed: the LevelOf edges of this level list all its members (the five 1855 premiers): NOT and "all of" questions
+LevelOf = _edge("LevelOf", {"wine": (Wine, Place, Producer), "region": (Place,), "level": (Level,)}, {"level"},
+                closed=False)
 EuCategory = _edge("EuCategory", {"level": (Level,), "eu": (Concept,)}, {"level", "eu"})       # Landwein -> IGP
 LabelTerm = _edge("LabelTerm", {"term": (Concept,), "area": (Place,), "style": (Style,)}, {"term", "area"})   # Trocken -> dry
 DesignationFor = _edge("DesignationFor", {"designation": (Concept,), "area": (Place,), "grape": (Grape,),

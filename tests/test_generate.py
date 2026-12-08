@@ -311,7 +311,7 @@ def test_not_answers_belong_far_away():
     gen = generator()
     by_name = {n.name.lower(): k for k, n in gen.g.nodes.items()}
     for q in by_id(questions()).values():
-        if q["kind"].endswith("-not"):
+        if q["kind"].endswith("-not") and q["kind"] not in ("zone-not", "level-not"):   # those rely on a closed set
             area = next(n for n in q["nodes"] if n in gen.g.nodes and isinstance(gen.g.nodes[n], m.Place))
             assert gen.outliers([area], [by_name[q["answer"].lower()]]), q["id"]
 
@@ -561,3 +561,34 @@ def test_definitions_never_offer_a_term_of_the_same_sweetness():
             for d in q["distractors"]:
                 same = sweet.get(by_definition[d["text"]], set()) & sweet.get(term, set()) - {None}
                 assert not same, (q["id"], d["text"])
+
+
+def test_zone_sets_ask_the_zone_and_closed_sets_also_not_and_all():
+    qs = by_id(questions())
+    zone = qs["zone:cl-zones:casablanca"]
+    assert zone["answer"] == "Costa" and {d["text"] for d in zone["distractors"]} == {"Andes", "Entre Cordilleras"}
+    assert not any(i.startswith(("zone-not:costa", "zone-all:costa")) for i in qs)   # the Chile set is open
+    left, right = {"Hermitage", "Crozes-Hermitage"}, {"Côte-Rôtie", "Condrieu"}
+    q = qs["zone-not:rhone-left-bank"]
+    assert q["answer"] in right and {d["text"] for d in q["distractors"]} <= left
+    assert qs["zone-all:rhone-left-bank"]["answer"] == "Crozes-Hermitage en Hermitage"
+
+
+def test_classification_questions():
+    qs = by_id(questions())
+    latour = qs["level:fr-level-1855-premiers:chateau-latour"]
+    assert latour["answer"] == "Premier Grand Cru Classé"
+    assert {d["text"] for d in latour["distractors"]} == {"Grand Cru Classé", "Cru Bourgeois"}   # not "gemeente"
+    assert "level:fr-level-saint-emilion-top:chateau-cheval-blanc" not in qs   # left the classification: out of scope
+    premiers = {"Château Lafite Rothschild", "Château Latour", "Château Margaux", "Château Haut-Brion",
+                "Château Mouton Rothschild"}   # Mouton has its own edge: the closed level takes both together
+    q = qs["level-not:fr-bx-premier-grand-cru-classe"]
+    assert q["answer"] not in premiers and {d["text"] for d in q["distractors"]} <= premiers
+    assert "level-member:fr-bx-premier-grand-cru-classe" not in qs   # Yquem is the only other château: too few wrong options
+    assert "level-not:it-docg" not in qs   # open level: no NOT question
+
+
+def test_general_causes_are_asked_without_a_place():
+    general = by_id({"general": questions()["general"]})
+    assert general["cause-effect-general:cause-terraces-erosion"]["answer"] == "Minder erosie"
+    assert general["cause-general:cause-terraces-erosion"]["answer"] == "Terrassen"

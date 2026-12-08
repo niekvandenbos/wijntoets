@@ -170,11 +170,19 @@ class Graph:
                 allowed = edge.ROLE_TYPES.get(role)
                 for key in keys:
                     self._check(f"{self._where(edge.id)}, role {role!r}", key, allowed or (m.Node,))
-            zone = edge if isinstance(edge, m.ZoneMember) else None
-            if zone:
-                for key in zone.roles.get("zone", ()):
+            if isinstance(edge, (m.ZoneMember, m.ZoneSet)):
+                for key in edge.roles.get("zone", ()):
                     if self.nodes[key].kind is not m.PlaceKind.ZONE:
                         raise ValueError(f"{self._where(edge.id)}: {key!r} is not a place of kind zone")
+            if isinstance(edge, m.ZoneSet) and edge.closed:   # closed: every area lies in one zone of the set
+                seen: dict[str, str] = {}
+                for e in self.edges.values():
+                    if isinstance(e, m.ZoneMember) and set(e.roles["zone"]) & set(edge.roles["zone"]):
+                        for area in e.roles["area"]:
+                            for zone in e.roles["zone"]:
+                                if seen.setdefault(area, zone) != zone:
+                                    raise ValueError(f"{self._where(edge.id)}: {area!r} lies in two zones of a closed "
+                                                     f"set ({seen[area]}, {zone})")
 
     def ancestors(self, key: str) -> list[str]:
         if key in self._ancestors:   # the graph doesn't change after loading

@@ -116,6 +116,12 @@ TEMPLATES = (
     # waarom: the cause(s) as one option; misconceptions of the fact are the first distractors
     Template("cause", m.Causation, "cause", "Wat is {in_context} de oorzaak van {effect}?", needs=("context",),
              pool_role="cause", form="whole", exam_term=CLIMATE, taxonomy="inzicht"),
+    # general causes without a place (terraces -> less erosion)
+    Template("cause-effect-general", m.Causation, "effect", "Wat is een gevolg van {cause}?", without=("context",),
+             pool_role="effect", exam_term=CLIMATE, taxonomy="inzicht"),
+    Template("cause-general", m.Causation, "cause", "Waardoor ontstaat {effect}?", without=("context",),
+             pool_role="cause", form="whole", exam_term=CLIMATE, taxonomy="inzicht"),
+    Template("wine-grape", m.WineContains, "grape", "Welke druif zit in {wine}?"),
     Template("claim-within", m.Claim, "subject", "Wat is binnen {within} het {trait_name}?", superlative=True,
              needs=("within",)),
     Template("claim", m.Claim, "subject", "Welk gebied staat bekend als {trait}?", without=("within", "style")),
@@ -690,7 +696,9 @@ class Generator:
                         or any(r not in roles for r in t.needs) or any(r in roles for r in t.without)):
                     continue
                 members = [k for k in roles[t.ask] if self.g.nodes[k].in_scope
-                           and (t.factor_kind is None or self.g.nodes[k].kind == t.factor_kind)]
+                           and (t.factor_kind is None or self.g.nodes[k].kind == t.factor_kind)
+                           # a grape named in the wine (Trebbiano d'Abruzzo) gives itself away
+                           and not any(self.words(self.name(w)) & self.words(*self.all_names(k)) for w in roles.get("wine", ()))]
                 given = {r: ks for r, ks in roles.items() if r != t.ask}
                 if not members or not all(self.g.nodes[k].in_scope for ks in given.values() for k in ks):
                     continue
@@ -974,6 +982,105 @@ class Generator:
                                     pick=lambda qid, a, cands, c, up=up, down=down: [
                                         min((k for k in ks if k in cands), key=lambda k: digest(qid, k))
                                         for ks in (up, down) if any(k in cands for k in ks)])
+        zone_of: dict[str, dict[str, m.Edge]] = {}   # zone -> member area -> its ZoneMember edge
+        for e in self.g.edges.values():
+            if isinstance(e, m.ZoneMember) and e.in_scope:
+                for z in e.roles["zone"]:
+                    zone_of.setdefault(z, {}).update({a: e for a in e.roles["area"] if self.g.nodes[a].in_scope})
+        for s in self.g.edges.values():   # zone sets: which zone; closed sets also which area, NOT and all-of
+            if not isinstance(s, m.ZoneSet) or not s.in_scope:
+                continue
+            country, zones, area = self.g.country(s.id), s.roles["zone"], s.roles["area"][0]
+            where = {a: z for z in zones for a in zone_of.get(z, {})}
+            for z in zones:
+                inside = zone_of.get(z, {})
+                for a, e in inside.items():
+                    yield self.question(f"zone:{s.id}:{a}", "zone", country,
+                                        f"In welk deel van {self.the(area)} ligt {self.the(a)}?", [z],
+                                        set(), [x for x in zones if x != z], e.explanation, [s.id, e.id, a, *zones],
+                                        why=lambda k, a=a: f"{cap(self.the(a))} ligt niet {self.in_(k)}.")
+                outside = [a for a in where if a not in inside]
+                if not s.closed or not inside or not outside:
+                    continue
+                say = lambda k, where=where: f"{cap(self.the(k))} ligt {self.in_(where[k])}."
+                nodes = [s.id, *dict.fromkeys(zone_of[z][a].id for a in inside), z]
+                yield self.question(f"zone-member:{z}", "zone-member", country, f"Welk gebied {self.in_(area)} ligt {self.in_(z)}?",
+                                    list(inside), set(), outside, lambda a, say=say: f"{say(a)} {s.explanation}", nodes,
+                                    why=say)
+                yield self.question(f"zone-not:{z}", "zone-not", country, f"Welk gebied {self.in_(area)} ligt NIET {self.in_(z)}?",
+                                    outside, set(), list(inside), lambda a, say=say: f"{say(a)} {s.explanation}", nodes,
+                                    pick=lambda qid, a, cands, c: sorted(cands, key=lambda k: digest(qid, k))[:N_DISTRACTORS],
+                                    why=say)
+                yield self.set_question(f"zone-all:{z}", "zone-all", country, f"Welke gebieden {self.in_(area)} liggen {self.in_(z)}?",
+                                        list(inside), set(), outside, " ".join(dict.fromkeys(
+                                            zone_of[z][a].explanation for a in inside)), nodes)
+        holders: dict[str, dict[str, m.Edge]] = {}   # level -> subject -> its LevelOf edge (Mouton has its own edge)
+        for e in self.g.edges.values():
+            if isinstance(e, m.LevelOf) and e.in_scope:
+                for lv in e.roles["level"]:
+                    holders.setdefault(lv, {}).update({k: e for k in e.roles.get("wine", ()) if self.g.nodes[k].in_scope})
+        held_by = {k: lv for lv, h in holders.items() for k in h}
+        word = {m.Producer: ("Welk château", "Welke châteaus"), m.Place: ("Welk gebied", "Welke gebieden")}
+        for lv, held in holders.items():
+            if not held:
+                continue
+            level = self.g.nodes[lv]
+            cls = level.classification
+            levels = [n for n in self.g.nodes.values() if isinstance(n, m.Level) and n.classification == cls]
+            subjects = {k: lv2 for lv2 in holders if self.g.nodes[lv2].classification == cls for k in holders[lv2]}
+            # a château class sits on top of the appellation pyramid (Latour's wine is also a Pauillac): for a
+            # château only the levels above every level a place holds are wrong, for a place only those up to there
+            top = max((self.g.nodes[subjects[k]].rank or 0 for k in subjects if isinstance(self.g.nodes[k], m.Place)),
+                      default=None)
+            split = top is not None and any(isinstance(self.g.nodes[k], m.Producer) for k in subjects)
+            in_cls = f"in {self.the(cls)}"
+            kind_why = lambda k, cls=cls: (f"{cap(self.name(k))} is een andere klasse; die hoort bij "
+                                           f"{join([self.name(x) for x in list(holders[k])[:3]])}." if holders.get(k)
+                                           else f"{cap(self.name(k))} is een andere trap van {self.the(cls)}.")
+            for k, e in held.items():   # which class has this château / area
+                producer = isinstance(self.g.nodes[k], m.Producer)
+                others = [n.key for n in levels if n.key != lv and (
+                    not split or n.rank is not None and (n.rank > top) == producer)]
+                yield self.question(f"level:{e.id}:{k}", "level", self.g.country(e.id),
+                                    f"Welke klasse heeft {self.the(k)} {in_cls}?", [lv],
+                                    {x for x, h in holders.items() if k in h}, others, e.explanation, [e.id, k, lv, cls],
+                                    why=kind_why, avoid=[self.name(k)], exam_term=e.exam_term or LABELS,
+                                    date_sensitive=e.date_sensitive)
+            edges = list({e.id: e for e in held.values()}.values())
+            meta = {"exam_term": edges[0].exam_term or LABELS, "date_sensitive": any(e.date_sensitive for e in edges)}
+            explanation = " ".join(e.explanation for e in edges)
+            nodes = [*(e.id for e in edges), lv, cls]
+            # members whose name is in the level's name (gemeente (zoals Pauillac)) would give the answer away
+            members = [k for k in held if self.name(k).lower() not in level.name.lower()]
+            for cls_type in dict.fromkeys(type(self.g.nodes[k]) for k in members):   # which château has this class
+                mine = [k for k in members if isinstance(self.g.nodes[k], cls_type)]
+                one, many = word.get(cls_type, ("Welke wijn", "Welke wijnen"))
+                same = [k for k in subjects if k not in held and isinstance(self.g.nodes[k], cls_type)]
+                # other classifications only for châteaus: a place may hold a like level there (Saint-Émilion is a
+                # commune too)
+                rest = [k for x, h in holders.items() for k in h if k not in held and k not in same and cls_type is not m.Place
+                        and isinstance(self.g.nodes[k], cls_type) and self.in_country(k, self.g.country(lv))]
+                exclude = {x for x in [*same, *rest] if any(self.related(x, k) or self.related(k, x) for k in held)}
+                suffix = "" if len(dict.fromkeys(type(self.g.nodes[k]) for k in members)) == 1 else f":{cls_type.__name__.lower()}"
+                yield self.question(f"level-member:{lv}{suffix}", "level-member", self.g.country(lv),
+                                    f"{one} heeft de klasse {level.name} {in_cls}?", mine, exclude,
+                                    same if len(set(same) - exclude) >= N_DISTRACTORS else [*same, *rest],
+                                    explanation, nodes + mine, **meta,
+                                    why=lambda k: f"{cap(self.name(k))} heeft de klasse {self.name(held_by[k])}.")
+                if not any(e.closed for e in edges) or len(mine) < N_DISTRACTORS:
+                    continue
+                # closed: the edges list every member, so any other node of the same sort lacks this class
+                outside = [n.key for n in self.g.nodes.values() if isinstance(n, cls_type) and n.in_scope
+                           and n.key not in held and (cls_type is not m.Place or n.key in subjects or n.key in rest)]
+                say = lambda k, verdict, level=level: f"{cap(self.name(k))} heeft {verdict} de klasse {level.name}."
+                yield self.question(f"level-not:{lv}{suffix}", "level-not", self.g.country(lv),
+                                    f"{one} heeft NIET de klasse {level.name} {in_cls}?", outside, set(), mine,
+                                    lambda a, say=say: f"{say(a, 'niet')} {explanation}", nodes,
+                                    pick=lambda qid, a, cands, c: sorted(cands, key=lambda k: digest(qid, k))[:N_DISTRACTORS],
+                                    why=lambda k, say=say: say(k, "wel"), **meta)
+                yield self.set_question(f"level-all:{lv}{suffix}", "level-all", self.g.country(lv),
+                                        f"{many} hebben de klasse {level.name} {in_cls}?", mine, set(), outside,
+                                        explanation, nodes + mine, **meta)
         defined = [n for n in self.g.nodes.values()
                    if isinstance(n, (m.Concept, m.Level)) and n.definition and n.in_scope]
         # label terms for one sweetness (demi-sec, halbtrocken, feinherb) mean the same: never wrong for each other

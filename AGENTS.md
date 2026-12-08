@@ -70,7 +70,7 @@ verbouwd", "aangeplant" are one relation); superlatives are `MostPlanted` and `F
 factors that read as the same thing (heuvellandschap ~ glooiende hellingen); they never appear as a wrong option next
 to each other. `Place` carries `lat`, `lon`, `hectares`, `hectoliters` (None = not stated) and
 later `bbox`. Informal groupings (banks, north/middle/south) are `Place` nodes of kind `zone` linked via
-`ZoneMember` edges. Styles (white, red, sparkling, sweet, ...) are nodes, not a colour hub.
+`ZoneMember` edges; a `ZoneSet` edge groups the zones that divide one area, and `closed: true` (also on `LevelOf`) says the member lists are complete, which allows NOT and all-of questions. Styles (white, red, sparkling, sweet, ...) are nodes, not a colour hub.
 
 ## Generator
 
@@ -105,7 +105,7 @@ offers a region that spreads around the parent (Zuidwest-Frankrijk around Bordea
 contains never offers the area itself or a place lying in a region around it without being a part like it (Côtes du
 Rhône for the Noordelijke Rhône); multi-cause answers get wrong options with as many causes, none shared. Kinds: the `TEMPLATES` table (edge type, asked role, form) plus
 `from_statements`, `from_causes` and `from_structure` (`located-in`, `contains(-all)`, `largest`,
-`noordelijkst`/`zuidelijkst`, `highest`, `order`, `below`, `definition`, `synonym(-of)`).
+`noordelijkst`/`zuidelijkst`, `highest`, `order`, `below`, `zone(-member/-not/-all)`, `level(-member/-not/-all)`, `definition`, `synonym(-of)`).
 Each question carries `exam_term` (SDEN toetsterm; template default, `exam_term:` on an edge overrides), `taxonomy`
 (kennis/inzicht), `topic` and `date_sensitive`; each distractor an `explanation`. Distractors are ranked by shared
 neighbours (IDF cosine), map distance, spelling and country; synonyms and spelling variants of the answer are never

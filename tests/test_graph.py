@@ -104,3 +104,15 @@ def test_duplicate_key_in_one_file_is_rejected(tmp_path):
     (tmp_path / "a.yaml").write_text("grapes:\n  gamay: {style: red}\n  gamay: {style: white}\n", encoding="utf-8")
     with pytest.raises(ValueError, match="duplicate key"):
         load(tmp_path)
+
+
+def test_closed_zone_set_rejects_an_area_in_two_zones(tmp_path):
+    places = {"l": {"kind": "country"}, "a": {"kind": "region", "located_in": "l"},
+              "z1": {"kind": "zone"}, "z2": {"kind": "zone"}}
+    edges = [{"id": "m1", "type": "ZoneMember", "roles": {"zone": "z1", "area": ["a"]}, "explanation": "x"},
+             {"id": "m2", "type": "ZoneMember", "roles": {"zone": "z2", "area": ["a"]}, "explanation": "x"},
+             {"id": "s", "type": "ZoneSet", "roles": {"area": "l", "zone": ["z1", "z2"]}, "explanation": "x"}]
+    assert load(tmp_path, a={"places": places, "edges": edges}).edges["s"].closed is False   # open: fine
+    edges[2]["closed"] = True
+    with pytest.raises(ValueError, match="two zones"):
+        load(tmp_path, a={"places": places, "edges": edges})

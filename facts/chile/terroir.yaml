@@ -14,6 +14,8 @@ factors:
 edges:
   # --- zones ---
   - {id: cl-zone-costa, type: ZoneMember, roles: {zone: costa, area: [casablanca, leyda, san-antonio]}, explanation: "Casablanca, Leyda en San Antonio liggen in de Costa, de koele zone langs de kust."}
+  - {id: cl-zones, type: ZoneSet, roles: {area: chile, zone: [costa, entre-cordilleras, andes]},
+     explanation: "Chili wordt van west naar oost verdeeld in de Costa, Entre Cordilleras en de Andes."}
 
   # --- country ---
   - {id: cl-climate-chile, type: Terroir, roles: {area: chile, factor: warm-dry-summers}, distractors: [humid-climate, continental-climate], explanation: "In de meeste Chileense wijngebieden zijn de zomers warm en droog."}
