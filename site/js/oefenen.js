@@ -1,8 +1,8 @@
 // Practice: pick countries, a region and/or topics, then answer questions one by one with immediate feedback.
 // Smart picks the questions you need most (progress.priority), random picks any; both take `count` of the selection.
-// Keys: A/B/C answer, → (or Enter on the button) goes to the next question. The filters are remembered.
+// Keys: A/B/C answer, ← goes back through answered questions, → (or Enter on the button) forward. The filters are remembered.
 
-import { EXAM_TERMS, country, loadQuestions, region, shuffle, uniqueSorted } from './questions.js';
+import { EXAM_TERMS, country, loadQuestions, options, region, shuffle, uniqueSorted } from './questions.js';
 import { el, feedbackFor, onKeys, reportButton, showQuestion } from './question-card.js';
 import { known, record, seen, smartRound } from './progress.js';
 
@@ -22,12 +22,14 @@ const session = document.getElementById('session');
 const card = document.getElementById('card');
 const status = document.getElementById('status');
 const nextButton = document.getElementById('next');
+const previousButton = document.getElementById('previous');
 
 let questions = [];
 let round = [];       // the questions of this round, in order
 let queue = [];       // what is left of the round
 let wrong = [];       // answered wrong this round
-let answers = [];     // {question, choice} of this round, for the review at the end
+let shown = [];       // {question, choices (display order), choice (null until answered)} of this round so far
+let at = 0;           // index in `shown` of the question on screen
 let score = { asked: 0, right: 0 };
 let current = null;   // {pick} of the question on screen, null when none is open
 
@@ -122,43 +124,75 @@ function play(list) {
   round = list;
   queue = [...list];
   wrong = [];
-  answers = [];
+  shown = [];
   score = { asked: 0, right: 0 };
   setup.hidden = true;
   session.hidden = false;
-  next();
+  advance();
 }
 
-function next() {
+/** The next question of the round, or the end screen when none is left. */
+function advance() {
   const question = queue.shift();
   if (!question) return finish();
-  nextButton.hidden = true;
-  const term = EXAM_TERMS[question.exam_term] ?? question.exam_term;
-  // no country, region or topic before answering: they can give the answer away ("In welke regio ligt ...?")
+  shown.push({ question, choices: options(question), choice: null });
+  at = shown.length - 1;
+  render();
+}
+
+/** Shows shown[at]: open when not answered yet, else with its answer and explanation (going back is read-only). */
+function render() {
+  const entry = shown[at];
+  const { question, choices } = entry;
   current = showQuestion(card, question, {
+    choices,
+    picked: entry.choice ? choices.indexOf(entry.choice) : null,
     onAnswer(choice) {
+      entry.choice = choice;
       record(question, choice.correct);
-      answers.push({ question, choice });
       score.asked += 1;
       if (choice.correct) score.right += 1;
       else wrong.push(question);
-      card.querySelector('.question-meta').textContent = `${question.topic} · ${term}`;
-      updateStatus();
-      nextButton.hidden = false;
-      nextButton.textContent = queue.length ? 'Volgende vraag' : 'Afronden';
+      showMeta(entry);
+      updateNav();
       nextButton.focus({ preventScroll: true });
     },
   });
-  updateStatus();
+  if (entry.choice) showMeta(entry);
+  updateNav();
 }
 
-function updateStatus() {
-  status.textContent = `Vraag ${round.length - queue.length} van ${round.length} · ${score.right} goed`;
+// no country, region or topic before answering: they can give the answer away ("In welke regio ligt ...?")
+function showMeta({ question }) {
+  card.querySelector('.question-meta').textContent = `${question.topic} · ${EXAM_TERMS[question.exam_term] ?? question.exam_term}`;
+}
+
+function updateNav() {
+  previousButton.hidden = at === 0;
+  nextButton.hidden = !shown[at].choice;
+  nextButton.textContent = at < shown.length - 1 || queue.length ? 'Volgende vraag' : 'Afronden';
+  status.textContent = `Vraag ${at + 1} van ${round.length} · ${score.right} goed`;
+}
+
+function forward() {
+  if (nextButton.hidden) return;
+  if (at < shown.length - 1) {
+    at += 1;
+    render();
+  } else {
+    advance();
+  }
+}
+
+function back() {
+  if (at === 0) return;
+  at -= 1;
+  render();
 }
 
 function finish() {
   current = null;
-  nextButton.hidden = true;
+  nextButton.hidden = previousButton.hidden = true;
   status.textContent = '';
   const percent = score.asked ? Math.round((100 * score.right) / score.asked) : 0;
   const button = (label, onclick, secondary = true) =>
@@ -172,7 +206,7 @@ function finish() {
       button('Andere selectie', stop),
       el('a', { href: 'voortgang.html' }, 'Voortgang')),
     el('h3', {}, 'Alle vragen van deze ronde'),
-    ...answers.map(({ question, choice }) => el('div', { className: choice.correct ? 'review right' : 'review' },
+    ...shown.map(({ question, choice }) => el('div', { className: choice.correct ? 'review right' : 'review' },
       el('p', { className: 'question-meta' }, question.topic),
       el('p', { className: 'question-text' }, question.question),
       el('p', {}, `Jouw antwoord: ${choice.text}`),
@@ -227,12 +261,14 @@ form.addEventListener('submit', (event) => {
   event.preventDefault();
   play(pick(event.submitter?.name === 'random' ? 'random' : 'smart'));
 });
-nextButton.addEventListener('click', next);
+nextButton.addEventListener('click', forward);
+previousButton.addEventListener('click', back);
 mistakesButton.addEventListener('click', () => play(shuffle(wrongLastTime())));
 document.getElementById('stop').addEventListener('click', stop);
 onKeys({
   option: (index) => current?.pick(index),
-  next: () => { if (!nextButton.hidden) next(); },
+  previous: () => { if (current) back(); },
+  next: () => { if (current) forward(); },
 });
 
 init();
