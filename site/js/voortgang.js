@@ -11,7 +11,7 @@ function table(title, groups) {
   return el('section', {},
     el('h2', {}, title),
     el('table', { className: 'progress-table' },
-      el('thead', {}, el('tr', {}, el('th', {}, ''), el('th', {}, 'Gezien'), el('th', {}, 'Gekend'), el('th', {}, ''))),
+      el('thead', {}, el('tr', {}, el('th', {}, ''), el('th', {}, 'Gezien'), el('th', {}, 'Goed'), el('th', {}, ''))),
       el('tbody', {}, ...groups.map(([label, list]) => {
         const knownCount = list.filter(known).length;
         const percent = Math.round((100 * knownCount) / list.length);
@@ -19,7 +19,7 @@ function table(title, groups) {
           el('td', {}, label),
           el('td', {}, `${list.filter(seen).length} / ${list.length}`),
           el('td', {}, `${knownCount}`),
-          el('td', { className: 'bar-cell' }, el('progress', { max: 100, value: percent, title: `${percent}% gekend` })));
+          el('td', { className: 'bar-cell' }, el('progress', { max: 100, value: percent, title: `${percent}% goed` })));
       }))));
 }
 
@@ -52,7 +52,7 @@ function render() {
 }
 
 document.getElementById('reset').addEventListener('click', () => {
-  if (!confirm('Je voortgang in deze browser wissen? Dit kan niet ongedaan worden gemaakt.')) return;
+  if (!confirm('Alle voortgang in deze browser wissen? Dit kan niet ongedaan worden gemaakt.')) return;
   reset();
   document.getElementById('notice').textContent = 'Je voortgang is gewist.';
   if (questions.length) render();

@@ -4,6 +4,7 @@
     uv run python build_site.py --serve   # serve on http://localhost:8010 for local development
 
 --serve reads site/ and questions/ straight from disk, so edits show on reload. viewer.html is built once at start.
+Pages hold <!-- header --> and <!-- footer -->; both are filled from site/partials/ when built or served.
 """
 from __future__ import annotations
 
@@ -21,12 +22,24 @@ ROOT = pathlib.Path(__file__).parent
 SITE = ROOT / "site"
 QUESTIONS = ROOT / "questions"
 OUT = ROOT / "build" / "site"
+PARTIALS = SITE / "partials"
+
+
+def render(page: pathlib.Path) -> str:
+    """The page with the shared header (its own nav link marked current) and footer filled in."""
+    header = (PARTIALS / "header.html").read_text(encoding="utf-8")
+    header = header.replace(f'<a href="{page.name}">', f'<a href="{page.name}" aria-current="page">')
+    return (page.read_text(encoding="utf-8")
+            .replace("  <!-- header -->\n", header)
+            .replace("  <!-- footer -->\n", (PARTIALS / "footer.html").read_text(encoding="utf-8")))
 
 
 def build() -> pathlib.Path:
     graph = view.build(view.FACTS, public=True)
     shutil.rmtree(OUT, ignore_errors=True)
-    shutil.copytree(SITE, OUT)
+    shutil.copytree(SITE, OUT, ignore=shutil.ignore_patterns("partials"))
+    for page in SITE.glob("*.html"):
+        (OUT / page.name).write_text(render(page), encoding="utf-8")
     shutil.copytree(QUESTIONS, OUT / "questions")
     shutil.copy(graph, OUT / "viewer.html")
     return OUT
@@ -42,6 +55,19 @@ class DevHandler(http.server.SimpleHTTPRequestHandler):
         if served == pathlib.Path("viewer.html"):
             return str(view.PUBLIC_OUT)
         return str(SITE / served)
+
+    def do_GET(self):
+        path = pathlib.Path(self.translate_path(self.path))
+        if path.is_dir():
+            path /= "index.html"
+        if path.suffix != ".html" or path.parent != SITE or not path.exists():
+            return super().do_GET()
+        body = render(path).encode("utf-8")
+        self.send_response(200)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
 
 
 def main():

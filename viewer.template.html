@@ -59,7 +59,7 @@
  <span id="gctl" style="display:contents"><span class="find"><input id="q" type="search" placeholder="zoek…" autocomplete="off"><span id="hits"></span></span>
  <label>land <select id="land"><option value="">—</option></select></label>
  <span id="legend"></span>
- <label title="Toon de lijnen en vierkantjes die feiten (verbanden) tussen knopen voorstellen"><input id="edges" type="checkbox" checked> kanten</label>
+ <label title="Toon de lijnen en vierkantjes die feiten (verbanden) tussen knopen voorstellen"><input id="edges" type="checkbox" checked> lijnen</label>
  <label title="Toon alleen de gekozen knoop en wat binnen zoveel stappen ermee verbonden is (uit: alles)">diepte <select id="depth"><option value="0">uit</option><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
  <label title="Toon alleen knopen met hooguit zoveel verbindingen met andere knopen">koppelingen <select id="degf"><option value="-1">alle</option><option value="0">geen (los)</option><option value="1">hooguit 1</option><option value="2">hooguit 2</option></select></label>
  <span id="count"></span></span>
@@ -261,7 +261,7 @@ function state(q){const r=ratings[q.id];if(!r)return 'none';return r.v!==q.versi
 function card(q,showKind){const r=ratings[q.id]||{},st=state(q);
  const opts=[`<li class=ok>${esc(q.answer)}</li>`,...q.distractors.map(d=>`<li>${esc(d.text)}${d.explanation?` <span class=dx>— ${esc(d.explanation)}</span>`:''}</li>`)].join('');
  const open=PUBLIC?'go':'edit',nodes=q.nodes.filter(n=>!PUBLIC||byId[n]).map(n=>`<a onclick="${open}('${nid(n).replace(/'/g,"\\'")}')">${esc(label(n))}</a>`).join(', ');
- const meta=PUBLIC?[esc(q.topic),q.exam_term&&'examenterm '+esc(TERMS[q.exam_term]||q.exam_term),nodes&&'in de graaf: '+nodes].filter(Boolean).join(' · ')
+ const meta=PUBLIC?[esc(q.topic),q.exam_term&&esc(TERMS[q.exam_term]||q.exam_term),nodes&&'in de graaf: '+nodes].filter(Boolean).join(' · ')
   :(()=>{const extra=[q.topic&&'onderwerp: '+q.topic,q.exam_term&&'examenterm: '+q.exam_term,q.date_sensitive&&'datumgevoelig'].filter(Boolean).map(esc).join(' · ');
    return `${showKind?esc(q.kind)+' · ':''}<code>${esc(q.id)}</code> v${esc(q.version)} · ${esc(q.country)} · ${nodes}${extra?' · '+extra:''}`})();
  return `<div class="q ${DEV&&(st==='good'||st==='bad')?st:''}" data-id="${esc(q.id)}"><div><b>${esc(q.question)}</b>
