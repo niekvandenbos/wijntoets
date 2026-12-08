@@ -2,5 +2,10 @@
 {
   "name": "wijntoets",
   "compatibility_date": "2026-12-01",
-  "assets": { "directory": "./build/site" }
+  "assets": { "directory": "./build/site" },
+  // Cloudflare redirects www to the apex with a dashboard Redirect Rule
+  "routes": [
+    { "pattern": "wijntoets.nl", "custom_domain": true },
+    { "pattern": "www.wijntoets.nl", "custom_domain": true }
+  ]
 }
