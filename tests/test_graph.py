@@ -149,3 +149,15 @@ def test_group_sequence_and_month_checks(tmp_path):
              "unit": "maand", "explanation": "x"}
     with pytest.raises(ValueError, match="1-12"):
         load(tmp_path, a={"edges": [month]})
+
+
+def test_profile_scales_and_aroma_edge(tmp_path):
+    grape = {"g": {"style": "white", "profile": {"acidity": 9}}}
+    assert load(tmp_path, a={"grapes": grape}).nodes["g"].profile == {"acidity": 9}
+    with pytest.raises(ValueError, match="values 0-10"):
+        load(tmp_path, a={"grapes": {"g": {"style": "white", "profile": {"zuur": 9}}}})
+    with pytest.raises(ValueError, match="values 0-10"):
+        load(tmp_path, a={"grapes": {"g": {"style": "white", "profile": {"acidity": 11}}}})
+    edge = {"id": "h", "type": "HasAroma", "roles": {"subject": "riesling", "aroma": "lime"}, "explanation": "x"}
+    with pytest.raises(ValueError, match="expected Aroma"):
+        load(tmp_path, a={"edges": [{**edge, "roles": {"subject": "riesling", "aroma": "white"}}]})

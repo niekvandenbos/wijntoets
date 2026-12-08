@@ -30,3 +30,5 @@ edges:
      explanation: "Sherry wordt gemaakt van palomino fino, pedro ximénez en moscatel."}
   - {id: es-production-sherry, type: Production, roles: {wine: sherry, area: jerez, method: [fortification, solera]},
      explanation: "Sherry is versterkt met druivenbrandewijn en rijpt in een solera, waarin oudere wijn steeds wordt bijgevuld met jongere."}
+  - {id: es-aroma-flor, type: Causation, roles: {cause: flor, effect: [yeast-bread, almond, saline]}, exam_term: 3b.3,
+     distractors: [banana, cherry-candy], misconceptions: ["Rijping op nieuw eikenhout", "Melkzure gisting"], explanation: "Onder de laag flor krijgt fino tonen van brooddeeg, amandel en een zilte toets."}

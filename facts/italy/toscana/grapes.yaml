@@ -5,6 +5,7 @@ wines:
   super-tuscan:
     name: Super Tuscan
     styles: [red]
+    profile: {acidity: 6, tannin: 7, sweetness: 0}
     definition: "Toscaanse rode wijn, vaak met internationale druiven, die oorspronkelijk buiten de DOC(G)-regels viel."
 
 edges:

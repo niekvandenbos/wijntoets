@@ -34,6 +34,10 @@ class Color(str, Enum):
     ROSE = "rose"
 
 
+# Grape.profile / Wine.profile: typical value 0-10 per scale (ordinal, not a measurement)
+PROFILE_SCALES = ("acidity", "tannin", "body", "sweetness", "alcohol")
+
+
 class Sweetness(str, Enum):
     DRY = "dry"
     OFF_DRY = "off_dry"
@@ -85,7 +89,7 @@ class Style(Node):
 class Grape(Node):
     style: str | None = None         # key of a Style (white/red)
     origin: str | None = None        # key of a Place
-    profile: dict[str, float] | None = None
+    profile: dict[str, float] | None = None   # PROFILE_SCALES -> 0-10
     definition: str | None = None
 
 
@@ -202,6 +206,9 @@ Terroir = _edge("Terroir", {"area": (Place,), "factor": (Factor,)}, {"area", "fa
 # cause and effect: a terroir factor, or a concept (method, disease, practice); an aroma can be an effect (new oak -> vanilla)
 Causation = _edge("Causation", {"cause": (Factor, Concept), "effect": (Factor, Concept, Aroma), "context": (Place,)},
                   {"cause", "effect"})
+# typical aromas of a grape, wine or place, optionally only in an area (sauvignon blanc in Marlborough) or style
+HasAroma = _edge("HasAroma", {"subject": (Grape, Wine, Place), "aroma": (Aroma,), "area": (Place,), "style": (Style,)},
+                 {"subject", "aroma"})
 # what helps against a problem (downy mildew -> copper)
 Remedy = _edge("Remedy", {"problem": (Concept, Factor), "remedy": (Concept,)}, {"problem", "remedy"})
 # a number with a unit: low alone is one value, low-high a range (white wine ferments at 12-18 °C). quantity is a slug

@@ -19,3 +19,5 @@ edges:
      explanation: "Beaujolais-Villages is rode wijn van gamay."}
   - {id: fr-production-beaujolais, type: Production, roles: {area: beaujolais, style: red, method: maceration-carbonique},
      explanation: "In de Beaujolais wordt gamay vaak met hele trossen onder koolzuurgas vergist (macération carbonique)."}
+  - {id: fr-aroma-maceration-carbonique, type: Causation, roles: {cause: maceration-carbonique, effect: [banana, cherry-candy]}, exam_term: 3a.3,
+     distractors: [leather, mushroom], misconceptions: ["Rijping op nieuw eikenhout", "Lange rijping op fles"], explanation: "Bij macération carbonique begint de gisting in de hele bessen; dat geeft fruitige, jonge wijn met tonen van banaan en kersensnoep."}

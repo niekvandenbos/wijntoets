@@ -5,7 +5,7 @@ grapes:
   xarel-lo: {name: xarel·lo, style: white}
 
 wines:
-  cava: {name: Cava, styles: [sparkling]}
+  cava: {name: Cava, styles: [sparkling], profile: {acidity: 6, tannin: 0, sweetness: 1}}
 
 synonyms:
   carignan: [{name: cariñena, where: [priorat]}, {name: samsó, where: [priorat]}]

@@ -32,21 +32,21 @@ grapes:
   # white
   albarino: {name: albariño, style: white}
   chardonnay: {style: white}
-  chenin-blanc: {name: chenin blanc, style: white}
-  gewuerztraminer: {name: gewürztraminer, style: white}
+  chenin-blanc: {name: chenin blanc, style: white, profile: {acidity: 8}}
+  gewuerztraminer: {name: gewürztraminer, style: white, profile: {acidity: 3, body: 7}}
   gruener-veltliner: {name: grüner veltliner, style: white}
   macabeo: {style: white}
   melon-de-bourgogne: {name: melon de Bourgogne, style: white}
   muscat: {style: white}
   pinot-blanc: {name: pinot blanc, style: white}
   pinot-gris: {name: pinot gris, style: white}
-  riesling: {style: white}
-  sauvignon-blanc: {name: sauvignon blanc, style: white}
+  riesling: {style: white, profile: {acidity: 9, body: 3}}
+  sauvignon-blanc: {name: sauvignon blanc, style: white, profile: {acidity: 8}}
   torrontes: {name: torrontés, style: white}
   trebbiano-toscano: {name: trebbiano toscano, style: white}
   verdejo: {style: white}
   verdicchio: {style: white}
-  viognier: {style: white}
+  viognier: {style: white, profile: {acidity: 3, body: 7}}
   # --- added for france (white) ---
   colombard: {style: white}
   muscadelle: {style: white}
@@ -54,29 +54,29 @@ grapes:
   vermentino: {style: white}
 
   # red
-  barbera: {style: red}
+  barbera: {style: red, profile: {tannin: 3, acidity: 8}}
   cabernet-franc: {name: cabernet franc, style: red}
-  cabernet-sauvignon: {name: cabernet sauvignon, style: red}
+  cabernet-sauvignon: {name: cabernet sauvignon, style: red, profile: {tannin: 8, body: 8}}
   carmenere: {name: carmenère, style: red}
-  gamay: {style: red}
-  grenache-noir: {name: grenache noir, style: red}
+  gamay: {style: red, profile: {tannin: 2, body: 3}}
+  grenache-noir: {name: grenache noir, style: red, profile: {acidity: 3}}
   malbec: {style: red}
-  merlot: {style: red}
+  merlot: {style: red, profile: {tannin: 5, acidity: 5}}
   montepulciano: {style: red}
   mourvedre: {name: mourvèdre, style: red}
-  nebbiolo: {style: red}
-  pinot-noir: {name: pinot noir, style: red}
+  nebbiolo: {style: red, profile: {tannin: 9, acidity: 8}}
+  pinot-noir: {name: pinot noir, style: red, profile: {tannin: 3, acidity: 7, body: 4}}
   pinotage: {style: red}
   primitivo: {style: red, definition: "Blauwe druif uit Puglia; de naam verwijst naar de vroege rijping (primo = eerste)."}
   sangiovese: {style: red}
-  syrah: {style: red}
+  syrah: {style: red, profile: {tannin: 7, body: 8}}
   tempranillo: {style: red}
   zweigelt: {style: red, definition: "Een blauwe druif, kruising van St. Laurent en blaufränkisch."}
   # --- added for south-africa, usa, australia, chile, argentina, new-zealand, china, brazil, uruguay ---
   palomino: {style: white}
   carignan: {style: red}
   cinsault: {style: red}
-  tannat: {style: red}
+  tannat: {style: red, profile: {tannin: 9}}
   # --- added for portugal ---
   malvasia: {style: white}
   # --- added for spain ---

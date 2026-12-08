@@ -1,0 +1,170 @@
+# Tasting (exam term 6a.3): the aroma wheel, tasting terms, typical aromas of grapes and aromas that come from
+# winemaking or ageing. Wheel: depth 1 category, 2 group (parent: category), 3 aroma (parent: group).
+concepts:
+  finish: {kind: tasting_term, article: de, name: afdronk, definition: "Hoe lang smaak en geur van een wijn in de mond blijven hangen nadat je hebt doorgeslikt of uitgespuugd."}
+  body: {kind: tasting_term, article: de, name: body, definition: "Het gevoel van gewicht en volheid van een wijn in de mond; vooral alcohol en extract bepalen dit."}
+  tannin: {kind: tasting_term, article: de, name: tannine, definition: "Stof uit schillen, pitten, steeltjes en eikenhout die de mond droog en stroef laat aanvoelen."}
+  acidity: {kind: tasting_term, article: de, name: zuurgraad, definition: "Hoeveel zuur een wijn bevat; veel zuur maakt een wijn fris en laat het speeksel stromen."}
+  bottle-ageing: {kind: winemaking, article: de, name: lange rijping op fles}
+
+aromas:
+  # categories
+  fruit: {depth: 1}
+  green: {name: groen, depth: 1}
+  dark: {name: donkere aroma's, depth: 1}
+  other-aromas: {name: overig, depth: 1}
+  # groups
+  citrus: {depth: 2, parent: fruit}
+  white-fruit: {name: wit fruit, depth: 2, parent: fruit}
+  green-fruit: {name: groen fruit, depth: 2, parent: fruit}
+  stone-fruit: {name: steenfruit, depth: 2, parent: fruit}
+  tropical-fruit: {name: tropisch fruit, depth: 2, parent: fruit}
+  red-fruit: {name: rood fruit, depth: 2, parent: fruit}
+  black-fruit: {name: zwart fruit, depth: 2, parent: fruit}
+  vegetal: {name: vegetaal, depth: 2, parent: green}
+  herbs: {name: kruiden, depth: 2, parent: green}
+  floral: {name: floraal, depth: 2, parent: green}
+  spices: {name: specerijen, depth: 2, parent: dark}
+  wood: {name: hout, depth: 2, parent: dark}
+  toasted: {name: getoast en gebrand, depth: 2, parent: dark}
+  nuts: {name: noten, depth: 2, parent: dark}
+  candy: {name: snoep, depth: 2, parent: other-aromas}
+  animal: {name: dierlijk, depth: 2, parent: other-aromas}
+  bakery: {name: bakkerij, depth: 2, parent: other-aromas}
+  dairy: {name: zuivel, depth: 2, parent: other-aromas}
+  earthy: {name: aards, depth: 2, parent: other-aromas}
+  mineral: {name: mineraal, depth: 2, parent: other-aromas}
+  other: {name: diversen, depth: 2, parent: other-aromas}
+  # aromas
+  lemon: {name: citroen, depth: 3, parent: citrus}
+  lime: {name: limoen, depth: 3, parent: citrus}
+  grapefruit: {depth: 3, parent: citrus}
+  orange: {name: sinaasappel, depth: 3, parent: citrus}
+  orange-marmalade: {name: sinaasappelmarmelade, depth: 3, parent: citrus}
+  citrus-peel: {name: citrusschil, depth: 3, parent: citrus}
+  green-apple: {name: groene appel, depth: 3, parent: white-fruit}
+  yellow-apple: {name: gele appel, depth: 3, parent: white-fruit}
+  pear: {name: peer, depth: 3, parent: white-fruit}
+  quince: {name: kweepeer, depth: 3, parent: white-fruit}
+  gooseberry: {name: kruisbes, depth: 3, parent: green-fruit}
+  greengage: {name: groene pruim, depth: 3, parent: green-fruit}
+  muscat-grape: {name: druif (muskaat), depth: 3, parent: green-fruit}
+  peach: {name: perzik, depth: 3, parent: stone-fruit}
+  apricot: {name: abrikoos, depth: 3, parent: stone-fruit}
+  nectarine: {depth: 3, parent: stone-fruit}
+  banana: {name: banaan, depth: 3, parent: tropical-fruit}
+  lychee: {depth: 3, parent: tropical-fruit}
+  passion-fruit: {name: passievrucht, depth: 3, parent: tropical-fruit}
+  pineapple: {name: ananas, depth: 3, parent: tropical-fruit}
+  mango: {depth: 3, parent: tropical-fruit}
+  melon: {name: meloen, depth: 3, parent: tropical-fruit}
+  coconut: {name: kokos, depth: 3, parent: tropical-fruit}
+  strawberry: {name: aardbei, depth: 3, parent: red-fruit}
+  raspberry: {name: framboos, depth: 3, parent: red-fruit}
+  red-cherry: {name: rode kers, depth: 3, parent: red-fruit}
+  redcurrant: {name: aalbes, depth: 3, parent: red-fruit}
+  cranberry: {depth: 3, parent: red-fruit}
+  red-plum: {name: rode pruim, depth: 3, parent: red-fruit}
+  blackcurrant: {name: zwarte bes (cassis), depth: 3, parent: black-fruit}
+  blackberry: {name: braam, depth: 3, parent: black-fruit}
+  black-cherry: {name: zwarte kers, depth: 3, parent: black-fruit}
+  blueberry: {name: blauwe bes, depth: 3, parent: black-fruit}
+  black-plum: {name: blauwe pruim, depth: 3, parent: black-fruit}
+  forest-fruits: {name: bosvruchten, depth: 3, parent: black-fruit}
+  grass: {name: gras, depth: 3, parent: vegetal}
+  green-pepper: {name: groene paprika, depth: 3, parent: vegetal}
+  red-pepper: {name: rode paprika, depth: 3, parent: vegetal}
+  boxwood: {name: buxus, depth: 3, parent: vegetal}
+  hay: {name: hooi, depth: 3, parent: vegetal}
+  tomato-leaf: {name: tomatenblad, depth: 3, parent: vegetal}
+  olive: {name: olijf, depth: 3, parent: vegetal}
+  asparagus: {name: asperge, depth: 3, parent: vegetal}
+  aniseed: {name: anijs en venkel, depth: 3, parent: vegetal}
+  dried-herbs: {name: gedroogde kruiden, depth: 3, parent: herbs}
+  thyme: {name: tijm, depth: 3, parent: herbs}
+  bay-leaf: {name: laurier, depth: 3, parent: herbs}
+  eucalyptus: {depth: 3, parent: herbs}
+  dill: {name: dille, depth: 3, parent: herbs}
+  roses: {name: rozen, depth: 3, parent: floral}
+  violet: {name: viooltjes, depth: 3, parent: floral}
+  blossom: {name: bloesem, depth: 3, parent: floral}
+  elderflower: {name: vlierbloesem, depth: 3, parent: floral}
+  honeysuckle: {name: kamperfoelie, depth: 3, parent: floral}
+  orange-blossom: {name: sinaasappelbloesem, depth: 3, parent: floral}
+  black-pepper: {name: zwarte peper, depth: 3, parent: spices}
+  white-pepper: {name: witte peper, depth: 3, parent: spices}
+  cinnamon: {name: kaneel, depth: 3, parent: spices}
+  clove: {name: kruidnagel, depth: 3, parent: spices}
+  nutmeg: {name: nootmuskaat, depth: 3, parent: spices}
+  curry: {name: kerrie, depth: 3, parent: spices}
+  saffron: {name: saffraan, depth: 3, parent: spices}
+  ginger: {name: gember, depth: 3, parent: spices}
+  vanilla: {name: vanille, depth: 3, parent: wood}
+  cedar: {name: ceder, depth: 3, parent: wood}
+  smoke: {name: rook, depth: 3, parent: wood}
+  toast: {depth: 3, parent: toasted}
+  charred-wood: {name: geschroeid hout, depth: 3, parent: toasted}
+  coffee: {name: koffie, depth: 3, parent: toasted}
+  chocolate: {name: chocola, depth: 3, parent: toasted}
+  tobacco: {name: tabak, depth: 3, parent: toasted}
+  caramel: {name: karamel, depth: 3, parent: toasted}
+  butterscotch: {depth: 3, parent: toasted}
+  almond: {name: amandel, depth: 3, parent: nuts}
+  hazelnut: {name: hazelnoot, depth: 3, parent: nuts}
+  walnut: {name: walnoot, depth: 3, parent: nuts}
+  marzipan: {name: marsepein, depth: 3, parent: nuts}
+  cherry-candy: {name: kersensnoep, depth: 3, parent: candy}
+  pear-drop: {name: zuurtjes (perendrups), depth: 3, parent: candy}
+  wine-gum: {name: winegum, depth: 3, parent: candy}
+  liquorice: {name: drop, depth: 3, parent: candy}
+  leather: {name: leer, depth: 3, parent: animal}
+  meat: {name: vlees, depth: 3, parent: animal}
+  farmyard: {name: boerenerf, depth: 3, parent: animal}
+  yeast-bread: {name: brooddeeg, depth: 3, parent: bakery}
+  brioche: {depth: 3, parent: bakery}
+  biscuit: {depth: 3, parent: bakery}
+  pastry: {name: gebak, depth: 3, parent: bakery}
+  butter: {name: boter, depth: 3, parent: dairy}
+  cream: {name: room, depth: 3, parent: dairy}
+  yoghurt: {depth: 3, parent: dairy}
+  mushroom: {name: paddenstoelen, depth: 3, parent: earthy}
+  forest-floor: {name: bosgrond, depth: 3, parent: earthy}
+  earth: {name: aarde, depth: 3, parent: earthy}
+  truffle: {name: truffel, depth: 3, parent: earthy}
+  flint: {name: vuursteen, depth: 3, parent: mineral}
+  wet-stone: {name: natte steen, depth: 3, parent: mineral}
+  chalk: {name: kalk, depth: 3, parent: mineral}
+  graphite: {name: grafiet, depth: 3, parent: mineral}
+  saline: {name: zilte toets, depth: 3, parent: mineral}
+  petrol: {name: petroleum, depth: 3, parent: other}
+  honey: {name: honing, depth: 3, parent: other}
+  beeswax: {name: bijenwas, depth: 3, parent: other}
+  tar: {name: teer, depth: 3, parent: other}
+  dried-fruit: {name: gedroogd fruit, depth: 3, parent: other}
+
+edges:
+  # typical aromas of grapes (the classic textbook pairs only)
+  - {id: aroma-sauvignon-blanc, type: HasAroma, roles: {subject: sauvignon-blanc, aroma: [gooseberry, grass]},
+     explanation: "Sauvignon blanc is een aromatische druif met een frisse, groene geur van kruisbes en vers gemaaid gras."}
+  - {id: aroma-riesling, type: HasAroma, roles: {subject: riesling, aroma: [lime, petrol]},
+     explanation: "Riesling ruikt jong vaak naar citrus zoals limoen; na enkele jaren op fles komt er een geur van petroleum bij."}
+  - {id: aroma-gewuerztraminer, type: HasAroma, roles: {subject: gewuerztraminer, aroma: [lychee, roses]},
+     explanation: "Gewürztraminer is heel aromatisch en ruikt typisch naar lychee en rozen."}
+  - {id: aroma-viognier, type: HasAroma, roles: {subject: viognier, aroma: [apricot, peach]},
+     explanation: "Viognier geeft volle witte wijn met een geur van steenfruit zoals abrikoos en perzik."}
+  - {id: aroma-muscat, type: HasAroma, roles: {subject: muscat, aroma: muscat-grape},
+     explanation: "Muscat is een van de weinige druiven waarvan de wijn echt naar verse druiven ruikt."}
+  - {id: aroma-cabernet-sauvignon, type: HasAroma, roles: {subject: cabernet-sauvignon, aroma: blackcurrant},
+     explanation: "Het klassieke aroma van cabernet sauvignon is zwarte bes (cassis)."}
+  - {id: aroma-pinot-noir, type: HasAroma, roles: {subject: pinot-noir, aroma: [red-cherry, strawberry]},
+     explanation: "Pinot noir geeft lichte rode wijn met een geur van rood fruit, zoals rode kers en aardbei."}
+  - {id: aroma-syrah, type: HasAroma, roles: {subject: syrah, aroma: [black-pepper, blackberry]},
+     explanation: "Syrah ruikt naar donker fruit zoals braam en heeft vaak een kruidige toon van zwarte peper."}
+  - {id: aroma-nebbiolo, type: HasAroma, roles: {subject: nebbiolo, aroma: [tar, roses]},
+     explanation: "Nebbiolo staat bekend om de combinatie van teer en rozen in de geur."}
+
+  # aromas from winemaking and ageing (secondary and tertiary aromas)
+  - {id: aroma-cause-lees-ageing, type: Causation, roles: {cause: lees-ageing, effect: [brioche, yeast-bread]}, exam_term: 6a.3,
+     distractors: [leather, mushroom], misconceptions: ["De rijping op nieuw eikenhout", "De koele gisting in roestvrijstalen tanks"], explanation: "Tijdens de rijping op de gist vallen de dode gistcellen uiteen; dat geeft de wijn tonen van brioche en brooddeeg."}
+  - {id: aroma-cause-bottle-ageing, type: Causation, roles: {cause: bottle-ageing, effect: [leather, tobacco, mushroom]}, exam_term: 6a.3,
+     distractors: [banana, cherry-candy], misconceptions: ["De rijping op de gist", "De koele gisting in roestvrijstalen tanks"], explanation: "Na lange rijping op fles maakt het frisse fruit plaats voor tertiaire aroma's zoals leer, tabak en paddenstoelen."}

@@ -19,12 +19,6 @@ concepts:
   inert-gas: {kind: winemaking, article: het, name: afdekken met inert gas (zoals stikstof)}
   oxidation: {kind: wine_fault, name: oxidatie, definition: "Zuurstof tast de wijn aan: de kleur wordt bruiner en de frisse fruitaroma's verdwijnen."}
 
-# minimal for now: the aroma wheel (parents, groups) comes later
-aromas:
-  vanilla: {name: vanille, depth: 3}
-  toast: {depth: 3}
-  butter: {name: boter, depth: 3}
-
 factors:
   sugar-to-alcohol: {kind: effect, article: de, name: omzetting van suiker in alcohol en koolzuurgas}
   softer-acidity: {kind: effect, name: zachter zuur}

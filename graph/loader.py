@@ -169,6 +169,9 @@ class Graph:
                 self._check(f"{at}.style_shares", key, (m.Style,))
                 if not 0 <= share <= 1:
                     raise ValueError(f"{at}.style_shares[{key!r}]: {share} is not between 0 and 1")
+            for scale, value in (getattr(node, "profile", None) or {}).items():
+                if scale not in m.PROFILE_SCALES or not 0 <= value <= 10:
+                    raise ValueError(f"{at}.profile[{scale!r}]: scales are {m.PROFILE_SCALES}, values 0-10")
             if sum(shares.values()) > 1.01:
                 raise ValueError(f"{at}.style_shares add up to more than 1")
             for syn in node.synonyms:

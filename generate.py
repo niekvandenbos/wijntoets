@@ -44,12 +44,14 @@ KEY_ORDER = ("id", "version", "kind", "exam_term", "taxonomy", "topic", "questio
 GRAPE_ADJ = {"white": "witte", "red": "blauwe", "rose": "roze"}
 WINE = {"white": "witte wijn", "red": "rode wijn", "rose": "rosé"}
 QUANTITY = {"temperature": "temperatuur", "pressure": "druk in de fles"}   # Measure quantity -> Dutch noun
+PROFILE = {"tannin": "tannine", "acidity": "zuren", "body": "body"}   # profile scales asked, Dutch noun
+PROFILE_GAP = 3              # "most tannin": every wrong grape scores at least this much lower (no contested pairs)
 MONTHS = ("januari", "februari", "maart", "april", "mei", "juni", "juli", "augustus", "september", "oktober",
           "november", "december")
 
 # exam terms (SDEN toetstermen): 1.3 grapes, 2b.3 harvest/noble rot, 2c.3 climate and soil, 3a.3 winemaking,
-# 4.3 countries and regions, 5a.3 labels and terms
-GRAPES, CLIMATE, MAKING, REGIONS, LABELS = "1.3", "2c.3", "3a.3", "4.3", "5a.3"
+# 4.3 countries and regions, 5a.3 labels and terms, 6a.3 tasting
+GRAPES, CLIMATE, MAKING, REGIONS, LABELS, TASTING = "1.3", "2c.3", "3a.3", "4.3", "5a.3", "6a.3"
 
 
 @dataclass(frozen=True)
@@ -476,6 +478,8 @@ class Generator:
                 return c.color is not None and c.sparkling == a.sparkling   # wines with a colour: rood, droge witte wijn
             if isinstance(a, m.Level):
                 return c.classification == a.classification
+            if isinstance(a, m.Aroma):   # aromas, not the groups or categories of the wheel
+                return c.depth == a.depth
             return True
         return [c.key for c in self.g.nodes.values() if same(c)]
 
@@ -1224,10 +1228,58 @@ class Generator:
                                     why=values.get, exam_term=top.exam_term or MAKING,
                                     pick=lambda qid, a, cands, c: sorted(cands, key=lambda k: digest(qid, k))[:N_DISTRACTORS])
 
+    def from_aromas(self):
+        """HasAroma: "Welk aroma hoort typisch bij sauvignon blanc?" One aroma of the fact. Wrong options are aromas of
+        subjects of another colour (lychee for cabernet sauvignon), never from a wheel group of any aroma the subject
+        has: unstated is not false, a grape that smells of blackberry may well smell of blackcurrant."""
+        facts = [e for e in self.g.edges.values() if isinstance(e, m.HasAroma)]
+        has: dict[str, set[str]] = {}   # subject -> all its aromas
+        for e in facts:
+            for s in e.roles["subject"]:
+                has.setdefault(s, set()).update(e.roles["aroma"])
+        def colours(e):
+            styles = e.roles.get("style") or [x for s in e.roles["subject"] for x in
+                                              [getattr(self.g.nodes[s], "style", None), *getattr(self.g.nodes[s], "styles", ())] if x]
+            return {self.g.style(x).color for x in styles} - {None}
+        for e in facts:
+            if not e.in_scope or not all(self.g.nodes[k].in_scope for k in self.keys(e)):
+                continue
+            subjects, mine = e.roles["subject"], set().union(*(has[s] for s in e.roles["subject"]))
+            groups = {self.g.nodes[a].parent for a in mine}
+            wrong = [a for f in facts if f.in_scope and not set(f.roles["subject"]) & set(subjects)
+                     and not colours(f) & colours(e) for a in f.roles["aroma"]
+                     if a not in mine and self.g.nodes[a].parent not in groups]
+            where = "".join(f" {self.in_(a)}" for a in e.roles.get("area", ()))
+            style = "".join(f" ({self.name(s)})" for s in e.roles.get("style", ()))
+            typical = lambda k: f"{cap(self.name(k))} is typisch voor {join([self.name(f.roles['subject'][0]) for f in facts if k in f.roles['aroma']])}."
+            yield self.question(f"aroma:{e.id}", "aroma", self.g.country(e.id),
+                                f"Welk aroma hoort typisch bij {join([self.the(s) for s in subjects])}{style}{where}?",
+                                [a for a in e.roles["aroma"] if self.g.nodes[a].in_scope], set(),
+                                list(dict.fromkeys(wrong)), e.explanation, [e.id, *self.keys(e)], why=typical,
+                                exam_term=e.exam_term or TASTING, date_sensitive=e.date_sensitive)
+
+    def from_profiles(self):
+        """Grape.profile: "Welke druif geeft doorgaans de meeste tannine?" (computed, like the largest area). Only grapes
+        scoring at least PROFILE_GAP lower are wrong options; grapes in between are left out, so no contested pairs."""
+        grapes = [n for n in self.g.nodes.values() if isinstance(n, m.Grape) and n.in_scope and n.profile]
+        for scale, noun in PROFILE.items():
+            rated = {g.key: g.profile[scale] for g in grapes if scale in g.profile}
+            if not rated:
+                continue
+            top = max(rated.values())
+            best = [k for k, v in rated.items() if v == top]
+            files = [self.g.country(k) for k in best]
+            yield self.question(f"profile-most:{scale}", "profile-most", max(files, key=files.count),
+                                f"Welke druif geeft doorgaans de meeste {noun}?", best, set(),
+                                [k for k, v in rated.items() if v <= top - PROFILE_GAP],
+                                lambda a, noun=noun: f"{cap(self.name(a))} geeft doorgaans wijn met veel {noun}.",
+                                [*best, *rated], exam_term=GRAPES,
+                                why=lambda k, noun=noun: f"{cap(self.name(k))} geeft doorgaans duidelijk minder {noun}.")
+
     def all(self) -> dict[str, list[dict]]:
         files: dict[str, list[dict]] = {}
         for made in [*self.from_templates(), *self.from_statements(), *self.from_causes(), *self.from_structure(),
-                     *self.from_measures()]:
+                     *self.from_measures(), *self.from_aromas(), *self.from_profiles()]:
             if made:
                 files.setdefault(made[0], []).append(made[1])
         for qs in files.values():

@@ -299,8 +299,10 @@
   "area-style:fr-style-beaujolais-crus": "0b9af3f2",
   "area-style:fr-style-beaujolais-villages": "59c4b339",
   "below:fr-cru-du-beaujolais": "70e8a6a7",
+  "cause-effect-general:fr-aroma-maceration-carbonique": "4c4ce51d",
   "cause-effect:fr-cause-beaujolais-tannin": "eca7798c",
   "cause-effect:fr-cause-beaujolais-young": "ed951244",
+  "cause-general:fr-aroma-maceration-carbonique": "6e8753a8",
   "cause:fr-cause-beaujolais-young": "1276b933",
   "chain:fr-cause-beaujolais-tannin+fr-cause-beaujolais-young": "ac1fef19",
   "contains-all:beaujolais": "a7cb6da6",
@@ -804,6 +806,30 @@
   "synonym:malbec:cahors": "30fd56e0",
   "terroir-river:fr-river-bergerac": "ca307852",
   "terroir-river:fr-river-cahors": "468f82ec"
+ },
+ "general/aromas": {
+  "aroma:aroma-cabernet-sauvignon": "2c713998",
+  "aroma:aroma-gewuerztraminer": "9f5d19d0",
+  "aroma:aroma-muscat": "2075fe95",
+  "aroma:aroma-nebbiolo": "3a777469",
+  "aroma:aroma-pinot-noir": "8a1ec1f9",
+  "aroma:aroma-riesling": "ea5a88c3",
+  "aroma:aroma-sauvignon-blanc": "eb80a00d",
+  "aroma:aroma-syrah": "89d9b2d2",
+  "aroma:aroma-viognier": "1ea7e85b",
+  "cause-effect-general:aroma-cause-bottle-ageing": "9fcc0b23",
+  "cause-effect-general:aroma-cause-lees-ageing": "7266f0d4",
+  "cause-general:aroma-cause-bottle-ageing": "9e19fd9c",
+  "cause-general:aroma-cause-lees-ageing": "268948df",
+  "definition:acidity": "d6571bd0",
+  "definition:body": "90feb235",
+  "definition:finish": "97f28705",
+  "definition:tannin": "c551f85e"
+ },
+ "general/grapes": {
+  "profile-most:acidity": "538d2dca",
+  "profile-most:body": "b3040003",
+  "profile-most:tannin": "c3d7367c"
  },
  "general/labels": {
   "definition:aop": "08ada0cb",
@@ -1313,6 +1339,7 @@
   "pair-grape:nl-grapes-netherlands": "1db10010"
  },
  "new-zealand": {
+  "aroma:nz-aroma-marlborough": "a3311754",
   "cause-effect:nz-cause-marlborough": "4e47c3a0",
   "cause:nz-cause-marlborough": "2dabd214",
   "claim-within:nz-location-central-otago": "4981505e",
@@ -1532,7 +1559,9 @@
   "terroir-location:es-location-la-mancha": "c5190e82"
  },
  "spain/jerez": {
+  "cause-effect-general:es-aroma-flor": "71c3e901",
   "cause-effect:es-cause-jerez": "00fb4008",
+  "cause-general:es-aroma-flor": "0567e35a",
   "cause:es-cause-jerez": "b2a9725b",
   "definition:fino": "d86606ae",
   "definition:flor": "fbf0f742",

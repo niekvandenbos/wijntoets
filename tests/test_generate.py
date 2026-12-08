@@ -662,3 +662,31 @@ def test_sequence_order_remedies_and_groups():
     assert q["answer"] not in mandatory and {d["text"] for d in q["distractors"]} <= mandatory
     assert qs["group:pests"]["answer"] == "Phylloxera"
     assert "group-not:pests" not in qs and "group:fungal-diseases" not in qs   # open; one pest: too few wrong options
+
+
+def test_aromas_take_wrong_options_from_other_groups_and_colours():
+    graph, qs = generator().g, by_id(questions())
+    q = qs["aroma:aroma-sauvignon-blanc"]
+    assert q["question"] == "Welk aroma hoort typisch bij sauvignon blanc?" and q["answer"] in {"Kruisbes", "Gras"}
+    assert qs["aroma:nz-aroma-marlborough"]["question"] == "Welk aroma hoort typisch bij sauvignon blanc in Marlborough?"
+    by_name = {cap(n.name): n for n in graph.nodes.values() if isinstance(n, m.Aroma) and n.depth == 3}
+    for q in (q for q in qs.values() if q["kind"] == "aroma"):
+        edge = graph.edges[q["nodes"][0]]
+        subject = graph.nodes[edge.roles["subject"][0]]
+        mine = {a for e in graph.edges.values() if isinstance(e, m.HasAroma) and subject.key in e.roles["subject"]
+                for a in e.roles["aroma"]}
+        for d in q["distractors"]:
+            wrong = by_name[d["text"]]
+            assert wrong.key not in mine and wrong.parent not in {graph.nodes[a].parent for a in mine}, q["id"]
+            owners = [graph.nodes[e.roles["subject"][0]] for e in graph.edges.values()
+                      if isinstance(e, m.HasAroma) and wrong.key in e.roles["aroma"]]
+            assert all(o.style != subject.style for o in owners), q["id"]
+
+
+def test_profile_most_only_with_a_clear_gap():
+    graph, qs = generator().g, by_id(questions())
+    q = qs["profile-most:tannin"]
+    assert q["question"] == "Welke druif geeft doorgaans de meeste tannine?" and q["answer"] in {"Nebbiolo", "Tannat"}
+    score = {cap(n.name): n.profile.get("tannin") for n in graph.nodes.values() if isinstance(n, m.Grape) and n.profile}
+    assert all(score[d["text"]] <= 9 - 3 for d in q["distractors"])
+    assert "Cabernet sauvignon" not in {d["text"] for d in q["distractors"]}   # 8: too close to call
