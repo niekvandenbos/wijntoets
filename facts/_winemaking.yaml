@@ -42,8 +42,8 @@ edges:
   - {id: wm-cause-sulphite, type: Causation, roles: {cause: sulphite-addition, effect: [protection-oxidation, protection-microbes]}, exam_term: 3a.3,
      explanation: "Sulfiet beschermt most en wijn tegen oxidatie en remt bacteriën en wilde gisten."}
   - {id: wm-temp-white-fermentation, type: Measure, roles: {subject: alcoholic-fermentation, style: white}, quantity: temperature,
-     low: 12, high: 18, unit: "°C", explanation: "Witte wijn gist koel, rond 12 tot 18 °C, zodat de frisse, fruitige aroma's bewaard blijven."}
+     low: 16, high: 22, unit: "°C", explanation: "Witte wijn gist koel, rond 16 tot 22 °C, zodat de frisse, fruitige aroma's bewaard blijven."}
   - {id: wm-temp-red-fermentation, type: Measure, roles: {subject: alcoholic-fermentation, style: red}, quantity: temperature,
-     low: 20, high: 32, unit: "°C", explanation: "Rode wijn gist warmer, rond 20 tot 32 °C, zodat kleur en tannine goed uit de schillen komen."}
+     low: 26, high: 32, unit: "°C", explanation: "Rode wijn gist warmer, rond 26 tot 32 °C, zodat kleur en tannine goed uit de schillen komen."}
   - {id: wm-remedy-oxidation, type: Remedy, roles: {problem: oxidation, remedy: [sulphite-addition, inert-gas]}, exam_term: 3a.3,
      explanation: "Tegen oxidatie beschermt men most en wijn met sulfiet (SO₂) en door lucht in tank of vat te vervangen door een inert gas, zoals stikstof."}

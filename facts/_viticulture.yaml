@@ -2,8 +2,8 @@
 # Causes here hold everywhere: no `context` place.
 concepts:
   # diseases and pests
-  fungal-diseases: {kind: group, name: schimmelziekten, article: de}
-  pests: {kind: group, name: plagen, article: de}
+  fungal-diseases: {kind: group, name: schimmelziekten, article: de, closed: true}
+  pests: {kind: group, name: plagen, article: de, closed: true}
   downy-mildew:
     kind: disease
     group: fungal-diseases
@@ -65,10 +65,12 @@ edges:
   # months per hemisphere; a country's months follow from its hemisphere (ZoneMember in its places.yaml)
   - {id: vt-harvest-north, type: Measure, roles: {subject: harvest, area: northern-hemisphere}, quantity: month, low: 9, high: 10,
      unit: maand, exam_term: 2b.3, explanation: "Op het noordelijk halfrond valt de oogst meestal in september en oktober."}
-  - {id: vt-harvest-south, type: Measure, roles: {subject: harvest, area: southern-hemisphere}, quantity: month, low: 4, high: 5,
-     unit: maand, exam_term: 2b.3, explanation: "Ten zuiden van de evenaar is het zomer als het bij ons winter is. Daar plukt men de druiven daarom rond april en mei."}
+  - {id: vt-harvest-south, type: Measure, roles: {subject: harvest, area: southern-hemisphere}, quantity: month, low: 2, high: 4,
+     unit: maand, exam_term: 2b.3, explanation: "Ten zuiden van de evenaar is het zomer als het bij ons winter is. Daar plukt men de druiven daarom van februari tot april."}
   - {id: vt-flowering-north, type: Measure, roles: {subject: flowering, area: northern-hemisphere}, quantity: month, low: 6,
-     unit: maand, exam_term: 2a.3, explanation: "Op het noordelijk halfrond bloeit de wijnstok meestal in juni."}
+     unit: maand, exam_term: 2a.3, explanation: "De wijnstok bloeit aan het begin van de zomer: op het noordelijk halfrond in juni."}
+  - {id: vt-flowering-south, type: Measure, roles: {subject: flowering, area: southern-hemisphere}, quantity: month, low: 12,
+     unit: maand, exam_term: 2a.3, explanation: "De wijnstok bloeit aan het begin van de zomer: op het zuidelijk halfrond in december."}
   # what helps against diseases, pests and frost
   - {id: vt-remedy-downy-mildew, type: Remedy, roles: {problem: downy-mildew, remedy: copper-spraying}, exam_term: 2b.3,
      explanation: "Tegen valse meeldauw spuit men van oudsher met koper, bijvoorbeeld als bordelese pap (kopersulfaat met kalk)."}

@@ -22,5 +22,5 @@ concepts:
     definition: "Het toevoegen van druivenbrandewijn aan wijn of gistende most, waardoor het alcoholgehalte stijgt."
 
 edges:
-  - {id: sf-pressure-traditional-method, type: Measure, roles: {subject: traditional-method}, quantity: pressure, low: 5,
-     high: 6, unit: bar, exam_term: 3b.3, explanation: "Door de tweede gisting in de fles staat mousserende wijn volgens de traditionele methode onder een druk van ongeveer 5 tot 6 bar."}
+  - {id: sf-pressure-traditional-method, type: Measure, roles: {subject: traditional-method}, quantity: pressure, low: 4.5,
+     high: 6, unit: bar, exam_term: 3b.3, explanation: "Door de tweede gisting in de fles staat mousserende wijn volgens de traditionele methode onder een druk van ongeveer 4,5 tot 6 bar."}

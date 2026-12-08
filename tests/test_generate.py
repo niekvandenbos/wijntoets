@@ -629,7 +629,7 @@ edges:
     assert made["measure:at-test-cool"]["answer"] == "2,5 °C"
     white = made["measure:wm-temp-white-fermentation"]
     assert white["question"] == "Welke temperatuur hoort bij de alcoholische gisting van witte wijn?"
-    assert white["answer"] == "12–18 °C" and {d["text"] for d in white["distractors"]} == {"2,5 °C", "20–32 °C"}
+    assert white["answer"] == "16–22 °C" and {d["text"] for d in white["distractors"]} == {"2,5 °C", "26–32 °C"}
     highest, lowest = made["measure-highest:temperature"], made["measure-lowest:temperature"]
     assert highest["answer"] == "De alcoholische gisting van rode wijn" and lowest["answer"] == "Proef koud"
     assert lowest["question"] == "Waarbij is de temperatuur het laagst?"
@@ -659,7 +659,7 @@ def test_definitions_take_the_exam_term_of_their_topic():
 def test_months_per_hemisphere_only():
     qs = by_id(questions())
     south = qs["measure:vt-harvest-south"]
-    assert south["question"] == "Wanneer valt de oogst op het zuidelijk halfrond?" and south["answer"] == "April–mei"
+    assert south["question"] == "Wanneer valt de oogst op het zuidelijk halfrond?" and south["answer"] == "Februari–april"
     assert "September–oktober" in {d["text"] for d in south["distractors"]}
     assert qs["measure:vt-harvest-north"]["answer"] == "September–oktober"
     assert "measure:vt-harvest-south:chile" not in qs   # per country: the same question again
