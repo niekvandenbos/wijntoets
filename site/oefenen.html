@@ -30,30 +30,26 @@
         <div><b id="sum-known">–</b><span>laatst goed</span></div>
         <div><b id="sum-wrong">–</b><span>laatst fout</span></div>
       </div>
-      <p class="summary-links"><a href="voortgang.html">Voortgang per land en onderwerp</a>
-        <button id="reset" class="link" type="button">Voortgang wissen</button>
-        <span id="notice" class="muted" role="status"></span></p>
     </section>
 
     <form id="filters" class="mode filters">
       <h2>Oefenronde</h2>
-      <p class="muted">Na elke vraag zie je meteen of je goed zat, met uitleg.</p>
+      <p class="muted">Kies landen en onderwerpen. Kies je één land, dan kun je ook een streek kiezen. Na elke vraag zie je meteen of je goed zat, met uitleg.</p>
       <fieldset class="seg-field">
         <legend>Aantal vragen</legend>
         <div class="seg">
           <label><input type="radio" name="count" value="10">10</label>
           <label><input type="radio" name="count" value="20" checked>20</label>
           <label><input type="radio" name="count" value="30">30</label>
-          <label><input type="radio" name="count" value="0">Alle</label>
+          <label><input type="radio" name="count" value="50">50</label>
         </div>
       </fieldset>
       <fieldset class="choices">
         <legend>Landen <span class="select-all"><button class="link" type="button" data-select="all">alles</button> · <button class="link" type="button" data-select="none">niets</button></span></legend>
         <div id="countries" class="choice-list"></div>
       </fieldset>
-      <label class="region">Streek
+      <label class="region" hidden>Streek
         <select name="region" disabled><option value="">Alle streken</option></select>
-        <span class="hint">Kies één land om op streek te filteren.</span>
       </label>
       <fieldset class="choices">
         <legend>Onderwerpen <span class="select-all"><button class="link" type="button" data-select="all">alles</button> · <button class="link" type="button" data-select="none">niets</button></span></legend>

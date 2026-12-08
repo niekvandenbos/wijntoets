@@ -157,7 +157,10 @@ function recompute(){const d=+depthEl.value;
  alpha=.4;autofit=true}
 depthEl.onchange=recompute;
 document.getElementById('degf').onchange=e=>{maxDeg=+e.target.value;alpha=.5};
-let alpha=1,scale=1,ox=0,oy=0;
+let alpha=1,scale=1,ox=0,oy=0,cam=null;  // cam: where the view glides to ({s,x,y}); panning or zooming by hand cancels it
+function moveCam(s,x,y){cam={s,x,y}}
+function glide(){if(!cam)return;scale+=(cam.s-scale)*.08;ox+=(cam.x-ox)*.08;oy+=(cam.y-oy)*.08;
+ if(Math.abs(cam.s-scale)<1e-3&&Math.abs(cam.x-ox)<.5&&Math.abs(cam.y-oy)<.5){scale=cam.s;ox=cam.x;oy=cam.y;cam=null}}
 function tick(){
  const vn=nodes.filter(vis);
  for(let i=0;i<vn.length;i++){const a=vn[i];
@@ -172,7 +175,7 @@ function tick(){
  if(alpha<.03&&!drag){alpha=0;if(autofit){fit();autofit=false}}}  // cooled down: stop, so the layout no longer drifts
 function fit(){const vn=nodes.filter(vis);if(!vn.length)return;
  const xs=vn.map(n=>n.x),ys=vn.map(n=>n.y),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
- scale=Math.min(EMBED?1.5:3,Math.max(.1,Math.min((W-80)/(x1-x0||1),(H-60)/(y1-y0||1))));ox=W/2-(x0+x1)/2*scale;oy=H/2-(y0+y1)/2*scale}
+ const s=Math.min(EMBED?1.5:3,Math.max(.1,Math.min((W-80)/(x1-x0||1),(H-60)/(y1-y0||1))));moveCam(s,W/2-(x0+x1)/2*s,H/2-(y0+y1)/2*s)}
 ctr.onclick=fit;
 function r(n){return n.cls==='Edge'?4:4+Math.min(10,Math.sqrt(deg[n.id]||1)*1.8)}
 function draw(){
@@ -188,16 +191,16 @@ function draw(){
   ctx.globalAlpha=1;
   if(n.cls!=='Edge'&&(scale>.8||n===sel||m||(deg[n.id]||0)>5)||(n.cls==='Edge'&&(scale>1.4||n===sel))){ctx.fillStyle='#222';ctx.font='11px sans-serif';ctx.fillText(n.label,n.x+r(n)+2,n.y+3)}}
  ctx.restore();document.getElementById('count').textContent=nodes.filter(vis).length+' knopen'}
-function loop(){if(alpha)tick();draw();requestAnimationFrame(loop)}loop();
+function loop(){if(alpha)tick();glide();draw();requestAnimationFrame(loop)}loop();
 // pointer events: mouse and touch alike; a tap may wobble a few pixels and still selects
 const pos=e=>({x:(e.offsetX-ox)/scale,y:(e.offsetY-oy)/scale});
 function pick(e){const p=pos(e);let best=null,bd=1e9;for(const n of nodes){if(!vis(n))continue;const d=Math.hypot(n.x-p.x,n.y-p.y);if(d<r(n)+4&&d<bd){best=n;bd=d}}return best}
 cv.onpointerdown=e=>{moved=false;down={x:e.offsetX,y:e.offsetY};drag=pick(e);if(!drag)pan={x:e.offsetX-ox,y:e.offsetY-oy};cv.setPointerCapture(e.pointerId)};
 cv.onpointermove=e=>{if(!down)return;if(Math.hypot(e.offsetX-down.x,e.offsetY-down.y)>4)moved=true;if(!moved)return;
- if(drag){const p=pos(e);drag.x=p.x;drag.y=p.y;alpha=Math.max(alpha,.15)}else if(pan){ox=e.offsetX-pan.x;oy=e.offsetY-pan.y}};
+ if(drag){const p=pos(e);drag.x=p.x;drag.y=p.y;alpha=Math.max(alpha,.15)}else if(pan){cam=null;ox=e.offsetX-pan.x;oy=e.offsetY-pan.y}};
 // public: a click on empty space keeps the selection (deselecting would show the whole graph); Esc deselects
 cv.onpointerup=e=>{if(!moved&&!EMBED){const n=pick(e);if(n||!PUBLIC)select(n,true)}drag=null;pan=null;down=null};
-cv.onwheel=e=>{if(EMBED)return;e.preventDefault();const f=e.deltaY<0?1.1:.9,p=pos(e);scale*=f;ox=e.offsetX-p.x*scale;oy=e.offsetY-p.y*scale};
+cv.onwheel=e=>{if(EMBED)return;e.preventDefault();cam=null;const f=e.deltaY<0?1.1:.9,p=pos(e);scale*=f;ox=e.offsetX-p.x*scale;oy=e.offsetY-p.y*scale};
 function select(n,push){sel=n;recompute();if(push)writeHash(true);
  if(PUBLIC&&n?.cls==='Place'&&n.kind==='country')land.value=n.id;else if(n)land.value='';
  if(!n){side.innerHTML=HINT;return}
@@ -225,7 +228,7 @@ function summary(n){const i=n.info,groups={},why=new Set(),add=(h,o)=>(groups[h]
   ${Object.entries(groups).map(([h,m])=>`<h4>${esc(h)}</h4><p>${[...m.values()].map(o=>goLink(o.id,o.label)).join(', ')}</p>`).join('')}
   ${why.size?`<h4>Uitleg</h4><ul>${[...why].map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}
   ${n.cls==='Edge'?'':`<p style="margin-top:10px"><a href="#vragen?zoek=${encodeURIComponent(n.label)}">Vragen over ${esc(n.label)}</a></p>`}`}
-const center=n=>{ox=W/2-n.x*scale;oy=H/2-n.y*scale};
+const center=n=>{const s=cam?cam.s:scale;moveCam(s,W/2-n.x*s,H/2-n.y*s)};
 window.go=id=>{const n=byId[id];if(!n)return;showTab('graph');select(n,true);center(n)};
 // keyboard: arrows pan the graph (like dragging), Shift pans further
 const DIRS={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
@@ -324,6 +327,8 @@ addEventListener('popstate',applyHash);addEventListener('hashchange',applyHash);
 if(PUBLIC)depthEl.value=EMBED?'1':'2';
 if(location.hash||PUBLIC)applyHash();
 autofit=EMBED;
+// home page: settle the layout before the first frame, so the piece of graph opens centred instead of drifting into place
+if(EMBED){while(alpha)tick();if(cam){scale=cam.s;ox=cam.x;oy=cam.y;cam=null}}
 
 // ---- editor popup (needs `uv run python view.py`, not the --build file) ----
 const ed=document.getElementById('ed');

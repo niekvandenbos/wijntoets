@@ -13,6 +13,8 @@ jobs:
       - uses: astral-sh/setup-uv@v6
       - run: uv sync --locked
       - run: uv run pytest -q
+      - name: Site tests
+        run: node --test tests/*.test.mjs
       - name: Generated questions match the facts
         run: |
           uv run python generate.py

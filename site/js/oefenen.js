@@ -3,8 +3,8 @@
 // Keys: A/B/C answer, → (or Enter on the button) goes to the next question. The filters are remembered.
 
 import { EXAM_TERMS, country, loadQuestions, region, shuffle, uniqueSorted } from './questions.js';
-import { el, onKeys, showQuestion } from './question-card.js';
-import { known, priority, record, reset, seen } from './progress.js';
+import { el, feedbackFor, onKeys, reportButton, showQuestion } from './question-card.js';
+import { known, priority, record, seen } from './progress.js';
 
 const ALL = '';
 const WHOLE_COUNTRY = '-';  // region filter value: questions about the country itself, not one of its regions
@@ -17,7 +17,6 @@ const termList = document.getElementById('terms');
 const regionSelect = form.elements.region;
 const skipKnown = form.elements.skipKnown;
 const matchCount = document.getElementById('match-count');
-const notice = document.getElementById('notice');
 const mistakesButton = document.getElementById('mistakes');
 const session = document.getElementById('session');
 const card = document.getElementById('card');
@@ -28,6 +27,7 @@ let questions = [];
 let round = [];       // the questions of this round, in order
 let queue = [];       // what is left of the round
 let wrong = [];       // answered wrong this round
+let answers = [];     // {question, choice} of this round, for the review at the end
 let score = { asked: 0, right: 0 };
 let current = null;   // {pick} of the question on screen, null when none is open
 
@@ -59,6 +59,7 @@ function fillRegions(wanted = regionSelect.value) {
   const counts = countBy(inCountry, (q) => region(q) || WHOLE_COUNTRY);
   const regions = uniqueSorted(inCountry.map(region).filter(Boolean));
   regionSelect.disabled = regions.length === 0;
+  regionSelect.closest('label').hidden = regionSelect.disabled;  // only for one country
   regionSelect.replaceChildren(...[
     [ALL, only ? `Alle streken (${inCountry.length})` : 'Alle streken'],
     [WHOLE_COUNTRY, `Alleen vragen over het land zelf (${counts[WHOLE_COUNTRY] ?? 0})`],
@@ -123,6 +124,7 @@ function play(list) {
   round = list;
   queue = [...list];
   wrong = [];
+  answers = [];
   score = { asked: 0, right: 0 };
   setup.hidden = true;
   session.hidden = false;
@@ -134,11 +136,11 @@ function next() {
   if (!question) return finish();
   nextButton.hidden = true;
   const term = EXAM_TERMS[question.exam_term] ?? question.exam_term;
-  // only the country before answering: the region in the topic can be the answer ("In welke regio ligt ...?")
+  // no country, region or topic before answering: they can give the answer away ("In welke regio ligt ...?")
   current = showQuestion(card, question, {
-    header: `${country(question)} · ${term}`,
     onAnswer(choice) {
       record(question, choice.correct);
+      answers.push({ question, choice });
       score.asked += 1;
       if (choice.correct) score.right += 1;
       else wrong.push(question);
@@ -171,7 +173,15 @@ function finish() {
       button('Opnieuw', () => play(shuffle(round)), wrong.length > 0),
       button('Andere selectie', stop),
       el('a', { href: 'voortgang.html' }, 'Voortgang')),
+    el('h3', {}, 'Alle vragen van deze ronde'),
+    ...answers.map(({ question, choice }) => el('div', { className: choice.correct ? 'review right' : 'review' },
+      el('p', { className: 'question-meta' }, question.topic),
+      el('p', { className: 'question-text' }, question.question),
+      el('p', {}, `Jouw antwoord: ${choice.text}`),
+      ...feedbackFor(question, choice),
+      reportButton(question))),
   );
+  window.scrollTo(0, 0);
 }
 
 function stop() {
@@ -222,12 +232,6 @@ form.addEventListener('submit', (event) => {
 nextButton.addEventListener('click', next);
 mistakesButton.addEventListener('click', () => play(shuffle(wrongLastTime())));
 document.getElementById('stop').addEventListener('click', stop);
-document.getElementById('reset').addEventListener('click', () => {
-  if (!confirm('Je voortgang in deze browser wissen?')) return;
-  reset();
-  update();
-  notice.textContent = 'Je voortgang is gewist.';
-});
 onKeys({
   option: (index) => current?.pick(index),
   next: () => { if (!nextButton.hidden) next(); },

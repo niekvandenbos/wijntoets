@@ -36,6 +36,10 @@ uv run python generate.py
 uv run pytest
 ```
 
+```bash
+node --test tests/*.test.mjs
+```
+
 ## Licence
 
 - Code: MIT, see `LICENSE`.
