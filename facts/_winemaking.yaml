@@ -16,6 +16,8 @@ concepts:
   tartrate: {kind: winemaking, name: wijnsteen, definition: "Onschuldige kristallen van een natuurlijk zuur uit de druif, die in een koude fles kunnen neerslaan."}
   new-oak-ageing: {kind: winemaking, article: de, name: rijping op nieuw eikenhout}
   sulphite-addition: {kind: winemaking, article: het, name: toevoegen van sulfiet (SO₂)}
+  inert-gas: {kind: winemaking, article: het, name: afdekken met inert gas (zoals stikstof)}
+  oxidation: {kind: wine_fault, name: oxidatie, definition: "Zuurstof tast de wijn aan: de kleur wordt bruiner en de frisse fruitaroma's verdwijnen."}
 
 # minimal for now: the aroma wheel (parents, groups) comes later
 aromas:
@@ -48,3 +50,5 @@ edges:
      low: 12, high: 18, unit: "°C", explanation: "Witte wijn gist koel, rond 12 tot 18 °C, zodat de frisse, fruitige aroma's bewaard blijven."}
   - {id: wm-temp-red-fermentation, type: Measure, roles: {subject: alcoholic-fermentation, style: red}, quantity: temperature,
      low: 20, high: 32, unit: "°C", explanation: "Rode wijn gist warmer, rond 20 tot 32 °C, zodat kleur en tannine goed uit de schillen komen."}
+  - {id: wm-remedy-oxidation, type: Remedy, roles: {problem: oxidation, remedy: [sulphite-addition, inert-gas]}, exam_term: 3a.3,
+     explanation: "Tegen oxidatie beschermt men most en wijn met sulfiet (SO₂) en door lucht in tank of vat te vervangen door een inert gas, zoals stikstof."}

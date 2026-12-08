@@ -2,19 +2,24 @@
 # Causes here hold everywhere: no `context` place.
 concepts:
   # diseases and pests
+  fungal-diseases: {kind: group, name: schimmelziekten, article: de}
+  pests: {kind: group, name: plagen, article: de}
   downy-mildew:
     kind: disease
+    group: fungal-diseases
     name: valse meeldauw
     synonyms: [{name: peronospora}]
     definition: "Een schimmelziekte met olieachtige vlekken boven op het blad en wit pluis aan de onderkant."
   oidium:
     kind: disease
+    group: fungal-diseases
     name: oïdium
     synonyms: [{name: echte meeldauw}]
     definition: "Een schimmelziekte die een grijswit poeder op bladeren en bessen vormt; de bessen kunnen openbarsten."
-  grey-rot: {kind: disease, name: grijze rot, definition: "De ongewenste vorm van de schimmel Botrytis cinerea: de druiven rotten en de smaak bederft."}
+  grey-rot: {kind: disease, group: fungal-diseases, name: grijze rot, definition: "De ongewenste vorm van de schimmel Botrytis cinerea: de druiven rotten en de smaak bederft."}
   phylloxera:
-    kind: disease     # a pest; one kind with the diseases, as in the exam term
+    kind: disease       # a pest; one kind with the diseases, as in the exam term
+    group: pests
     synonyms: [{name: druifluis}]
     definition: "Een luis uit Noord-Amerika die de wortels van Europese wijnstokken aantast, zodat de stokken afsterven."
   # vineyard work
@@ -24,6 +29,17 @@ concepts:
     name: bladplukken
     synonyms: [{name: ontbladeren}]
     definition: "In de zomer de bladeren rond de trossen weghalen."
+  copper-spraying: {kind: viticulture, article: het, name: spuiten met koper (bordelese pap)}
+  sulphur-spraying: {kind: viticulture, article: het, name: spuiten met zwavel}
+  wind-machines: {kind: viticulture, name: windmachines}
+  sprinkling: {kind: viticulture, name: beregenen}
+  # the growth cycle of the vine, in order
+  growth-cycle: {kind: viticulture, article: de, name: groeicyclus van de wijnstok}
+  budburst: {kind: growth_stage, sequence: growth-cycle, rank: 1, name: uitbotten, definition: "In het voorjaar lopen de knoppen uit en verschijnen de eerste blaadjes."}
+  flowering: {kind: growth_stage, sequence: growth-cycle, rank: 2, article: de, name: bloei}
+  fruit-set: {kind: growth_stage, sequence: growth-cycle, rank: 3, article: de, name: vruchtzetting, definition: "Uit de bevruchte bloemetjes groeien de eerste kleine, harde besjes."}
+  veraison: {kind: growth_stage, sequence: growth-cycle, rank: 4, article: de, name: véraison, definition: "De druiven worden zachter en krijgen hun kleur; vanaf dan loopt het suikergehalte op."}
+  harvest: {kind: growth_stage, sequence: growth-cycle, rank: 5, article: de, name: oogst}
   winter-pruning: {kind: viticulture, name: wintersnoei, definition: "Het hout terugsnoeien tijdens de winterrust; zo bepaalt de wijnboer hoeveel knoppen, en dus trossen, er komen."}
 
 factors:
@@ -46,3 +62,19 @@ edges:
      explanation: "Zonder bladeren eromheen hangen de trossen meer in de zon en de wind."}
   - {id: vt-cause-sun-less-rot, type: Causation, roles: {cause: sun-on-grapes, effect: less-rot}, exam_term: 2a.3,
      explanation: "Trossen in de zon en de wind drogen na regen of dauw snel op, zodat rot minder kans krijgt."}
+  # months per hemisphere; a country's months follow from its hemisphere (ZoneMember in its places.yaml)
+  - {id: vt-harvest-north, type: Measure, roles: {subject: harvest, area: northern-hemisphere}, quantity: month, low: 9, high: 10,
+     unit: maand, exam_term: 2b.3, explanation: "Op het noordelijk halfrond valt de oogst meestal in september en oktober."}
+  - {id: vt-harvest-south, type: Measure, roles: {subject: harvest, area: southern-hemisphere}, quantity: month, low: 4, high: 5,
+     unit: maand, exam_term: 2b.3, explanation: "Op het zuidelijk halfrond zijn de seizoenen omgekeerd; daar valt de oogst rond april en mei."}
+  - {id: vt-flowering-north, type: Measure, roles: {subject: flowering, area: northern-hemisphere}, quantity: month, low: 6,
+     unit: maand, exam_term: 2a.3, explanation: "Op het noordelijk halfrond bloeit de wijnstok meestal in juni."}
+  # what helps against diseases, pests and frost
+  - {id: vt-remedy-downy-mildew, type: Remedy, roles: {problem: downy-mildew, remedy: copper-spraying}, exam_term: 2b.3,
+     explanation: "Tegen valse meeldauw spuit men van oudsher met koper, bijvoorbeeld als bordelese pap (kopersulfaat met kalk)."}
+  - {id: vt-remedy-oidium, type: Remedy, roles: {problem: oidium, remedy: sulphur-spraying}, exam_term: 2b.3,
+     explanation: "Oïdium bestrijdt men met zwavel."}
+  - {id: vt-remedy-phylloxera, type: Remedy, roles: {problem: phylloxera, remedy: grafting}, exam_term: 2b.3,
+     explanation: "Tegen phylloxera helpt geen spuitmiddel: Europese stokken worden geënt op Amerikaanse onderstammen, waarvan de wortels tegen de luis bestand zijn."}
+  - {id: vt-remedy-spring-frost, type: Remedy, roles: {problem: spring-frost, remedy: [wind-machines, sprinkling]}, exam_term: 2b.3,
+     explanation: "Windmachines mengen de koude lucht bij de grond met warmere lucht erboven. Bij beregenen bevriest het water op de knoppen; die ijslaag houdt de knop zelf rond het vriespunt."}

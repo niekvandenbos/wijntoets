@@ -136,3 +136,16 @@ def test_causation_takes_concepts_and_aromas(tmp_path):
     assert load(tmp_path, a={**facts, "edges": [edge]}).edges["c"].roles["effect"] == ("vanilla",)
     with pytest.raises(ValueError, match="expected Factor/Concept"):
         load(tmp_path, a={**facts, "edges": [{**edge, "roles": {"cause": "riesling", "effect": "vanilla"}}]})
+
+
+def test_group_sequence_and_month_checks(tmp_path):
+    concepts = {"g": {"kind": "group"}, "x": {"kind": "disease", "group": "g"}}
+    assert load(tmp_path, a={"concepts": concepts}).nodes["x"].group == "g"
+    with pytest.raises(ValueError, match="not a concept of kind group"):
+        load(tmp_path, a={"concepts": {**concepts, "g": {"kind": "method"}}})
+    with pytest.raises(ValueError, match="needs a rank"):
+        load(tmp_path, a={"concepts": {"p": {"kind": "method"}, "s": {"kind": "step", "sequence": "p"}}})
+    month = {"id": "m", "type": "Measure", "roles": {"subject": "riesling"}, "quantity": "month", "low": 9, "high": 13,
+             "unit": "maand", "explanation": "x"}
+    with pytest.raises(ValueError, match="1-12"):
+        load(tmp_path, a={"edges": [month]})

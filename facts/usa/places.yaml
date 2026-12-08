@@ -14,3 +14,6 @@ places:
   napa-valley: {name: Napa Valley, kind: subregion, located_in: north-coast, article: de, lat: 38.50, lon: -122.31}
   sonoma: {name: Sonoma County, kind: subregion, located_in: north-coast, synonyms: [{name: Sonoma}], lat: 38.50, lon: -122.85}
   willamette-valley: {name: Willamette Valley, kind: region, located_in: oregon, article: de, lat: 45.10, lon: -123.10}
+
+edges:
+  - {id: us-hemisphere, type: ZoneMember, roles: {zone: northern-hemisphere, area: usa}, explanation: "De Verenigde Staten liggen op het noordelijk halfrond."}

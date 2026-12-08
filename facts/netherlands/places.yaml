@@ -2,3 +2,6 @@
 
 places:
   netherlands: {name: Nederland, kind: country, lat: 51.30, lon: 5.90}
+
+edges:
+  - {id: nl-hemisphere, type: ZoneMember, roles: {zone: northern-hemisphere, area: netherlands}, explanation: "Nederland ligt op het noordelijk halfrond."}

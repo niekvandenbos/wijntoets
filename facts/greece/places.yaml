@@ -6,3 +6,6 @@ places:
   naoussa: {name: Naoussa, kind: region, located_in: greece, lat: 40.63, lon: 22.07}
   santorini: {name: Santorini, kind: region, located_in: greece, preposition: op, lat: 36.40, lon: 25.43}
   samos: {name: Samos, kind: region, located_in: greece, preposition: op, lat: 37.75, lon: 26.85}
+
+edges:
+  - {id: gr-hemisphere, type: ZoneMember, roles: {zone: northern-hemisphere, area: greece}, explanation: "Griekenland ligt op het noordelijk halfrond."}

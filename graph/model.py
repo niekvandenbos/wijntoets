@@ -106,9 +106,12 @@ class Level(Node):
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class Concept(Node):
-    kind: str                        # classification, method, label_term, rule, designation, ...
+    kind: str                        # classification, method, label_term, rule, designation, group, ...
     definition: str | None = None
-    group: str | None = None
+    group: str | None = None         # key of a Concept of kind group this one belongs to (fungal diseases)
+    closed: bool = False             # a group: its members are all listed, so NOT and "all of" questions are fair
+    sequence: str | None = None      # key of the process Concept this is a step of (traditional method)
+    rank: int | None = None          # position of the step in its sequence
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -199,8 +202,11 @@ Terroir = _edge("Terroir", {"area": (Place,), "factor": (Factor,)}, {"area", "fa
 # cause and effect: a terroir factor, or a concept (method, disease, practice); an aroma can be an effect (new oak -> vanilla)
 Causation = _edge("Causation", {"cause": (Factor, Concept), "effect": (Factor, Concept, Aroma), "context": (Place,)},
                   {"cause", "effect"})
+# what helps against a problem (downy mildew -> copper)
+Remedy = _edge("Remedy", {"problem": (Concept, Factor), "remedy": (Concept,)}, {"problem", "remedy"})
 # a number with a unit: low alone is one value, low-high a range (white wine ferments at 12-18 °C). quantity is a slug
-# (temperature, pressure); one unit per quantity, so the generator compares values of one quantity
+# (temperature, pressure); one unit per quantity, so the generator compares values of one quantity. quantity month:
+# low-high are month numbers 1-12 (harvest September-October), per hemisphere as area
 Measure = _edge("Measure", {"subject": (Node,), "area": (Place,), "style": (Style,)}, {"subject"},
                 quantity="", low=None, high=None, unit="")
 # Claim: a trait of a subject, optionally only within a place (most prestigious area *of Austria*) or for one style.

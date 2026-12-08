@@ -8,6 +8,12 @@ concepts:
     name: traditionele methode
     synonyms: [{name: méthode traditionnelle, language: fr}]
     definition: "Mousserende wijn waarvan de tweede gisting in de fles plaatsvindt; daarbij ontstaat het koolzuurgas."
+  # the steps of the traditional method, in order
+  tirage: {kind: sparkling_step, sequence: traditional-method, rank: 1, article: de, name: tirage en tweede gisting in de fles}
+  lees-ageing: {kind: sparkling_step, sequence: traditional-method, rank: 2, article: de, name: rijping op de gist}
+  remuage: {kind: sparkling_step, sequence: traditional-method, rank: 3, definition: "De flessen geleidelijk draaien en steeds verder op hun kop zetten, zodat het gistdepot in de hals zakt."}
+  degorgement: {kind: sparkling_step, sequence: traditional-method, rank: 4, name: dégorgement, definition: "Het gistdepot uit de hals van de fles verwijderen; meestal bevriest men de hals eerst."}
+  dosage: {kind: sparkling_step, sequence: traditional-method, rank: 5, definition: "Na het dégorgement wijn met wat suiker toevoegen; de hoeveelheid suiker bepaalt hoe droog of zoet de wijn wordt."}
   tank-method: {kind: method, name: tweede gisting in een gesloten tank (cuve close)}
   carbonation: {kind: method, name: koolzuurinjectie}
   fortification:

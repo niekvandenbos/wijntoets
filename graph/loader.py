@@ -44,7 +44,7 @@ SLUG = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
 # Keys stay plain strings (YAML-friendly, frozen); the loader checks them.
 REFERENCES = {
     "located_in": m.Place, "origin": m.Place, "style": m.Style, "classification": m.Concept,
-    "parent": m.Aroma, "part_of": m.Level,
+    "parent": m.Aroma, "part_of": m.Level, "sequence": m.Concept,
 }
 LIST_REFERENCES = {"styles": m.Style, "components": m.Style, "similar": m.Factor}
 
@@ -176,6 +176,12 @@ class Graph:
                     self._check(f"{at}: synonym {syn.name!r} where", key, (m.Place,))
             if isinstance(node, m.Level) and self.nodes[node.classification].kind != "classification":
                 raise ValueError(f"{at}.classification: {node.classification!r} is not a concept of kind classification")
+            if isinstance(node, m.Concept) and node.group:
+                self._check(f"{at}.group", node.group, (m.Concept,))
+                if self.nodes[node.group].kind != "group":
+                    raise ValueError(f"{at}.group: {node.group!r} is not a concept of kind group")
+            if isinstance(node, m.Concept) and node.sequence and node.rank is None:
+                raise ValueError(f"{at}: a step of a sequence needs a rank")
             parent = getattr(node, "located_in", None)
             if parent is not None and isinstance(self.nodes[parent], m.Place) and self.nodes[parent].kind is m.PlaceKind.ZONE:
                 raise ValueError(f"{at}.located_in: {parent!r} is a zone; use a ZoneMember edge")
@@ -196,6 +202,8 @@ class Graph:
                         and (edge.high is None or number(edge.high) and edge.high > edge.low)):
                     raise ValueError(f"{self._where(edge.id)}: a Measure needs a quantity slug, a unit, a number low "
                                      "and optionally a larger number high")
+                if edge.quantity == "month" and not all(1 <= x <= 12 for x in (edge.low, edge.high or edge.low)):
+                    raise ValueError(f"{self._where(edge.id)}: months are numbered 1-12")
                 if units.setdefault(edge.quantity, edge.unit) != edge.unit:
                     raise ValueError(f"{self._where(edge.id)}: {edge.quantity!r} is measured in {units[edge.quantity]!r}")
             if isinstance(edge, m.ZoneSet) and edge.closed:   # closed: every area lies in one zone of the set

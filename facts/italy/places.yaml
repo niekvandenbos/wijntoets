@@ -4,3 +4,6 @@
 
 places:
   italy: {name: Italië, kind: country, lat: 42.8, lon: 12.5}
+
+edges:
+  - {id: it-hemisphere, type: ZoneMember, roles: {zone: northern-hemisphere, area: italy}, explanation: "Italië ligt op het noordelijk halfrond."}

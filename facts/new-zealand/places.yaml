@@ -8,3 +8,6 @@ places:
   hawkes-bay: {name: Hawke's Bay, kind: region, located_in: north-island, lat: -39.60, lon: 176.85}
   marlborough: {name: Marlborough, kind: region, located_in: south-island, lat: -41.50, lon: 173.85}
   central-otago: {name: Central Otago, kind: region, located_in: south-island, lat: -45.05, lon: 169.20}
+
+edges:
+  - {id: nz-hemisphere, type: ZoneMember, roles: {zone: southern-hemisphere, area: new-zealand}, explanation: "Nieuw-Zeeland ligt op het zuidelijk halfrond."}

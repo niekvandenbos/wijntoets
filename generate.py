@@ -44,6 +44,8 @@ KEY_ORDER = ("id", "version", "kind", "exam_term", "taxonomy", "topic", "questio
 GRAPE_ADJ = {"white": "witte", "red": "blauwe", "rose": "roze"}
 WINE = {"white": "witte wijn", "red": "rode wijn", "rose": "rosé"}
 QUANTITY = {"temperature": "temperatuur", "pressure": "druk in de fles"}   # Measure quantity -> Dutch noun
+MONTHS = ("januari", "februari", "maart", "april", "mei", "juni", "juli", "augustus", "september", "oktober",
+          "november", "december")
 
 # exam terms (SDEN toetstermen): 1.3 grapes, 2b.3 harvest/noble rot, 2c.3 climate and soil, 3a.3 winemaking,
 # 4.3 countries and regions, 5a.3 labels and terms
@@ -122,6 +124,7 @@ TEMPLATES = (
              pool_role="effect", exam_term=CLIMATE, taxonomy="inzicht"),
     Template("cause-general", m.Causation, "cause", "Waardoor {ontstaat} {effect}?", without=("context",),
              pool_role="cause", form="whole", exam_term=CLIMATE, taxonomy="inzicht"),
+    Template("remedy", m.Remedy, "remedy", "Wat helpt tegen {problem}?", pool_role="remedy", exam_term="2b.3"),
     Template("wine-grape", m.WineContains, "grape", "Welke druif zit in {wine}?"),
     Template("claim-within", m.Claim, "subject", "Wat is binnen {within} het {trait_name}?", superlative=True,
              needs=("within",)),
@@ -993,6 +996,38 @@ class Generator:
                                     pick=lambda qid, a, cands, c, up=up, down=down: [
                                         min((k for k in ks if k in cands), key=lambda k: digest(qid, k))
                                         for ks in (up, down) if any(k in cands for k in ks)])
+        steps = [n for n in self.g.nodes.values() if isinstance(n, m.Concept) and n.sequence and n.in_scope]
+        for seq in dict.fromkeys(n.sequence for n in steps):   # steps of a process (traditional method)
+            keys = [n.key for n in sorted((n for n in steps if n.sequence == seq), key=lambda n: n.rank)]
+            if len(keys) >= 1 + N_DISTRACTORS:
+                yield self.order_question(f"order:{seq}", "order", self.g.country(seq),
+                                          f"In welke regel staan de stappen van {self.the(seq)} in de goede volgorde?",
+                                          keys, f"De volgorde: {join([self.name(k) for k in keys])}.", [seq, *keys],
+                                          exam_term=self.term_of(seq))
+        members: dict[str, list[str]] = {}   # group -> its member concepts
+        for n in self.g.nodes.values():
+            if isinstance(n, m.Concept) and n.group and n.in_scope:
+                members.setdefault(n.group, []).append(n.key)
+        kinds = {g: {self.g.nodes[k].kind for k in ks} for g, ks in members.items()}
+        for grp, mine in members.items():   # which concept belongs to a group; closed groups also NOT and all-of
+            group = self.g.nodes[grp]
+            # wrong options: members of sibling groups (whose members are of the same kind: fungal diseases / pests)
+            outside = [k for g, ks in members.items() if g != grp and kinds[g] & kinds[grp] for k in ks]
+            say = lambda k: f"{cap(self.name(k))} hoort bij {self.the(self.g.nodes[k].group)}."
+            explanation = f"Bij {self.the(grp)} horen {join([self.name(k) for k in mine])}."
+            meta = {"exam_term": self.term_of(mine[0])}
+            yield self.question(f"group:{grp}", "group", self.g.country(grp), f"Wat hoort bij {self.the(grp)}?", mine,
+                                set(), outside, explanation, [grp, *mine], why=say, **meta)
+            if not group.closed or not outside:
+                continue
+            yield self.question(f"group-not:{grp}", "group-not", self.g.country(grp),
+                                f"Wat hoort NIET bij {self.the(grp)}?", outside, set(), mine,
+                                lambda a: f"{say(a)} {explanation}", [grp, *mine], why=say,
+                                pick=lambda qid, a, cands, c: sorted(cands, key=lambda k: digest(qid, k))[:N_DISTRACTORS],
+                                **meta)
+            yield self.set_question(f"group-all:{grp}", "group-all", self.g.country(grp),
+                                    f"Wat hoort allemaal bij {self.the(grp)}?", mine, set(), outside, explanation,
+                                    [grp, *mine], **meta)
         zone_of: dict[str, dict[str, m.Edge]] = {}   # zone -> member area -> its ZoneMember edge
         for e in self.g.edges.values():
             if isinstance(e, m.ZoneMember) and e.in_scope:
@@ -1142,48 +1177,50 @@ class Generator:
 
     def from_measures(self):
         """Measure edges: the value of one subject ("Welke temperatuur hoort bij ...?"; wrong values of other subjects
-        or shifted ranges, never overlapping the right one) and per quantity the subject with the highest and the
-        lowest value (computed, like the largest area; only options that don't overlap the answer)."""
+        of the quantity, never overlapping the right one; too few: no question) and per quantity the subject with the
+        highest and the lowest value (computed, like the largest area; only options that don't overlap the answer).
+        Months ("Wanneer valt de oogst op het zuidelijk halfrond?") are also asked for every member of a zone area."""
         by_quantity: dict[str, list[m.Measure]] = {}
         for e in self.g.edges.values():
-            if (isinstance(e, m.Measure) and e.in_scope and e.quantity != "month"   # months: own questions later (B4)
-                    and all(self.g.nodes[k].in_scope for k in self.keys(e))):
+            if isinstance(e, m.Measure) and e.in_scope and all(self.g.nodes[k].in_scope for k in self.keys(e)):
                 by_quantity.setdefault(e.quantity, []).append(e)
+        zone_members = {z: [a for e in self.g.edges.values() if isinstance(e, m.ZoneMember) and e.in_scope
+                            and z in e.roles["zone"] for a in e.roles["area"] if self.g.nodes[a].in_scope]
+                        for e in self.g.edges.values() if isinstance(e, m.Measure) for z in e.roles.get("area", ())}
         for quantity, edges in by_quantity.items():
-            noun, unit = QUANTITY[quantity], edges[0].unit
+            month, unit = quantity == "month", edges[0].unit
             span = {e.id: (e.low, e.low if e.high is None else e.high) for e in edges}
             apart = lambda a, b: a[1] < b[0] or b[1] < a[0]
-            say = lambda r, unit=unit: f"{dutch(r[0])}{'' if r[0] == r[1] else '–' + dutch(r[1])} {unit}"
-            label = lambda e: " ".join([self.the(e.roles["subject"][0]),
-                                        *(f"van {WINE.get(self.g.style(s).color) or self.name(s)}" for s in e.roles.get("style", ())),
-                                        *(self.in_(a) for a in e.roles.get("area", ()))])
+            say = (lambda r: "–".join(dict.fromkeys(MONTHS[int(x) - 1] for x in r))) if month else (
+                lambda r, unit=unit: f"{dutch(r[0])}{'' if r[0] == r[1] else '–' + dutch(r[1])} {unit}")
+            label = lambda e, areas: " ".join([self.the(e.roles["subject"][0]),
+                                               *(f"van {WINE.get(self.g.style(s).color) or self.name(s)}" for s in e.roles.get("style", ())),
+                                               *(self.in_(a) for a in areas)])
             for e in edges:
-                mine = span[e.id]
+                mine, areas = span[e.id], e.roles.get("area", ())
                 others = {span[o.id]: o for o in edges if apart(span[o.id], mine)}
-                # too few other subjects: the same range shifted up or down, a gap as wide as the range in between
-                width = mine[1] - mine[0] or abs(mine[0]) / 4
-                shifted = [r for d in (2 * width, -2 * width, 4 * width) if (r := (mine[0] + d, mine[1] + d))[0] >= 0
-                           or mine[0] < 0]
-                shifted = [r for r in shifted if all(apart(r, x) for x in span.values())]
-                why = lambda r, mine=mine, others=others: (
-                    f"{say(r)} hoort bij {label(others[r])}." if r in others
-                    else f"{say(r)} is te {'hoog' if r[0] > mine[0] else 'laag'}.")
-                yield self.question(f"measure:{e.id}", "measure", self.g.country(e.id),
-                                    f"Welke {noun} hoort bij {label(e)}?", [mine], set(), [*others, *shifted],
-                                    e.explanation, [e.id, *self.keys(e)], names=say, why=why,
-                                    pick=lambda qid, a, cands, c, others=others: sorted(
-                                        cands, key=lambda r: (r not in others, abs(r[0] - a[0]), r))[:N_DISTRACTORS],
-                                    exam_term=e.exam_term or MAKING, date_sensitive=e.date_sensitive)
+                why = lambda r, others=others: f"{say(r)} hoort bij {label(others[r], others[r].roles.get('area', ()))}."
+                # the area itself, then each member of a zone area (harvest months of the southern hemisphere: Chile)
+                for suffix, where, explanation in [("", areas, e.explanation), *(
+                        (f":{a}", (a,), f"{cap(self.the(a))} ligt {self.in_(z)}. {e.explanation}")
+                        for z in areas for a in zone_members.get(z, ()))]:
+                    text = f"Wanneer valt {label(e, where)}?" if month else f"Welke {QUANTITY[quantity]} hoort bij {label(e, where)}?"
+                    yield self.question(f"measure:{e.id}{suffix}", "measure", self.g.country(e.id), text, [mine], set(),
+                                        list(others), explanation, [e.id, *self.keys(e), *where], names=say, why=why,
+                                        pick=lambda qid, a, cands, c: sorted(cands, key=lambda r: (abs(r[0] - a[0]), r))[:N_DISTRACTORS],
+                                        exam_term=e.exam_term or MAKING, date_sensitive=e.date_sensitive)
             files = [self.g.country(e.id) for e in edges]
-            for word, sign in (("highest", 1), ("lowest", -1)):
+            for word, sign in () if month else (("highest", 1), ("lowest", -1)):
+                noun = QUANTITY[quantity]
                 top = max(edges, key=lambda e: sign * span[e.id][sign > 0])
                 below = [e.id for e in edges if (span[e.id][1] < span[top.id][0] if sign > 0
                                                  else span[e.id][0] > span[top.id][1])]
-                values = {e.id: f"{cap(label(e))}: {say(span[e.id])}." for e in edges}
+                values = {e.id: f"{cap(label(e, e.roles.get('area', ())))}: {say(span[e.id])}." for e in edges}
                 yield self.question(f"measure-{word}:{quantity}", f"measure-{word}", max(files, key=files.count),
                                     f"Waarbij is de {noun} het {'hoogst' if sign > 0 else 'laagst'}?", [top.id], set(),
                                     below, " ".join(values[k] for k in [top.id, *below]),
-                                    [k for e in edges for k in (e.id, *self.keys(e))], names=lambda k: label(self.g.edges[k]),
+                                    [k for e in edges for k in (e.id, *self.keys(e))],
+                                    names=lambda k: label(self.g.edges[k], self.g.edges[k].roles.get("area", ())),
                                     why=values.get, exam_term=top.exam_term or MAKING,
                                     pick=lambda qid, a, cands, c: sorted(cands, key=lambda k: digest(qid, k))[:N_DISTRACTORS])
 

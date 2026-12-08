@@ -311,7 +311,7 @@ def test_not_answers_belong_far_away():
     gen = generator()
     by_name = {n.name.lower(): k for k, n in gen.g.nodes.items()}
     for q in by_id(questions()).values():
-        if q["kind"].endswith("-not") and q["kind"] not in ("zone-not", "level-not"):   # those rely on a closed set
+        if q["kind"].endswith("-not") and q["kind"] not in ("zone-not", "level-not", "group-not"):   # closed sets
             area = next(n for n in q["nodes"] if n in gen.g.nodes and isinstance(gen.g.nodes[n], m.Place))
             assert gen.outliers([area], [by_name[q["answer"].lower()]]), q["id"]
 
@@ -604,12 +604,9 @@ def test_general_causes_are_asked_without_a_place():
 
 def test_measure_values_never_overlap_and_extremes_are_computed(tmp_path):
     qs = by_id(questions())
-    white = qs["measure:wm-temp-white-fermentation"]
-    assert white["question"] == "Welke temperatuur hoort bij de alcoholische gisting van witte wijn?"
-    assert white["answer"] == "12–18 °C" and "20–32 °C" in {d["text"] for d in white["distractors"]}
-    # one subject of its quantity: the range shifted up and down, a gap as wide as the range in between
-    assert {d["text"] for d in qs["measure:sf-pressure-traditional-method"]["distractors"]} == {"3–4 bar", "7–8 bar"}
-    assert "measure-highest:temperature" not in qs   # two subjects: too few options
+    # too few other subjects of the quantity: no question (no made-up shifted values)
+    assert "measure:wm-temp-white-fermentation" not in qs and "measure:sf-pressure-traditional-method" not in qs
+    assert "measure-highest:temperature" not in qs
     extra = """concepts:
   test-cold: {kind: winemaking, name: proef koud}
   test-cool: {kind: winemaking, name: proef koel}
@@ -619,6 +616,9 @@ edges:
 """
     made = make(tmp_path, extra)
     assert made["measure:at-test-cool"]["answer"] == "2,5 °C"
+    white = made["measure:wm-temp-white-fermentation"]
+    assert white["question"] == "Welke temperatuur hoort bij de alcoholische gisting van witte wijn?"
+    assert white["answer"] == "12–18 °C" and {d["text"] for d in white["distractors"]} == {"2,5 °C", "20–32 °C"}
     highest, lowest = made["measure-highest:temperature"], made["measure-lowest:temperature"]
     assert highest["answer"] == "De alcoholische gisting van rode wijn" and lowest["answer"] == "Proef koud"
     assert lowest["question"] == "Waarbij is de temperatuur het laagst?"
@@ -636,5 +636,29 @@ def test_general_causes_take_wrong_options_from_their_own_topic():
 def test_definitions_take_the_exam_term_of_their_topic():
     qs = by_id(questions())
     assert qs["definition:downy-mildew"]["exam_term"] == "2b.3"   # from its fact (vt-cause-humid-diseases)
-    assert qs["definition:grafting"]["exam_term"] == "2a.3"       # no fact: the topic's first term
+    assert qs["definition:winter-pruning"]["exam_term"] == "2a.3"  # no fact: the topic's first term
     assert qs["definition:cuve-close"]["exam_term"] == "3b.3" and qs["definition:aop"]["exam_term"] == "5a.3"
+
+
+def test_months_per_hemisphere_and_for_its_countries():
+    qs = by_id(questions())
+    chile = qs["measure:vt-harvest-south:chile"]
+    assert chile["question"] == "Wanneer valt de oogst in Chili?" and chile["answer"] == "April–mei"
+    assert "September–oktober" in {d["text"] for d in chile["distractors"]}
+    assert qs["measure:vt-harvest-north"]["answer"] == "September–oktober"
+    assert "measure-highest:month" not in qs   # "the highest month" means nothing
+
+
+def test_sequence_order_remedies_and_groups():
+    qs = by_id(questions())
+    assert qs["order:growth-cycle"]["answer"] == "Uitbotten, bloei, vruchtzetting, véraison, oogst"
+    remedy = qs["remedy:vt-remedy-oidium"]
+    assert remedy["question"] == "Wat helpt tegen oïdium?" and remedy["answer"] == "Spuiten met zwavel"
+    assert qs["remedy:wm-remedy-oxidation"]["answer"] in {"Toevoegen van sulfiet (SO₂)", "Afdekken met inert gas (zoals stikstof)"}
+    mandatory = {"Alcoholpercentage", "Allergenen (zoals sulfieten)", "Botteleerder", "Nominale inhoud", "Herkomst"}
+    q = qs["group:label-mandatory"]
+    assert q["answer"] in mandatory and not {d["text"] for d in q["distractors"]} & mandatory
+    q = qs["group-not:label-mandatory"]
+    assert q["answer"] not in mandatory and {d["text"] for d in q["distractors"]} <= mandatory
+    assert qs["group:pests"]["answer"] == "Phylloxera"
+    assert "group-not:pests" not in qs and "group:fungal-diseases" not in qs   # open; one pest: too few wrong options

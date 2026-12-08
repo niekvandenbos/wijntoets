@@ -4,3 +4,6 @@
 places:
   # TODO: coordinates approximate
   spain: {name: Spanje, kind: country, lat: 41.9, lon: -2.0}
+
+edges:
+  - {id: es-hemisphere, type: ZoneMember, roles: {zone: northern-hemisphere, area: spain}, explanation: "Spanje ligt op het noordelijk halfrond."}

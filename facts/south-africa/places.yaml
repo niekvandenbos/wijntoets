@@ -19,3 +19,6 @@ places:
   walker-bay: {name: Walker Bay, kind: subregion, located_in: cape-south-coast, lat: -34.40, lon: 19.25}
   elgin: {name: Elgin, kind: subregion, located_in: cape-south-coast, lat: -34.15, lon: 19.05}
   cape-agulhas: {name: Cape Agulhas, kind: subregion, located_in: cape-south-coast, lat: -34.80, lon: 20.00}
+
+edges:
+  - {id: za-hemisphere, type: ZoneMember, roles: {zone: southern-hemisphere, area: south-africa}, explanation: "Zuid-Afrika ligt op het zuidelijk halfrond."}

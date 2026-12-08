@@ -9,3 +9,6 @@ places:
   bairrada: {name: Bairrada, kind: region, located_in: portugal, article: de, lat: 40.40, lon: -8.40}
   alentejo: {name: Alentejo, kind: region, located_in: portugal, lat: 38.40, lon: -7.90}
   madeira: {name: Madeira, kind: island, located_in: portugal, preposition: op, lat: 32.75, lon: -16.95}
+
+edges:
+  - {id: pt-hemisphere, type: ZoneMember, roles: {zone: northern-hemisphere, area: portugal}, explanation: "Portugal ligt op het noordelijk halfrond."}

@@ -2,3 +2,6 @@
 
 places:
   belgium: {name: België, kind: country, lat: 50.6, lon: 4.7}
+
+edges:
+  - {id: be-hemisphere, type: ZoneMember, roles: {zone: northern-hemisphere, area: belgium}, explanation: "België ligt op het noordelijk halfrond."}

@@ -4,3 +4,15 @@ concepts:
   aop: {kind: eu_category, name: AOP (BOB), definition: "Beschermde oorsprongsbenaming: de herkomst van de wijn is gegarandeerd."}
   igp: {kind: eu_category, name: IGP (BGA), definition: "Beschermde geografische aanduiding: de herkomst van de wijn is gegarandeerd."}
   wine-without-gi: {kind: eu_category, name: wijn zonder geografische aanduiding}
+
+  # what an EU wine label must or may show (sweetness is mandatory for sparkling wine, so only for still wine here)
+  label-mandatory: {kind: group, closed: true, article: de, name: verplichte vermeldingen op een EU-wijnetiket}
+  label-optional: {kind: group, closed: true, article: de, name: facultatieve vermeldingen op een EU-wijnetiket}
+  label-alcohol: {kind: label_item, group: label-mandatory, article: het, name: alcoholpercentage}
+  label-allergens: {kind: label_item, group: label-mandatory, name: allergenen (zoals sulfieten)}
+  label-bottler: {kind: label_item, group: label-mandatory, article: de, name: botteleerder}
+  label-volume: {kind: label_item, group: label-mandatory, article: de, name: nominale inhoud}
+  label-origin: {kind: label_item, group: label-mandatory, article: de, name: herkomst}
+  label-vintage: {kind: label_item, group: label-optional, article: het, name: oogstjaar}
+  label-grape: {kind: label_item, group: label-optional, article: het, name: druivenras}
+  label-sweetness: {kind: label_item, group: label-optional, article: de, name: smaakaanduiding bij stille wijn}

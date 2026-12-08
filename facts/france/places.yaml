@@ -4,3 +4,6 @@
 
 places:
   france: {name: Frankrijk, kind: country, lat: 46.6, lon: 2.5, hectares: 785000, hectoliters: 45000000}
+
+edges:
+  - {id: fr-hemisphere, type: ZoneMember, roles: {zone: northern-hemisphere, area: france}, explanation: "Frankrijk ligt op het noordelijk halfrond."}
