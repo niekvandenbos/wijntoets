@@ -9,3 +9,5 @@ edges:
      distractors: [continental-climate, night-frost], explanation: "Rías Baixas ligt aan de Atlantische kust en heeft een vochtig klimaat."}
   - {id: es-cause-rias-baixas, type: Causation, roles: {cause: humid-atlantic-climate, effect: high-training, context: rias-baixas},
      distractors: [little-water, stores-rainwater], misconceptions: ["De trossen moeten in de schaduw hangen tegen de felle zon.", "De knoppen moeten hoog hangen tegen late nachtvorst."], explanation: "Door het vochtige klimaat worden de stokken hoog geleid: de wind kan dan tussen de trossen door en er ontstaat minder rot."}
+  - {id: es-river-ribera-del-duero, type: Terroir, roles: {area: ribera-del-duero, factor: douro-river},
+     explanation: "Ribera del Duero ligt langs de Duero, die in Portugal Douro heet."}

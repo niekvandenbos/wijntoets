@@ -1,0 +1,8 @@
+# Provence: location.
+
+factors:
+  near-toulon: {kind: location, name: ligging aan de kust bij Toulon, article: een}
+
+edges:
+  - {id: fr-location-bandol, type: Terroir, roles: {area: bandol, factor: near-toulon},
+     explanation: "Bandol ligt aan de Middellandse Zee, vlak bij Toulon."}

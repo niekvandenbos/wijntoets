@@ -43,6 +43,10 @@ concepts:
     name: bush vine
     synonyms: [{name: struikstok}]
     definition: "Een lage, vrijstaande wijnstok die niet aan een draadspalier is opgebonden."
+  za-estate-wine:
+    kind: label_term
+    name: Estate Wine
+    definition: "Wijn van druiven die op één geregistreerd landgoed zijn geteeld en daar ook tot wijn zijn gemaakt."
 
 edges:
   - {id: za-applies-wine-of-origin, type: AppliesTo, roles: {classification: za-wine-of-origin, area: south-africa},
@@ -63,3 +67,5 @@ edges:
      explanation: "Het Wine of Origin-zegel staat borg voor herkomst, druivenras en oogstjaar op het etiket."}
   - {id: za-term-methode-cap-classique, type: LabelTerm, roles: {term: methode-cap-classique, area: south-africa, style: sparkling},
      explanation: "Méthode Cap Classique (MCC) is Zuid-Afrikaanse mousserende wijn die net als champagne in de fles een tweede gisting krijgt."}
+  - {id: za-term-estate-wine, type: LabelTerm, roles: {term: za-estate-wine, area: south-africa},
+     explanation: "Estate Wine op een Zuid-Afrikaans etiket: geteeld en gemaakt op één geregistreerd landgoed."}

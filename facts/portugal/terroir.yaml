@@ -25,3 +25,9 @@ edges:
      explanation: "Alentejo, in het zuiden van Portugal, heeft warme en droge zomers."}
   - {id: pt-cause-alentejo, type: Causation, roles: {cause: hot-dry-summers, effect: ripe-full-reds, context: alentejo},
      distractors: [noble-rot, autumn-mist], misconceptions: ["Koele, regenrijke zomers.", "Mist vanaf de Atlantische Oceaan."], explanation: "De warme, droge zomers van Alentejo geven rijpe, volle rode wijnen."}
+  - {id: pt-location-vinho-verde, type: Terroir, roles: {area: vinho-verde, factor: atlantic-coast},
+     explanation: "Vinho Verde ligt in het noordwesten van Portugal, aan de Atlantische kust."}
+  - {id: pt-location-madeira, type: Terroir, roles: {area: madeira, factor: atlantic-island},
+     explanation: "Madeira is een eiland in de Atlantische Oceaan, voor de kust van Marokko."}
+  - {id: pt-river-douro, type: Terroir, roles: {area: douro, factor: douro-river},
+     explanation: "Het wijngebied volgt de rivier de Douro door het noordoosten van Portugal tot aan de Spaanse grens."}

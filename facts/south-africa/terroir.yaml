@@ -3,6 +3,7 @@
 factors:
   cool-sea-breeze: {kind: climate, name: koele zeewind van de oceaan, article: de, similar: [cool-climate]}
   fresher-lighter-wines: {kind: trait, name: frissere wijn met minder alcohol, article: een}
+  near-cape-town: {kind: location, name: ligging vlak bij Kaapstad, article: een}
 
 edges:
   # --- country ---
@@ -26,3 +27,9 @@ edges:
      misconceptions: ["Meer zonuren", "Een rijkere bodem"], explanation: "In het koele klimaat rijpen de druiven trager en houden ze meer zuur en minder suiker; de wijn is frisser en lichter dan uit het warme Paarl."}
   - {id: za-terroir-elgin, type: Terroir, roles: {area: elgin, factor: [cool-climate, high-elevation]},
      explanation: "Elgin is een koel gebied dat hoog ligt, onder invloed van de oceaan."}
+  - {id: za-climate-paarl, type: Terroir, roles: {area: paarl, factor: warm-climate},
+     explanation: "Paarl ligt verder van zee dan Stellenbosch en heeft een warm klimaat."}
+  - {id: za-location-constantia, type: Terroir, roles: {area: constantia, factor: near-cape-town},
+     explanation: "Constantia ligt op de hellingen achter Kaapstad, vlak bij zee."}
+  - {id: za-cause-north-facing, type: Causation, roles: {cause: north-facing, effect: much-sun, context: south-africa},
+     misconceptions: ["Een ligging op het zuiden", "Een ligging dicht bij de oceaan"], explanation: "Op het zuidelijk halfrond staat de zon in het noorden: hellingen op het noorden vangen er de meeste zon."}

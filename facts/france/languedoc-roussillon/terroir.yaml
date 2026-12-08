@@ -1,0 +1,5 @@
+# Languedoc-Roussillon: location.
+
+edges:
+  - {id: fr-location-corbieres, type: Terroir, roles: {area: corbieres, factor: mediterranean-coast},
+     explanation: "De Corbières ligt in het zuiden van de Languedoc en loopt door tot aan de Middellandse Zee."}

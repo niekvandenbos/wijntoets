@@ -3,6 +3,10 @@
 factors:
   consistent-vintages: {kind: trait, name: weinig verschil tussen de oogstjaren}
   pacific-fog: {kind: climate, name: ochtendmist van de Stille Oceaan, article: de}
+  bay-fog: {kind: climate, name: mist en koele wind van de baai van San Francisco, article: de}
+  cooler-south: {kind: trait, name: koeler zuidelijk deel, article: een, similar: [cool-climate]}
+  high-sugar: {kind: trait, name: veel suiker in de druiven}
+  high-alcohol-wine: {kind: trait, name: wijn met veel alcohol, article: een}
 
 edges:
   # --- California ---
@@ -16,3 +20,13 @@ edges:
   - {id: us-climate-washington-state, type: Terroir, roles: {area: washington-state, factor: [continental-climate, harsh-winters, dry-climate]}, explanation: "Het oosten van Washington State, waar de wijngaarden liggen, is droog en continentaal; strenge winters kunnen de wijnstokken beschadigen."}
   - {id: us-cause-washington-1, type: Causation, roles: {cause: rain-shadow, effect: dry-climate, context: washington-state}, misconceptions: ["Een koude zeestroom voor de kust", "De ligging op grote hoogte"], explanation: "De Cascade-bergen vangen de regen uit de Stille Oceaan op, zodat het oosten van Washington State droog is."}
   - {id: us-cause-washington-2, type: Causation, roles: {cause: dry-climate, effect: irrigation-needed, context: washington-state}, misconceptions: ["Zware kleibodems", "Veel regen in de zomer"], explanation: "Omdat het oosten zo droog is, moeten de wijngaarden er worden geïrrigeerd."}
+  - {id: us-climate-oregon, type: Terroir, roles: {area: oregon, factor: cool-climate},
+     explanation: "Oregon heeft een koel klimaat, dat goed past bij pinot noir."}
+  - {id: us-cause-napa-bay, type: Causation, roles: {cause: bay-fog, effect: cooler-south, context: napa-valley},
+     misconceptions: ["Een hogere ligging in het zuiden", "Kalkbodems in het zuiden"], explanation: "Mist en wind van de baai koelen het zuiden van de Napa Valley af; naar het noorden toe wordt het warmer."}
+  - {id: us-cause-napa-south-acidity, type: Causation, roles: {cause: cooler-south, effect: fresh-acidity, context: napa-valley},
+     misconceptions: ["Meer zon in het zuiden", "Hogere opbrengsten per stok"], explanation: "In het koelere zuiden van de Napa Valley rijpen de druiven langzamer en houden ze meer fris zuur."}
+  - {id: us-cause-zinfandel-sugar, type: Causation, roles: {cause: much-sun, effect: high-sugar, context: california},
+     misconceptions: ["Koele nachten", "Een late oogst door regen"], explanation: "Veel zon en warmte laten druiven als zinfandel veel suiker opbouwen."}
+  - {id: us-cause-zinfandel-alcohol, type: Causation, roles: {cause: high-sugar, effect: high-alcohol-wine, context: california},
+     misconceptions: ["Versterking met druivenbrandewijn", "Een korte gisting"], explanation: "Hoe meer suiker in de most, hoe meer alcohol de gist ervan maakt; zinfandel uit Californië is daardoor vaak krachtig."}

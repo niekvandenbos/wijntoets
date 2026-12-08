@@ -5,7 +5,7 @@ grapes:
 
 # Names used only in Luxemburg for grapes defined in _shared.yaml
 synonyms:
-  mueller-thurgau: [{name: rivaner, where: [luxembourg]}]
+  mueller-thurgau: [{name: rivaner, where: [luxembourg, germany]}]
 
 edges:
   - {id: lu-grapes-luxembourg, type: GrapeSet, roles: {area: luxembourg, grape: [mueller-thurgau, auxerrois, pinot-gris, riesling, elbling]},

@@ -51,3 +51,7 @@ edges:
   # --- production ---
   - {id: fr-production-muscadet, type: Production, roles: {area: muscadet, style: white, method: sur-lie},
      explanation: "Muscadet sur lie heeft na de gisting op zijn gistresten gelegen en wordt daar voller en frisser van."}
+  - {id: fr-grapes-sauvignon-de-touraine, type: GrapeSet, roles: {area: sauvignon-de-touraine, grape: sauvignon-blanc},
+     explanation: "Sauvignon de Touraine is witte wijn van sauvignon blanc uit de Touraine."}
+  - {id: fr-zone-centre-loire, type: ZoneMember, roles: {zone: centre-loire, area: [sancerre, pouilly-fume]},
+     explanation: "Sancerre en Pouilly-Fumé liggen tegenover elkaar aan de Loire, in het oostelijke deel dat Centre-Loire heet."}

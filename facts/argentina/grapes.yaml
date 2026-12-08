@@ -8,3 +8,5 @@ edges:
   - {id: ar-flagship-argentina, type: Flagship, roles: {area: argentina, grape: malbec}, distractors: [tannat, pinotage], explanation: "Malbec, oorspronkelijk uit Cahors, is het visitekaartje van Argentinië."}
   - {id: ar-grapes-mendoza, type: GrapeSet, roles: {area: mendoza, grape: [malbec, cabernet-sauvignon, bonarda, chardonnay, torrontes]}, explanation: "In Mendoza groeien malbec, cabernet sauvignon en bonarda, en voor wit chardonnay en torrontés."}
   - {id: ar-grapes-salta, type: GrapeSet, roles: {area: salta, grape: torrontes}, explanation: "Torrontés komt vooral uit Salta, in het noorden van Argentinië."}
+  - {id: ar-flagship-lujan-de-cuyo, type: Flagship, roles: {area: lujan-de-cuyo, grape: malbec},
+     explanation: "Luján de Cuyo, in Mendoza, is een van de bekendste gebieden voor malbec."}

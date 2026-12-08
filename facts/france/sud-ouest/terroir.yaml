@@ -1,0 +1,7 @@
+# Zuidwest-Frankrijk: rivers.
+
+edges:
+  - {id: fr-river-bergerac, type: Terroir, roles: {area: bergerac, factor: dordogne},
+     explanation: "Bergerac ligt aan de Dordogne, stroomopwaarts van Bordeaux."}
+  - {id: fr-river-cahors, type: Terroir, roles: {area: cahors, factor: lot},
+     explanation: "De wijngaarden van Cahors liggen in de bochten van de Lot."}

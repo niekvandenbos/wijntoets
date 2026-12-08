@@ -15,8 +15,8 @@ concepts:
   edelzwicker: {kind: label_term, name: edelzwicker, definition: "Witte Elzasser wijn die van verschillende druivenrassen is gemengd."}
 
 edges:
-  - {id: fr-grapes-alsace, type: GrapeSet, roles: {area: alsace, grape: [riesling, gewuerztraminer, pinot-gris, pinot-noir]},
-     explanation: "De Elzas werkt vooral met riesling, gewürztraminer en pinot gris voor wit en pinot noir voor rood."}
+  - {id: fr-grapes-alsace, type: GrapeSet, roles: {area: alsace, grape: [riesling, gewuerztraminer, pinot-gris, pinot-blanc, pinot-noir]},
+     explanation: "De Elzas werkt vooral met riesling, gewürztraminer, pinot gris en pinot blanc voor wit en pinot noir voor rood."}
   - {id: fr-most-planted-red-alsace, type: MostPlanted, roles: {area: alsace, grape: pinot-noir, style: red},
      explanation: "Pinot noir is de enige blauwe druif die voor rode Elzasser AOP-wijn mag worden gebruikt."}
   - {id: fr-grapes-alsace-grand-cru, type: GrapeSet, roles: {area: alsace-grand-cru, grape: [riesling, gewuerztraminer, pinot-gris, muscat]},

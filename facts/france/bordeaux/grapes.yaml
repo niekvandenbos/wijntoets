@@ -59,3 +59,5 @@ edges:
      explanation: "De AOP Entre-Deux-Mers is alleen voor droge witte wijn; rode wijn uit dit gebied heet gewoon Bordeaux."}
   - {id: fr-style-premieres-cotes, type: AreaStyle, roles: {area: premieres-cotes-de-bordeaux, style: white-sweet},
      explanation: "Premières Côtes de Bordeaux is een AOP voor zoete witte wijn."}
+  - {id: fr-flagship-saint-julien, type: Flagship, roles: {area: saint-julien, grape: cabernet-sauvignon},
+     explanation: "Saint-Julien ligt op het grind van de linkeroever, waar cabernet sauvignon de belangrijkste blauwe druif is."}

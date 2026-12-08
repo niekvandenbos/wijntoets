@@ -187,7 +187,7 @@ GrapeStyle = _edge("GrapeStyle", {"grape": (Grape,), "style": (Style,)}, {"grape
 AreaStyle = _edge("AreaStyle", {"area": (Place,), "style": (Style,)}, {"area", "style"})       # Neusiedlersee -> sweet
 Production = _edge("Production", {"wine": (Wine, Place), "area": (Place,), "method": (Concept,), "style": (Style,)},
                    {"method"})
-LevelOf = _edge("LevelOf", {"wine": (Wine, Place), "region": (Place,), "level": (Level,)}, {"level"})
+LevelOf = _edge("LevelOf", {"wine": (Wine, Place, Producer), "region": (Place,), "level": (Level,)}, {"level"})
 EuCategory = _edge("EuCategory", {"level": (Level,), "eu": (Concept,)}, {"level", "eu"})       # Landwein -> IGP
 LabelTerm = _edge("LabelTerm", {"term": (Concept,), "area": (Place,), "style": (Style,)}, {"term", "area"})   # Trocken -> dry
 DesignationFor = _edge("DesignationFor", {"designation": (Concept,), "area": (Place,), "grape": (Grape,),
