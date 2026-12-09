@@ -138,7 +138,7 @@ Private exam notes (never commit): `docs/private/sden-exam.md`.
   renders a question. One script per page (`oefenen.js`, `examen.js`, `voortgang.js`); `onKeys()` in `question-card.js` handles A/B/C and the arrow keys.
 - Header and footer live once in `site/partials/`; pages hold `<!-- header -->` and `<!-- footer -->`, filled in by
   `build_site.py` (build and `--serve`), which also marks the current nav link.
-- `uv run python build_site.py [--serve]` builds `build/site/`; the graph page (`graaf.html`) and the question list (`vragen.html`) show the viewer in an iframe below the site header; framed there, the viewer hides its own tabs and a switch loads the other page. The site uses `view.build(public=True)` (`build/viewer.html`): no editor, Dutch side panel, rating tools only with `?dev=1`; `view.py` stays the local editor.
+- `uv run python build_site.py [--serve]` builds `build/site/` (with `sitemap.xml` listing every `site/*.html`); the graph page (`graaf.html`) and the question list (`vragen.html`) show the viewer in an iframe below the site header; framed there, the viewer hides its own tabs and a switch loads the other page. The site uses `view.build(public=True)` (`build/viewer.html`): no editor, Dutch side panel, rating tools only with `?dev=1`; `view.py` stays the local editor.
 - Hosting is a Cloudflare Worker with static assets (`wrangler.jsonc`), deployed only by `.github/workflows/deploy.yml`.
 
 ## Database
