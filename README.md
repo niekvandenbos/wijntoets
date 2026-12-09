@@ -1,10 +1,13 @@
 # wijntoets.nl
 
 Practice questions for the Dutch wine certificate level 3 (Wijnbrevet niveau 3), generated from a knowledge graph of wine facts.
+Live at **[wijntoets.nl](https://wijntoets.nl)**.
 
 Independent project, not affiliated with or endorsed by SDEN. No guarantee of correctness.
 
 Work in progress. See `docs/launch-plan.html` for the plan.
+
+Found a wrong fact or question? [Open an issue](https://github.com/niekvandenbos/wijntoets/issues).
 
 ## Layout
 

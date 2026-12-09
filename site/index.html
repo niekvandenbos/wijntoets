@@ -53,6 +53,7 @@
         om anderen te helpen gratis te oefenen. Het is daarnaast open source;
         op <a href="https://github.com/niekvandenbos/wijntoets">GitHub</a> kan iedereen meelezen, fouten
         melden of feiten/verbeteringen toevoegen.
+        Je kan ook mailen naar <a id="contact" href="#">info [at] wijntoets [punt] nl</a> als je vragen of opmerkingen hebt.
       </p>
       <p>
         De vragen komen uit een graaf (een wiskundige structuur) met wijnfeiten. 
@@ -65,6 +66,11 @@
         Succes met oefenen!
       </p>
       <p>Niek</p>
+      <script>
+        // Address is assembled in the browser so scrapers reading the HTML don't find it.
+        const mail = ['info', 'wijntoets.nl'].join('@');
+        Object.assign(document.getElementById('contact'), { href: 'mailto:' + mail, textContent: mail });
+      </script>
       <div class="graph-teaser">
         <iframe class="mini-graph" src="viewer.html?embed=1#graaf/edge:fr-grapes-bourgogne" loading="lazy"
           title="Stukje van de graaf: de Bourgogne met zijn druiven"></iframe>
@@ -80,6 +86,5 @@
         <a href="https://github.com/niekvandenbos/wijntoets/issues">hier</a>, dan maak ik de set steeds beter!</p>
     </section>
   </main>
-  <!-- footer -->
 </body>
 </html>
