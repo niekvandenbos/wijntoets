@@ -69,7 +69,8 @@ What the project needs before the first deploy (all done for prod):
   `SUPABASE_PROJECT_REF` (the ID in the project URL). Without them the `db` deploy job fails.
 - Branch rule on `main`: required checks `test` and `db-test`.
 - Dashboard, Authentication: email magic link on, password sign-in off; Site URL `https://wijntoets.nl`; redirect
-  URLs `https://wijntoets.nl/**`, `http://localhost:*/**` and the PR preview pattern; SMTP via Brevo
+  URLs `https://wijntoets.nl/**`, `http://localhost:*/**` and `https://*-wijntoets.niekvdbos.workers.dev/**` (PR
+  previews); SMTP via Brevo
   (`smtp-relay.brevo.com:587`, sender `noreply@wijntoets.nl`).
 - Data API on, with automatic RLS for new tables.
 
@@ -95,6 +96,30 @@ What the project needs before the first deploy (all done for prod):
   Mailpit at http://127.0.0.1:54324 for magic-link mails. `supabase db reset` rebuilds from the migrations plus the
   demo data in `supabase/seed.sql`. `supabase test db` runs the pgTAP tests in `supabase/tests/database/` (one file
   per topic); each starts from empty tables and rolls back, so the seed data stays.
+
+## The site
+
+`site/js/backend.js` is the only module that talks to Supabase (supabase-js, vendored in `site/js/vendor/` and
+loaded only when configured). `js/config.js` holds the project URL, the publishable key and the schema:
+`build_site.py` writes it from `SUPABASE_URL`, `SUPABASE_KEY` and `SUPABASE_SCHEMA`; the deploy sets them (key from
+the Management API, schema `pr_<number>` on previews). The committed `config.js` has no URL, so local development
+and the node tests run without accounts, logging or reports. To try them locally:
+
+```bash
+supabase start
+```
+
+```bash
+SUPABASE_URL=http://127.0.0.1:54321 SUPABASE_KEY=<PUBLISHABLE_KEY from supabase status> uv run python build_site.py --serve
+```
+
+- **Rounds**: every practice round and exam is sent through `log_round` (`backend.startRound`): a practice round when
+  it ends, is stopped, or the page is hidden (then `completed` false); an exam when it is handed in (an exam left
+  halfway is not logged: its answers can still change). Logging failures are ignored.
+- **Login**: magic link to `account.html`. The first login on a device adds the device's progress to the account
+  (`merge_progress`, once per account and device); after that each page load takes the account's progress
+  (`progress.js` `synced`). Logging out or deleting the account clears progress from the browser.
+- **Reports**: "Meld een fout" under a question opens a form that calls `report` with the question's ID and version.
 
 ## Question sync
 

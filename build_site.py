@@ -6,12 +6,16 @@
 
 --serve reads site/ and questions/ straight from disk, so edits show on reload. viewer.html is built once at start.
 Pages hold <!-- header --> and <!-- footer -->; both are filled from site/partials/ when built or served.
+js/config.js tells the site where Supabase is, from SUPABASE_URL, SUPABASE_KEY (the publishable key) and
+SUPABASE_SCHEMA (default public; pr_<number> for PR previews). Without SUPABASE_URL there are no accounts, logging
+or reports: local development never writes to prod by accident. See docs/database.md.
 """
 from __future__ import annotations
 
 import argparse
 import functools
 import http.server
+import json
 import os
 import pathlib
 import shutil
@@ -36,6 +40,13 @@ def render(page: pathlib.Path) -> str:
             .replace("  <!-- footer -->\n", (PARTIALS / "footer.html").read_text(encoding="utf-8")))
 
 
+def config() -> str:
+    url = os.environ.get("SUPABASE_URL") or None
+    settings = {"url": url, "key": os.environ.get("SUPABASE_KEY") if url else None,
+                "schema": os.environ.get("SUPABASE_SCHEMA") or "public"}
+    return f"// Written by build_site.py; url null = no accounts, logging or reports.\nexport default {json.dumps(settings)};\n"
+
+
 def build() -> pathlib.Path:
     graph = view.build(view.FACTS, public=True)
     shutil.rmtree(OUT, ignore_errors=True)
@@ -48,6 +59,7 @@ def build() -> pathlib.Path:
     (OUT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n'
                                      '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                                      f"{urls}</urlset>\n", encoding="utf-8")
+    (OUT / "js" / "config.js").write_text(config(), encoding="utf-8")
     shutil.copytree(QUESTIONS, OUT / "questions")
     shutil.copy(graph, OUT / "viewer.html")
     return OUT
@@ -65,14 +77,18 @@ class DevHandler(http.server.SimpleHTTPRequestHandler):
         return str(SITE / served)
 
     def do_GET(self):
+        if self.path.split("?")[0] == "/js/config.js":
+            return self.send(config().encode("utf-8"), "text/javascript; charset=utf-8")
         path = pathlib.Path(self.translate_path(self.path))
         if path.is_dir():
             path /= "index.html"
         if path.suffix != ".html" or path.parent != SITE or not path.exists():
             return super().do_GET()
-        body = render(path).encode("utf-8")
+        self.send(render(path).encode("utf-8"), "text/html; charset=utf-8")
+
+    def send(self, body: bytes, content_type: str):
         self.send_response(200)
-        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
         self.wfile.write(body)

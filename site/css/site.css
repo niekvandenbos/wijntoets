@@ -185,7 +185,7 @@ body.full-height .site-footer { padding: 4px 20px; }  /* the page never scrolls 
 .filters label.check { display: flex; gap: 8px; align-items: center; }
 .filters .hint { margin: 0; font-weight: 400; color: var(--muted); font-size: 0.85rem; }
 .select-all { margin-left: 8px; font-weight: 400; font-size: 0.85rem; }
-.filters select {
+.filters select, .field {
   padding: 8px;
   border: 1px solid var(--line);
   border-radius: 8px;
@@ -315,6 +315,9 @@ body.full-height .site-footer { padding: 4px 20px; }  /* the page never scrolls 
 
 .report-row { margin-top: 10px; font-size: 0.85rem; }
 .report-note { color: var(--muted); }
+.report-form { display: grid; gap: 8px; max-width: 560px; }
+.report-form textarea { min-height: 70px; resize: vertical; }
+input.field { min-width: min(280px, 100%); }
 
 /* home: a small piece of the graph (viewer.html?embed=1) */
 .mini-graph { display: block; width: 100%; height: 260px; border: 1px solid var(--line); border-radius: 8px; }

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Account – wijntoets.nl</title>
+  <meta name="description" content="Gratis oefenvragen voor het Wijnbrevet (SDEN niveau 3), open source.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/site.css">
+  <script type="module" src="js/account.js"></script>
+</head>
+<body>
+  <!-- header -->
+  <main>
+    <h1>Account</h1>
+    <p id="unavailable" class="muted" hidden>Inloggen kan hier (nog) niet. Je voortgang staat in deze browser.</p>
+
+    <form id="login" class="mode" hidden>
+      <h2>Inloggen</h2>
+      <p class="muted">Met een account bewaar je je voortgang, ook als je op een ander apparaat oefent. Je krijgt een
+        link per e-mail; een wachtwoord is niet nodig. Heb je nog geen account, dan maakt de link er een aan. Wat je al
+        in deze browser hebt geoefend, gaat mee naar je account.</p>
+      <p class="actions">
+        <input class="field" type="email" name="email" autocomplete="email" required placeholder="jij@voorbeeld.nl" aria-label="E-mailadres">
+        <button class="button" type="submit">Stuur inloglink</button>
+      </p>
+      <p id="login-status" class="muted" role="status"></p>
+    </form>
+
+    <section id="account" class="mode" hidden>
+      <h2>Ingelogd</h2>
+      <p>Je bent ingelogd als <b id="email"></b>. Je voortgang wordt bewaard bij je account.</p>
+      <p class="actions">
+        <button id="logout" class="button secondary" type="button">Uitloggen</button>
+        <button id="delete" class="button danger" type="button">Account verwijderen</button>
+      </p>
+      <p id="account-status" class="muted" role="status"></p>
+    </section>
+
+    <section class="mode">
+      <h2>Wat we bewaren</h2>
+      <ul>
+        <li>Van elke ronde en elk oefenexamen: welke vragen, je antwoorden en hoe lang het duurde. Zonder account
+          anoniem, zonder enige verwijzing naar jou. Zo zien we welke vragen moeilijk zijn.</li>
+        <li>Met een account ook je e-mailadres en je voortgang per vraag.</li>
+        <li>Een account dat 6 maanden niet gebruikt is, wordt verwijderd; je rondes blijven dan anoniem bewaard.
+          Verwijder je je account zelf, dan gebeurt dat meteen.</li>
+        <li>De site plaatst geen cookies. Ingelogd blijven werkt via de opslag van je browser.</li>
+      </ul>
+    </section>
+  </main>
+  <!-- footer -->
+</body>
+</html>

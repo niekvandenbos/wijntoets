@@ -2,7 +2,8 @@
 
 import { EXAM_TERMS, country, loadQuestions, uniqueSorted } from './questions.js';
 import { el } from './question-card.js';
-import { known, reset, seen } from './progress.js';
+import { known, reset, seen, synced } from './progress.js';
+import { currentUser } from './backend.js';
 
 const box = document.getElementById('progress');
 
@@ -39,6 +40,7 @@ async function init() {
     return;
   }
   render();
+  if (await synced) render();
 }
 
 function render() {
@@ -50,6 +52,13 @@ function render() {
     table('Per onderwerp', Object.keys(EXAM_TERMS).filter((t) => byTerm.has(t)).map((t) => [EXAM_TERMS[t], byTerm.get(t)])),
   );
 }
+
+currentUser().then((user) => {
+  if (!user) return;
+  // shortcut: reset only clears this browser; the account copy comes back on the next page. Hidden while logged in.
+  document.getElementById('reset').hidden = true;
+  document.getElementById('where').textContent = `Je voortgang wordt bewaard bij je account (${user.email}).`;
+});
 
 document.getElementById('reset').addEventListener('click', () => {
   if (!confirm('Alle voortgang in deze browser wissen? Dit kan niet ongedaan worden gemaakt.')) return;

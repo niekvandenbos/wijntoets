@@ -1,6 +1,7 @@
 // Renders one question with its 3 options (A, B, C), and the keyboard shortcuts for them.
 
 import { options } from './questions.js';
+import { enabled, report } from './backend.js';
 
 const LETTERS = ['A', 'B', 'C'];
 const KEY_TO_OPTION = { a: 0, b: 1, c: 2, 1: 0, 2: 1, 3: 2 };
@@ -69,17 +70,37 @@ export function sentence(text) {
   return /[.!?]$/.test(text) ? text : `${text}.`;
 }
 
-/**
- * Placeholder until reports are stored (Supabase `reports`, with question.id and question.version):
- * the button only explains where to report for now.
- */
+/** "Meld een fout": a small form that stores the report with the question's id and version (backend.report). */
 export function reportButton(question) {
-  const note = el('span', { className: 'report-note', hidden: true },
-    'Fouten melden kan binnenkort hier op de site. Tot die tijd kun je een fout melden op ',
-    el('a', { href: 'https://github.com/niekvandenbos/wijntoets/issues' }, 'GitHub'), '.');
-  const button = el('button', { className: 'link report', type: 'button', dataset: { id: question.id },
-    onclick: () => { note.hidden = false; button.hidden = true; } }, 'Meld een fout');
-  return el('p', { className: 'report-row' }, button, note);
+  const githubLink = () => el('a', { href: 'https://github.com/niekvandenbos/wijntoets/issues' }, 'GitHub');
+  const row = el('div', { className: 'report-row' });
+  const button = el('button', { className: 'link report', type: 'button', dataset: { id: question.id } }, 'Meld een fout');
+  button.onclick = () => {
+    if (!enabled) {
+      row.replaceChildren(el('span', { className: 'report-note' }, 'Melden kan hier niet. Meld de fout op ', githubLink(), '.'));
+      return;
+    }
+    const text = el('textarea', { className: 'field', required: true, maxLength: 2000,
+      placeholder: 'Wat klopt er niet? Een bron helpt.', ariaLabel: 'Wat klopt er niet aan deze vraag?' });
+    const note = el('span', { className: 'report-note', role: 'status' });
+    const send = el('button', { className: 'button secondary', type: 'submit' }, 'Verstuur');
+    const form = el('form', { className: 'report-form' }, text, el('p', { className: 'actions' }, send, note));
+    form.onsubmit = async (event) => {
+      event.preventDefault();
+      send.disabled = true;
+      try {
+        await report('question', question.id, question.version, text.value.trim());
+        row.replaceChildren(el('span', { className: 'report-note' }, 'Bedankt, je melding is verstuurd.'));
+      } catch (error) {
+        note.replaceChildren(`Versturen lukte niet (${error.message}). Probeer het later, of meld het op `, githubLink(), '.');
+        send.disabled = false;
+      }
+    };
+    row.replaceChildren(form);
+    text.focus();
+  };
+  row.append(button);
+  return row;
 }
 
 /**

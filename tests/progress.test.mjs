@@ -8,7 +8,7 @@ globalThis.localStorage = {
   setItem: (key, value) => { store[key] = value; },
   removeItem: (key) => { delete store[key]; },
 };
-const { priority, record, reset, smartRound } = await import('../site/js/progress.js');
+const { newest, priority, record, reset, smartRound } = await import('../site/js/progress.js');
 
 const DAY = 864e5;
 const q = (id) => ({ id });
@@ -67,4 +67,10 @@ test('a small selection gives all its questions once', () => {
   const all = [q('a'), q('b'), q('c')];
   record(all[0], false);
   assert.deepEqual(new Set(smartRound(all, 10)), new Set(all));
+});
+
+test('newest keeps per question the entry with the most answers', () => {
+  const server = { a: { right: 3, wrong: 1, last: true, at: 5 }, b: { right: 1, wrong: 0, last: true, at: 5 } };
+  const local = { a: { right: 2, wrong: 1, last: false, at: 9 }, b: { right: 1, wrong: 1, last: false, at: 9 }, c: { right: 0, wrong: 1, last: false, at: 9 } };
+  assert.deepEqual(newest(server, local), { a: server.a, b: local.b, c: local.c });
 });
