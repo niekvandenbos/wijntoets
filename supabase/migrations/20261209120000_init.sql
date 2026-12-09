@@ -2,69 +2,103 @@
 -- Never qualify names with a schema: CI applies these files to `public` (prod) and to `pr_<number>` (PR previews),
 -- and functions take the schema they were created in (`set search_path from current`).
 
--- Every question version the site ever served, synced from questions/*.jsonl. Rows are never deleted, so an answer
--- or report can always be traced to the text that was shown.
+-- Descriptions live in `comment on` statements, so they show in the Supabase dashboard; docs/database.md is the overview.
+
 create table question_versions (
-  id          text not null,
-  version     text not null,
+  id          text not null check (length(id) <= 200),
+  version     text not null check (version ~ '^[0-9a-f]{8}$'),
   kind        text not null,
   exam_term   text,
   topic       text,
   nodes       text[] not null default '{}',
   question    text not null,
-  answer      text not null,                  -- the right option
-  distractors text[] not null,                -- the current wrong options; they change without a new version
-  current     boolean not null default true,  -- in the latest questions/*.jsonl
+  answer      text not null,
+  distractors text[] not null,
+  current     boolean not null default true,
   first_seen  timestamptz not null default now(),
   last_seen   timestamptz not null default now(),
   primary key (id, version)
 );
+comment on table question_versions is
+  'Every question version the site ever served, synced from questions/*.jsonl by CI. Never deleted, so an answer or report can always be traced to the text that was shown.';
+comment on column question_versions.id is 'Question ID: question kind + the node keys or edge IDs it is about (e.g. area-style:at-style-steiermark).';
+comment on column question_versions.version is '8 hex of hash(question + answer); changes when the text changes, not when distractors do.';
+comment on column question_versions.kind is 'Template key or structural generator name (the part of id before the colon).';
+comment on column question_versions.exam_term is 'SDEN exam term code (e.g. 4.3).';
+comment on column question_versions.topic is 'Topic as the site shows it (e.g. Oostenrijk – Steiermark).';
+comment on column question_versions.nodes is 'Node keys the question is about, for stats per node.';
+comment on column question_versions.question is 'Question text (Dutch).';
+comment on column question_versions.answer is 'The right option.';
+comment on column question_versions.distractors is 'The current two wrong options; they can change without a new version.';
+comment on column question_versions.current is 'True when this version is in the latest questions/*.jsonl.';
+comment on column question_versions.first_seen is 'First sync that saw this version.';
+comment on column question_versions.last_seen is 'Last sync that saw this version.';
 
--- One practice round or exam. user_id null = anonymous (or an account that was deleted).
 create table rounds (
   id         uuid primary key default gen_random_uuid(),
   user_id    uuid references auth.users on delete set null,
   mode       text not null check (mode in ('oefenen', 'examen')),
-  topic      text check (length(topic) <= 200),     -- what was practised, as the site names it
+  topic      text check (length(topic) <= 200),
   seconds    int check (seconds between 0 and 86400),
-  completed  boolean not null,                       -- false: the tab closed mid-round
+  completed  boolean not null,
   created_at timestamptz not null default now()
 );
 create index on rounds (user_id);
+comment on table rounds is 'One practice round or exam: the usage log. Written only by log_round.';
+comment on column rounds.user_id is 'The account; null for anonymous visitors and for deleted accounts.';
+comment on column rounds.mode is 'oefenen (practice) or examen (practice exam).';
+comment on column rounds.topic is 'What was practised, as the site names it; null for a mixed round.';
+comment on column rounds.seconds is 'Duration of the round.';
+comment on column rounds.completed is 'False when the tab closed mid-round.';
+comment on column rounds.created_at is 'When the round was logged (its end).';
 
--- What people answered (not to be confused with the right answer in question_versions).
--- No foreign key to question_versions: an answer for a version the sync has not seen yet is kept, not lost.
 create table user_answers (
   id          bigint generated always as identity primary key,
   round_id    uuid not null references rounds on delete cascade,
   question_id text not null check (length(question_id) <= 200),
   version     text not null check (version ~ '^[0-9a-f]{8}$'),
   correct     boolean not null,
-  choice      text check (length(choice) <= 500),     -- the option picked, to see which wrong option fools people
+  choice      text check (length(choice) <= 500),
   ms          int check (ms between 0 and 3600000)
 );
 create index on user_answers (round_id);
 create index on user_answers (question_id, version);
+comment on table user_answers is
+  'What people answered, per question in a round (not the right answer: that is question_versions.answer). No foreign key to question_versions, so an answer is kept when the sync lags.';
+comment on column user_answers.round_id is 'The round this answer belongs to; the round says who and when.';
+comment on column user_answers.question_id is 'question_versions.id';
+comment on column user_answers.version is 'question_versions.version that was shown.';
+comment on column user_answers.correct is 'Whether the right option was picked.';
+comment on column user_answers.choice is 'Text of the option picked, to see which wrong option fools people.';
+comment on column user_answers.ms is 'Time to answer in milliseconds.';
 
--- Progress per account, the same JSON as localStorage: {questionId: {right, wrong, last, at}}.
--- updated_at is the last activity, used by the retention job.
 create table progress (
   user_id    uuid primary key references auth.users on delete cascade,
   data       jsonb not null default '{}',
   updated_at timestamptz not null default now()
 );
+comment on table progress is 'Progress per account, synced to every device. Written only by log_round and merge_progress.';
+comment on column progress.data is 'Same JSON as localStorage in site/js/progress.js: {questionId: {right, wrong, last, at}}, at in ms since epoch.';
+comment on column progress.updated_at is 'Last activity; the retention job deletes accounts inactive for 6 months.';
 
 create table user_reports (
   id          bigint generated always as identity primary key,
   user_id     uuid references auth.users on delete set null,
   target_type text not null check (target_type in ('question', 'node', 'edge')),
   target_id   text not null check (length(target_id) <= 200),
-  version     text check (version ~ '^[0-9a-f]{8}$'),  -- for questions: which text was reported
+  version     text check (version ~ '^[0-9a-f]{8}$'),
   message     text not null check (length(message) between 1 and 2000),
   status      text not null default 'open' check (status in ('open', 'fixed', 'rejected')),
   created_at  timestamptz not null default now()
 );
 create index on user_reports (user_id);
+comment on table user_reports is 'Problems people report with a question, node or edge. Written only by report; triaged in the dashboard.';
+comment on column user_reports.user_id is 'The account; null when reported anonymously or the account was deleted.';
+comment on column user_reports.target_type is 'question, node or edge.';
+comment on column user_reports.target_id is 'Question ID, node key or edge ID.';
+comment on column user_reports.version is 'For questions: the version that was shown, to see whether the report is about the current text.';
+comment on column user_reports.message is 'What the person wrote (Dutch, free text).';
+comment on column user_reports.status is 'open, fixed or rejected; set by the maintainer.';
 
 -- The browser only reads its own progress; everything else goes through the functions below.
 alter table question_versions enable row level security;
@@ -82,7 +116,6 @@ end
 $$;
 revoke all on question_versions, rounds, user_answers, progress, user_reports from anon, authenticated;
 grant select on progress to authenticated;
-
 
 -- Log one round with its answers (1 to 200), for anyone. For an account, also add the answers to its progress.
 create function log_round(mode text, topic text, seconds int, completed boolean, items jsonb)
@@ -214,6 +247,12 @@ $$;
 revoke execute on function log_round, merge_progress, report, delete_account, purge_inactive from public, anon, authenticated;
 grant execute on function log_round, report to anon, authenticated;
 grant execute on function merge_progress, delete_account to authenticated;
+
+comment on function log_round is 'Log one round with 1 to 200 answers. Anyone; for an account it also adds the answers to progress.';
+comment on function merge_progress is 'First login on a device: add its local progress to the account once. Returns the merged progress.';
+comment on function report is 'Report a problem with a question, node or edge. Anyone; at most 30 reports an hour in total.';
+comment on function delete_account is 'Delete the calling account now: progress goes, rounds and reports stay without user_id.';
+comment on function purge_inactive is 'Retention: delete accounts without sign-in or answer for 6 months. Run daily by pg_cron in prod.';
 
 -- The daily retention job runs in prod only: a preview schema shares auth.users with prod.
 do $$

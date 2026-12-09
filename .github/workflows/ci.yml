@@ -19,3 +19,16 @@ jobs:
         run: |
           uv run python generate.py
           git diff --exit-code -- questions/ || (echo "::error::questions/ is out of date: run 'uv run python generate.py' and commit" && exit 1)
+
+  db:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.109.1
+      # PR previews apply the same files to a schema pr_<number>, so a schema name would point them at prod
+      - name: Migrations never name the public schema
+        run: "! grep -rniE 'public\\.' supabase/migrations"
+      - run: supabase db start
+      - run: supabase test db

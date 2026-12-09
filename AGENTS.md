@@ -143,14 +143,12 @@ Private exam notes (never commit): `docs/private/sden-exam.md`.
 
 ## Database
 
-- `supabase/migrations/*.sql` is the schema. The browser reads only its own `progress`; all writes go through
-  functions (`log_round`, `merge_progress`, `report`, `delete_account`), retention is `purge_inactive`.
-- Migrations never name a schema (no `public.`; CI checks): prod is `public`, and each PR is meant to get a schema
-  `pr_<number>` in the same project, dropped when the PR closes. Functions use `set search_path from current`.
-- `supabase start` runs it locally (Docker), `supabase test db` runs the pgTAP tests in `supabase/tests/`.
-  `.github/workflows/db.yml` tests every PR that touches `supabase/` and runs `supabase db push` on `main`.
-- `supabase/config.toml` is for local runs only; never `supabase config push` (prod auth, SMTP and URLs are set in
-  the dashboard).
+- Overview of tables, functions, retention and environments: `docs/database.md`. Keep it and the `comment on`
+  descriptions in the migrations up to date when the schema changes.
+- Migrations never name a schema (no `public.`; CI checks): prod is `public`, PR previews will get `pr_<number>`.
+  The browser reads only its own `progress`; every write goes through a `security definer` function.
+- `supabase start` runs it locally (Docker), `supabase test db` runs the pgTAP tests. `supabase/config.toml` is for
+  local runs only; never `supabase config push`.
 
 ## Conventions
 
