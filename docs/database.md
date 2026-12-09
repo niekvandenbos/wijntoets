@@ -85,8 +85,8 @@ What the project needs before the first deploy (all done for prod):
   list and then drops it. The job refuses any list without `public`. Preview data is reset on every push. The job connects through the session
   pooler (port 5432) as `postgres`, so a PR's SQL runs on the prod database: only same-repo PRs get there, the
   migration schema-name check runs again before the build, and secrets are passed only to the steps that need them
-  (actions are pinned to commit SHAs). There are no restorable backups on the free plan yet, so keep preview SQL
-  boring until the weekly `pg_dump` exists. That is why migrations never name a schema (CI checks for `public.`) and
+  (actions are pinned to commit SHAs). The free plan has no restorable backups of its own; see
+  Backups below. That is why migrations never name a schema (CI checks for `public.`) and
   functions use `set search_path from current`, and the grants `public` gets from Supabase defaults (`service_role`)
   are given explicitly. Previews share `auth.users` with prod, so the retention job is only scheduled in `public`, and
   **logging in on a preview uses your real account: `delete_account` there deletes it, including its prod progress.**
@@ -109,10 +109,45 @@ uv run python sync_questions.py | psql "$DB_URL" -v ON_ERROR_STOP=1
 CI runs it against the local database on every PR (`db-test`), into `pr_<number>` for previews, and into `public`
 after each deploy of `main`.
 
+## Backups and keep-alive
+
+`.github/workflows/maintenance.yml` runs every 3 days (and on demand: Actions → Maintenance → Run workflow):
+
+- It queries the database, which keeps the free project from pausing (it pauses after 7 days without activity).
+- It dumps the data (`pg_dump --data-only`) of every `public` table plus `auth.users` and `auth.identities`, encrypts
+  it with [age](https://github.com/FiloSottile/age) for the public key in repo variable `BACKUP_AGE_RECIPIENT`, and
+  keeps it as an Actions artifact for 90 days (the maximum). The dump holds email addresses; only the encrypted file
+  leaves the job. Preview schemas are left out; the schema itself comes from the migrations.
+- GitHub turns off scheduled workflows after 60 days without commits in a public repo; it mails before it does.
+
+The private key is not in the repo or in GitHub: keep it in your password manager. Setup, once:
+
+```bash
+age-keygen -o wijntoets-backup.key
+```
+
+```bash
+gh variable set BACKUP_AGE_RECIPIENT --repo niekvandenbos/wijntoets --body "$(age-keygen -y wijntoets-backup.key)"
+```
+
+Then put `wijntoets-backup.key` in the password manager and delete the file.
+
+Restore (into prod after data loss, or into a new project):
+
+1. Download the artifact from the Maintenance run, unzip it, and decrypt:
+   `age -d -i wijntoets-backup.key -o wijntoets.dump wijntoets-<date>.dump.age`.
+2. Make sure the schema exists: `supabase db push` (a new project), or nothing (prod).
+3. Empty the tables you restore into:
+   `truncate question_versions, rounds, user_answers, progress, user_reports; delete from auth.users;`
+   (`delete from auth.users` also removes identities and sessions).
+4. `pg_restore --data-only --single-transaction --exit-on-error -d "<session pooler connection string>" wijntoets.dump`.
+   Auth tables come first in the dump, so foreign keys hold; identity counters continue after the restored rows.
+
+Tested locally (dump, empty, restore, counts and new IDs); not yet against the hosted project.
+
 ## Changing the schema
 
 - Add a new file with `supabase migration new <name>`; never edit a migration that is on `main`.
-- There are no down migrations: undo a change with a new migration that reverses it. The free plan has no restorable
-  backups, so data safety comes from the weekly `pg_dump` (planned).
+- There are no down migrations: undo a change with a new migration that reverses it. For data, see Backups.
 - `supabase/config.toml` is for local runs only. Prod auth, SMTP and redirect URLs are set in the dashboard; never run
   `supabase config push`.
