@@ -2,6 +2,10 @@
 begin;
 select plan(4);
 
+-- Start from empty tables, whatever supabase/seed.sql loaded (all rolled back at the end)
+truncate question_versions, rounds, user_answers, progress, user_reports;
+delete from auth.users;
+
 insert into auth.users (id, email) values ('00000000-0000-0000-0000-0000000a11ce', 'alice@example.com');
 -- On the server: q:1 answered right at t=10
 insert into progress (user_id, data)

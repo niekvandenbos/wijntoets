@@ -2,6 +2,10 @@
 begin;
 select plan(8);
 
+-- Start from empty tables, whatever supabase/seed.sql loaded (all rolled back at the end)
+truncate question_versions, rounds, user_answers, progress, user_reports;
+delete from auth.users;
+
 -- alice: active; bob: no sign-in or answer for a year; carol: signed in a year ago but answered today;
 -- dave: brand new, never signed in
 insert into auth.users (id, email, created_at, last_sign_in_at) values

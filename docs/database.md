@@ -84,8 +84,10 @@ What the project needs before the first deploy (all done for prod):
   are given explicitly. Previews share `auth.users` with prod, so the retention job is only scheduled in `public`, and
   **logging in on a preview uses your real account: `delete_account` there deletes it, including its prod progress.**
   Test account deletion with a throwaway address.
-- **Local**: `supabase start` (Docker), `supabase db reset` rebuilds from the migrations, `supabase test db` runs the
-  pgTAP tests in `supabase/tests/database/` (one file per topic).
+- **Local**: `supabase start` (Docker), then Studio at http://127.0.0.1:54323 to browse tables and run SQL, and
+  Mailpit at http://127.0.0.1:54324 for magic-link mails. `supabase db reset` rebuilds from the migrations plus the
+  demo data in `supabase/seed.sql`. `supabase test db` runs the pgTAP tests in `supabase/tests/database/` (one file
+  per topic); each starts from empty tables and rolls back, so the seed data stays.
 
 ## Changing the schema
 

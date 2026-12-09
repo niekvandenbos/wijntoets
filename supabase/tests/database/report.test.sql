@@ -2,6 +2,10 @@
 begin;
 select plan(3);
 
+-- Start from empty tables, whatever supabase/seed.sql loaded (all rolled back at the end)
+truncate question_versions, rounds, user_answers, progress, user_reports;
+delete from auth.users;
+
 set local role anon;
 set local request.jwt.claims = '{"role": "anon"}';
 

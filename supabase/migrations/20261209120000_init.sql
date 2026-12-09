@@ -28,13 +28,10 @@ comment on column question_versions.kind is 'Template key or structural generato
 comment on column question_versions.exam_term is 'SDEN exam term code (e.g. 4.3).';
 comment on column question_versions.topic is 'Topic as the site shows it (e.g. Oostenrijk – Steiermark).';
 comment on column question_versions.nodes is 'Node keys the question is about, for stats per node.';
-comment on column question_versions.question is 'Question text (Dutch).';
 comment on column question_versions.answer is 'The right option.';
 comment on column question_versions.distractors is 'The current two wrong options; they can change without a new version.';
 comment on column question_versions.explanation is 'The current explanation shown after answering; it can change without a new version.';
 comment on column question_versions.current is 'True when this version is in the latest questions/*.jsonl.';
-comment on column question_versions.first_seen is 'First sync that saw this version.';
-comment on column question_versions.last_seen is 'Last sync that saw this version.';
 
 create table rounds (
   id         uuid primary key default gen_random_uuid(),
@@ -51,7 +48,6 @@ comment on table rounds is 'One practice round or exam: the usage log. Written o
 comment on column rounds.user_id is 'The account; null for anonymous visitors and for deleted accounts.';
 comment on column rounds.mode is 'oefenen (practice) or examen (practice exam).';
 comment on column rounds.topic is 'What was practised, as the site names it; null for a mixed round.';
-comment on column rounds.seconds is 'Duration of the round.';
 comment on column rounds.completed is 'False when the tab closed mid-round.';
 comment on column rounds.id is 'Made by the browser when the round starts, so sending the round again (pagehide, retry) updates it instead of adding a second one.';
 comment on column rounds.created_at is 'When the round was first logged.';
@@ -74,7 +70,6 @@ comment on column user_answers.round_id is 'The round this answer belongs to; th
 comment on column user_answers.position is 'Order of the answer in its round (1-based); makes re-sending a round safe.';
 comment on column user_answers.question_id is 'question_versions.id';
 comment on column user_answers.version is 'question_versions.version that was shown.';
-comment on column user_answers.correct is 'Whether the right option was picked.';
 comment on column user_answers.choice is 'Text of the option picked, to see which wrong option fools people.';
 comment on column user_answers.ms is 'Time to answer in milliseconds.';
 
@@ -100,7 +95,6 @@ create table user_reports (
 create index on user_reports (user_id);
 comment on table user_reports is 'Problems people report with a question, node or edge. Written only by report; triaged in the dashboard.';
 comment on column user_reports.user_id is 'The account; null when reported anonymously or the account was deleted.';
-comment on column user_reports.target_type is 'question, node or edge.';
 comment on column user_reports.target_id is 'Question ID, node key or edge ID.';
 comment on column user_reports.version is 'For questions: the version that was shown, to see whether the report is about the current text.';
 comment on column user_reports.message is 'What the person wrote (Dutch, free text).';
