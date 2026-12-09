@@ -3,23 +3,34 @@ name: Deploy
 on:
   pull_request:
     types: [opened, synchronize, reopened, closed]
-  push:
+  # main deploys only after CI passed on the pushed commit; PR previews don't wait for it
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
     branches: [main]
 
 concurrency:
   group: deploy-${{ github.head_ref || github.ref_name }}
-  cancel-in-progress: true
+  # never cancel a running deploy on main (it may be mid db push); a newer PR push replaces the old preview
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  deploy:
+  site:
     # secrets are not passed to pull requests from forks
-    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+    # on main after the db push (so the site never calls functions that don't exist yet); on PRs db is skipped
+    needs: db
+    if: >-
+      !cancelled() && (needs.db.result == 'success' || needs.db.result == 'skipped') && (
+        (github.event_name == 'workflow_run' && github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success')
+        || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository))
     runs-on: ubuntu-latest
     permissions:
       contents: read
       pull-requests: write
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}  # empty for PRs: the default merge commit
       - if: github.event.action != 'closed'
         uses: astral-sh/setup-uv@v6
       - if: github.event.action != 'closed'
@@ -34,7 +45,7 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           # main goes live; a PR gets its own Preview, deleted again when the PR closes
-          command: ${{ github.event_name == 'push' && 'deploy' || format('preview --name pr-{0}', github.event.pull_request.number) }}
+          command: ${{ github.event_name == 'workflow_run' && 'deploy' || format('preview --name pr-{0}', github.event.pull_request.number) }}
       - name: Delete preview
         if: github.event.action == 'closed'
         # shortcut: also passes when the Preview is already gone (PRs from before Previews), which hides real failures too
@@ -54,3 +65,20 @@ jobs:
           url=$(grep -o 'https://pr-[^ ]*workers\.dev' <<<"$OUTPUT" | head -1)
           gh pr comment ${{ github.event.pull_request.number }} --edit-last --create-if-none \
             --body "Preview: ${url:-see the deploy log} (updated for ${{ github.event.pull_request.head.sha }})"
+
+  db:
+    if: github.event_name == 'workflow_run' && github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    concurrency: db-deploy
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.109.1
+      - run: supabase link --project-ref ${{ secrets.SUPABASE_PROJECT_REF }}
+      - run: supabase db push

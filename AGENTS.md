@@ -37,10 +37,11 @@ enter this repo or its history: `../data/bank.json`, `../index.html`, `ingest/`,
   `questions/index.json`.
 - Contributors generate locally and commit. CI reruns the generator and fails on any difference, fails when an ID
   disappears without a deleted fact or `_renamed.yaml` entry, and posts a PR summary. CI never commits.
-- Hosting: Cloudflare Pages (static, PR previews, no build step), Supabase free in EU (auth, `progress`,
-  `answers`, `answers_daily`, `reports`), Brevo SMTP, domain wijntoets.nl.
-- Every answer is logged; anonymous answers without any identifier. Accounts inactive 6 months are deleted
-  (answers anonymised). Raw answers older than 6 months are summed into `answers_daily`.
+- Hosting: Cloudflare Worker with static assets (PR previews), one Supabase free project in EU (auth,
+  `question_versions`, `rounds`, `user_answers`, `progress`, `user_reports`), Brevo SMTP, domain wijntoets.nl.
+- Every practice round and exam is logged with its answers; anonymous rounds carry no identifier. Accounts without
+  sign-in or answer for 6 months are deleted by a daily `pg_cron` job (progress deleted, rounds kept anonymous).
+- Anyone can report a problem with a question, node or edge; reports are triaged in the Supabase dashboard.
 - Licences: code MIT, content (`facts/`, `questions/`, `maps/`) CC BY-SA 4.0. No "SDEN" in name or logo;
   disclaimer that this is independent.
 - Solo maintainer; `main` protected, PR + green CI required.
@@ -133,13 +134,21 @@ Private exam notes (never commit): `docs/private/sden-exam.md`.
 ## Site
 
 - `site/`: vanilla HTML/CSS and ES modules, no framework, no build step. `js/questions.js` loads the bank,
-  `js/progress.js` is the only place that stores progress (localStorage now, Supabase later), `js/question-card.js`
+  `js/progress.js` is the only place that stores progress (localStorage now, Supabase `progress` next), `js/question-card.js`
   renders a question. One script per page (`oefenen.js`, `examen.js`, `voortgang.js`); `onKeys()` in `question-card.js` handles A/B/C and the arrow keys.
 - Header and footer live once in `site/partials/`; pages hold `<!-- header -->` and `<!-- footer -->`, filled in by
   `build_site.py` (build and `--serve`), which also marks the current nav link.
 - `uv run python build_site.py [--serve]` builds `build/site/` (with `sitemap.xml` listing every `site/*.html`); the graph page (`graaf.html`) and the question list (`vragen.html`) show the viewer in an iframe below the site header; framed there, the viewer hides its own tabs and a switch loads the other page. The site uses `view.build(public=True)` (`build/viewer.html`): no editor, Dutch side panel, rating tools only with `?dev=1`; `view.py` stays the local editor.
 - Hosting is a Cloudflare Worker with static assets (`wrangler.jsonc`), deployed only by `.github/workflows/deploy.yml`.
-  The database layer goes in `supabase/` (migrations, functions), not in `site/`.
+
+## Database
+
+- Overview of tables, functions, retention and environments: `docs/database.md`. Keep it and the `comment on`
+  descriptions in the migrations up to date when the schema changes.
+- Migrations never name a schema (no `public.`; CI checks): prod is `public`, PR previews will get `pr_<number>`.
+  The browser reads only its own `progress`; every write goes through a `security definer` function.
+- `supabase start` runs it locally (Docker), `supabase test db` runs the pgTAP tests. `supabase/config.toml` is for
+  local runs only; never `supabase config push`.
 
 ## Conventions
 

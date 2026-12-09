@@ -1,0 +1,10 @@
+# Local development only (supabase start); anything not set here uses the CLI default.
+# Prod auth, SMTP and redirect URLs are set in the dashboard: never run `supabase config push`.
+project_id = "wijntoets"
+
+[db]
+major_version = 17
+
+[auth]
+site_url = "http://localhost:8010"
+additional_redirect_urls = ["http://localhost:8010/**"]

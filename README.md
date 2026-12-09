@@ -17,8 +17,10 @@ Found a wrong fact or question? [Open an issue](https://github.com/niekvandenbos
 - `view.py` – local graph viewer and editor (`uv run python view.py`, then open http://localhost:8000).
 - `site/` – the static website (vanilla HTML/JS, no build step): practice, oefenexamen, progress, and the viewer (`viewer.html`, shown in `graaf.html` and `vragen.html`).
 - `build_site.py` – builds `build/site/` (site + questions + graph); `--serve` serves it on http://localhost:8010 for development.
-- `wrangler.jsonc`, `.github/workflows/` – CI runs the tests and checks `questions/` is up to date; `deploy.yml` deploys
-  `main` to the Cloudflare Worker `wijntoets` and each PR to a preview URL.
+- `wrangler.jsonc`, `.github/workflows/` – CI runs the tests (Python, site, database) and checks `questions/` is up to
+  date; `deploy.yml` deploys each PR to a preview URL and, once CI passes on `main`, runs `supabase db push` and then
+  deploys the Cloudflare Worker `wijntoets`.
+- `supabase/` – database schema, functions and tests; see `docs/database.md`.
 
 ## Try it
 
