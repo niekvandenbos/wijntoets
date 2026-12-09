@@ -37,6 +37,7 @@ def rows() -> list[dict]:
 
 
 def sql(data: list[dict]) -> str:
+    assert data, "no questions found: syncing nothing would mark every version as not current"
     payload = json.dumps(data, ensure_ascii=False)
     assert TAG not in payload, "question text contains the dollar-quote tag"
     return f"""begin;

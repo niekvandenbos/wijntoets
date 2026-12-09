@@ -80,9 +80,13 @@ What the project needs before the first deploy (all done for prod):
   order; re-run the deploy of the latest commit if that happens.
 - **PR previews**: on every push to a PR (not from forks), the `db` job drops and recreates schema `pr_<number>` in the
   same project, applies `supabase/migrations/*.sql` to it in order with `search_path` set to it, syncs the questions
-  into it, and adds it to the Data API's exposed schemas (Management API, `db_schema`). When the PR closes it removes
-  it from that list and drops the schema. Preview data is reset on every push. The job connects through the session
-  pooler (port 5432) as `postgres`, so a PR's SQL runs on the prod database: only same-repo PRs get there. That is why migrations never name a schema (CI checks for `public.`) and
+  into it, and sets the Data API's exposed schemas (Management API, `db_schema`) to `public,graphql_public` plus every
+  `pr_` schema that exists, so each run also repairs the list. When the PR closes it leaves that PR's schema out of the
+  list and then drops it. The job refuses any list without `public`. Preview data is reset on every push. The job connects through the session
+  pooler (port 5432) as `postgres`, so a PR's SQL runs on the prod database: only same-repo PRs get there, the
+  migration schema-name check runs again before the build, and secrets are passed only to the steps that need them
+  (actions are pinned to commit SHAs). There are no restorable backups on the free plan yet, so keep preview SQL
+  boring until the weekly `pg_dump` exists. That is why migrations never name a schema (CI checks for `public.`) and
   functions use `set search_path from current`, and the grants `public` gets from Supabase defaults (`service_role`)
   are given explicitly. Previews share `auth.users` with prod, so the retention job is only scheduled in `public`, and
   **logging in on a preview uses your real account: `delete_account` there deletes it, including its prod progress.**
