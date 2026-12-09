@@ -75,6 +75,8 @@
 <dialog id="ed"></dialog>
 <script>
 const DATA = /*DATA*/null, PUBLIC = /*PUBLIC*/false;
+// on the site the viewer only lives inside graaf.html and vragen.html; opened on its own it goes to that page
+if(PUBLIC&&parent===window)location.replace((location.hash.startsWith('#vragen')?'vragen':'graaf')+'.html'+location.search+location.hash);
 // public: the site version, no editor; rating tools only with ?dev=1
 const DEV = !PUBLIC || new URLSearchParams(location.search).get('dev') === '1';
 // embed (home page): only the canvas around the node in the hash, depth 1; drag and pan, no selecting, zooming or url changes
