@@ -17,9 +17,12 @@ concurrency:
 jobs:
   site:
     # secrets are not passed to pull requests from forks
+    # on main after the db push (so the site never calls functions that don't exist yet); on PRs db is skipped
+    needs: db
     if: >-
-      (github.event_name == 'workflow_run' && github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success')
-      || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)
+      !cancelled() && (needs.db.result == 'success' || needs.db.result == 'skipped') && (
+        (github.event_name == 'workflow_run' && github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success')
+        || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository))
     runs-on: ubuntu-latest
     permissions:
       contents: read

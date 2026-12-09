@@ -14,6 +14,7 @@ create table question_versions (
   question    text not null,
   answer      text not null,
   distractors text[] not null,
+  explanation text,
   current     boolean not null default true,
   first_seen  timestamptz not null default now(),
   last_seen   timestamptz not null default now(),
@@ -30,6 +31,7 @@ comment on column question_versions.nodes is 'Node keys the question is about, f
 comment on column question_versions.question is 'Question text (Dutch).';
 comment on column question_versions.answer is 'The right option.';
 comment on column question_versions.distractors is 'The current two wrong options; they can change without a new version.';
+comment on column question_versions.explanation is 'The current explanation shown after answering; it can change without a new version.';
 comment on column question_versions.current is 'True when this version is in the latest questions/*.jsonl.';
 comment on column question_versions.first_seen is 'First sync that saw this version.';
 comment on column question_versions.last_seen is 'Last sync that saw this version.';
@@ -44,28 +46,32 @@ create table rounds (
   created_at timestamptz not null default now()
 );
 create index on rounds (user_id);
+create index on rounds (created_at);
 comment on table rounds is 'One practice round or exam: the usage log. Written only by log_round.';
 comment on column rounds.user_id is 'The account; null for anonymous visitors and for deleted accounts.';
 comment on column rounds.mode is 'oefenen (practice) or examen (practice exam).';
 comment on column rounds.topic is 'What was practised, as the site names it; null for a mixed round.';
 comment on column rounds.seconds is 'Duration of the round.';
 comment on column rounds.completed is 'False when the tab closed mid-round.';
-comment on column rounds.created_at is 'When the round was logged (its end).';
+comment on column rounds.id is 'Made by the browser when the round starts, so sending the round again (pagehide, retry) updates it instead of adding a second one.';
+comment on column rounds.created_at is 'When the round was first logged.';
 
 create table user_answers (
   id          bigint generated always as identity primary key,
   round_id    uuid not null references rounds on delete cascade,
+  position    int not null check (position between 1 and 200),
   question_id text not null check (length(question_id) <= 200),
   version     text not null check (version ~ '^[0-9a-f]{8}$'),
   correct     boolean not null,
   choice      text check (length(choice) <= 500),
-  ms          int check (ms between 0 and 3600000)
+  ms          int check (ms between 0 and 3600000),
+  constraint one_answer_per_position unique (round_id, position)
 );
-create index on user_answers (round_id);
 create index on user_answers (question_id, version);
 comment on table user_answers is
   'What people answered, per question in a round (not the right answer: that is question_versions.answer). No foreign key to question_versions, so an answer is kept when the sync lags.';
 comment on column user_answers.round_id is 'The round this answer belongs to; the round says who and when.';
+comment on column user_answers.position is 'Order of the answer in its round (1-based); makes re-sending a round safe.';
 comment on column user_answers.question_id is 'question_versions.id';
 comment on column user_answers.version is 'question_versions.version that was shown.';
 comment on column user_answers.correct is 'Whether the right option was picked.';
@@ -111,57 +117,81 @@ create policy "read own progress" on progress for select to authenticated using 
 
 do $$
 begin
-  execute format('grant usage on schema %I to anon, authenticated', current_schema());
+  execute format('grant usage on schema %I to anon, authenticated, service_role', current_schema());
+  -- public gets these from Supabase default privileges, a pr_<number> schema does not
+  execute format('grant all on all tables in schema %I to service_role', current_schema());
+  execute format('grant usage, select on all sequences in schema %I to service_role', current_schema());
 end
 $$;
 revoke all on question_versions, rounds, user_answers, progress, user_reports from anon, authenticated;
 grant select on progress to authenticated;
 
--- Log one round with its answers (1 to 200), for anyone. For an account, also add the answers to its progress.
-create function log_round(mode text, topic text, seconds int, completed boolean, items jsonb)
-returns uuid
+-- Log a round with its answers, for anyone. `items` holds all answers of the round so far, in order; sending the round
+-- again (pagehide, then the end of the round, or a retry) stores only the new answers. For an account the new answers
+-- are also added to its progress. Returns the number of new answers.
+create function log_round(round_id uuid, mode text, topic text, seconds int, completed boolean, items jsonb)
+returns int
 language plpgsql security definer set search_path from current
 as $$
 declare
   uid uuid := auth.uid();
-  new_round uuid;
   old jsonb;
   patch jsonb;
+  added int;
 begin
   if jsonb_typeof(items) is distinct from 'array' or jsonb_array_length(items) not between 1 and 200 then
     raise exception 'items must be an array of 1 to 200 answers';
   end if;
-
-  insert into rounds (user_id, mode, topic, seconds, completed)
-  values (uid, log_round.mode, log_round.topic, log_round.seconds, log_round.completed)
-  returning id into new_round;
-
-  insert into user_answers (round_id, question_id, version, correct, choice, ms)
-  select new_round, a.id, a.version, a.correct, a.choice, a.ms
-  from jsonb_to_recordset(items) as a (id text, version text, correct boolean, choice text, ms int);
-
-  if uid is not null then
-    select data into old from progress where user_id = uid for update;
-    old := coalesce(old, '{}');
-    select jsonb_object_agg(q.id, jsonb_build_object(
-             'right', coalesce((old -> q.id ->> 'right')::int, 0) + q.r,
-             'wrong', coalesce((old -> q.id ->> 'wrong')::int, 0) + q.w,
-             'last', q.last,
-             'at', (extract(epoch from now()) * 1000)::bigint))
-      into patch
-    from (
-      select e.v ->> 'id' as id,
-             count(*) filter (where (e.v ->> 'correct')::boolean) as r,
-             count(*) filter (where not (e.v ->> 'correct')::boolean) as w,
-             (array_agg((e.v ->> 'correct')::boolean order by e.n desc))[1] as last
-      from jsonb_array_elements(items) with ordinality as e (v, n)
-      group by 1
-    ) q;
-    insert into progress (user_id, data) values (uid, old || patch)
-    on conflict (user_id) do update set data = excluded.data, updated_at = now();
+  -- the token of an account deleted a moment ago is still valid: log the round anonymously
+  if uid is not null and not exists (select from auth.users where id = uid) then
+    uid := null;
+  end if;
+  if exists (select from rounds r where r.id = log_round.round_id and r.user_id is distinct from uid) then
+    raise exception 'round belongs to someone else';
+  end if;
+  -- shortcut: one limit for everyone together, no per-person limit; add one if abuse shows up
+  if (select count(*) from rounds where created_at > now() - interval '1 hour') >= 2000 then
+    raise exception 'too many rounds, try again later';
   end if;
 
-  return new_round;
+  insert into rounds (id, user_id, mode, topic, seconds, completed)
+  values (log_round.round_id, uid, log_round.mode, log_round.topic, log_round.seconds, log_round.completed)
+  on conflict (id) do update set seconds = excluded.seconds, completed = excluded.completed;
+
+  if uid is not null then
+    -- create the row first, so the lock also holds for a new account's first write
+    insert into progress (user_id) values (uid) on conflict do nothing;
+    select data into old from progress where user_id = uid for update;
+  end if;
+
+  with new as (
+    insert into user_answers (round_id, position, question_id, version, correct, choice, ms)
+    select log_round.round_id, e.n, e.v ->> 'id', e.v ->> 'version', (e.v ->> 'correct')::boolean, e.v ->> 'choice',
+           (e.v ->> 'ms')::int
+    from jsonb_array_elements(items) with ordinality as e (v, n)
+    on conflict on constraint one_answer_per_position do nothing
+    returning question_id, position, correct
+  )
+  select coalesce(sum(q.r + q.w), 0)::int,
+         jsonb_object_agg(q.id, jsonb_build_object(
+           'right', coalesce((old -> q.id ->> 'right')::int, 0) + q.r,
+           'wrong', coalesce((old -> q.id ->> 'wrong')::int, 0) + q.w,
+           'last', q.last,
+           'at', (extract(epoch from now()) * 1000)::bigint))
+    into added, patch
+  from (
+    select question_id as id,
+           count(*) filter (where correct) as r,
+           count(*) filter (where not correct) as w,
+           (array_agg(correct order by position desc))[1] as last
+    from new
+    group by 1
+  ) q;
+
+  if uid is not null and patch is not null then
+    update progress set data = old || patch, updated_at = now() where user_id = uid;
+  end if;
+  return added;
 end
 $$;
 
@@ -183,8 +213,8 @@ begin
     raise exception 'local progress must be an object with at most 20000 questions';
   end if;
 
+  insert into progress (user_id) values (uid) on conflict do nothing;
   select data into old from progress where user_id = uid for update;
-  old := coalesce(old, '{}');
   select coalesce(jsonb_object_agg(k.id, jsonb_build_object(
            'right', coalesce((o ->> 'right')::int, 0) + coalesce((l ->> 'right')::int, 0),
            'wrong', coalesce((o ->> 'wrong')::int, 0) + coalesce((l ->> 'wrong')::int, 0),
@@ -197,8 +227,7 @@ begin
        lateral (select old -> k.id as o, local -> k.id as l) e
   where length(k.id) <= 200;
 
-  insert into progress (user_id, data) values (uid, merged)
-  on conflict (user_id) do update set data = excluded.data, updated_at = now();
+  update progress set data = merged, updated_at = now() where user_id = uid;
   return merged;
 end
 $$;
@@ -248,7 +277,7 @@ revoke execute on function log_round, merge_progress, report, delete_account, pu
 grant execute on function log_round, report to anon, authenticated;
 grant execute on function merge_progress, delete_account to authenticated;
 
-comment on function log_round is 'Log one round with 1 to 200 answers. Anyone; for an account it also adds the answers to progress.';
+comment on function log_round is 'Log a round (1 to 200 answers so far). Anyone; safe to send again, only new answers are stored and added to an account''s progress.';
 comment on function merge_progress is 'First login on a device: add its local progress to the account once. Returns the merged progress.';
 comment on function report is 'Report a problem with a question, node or edge. Anyone; at most 30 reports an hour in total.';
 comment on function delete_account is 'Delete the calling account now: progress goes, rounds and reports stay without user_id.';
