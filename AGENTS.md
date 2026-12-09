@@ -38,7 +38,7 @@ enter this repo or its history: `../data/bank.json`, `../index.html`, `ingest/`,
 - Contributors generate locally and commit. CI reruns the generator and fails on any difference, fails when an ID
   disappears without a deleted fact or `_renamed.yaml` entry, and posts a PR summary. CI never commits.
 - Hosting: Cloudflare Worker with static assets (PR previews), one Supabase free project in EU (auth,
-  `question_versions`, `rounds`, `answers`, `progress`, `reports`), Brevo SMTP, domain wijntoets.nl.
+  `question_versions`, `rounds`, `user_answers`, `progress`, `user_reports`), Brevo SMTP, domain wijntoets.nl.
 - Every practice round and exam is logged with its answers; anonymous rounds carry no identifier. Accounts without
   sign-in or answer for 6 months are deleted by a daily `pg_cron` job (progress deleted, rounds kept anonymous).
 - Anyone can report a problem with a question, node or edge; reports are triaged in the Supabase dashboard.

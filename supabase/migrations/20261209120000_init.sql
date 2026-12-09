@@ -5,17 +5,18 @@
 -- Every question version the site ever served, synced from questions/*.jsonl. Rows are never deleted, so an answer
 -- or report can always be traced to the text that was shown.
 create table question_versions (
-  id         text not null,
-  version    text not null,
-  kind       text not null,
-  exam_term  text,
-  topic      text,
-  nodes      text[] not null default '{}',
-  question   text not null,
-  answer     text not null,
-  current    boolean not null default true,  -- in the latest questions/*.jsonl
-  first_seen timestamptz not null default now(),
-  last_seen  timestamptz not null default now(),
+  id          text not null,
+  version     text not null,
+  kind        text not null,
+  exam_term   text,
+  topic       text,
+  nodes       text[] not null default '{}',
+  question    text not null,
+  answer      text not null,                  -- the right option
+  distractors text[] not null,                -- the current wrong options; they change without a new version
+  current     boolean not null default true,  -- in the latest questions/*.jsonl
+  first_seen  timestamptz not null default now(),
+  last_seen   timestamptz not null default now(),
   primary key (id, version)
 );
 
@@ -31,8 +32,9 @@ create table rounds (
 );
 create index on rounds (user_id);
 
+-- What people answered (not to be confused with the right answer in question_versions).
 -- No foreign key to question_versions: an answer for a version the sync has not seen yet is kept, not lost.
-create table answers (
+create table user_answers (
   id          bigint generated always as identity primary key,
   round_id    uuid not null references rounds on delete cascade,
   question_id text not null check (length(question_id) <= 200),
@@ -41,8 +43,8 @@ create table answers (
   choice      text check (length(choice) <= 500),     -- the option picked, to see which wrong option fools people
   ms          int check (ms between 0 and 3600000)
 );
-create index on answers (round_id);
-create index on answers (question_id, version);
+create index on user_answers (round_id);
+create index on user_answers (question_id, version);
 
 -- Progress per account, the same JSON as localStorage: {questionId: {right, wrong, last, at}}.
 -- updated_at is the last activity, used by the retention job.
@@ -52,7 +54,7 @@ create table progress (
   updated_at timestamptz not null default now()
 );
 
-create table reports (
+create table user_reports (
   id          bigint generated always as identity primary key,
   user_id     uuid references auth.users on delete set null,
   target_type text not null check (target_type in ('question', 'node', 'edge')),
@@ -62,14 +64,14 @@ create table reports (
   status      text not null default 'open' check (status in ('open', 'fixed', 'rejected')),
   created_at  timestamptz not null default now()
 );
-create index on reports (user_id);
+create index on user_reports (user_id);
 
 -- The browser only reads its own progress; everything else goes through the functions below.
 alter table question_versions enable row level security;
 alter table rounds enable row level security;
-alter table answers enable row level security;
+alter table user_answers enable row level security;
 alter table progress enable row level security;
-alter table reports enable row level security;
+alter table user_reports enable row level security;
 
 create policy "read own progress" on progress for select to authenticated using ((select auth.uid()) = user_id);
 
@@ -78,7 +80,7 @@ begin
   execute format('grant usage on schema %I to anon, authenticated', current_schema());
 end
 $$;
-revoke all on question_versions, rounds, answers, progress, reports from anon, authenticated;
+revoke all on question_versions, rounds, user_answers, progress, user_reports from anon, authenticated;
 grant select on progress to authenticated;
 
 
@@ -101,7 +103,7 @@ begin
   values (uid, log_round.mode, log_round.topic, log_round.seconds, log_round.completed)
   returning id into new_round;
 
-  insert into answers (round_id, question_id, version, correct, choice, ms)
+  insert into user_answers (round_id, question_id, version, correct, choice, ms)
   select new_round, a.id, a.version, a.correct, a.choice, a.ms
   from jsonb_to_recordset(items) as a (id text, version text, correct boolean, choice text, ms int);
 
@@ -177,10 +179,10 @@ declare
   report_id bigint;
 begin
   -- shortcut: one limit for everyone together, no per-person limit; add one if spam shows up
-  if (select count(*) from reports where created_at > now() - interval '1 hour') >= 30 then
+  if (select count(*) from user_reports where created_at > now() - interval '1 hour') >= 30 then
     raise exception 'too many reports, try again later';
   end if;
-  insert into reports (user_id, target_type, target_id, version, message)
+  insert into user_reports (user_id, target_type, target_id, version, message)
   values (auth.uid(), report.target_type, report.target_id, report.version, report.message)
   returning id into report_id;
   return report_id;
