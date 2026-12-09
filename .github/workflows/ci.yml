@@ -32,3 +32,6 @@ jobs:
         run: "! grep -rniE '\\bpublic\\s*\\.|\"public\"|search_path\\s*(=|to)|set schema' supabase/migrations"
       - run: supabase db start
       - run: supabase test db
+      - uses: astral-sh/setup-uv@v6
+      - name: Question sync runs against the schema
+        run: uv run python sync_questions.py | psql postgresql://postgres:postgres@127.0.0.1:54322/postgres -q -v ON_ERROR_STOP=1 -At

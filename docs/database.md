@@ -75,11 +75,14 @@ What the project needs before the first deploy (all done for prod):
 
 ## Environments
 
-- **Prod**: schema `public`. After CI passes on `main`, `deploy.yml` runs `supabase db push`, then deploys the site,
-  so the live site never calls a function that doesn't exist yet. Two merges in quick succession can finish CI out of
+- **Prod**: schema `public`. After CI passes on `main`, the `db` job in `deploy.yml` runs `supabase db push` and the
+  question sync, then the site deploys, so the live site never calls a function that doesn't exist yet. Two merges in quick succession can finish CI out of
   order; re-run the deploy of the latest commit if that happens.
-- **PR previews** (next step): each PR gets a schema `pr_<number>` in the same project, built from the same migration
-  files and dropped when the PR closes. That is why migrations never name a schema (CI checks for `public.`) and
+- **PR previews**: on every push to a PR (not from forks), the `db` job drops and recreates schema `pr_<number>` in the
+  same project, applies `supabase/migrations/*.sql` to it in order with `search_path` set to it, syncs the questions
+  into it, and adds it to the Data API's exposed schemas (Management API, `db_schema`). When the PR closes it removes
+  it from that list and drops the schema. Preview data is reset on every push. The job connects through the session
+  pooler (port 5432) as `postgres`, so a PR's SQL runs on the prod database: only same-repo PRs get there. That is why migrations never name a schema (CI checks for `public.`) and
   functions use `set search_path from current`, and the grants `public` gets from Supabase defaults (`service_role`)
   are given explicitly. Previews share `auth.users` with prod, so the retention job is only scheduled in `public`, and
   **logging in on a preview uses your real account: `delete_account` there deletes it, including its prod progress.**
@@ -88,6 +91,19 @@ What the project needs before the first deploy (all done for prod):
   Mailpit at http://127.0.0.1:54324 for magic-link mails. `supabase db reset` rebuilds from the migrations plus the
   demo data in `supabase/seed.sql`. `supabase test db` runs the pgTAP tests in `supabase/tests/database/` (one file
   per topic); each starts from empty tables and rolls back, so the seed data stays.
+
+## Question sync
+
+`sync_questions.py` prints one SQL transaction that upserts every line of `questions/**/*.jsonl` into
+`question_versions`: new versions are added, known ones get the current distractors and explanation, and versions no
+longer in the files get `current = false`. Nothing is deleted. The schema comes from psql's `search_path`:
+
+```bash
+uv run python sync_questions.py | psql "$DB_URL" -v ON_ERROR_STOP=1
+```
+
+CI runs it against the local database on every PR (`db-test`), into `pr_<number>` for previews, and into `public`
+after each deploy of `main`.
 
 ## Changing the schema
 

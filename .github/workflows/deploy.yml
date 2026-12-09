@@ -17,10 +17,10 @@ concurrency:
 jobs:
   site:
     # secrets are not passed to pull requests from forks
-    # on main after the db push (so the site never calls functions that don't exist yet); on PRs db is skipped
+    # after the db job, so the site never calls functions or a preview schema that don't exist yet
     needs: db
     if: >-
-      !cancelled() && (needs.db.result == 'success' || needs.db.result == 'skipped') && (
+      !cancelled() && needs.db.result == 'success' && (
         (github.event_name == 'workflow_run' && github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success')
         || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository))
     runs-on: ubuntu-latest
@@ -66,19 +66,76 @@ jobs:
           gh pr comment ${{ github.event.pull_request.number }} --edit-last --create-if-none \
             --body "Preview: ${url:-see the deploy log} (updated for ${{ github.event.pull_request.head.sha }})"
 
+  # main: migrate prod (public) and sync the questions. PR: rebuild schema pr_<number> from the migrations, sync the
+  # questions into it and expose it in the Data API; on close, take it out again and drop it. See docs/database.md.
   db:
-    if: github.event_name == 'workflow_run' && github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success'
+    if: >-
+      (github.event_name == 'workflow_run' && github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success')
+      || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
-    concurrency: db-deploy
+    # one database change at a time per target; separate groups, so a PR never replaces a pending prod deploy
+    concurrency: db-${{ github.event_name == 'pull_request' && github.event.pull_request.number || 'prod' }}
     env:
+      SCHEMA: ${{ github.event_name == 'pull_request' && format('pr_{0}', github.event.pull_request.number) || 'public' }}
       SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
       SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      API: https://api.supabase.com/v1/projects/${{ secrets.SUPABASE_PROJECT_REF }}
+      # psql settings; PGHOST is looked up below
+      PGUSER: postgres.${{ secrets.SUPABASE_PROJECT_REF }}
+      PGPASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      PGDATABASE: postgres
+      PGPORT: "5432"  # session pooler: keeps search_path for the whole connection
+      PGSSLMODE: require
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.workflow_run.head_sha }}
-      - uses: supabase/setup-cli@v1
+      - name: Look up the database host
+        run: |
+          host=$(curl -sf -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" "$API/config/database/pooler" | jq -r '.[0].db_host')
+          echo "PGHOST=$host" >> "$GITHUB_ENV"
+
+      - if: github.event_name == 'workflow_run'
+        uses: supabase/setup-cli@v1
         with:
           version: 2.109.1
-      - run: supabase link --project-ref ${{ secrets.SUPABASE_PROJECT_REF }}
-      - run: supabase db push
+      - name: Migrate prod
+        if: github.event_name == 'workflow_run'
+        run: |
+          supabase link --project-ref ${{ secrets.SUPABASE_PROJECT_REF }}
+          supabase db push
+
+      - name: Build the preview schema
+        if: github.event_name == 'pull_request' && github.event.action != 'closed'
+        run: |
+          psql -q -v ON_ERROR_STOP=1 -c "drop schema if exists $SCHEMA cascade" -c "create schema $SCHEMA"
+          for f in supabase/migrations/*.sql; do
+            PGOPTIONS="-c search_path=$SCHEMA" psql -q -v ON_ERROR_STOP=1 -f "$f"
+          done
+
+      - if: github.event.action != 'closed'
+        uses: astral-sh/setup-uv@v6
+      - name: Sync the questions
+        if: github.event.action != 'closed'
+        run: uv run python sync_questions.py | PGOPTIONS="-c search_path=$SCHEMA" psql -q -v ON_ERROR_STOP=1 -At
+
+      - name: Expose the preview schema in the Data API
+        if: github.event_name == 'pull_request'
+        # shortcut: read-modify-write of the schema list; two PRs changing it at the same moment can lose one change,
+        # which the next push to that PR repairs
+        env:
+          ACTION: ${{ github.event.action == 'closed' && 'remove' || 'add' }}
+        run: |
+          auth="Authorization: Bearer $SUPABASE_ACCESS_TOKEN"
+          current=$(curl -sf -H "$auth" "$API/postgrest" | jq -r .db_schema)
+          wanted=$(jq -rn --arg c "$current" --arg s "$SCHEMA" --arg a "$ACTION" \
+            '$c | split(",") | map(gsub(" "; "")) | map(select(. != $s)) + (if $a == "add" then [$s] else [] end) | join(",")')
+          echo "Data API schemas: $current -> $wanted"
+          if [ "$wanted" != "$current" ]; then
+            curl -sf -X PATCH -H "$auth" -H "Content-Type: application/json" \
+              -d "$(jq -n --arg s "$wanted" '{db_schema: $s}')" "$API/postgrest" > /dev/null
+          fi
+
+      - name: Drop the preview schema
+        if: github.event_name == 'pull_request' && github.event.action == 'closed'
+        run: psql -q -v ON_ERROR_STOP=1 -c "drop schema if exists $SCHEMA cascade"
