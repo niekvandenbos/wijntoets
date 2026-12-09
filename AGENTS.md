@@ -145,7 +145,8 @@ Private exam notes (never commit): `docs/private/sden-exam.md`.
 
 - Overview of tables, functions, retention and environments: `docs/database.md`. Keep it and the `comment on`
   descriptions in the migrations up to date when the schema changes.
-- Migrations never name a schema (no `public.`; CI checks): prod is `public`, PR previews will get `pr_<number>`.
+- Migrations never name a schema (no `public.`; CI checks): prod is `public`, each PR gets `pr_<number>` in the same
+  project. `sync_questions.py` syncs `questions/` into `question_versions` (CI runs it).
   The browser reads only its own `progress`; every write goes through a `security definer` function.
 - `supabase start` runs it locally (Docker), `supabase test db` runs the pgTAP tests. `supabase/config.toml` is for
   local runs only; never `supabase config push`.

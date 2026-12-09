@@ -20,7 +20,8 @@ Found a wrong fact or question? [Open an issue](https://github.com/niekvandenbos
 - `wrangler.jsonc`, `.github/workflows/` – CI runs the tests (Python, site, database) and checks `questions/` is up to
   date; `deploy.yml` deploys each PR to a preview URL and, once CI passes on `main`, runs `supabase db push` and then
   deploys the Cloudflare Worker `wijntoets`.
-- `supabase/` – database schema, functions and tests; see `docs/database.md`.
+- `supabase/` – database schema, functions and tests; `sync_questions.py` loads `questions/` into it. See
+  `docs/database.md`.
 
 ## Try it
 
