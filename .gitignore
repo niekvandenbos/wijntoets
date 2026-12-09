@@ -10,3 +10,6 @@ docs/private/
 .vscode/
 build/
 .claude/worktrees/
+
+# private keys, e.g. the backup key (keep it in a password manager)
+*.key
