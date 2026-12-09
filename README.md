@@ -7,8 +7,7 @@ Independent project, not affiliated with or endorsed by SDEN. No guarantee of co
 
 Work in progress. See `docs/launch-plan.html` for the plan.
 
-Found a wrong fact or question? [Open an issue](https://github.com/niekvandenbos/wijntoets/issues). Other questions:
-info [at] wijntoets [dot] nl.
+Found a wrong fact or question? [Open an issue](https://github.com/niekvandenbos/wijntoets/issues).
 
 ## Layout
 
