@@ -1,4 +1,5 @@
-"""Build the static site into build/site/: site/ + questions/ + the graph viewer as viewer.html (shown in graaf.html and vragen.html).
+"""Build the static site into build/site/: site/ + questions/ + the graph viewer as viewer.html (shown in graaf.html and vragen.html)
++ sitemap.xml listing every page in site/.
 
     uv run python build_site.py           # build (CI deploys build/site/)
     uv run python build_site.py --serve   # serve on http://localhost:8010 for local development
@@ -23,6 +24,7 @@ SITE = ROOT / "site"
 QUESTIONS = ROOT / "questions"
 OUT = ROOT / "build" / "site"
 PARTIALS = SITE / "partials"
+SITE_URL = "https://wijntoets.nl"
 
 
 def render(page: pathlib.Path) -> str:
@@ -38,8 +40,14 @@ def build() -> pathlib.Path:
     graph = view.build(view.FACTS, public=True)
     shutil.rmtree(OUT, ignore_errors=True)
     shutil.copytree(SITE, OUT, ignore=shutil.ignore_patterns("partials"))
-    for page in SITE.glob("*.html"):
+    pages = sorted(SITE.glob("*.html"), key=lambda p: (p.stem != "index", p.stem))
+    for page in pages:
         (OUT / page.name).write_text(render(page), encoding="utf-8")
+    # clean URLs: the host redirects /x.html to /x
+    urls = "".join(f"  <url><loc>{SITE_URL}/{'' if p.stem == 'index' else p.stem}</loc></url>\n" for p in pages)
+    (OUT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n'
+                                     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+                                     f"{urls}</urlset>\n", encoding="utf-8")
     shutil.copytree(QUESTIONS, OUT / "questions")
     shutil.copy(graph, OUT / "viewer.html")
     return OUT
