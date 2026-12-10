@@ -10,6 +10,10 @@ defaults:
   run:
     shell: bash
 
+# read-only token by default; a job that needs more says so
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -33,8 +37,8 @@ jobs:
         with:
           version: 2.109.1
       # PR previews apply the same files to a schema pr_<number>, so a schema name would point them at prod
-      - name: Migrations never name the public schema
-        run: "! grep -rniE '\\bpublic\\s*\\.|\"public\"|search_path\\s*(=|to)|set schema' supabase/migrations"
+      - name: Migrations never name a schema
+        run: supabase/check-migrations.sh
       - run: supabase db start
       - run: supabase test db
       - name: Question sync runs against the schema

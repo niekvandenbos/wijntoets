@@ -1,7 +1,7 @@
 // Renders one question with its 3 options (A, B, C), and the keyboard shortcuts for them.
 
 import { options } from './questions.js';
-import { enabled, report } from './backend.js';
+import { enabled, report, reportError } from './backend.js';
 
 const LETTERS = ['A', 'B', 'C'];
 const KEY_TO_OPTION = { a: 0, b: 1, c: 2, 1: 0, 2: 1, 3: 2 };
@@ -92,7 +92,7 @@ export function reportButton(question) {
         await report('question', question.id, question.version, text.value.trim());
         row.replaceChildren(el('span', { className: 'report-note' }, 'Bedankt, je melding is verstuurd.'));
       } catch (error) {
-        note.replaceChildren(`Versturen lukte niet (${error.message}). Probeer het later, of meld het op `, githubLink(), '.');
+        note.replaceChildren(reportError(error), ' ', el('a', { href: 'account.html' }, 'Inloggen'), ' · of meld het op ', githubLink(), '.');
         send.disabled = false;
       }
     };
