@@ -27,13 +27,15 @@ let captchaWidget;
 /** Cloudflare Turnstile against login links requested for other people's addresses (when configured). */
 function showCaptcha() {
   if (!captchaKey) return;
+  const button = login.querySelector('button');
+  button.disabled = true;  // until the check below has passed
   const script = document.createElement('script');
   script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
   script.onload = () => {
     captchaWidget = window.turnstile.render('#captcha', {
       sitekey: captchaKey, language: 'nl',
-      callback: (token) => { captchaToken = token; },
-      'expired-callback': () => { captchaToken = undefined; },
+      callback: (token) => { captchaToken = token; button.disabled = false; },
+      'expired-callback': () => { captchaToken = undefined; button.disabled = true; },
     });
   };
   document.head.append(script);
@@ -43,10 +45,6 @@ login.addEventListener('submit', async (event) => {
   event.preventDefault();
   const status = document.getElementById('login-status');
   const button = login.querySelector('button');
-  if (captchaKey && !captchaToken) {
-    status.textContent = 'Wacht even tot de controle hieronder klaar is.';
-    return;
-  }
   button.disabled = true;
   status.textContent = 'Versturen…';
   try {
@@ -56,9 +54,12 @@ login.addEventListener('submit', async (event) => {
     status.textContent = `Dat lukte niet (${error.message}). Probeer het later nog eens.`;
     button.disabled = false;
   } finally {
-    // a token works once
-    if (captchaWidget !== undefined) window.turnstile.reset(captchaWidget);
-    captchaToken = undefined;
+    // a token works once: the button waits for the next check
+    if (captchaWidget !== undefined) {
+      window.turnstile.reset(captchaWidget);
+      captchaToken = undefined;
+      button.disabled = true;
+    }
   }
 });
 
