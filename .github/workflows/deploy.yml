@@ -53,7 +53,7 @@ jobs:
           SCHEMA: ${{ github.event_name == 'pull_request' && format('pr_{0}', github.event.pull_request.number) || 'public' }}
         run: |
           # the publishable key is public (it ships in every page); RLS and the functions decide what it may do
-          key=$(curl -sf -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" "https://api.supabase.com/v1/projects/$REF/api-keys" \
+          key=$(curl -sf --retry 3 --retry-all-errors -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" "https://api.supabase.com/v1/projects/$REF/api-keys" \
             | jq -er '[.[] | select(.type == "publishable")][0].api_key')
           { echo "SUPABASE_URL=https://$REF.supabase.co"; echo "SUPABASE_KEY=$key"; echo "SUPABASE_SCHEMA=$SCHEMA"; } >> "$GITHUB_ENV"
       - if: github.event.action != 'closed'
@@ -116,7 +116,7 @@ jobs:
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
         run: |
-          host=$(curl -sf -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" "$API/config/database/pooler" | jq -er '.[0].db_host')
+          host=$(curl -sf --retry 3 --retry-all-errors -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" "$API/config/database/pooler" | jq -er '.[0].db_host')
           echo "PGHOST=$host" >> "$GITHUB_ENV"
 
       - if: github.event_name == 'workflow_run'
@@ -167,11 +167,12 @@ jobs:
           )
           wanted="public,graphql_public${previews:+,$previews}"
           auth="Authorization: Bearer $SUPABASE_ACCESS_TOKEN"
-          current=$(curl -sf -H "$auth" "$API/postgrest" | jq -er .db_schema)
+          current=$(curl -sf --retry 3 --retry-all-errors -H "$auth" "$API/postgrest" | jq -er .db_schema)
           echo "Data API schemas: $current -> $wanted"
           case ",$wanted," in *,public,*) ;; *) echo "::error::refusing to drop public from the Data API"; exit 1 ;; esac
           if [ "$wanted" != "$current" ]; then
-            curl -sf -X PATCH -H "$auth" -H "Content-Type: application/json" \
+            # retried on any error: it sets a fixed value, so a second try that lands is harmless
+            curl -sf --retry 3 --retry-all-errors -X PATCH -H "$auth" -H "Content-Type: application/json" \
               -d "$(jq -n --arg s "$wanted" '{db_schema: $s}')" "$API/postgrest" > /dev/null
           fi
 
