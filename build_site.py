@@ -34,7 +34,7 @@ SITE_URL = "https://wijntoets.nl"
 def render(page: pathlib.Path) -> str:
     """The page with the shared header (its own nav link marked current) and footer filled in."""
     header = (PARTIALS / "header.html").read_text(encoding="utf-8")
-    header = header.replace(f'<a href="{page.name}">', f'<a href="{page.name}" aria-current="page">')
+    header = header.replace(f'<a href="{page.name}"', f'<a href="{page.name}" aria-current="page"')
     return (page.read_text(encoding="utf-8")
             .replace("  <!-- header -->\n", header)
             .replace("  <!-- footer -->\n", (PARTIALS / "footer.html").read_text(encoding="utf-8")))
