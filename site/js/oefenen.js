@@ -4,7 +4,8 @@
 
 import { EXAM_TERMS, country, loadQuestions, options, region, shuffle, uniqueSorted } from './questions.js';
 import { el, feedbackFor, onKeys, reportButton, showQuestion } from './question-card.js';
-import { known, record, seen, smartRound } from './progress.js';
+import { known, record, seen, smartRound, synced } from './progress.js';
+import { startRound } from './backend.js';
 
 const ALL = '';
 const WHOLE_COUNTRY = '-';  // region filter value: questions about the country itself, not one of its regions
@@ -32,6 +33,7 @@ let shown = [];       // {question, choices (display order), choice (null until 
 let at = 0;           // index in `shown` of the question on screen
 let score = { asked: 0, right: 0 };
 let current = null;   // {pick} of the question on screen, null when none is open
+let logging = null;   // backend round of the round being played, null when none
 
 const checked = (list) => new Set([...list.querySelectorAll('input:checked')].map((input) => input.value));
 const unchecked = (list) => [...list.querySelectorAll('input:not(:checked)')].map((input) => input.value);
@@ -120,7 +122,16 @@ function pick(mode) {
   return shuffle(smartRound(list, take));
 }
 
-function play(list) {
+/** What a round is about, for the log: the region or the one country chosen, else null (mixed). */
+function roundTopic() {
+  const countries = checked(countryList);
+  if (countries.size !== 1) return null;
+  return regionSelect.value && regionSelect.value !== WHOLE_COUNTRY ? regionSelect.value : [...countries][0];
+}
+
+function play(list, topic = roundTopic()) {
+  logging?.finish(false);
+  logging = startRound('oefenen', topic);
   round = list;
   queue = [...list];
   wrong = [];
@@ -135,7 +146,7 @@ function play(list) {
 function advance() {
   const question = queue.shift();
   if (!question) return finish();
-  shown.push({ question, choices: options(question), choice: null });
+  shown.push({ question, choices: options(question), choice: null, shownAt: Date.now() });
   at = shown.length - 1;
   render();
 }
@@ -150,6 +161,7 @@ function render() {
     onAnswer(choice) {
       entry.choice = choice;
       record(question, choice.correct);
+      logging.answer(question, choice, Math.min(Date.now() - entry.shownAt, 3_600_000));
       score.asked += 1;
       if (choice.correct) score.right += 1;
       else wrong.push(question);
@@ -192,6 +204,8 @@ function back() {
 
 function finish() {
   current = null;
+  logging.finish();
+  logging = null;
   nextButton.hidden = previousButton.hidden = true;
   status.textContent = '';
   const percent = score.asked ? Math.round((100 * score.right) / score.asked) : 0;
@@ -201,8 +215,8 @@ function finish() {
     el('h2', {}, 'Klaar!'),
     el('p', {}, `Je had ${score.right} van de ${score.asked} vragen goed (${percent}%).`),
     el('p', { className: 'actions' },
-      wrong.length ? button(`Herhaal foute vragen (${wrong.length})`, () => play(shuffle(wrong)), false) : '',
-      button('Opnieuw', () => play(shuffle(round)), wrong.length > 0),
+      wrong.length ? button(`Herhaal foute vragen (${wrong.length})`, () => play(shuffle(wrong), null), false) : '',
+      button('Opnieuw', () => play(shuffle(round), null), wrong.length > 0),
       button('Andere selectie', stop),
       el('a', { href: 'voortgang.html' }, 'Voortgang')),
     el('h3', {}, 'Alle vragen van deze ronde'),
@@ -218,6 +232,8 @@ function finish() {
 
 function stop() {
   current = null;
+  logging?.finish(false);
+  logging = null;
   session.hidden = true;
   setup.hidden = false;
   update();
@@ -245,6 +261,7 @@ async function init() {
   if (saved.count) form.elements.count.value = saved.count;
   fillRegions(saved.region ?? ALL);
   update();
+  if (await synced) update();  // the account's progress arrived: counts and smart picks change
 }
 
 form.addEventListener('click', (event) => {
@@ -263,7 +280,7 @@ form.addEventListener('submit', (event) => {
 });
 nextButton.addEventListener('click', forward);
 previousButton.addEventListener('click', back);
-mistakesButton.addEventListener('click', () => play(shuffle(wrongLastTime())));
+mistakesButton.addEventListener('click', () => play(shuffle(wrongLastTime()), null));
 document.getElementById('stop').addEventListener('click', stop);
 onKeys({
   option: (index) => current?.pick(index),

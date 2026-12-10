@@ -6,6 +6,7 @@
 import { EXAM_TERMS, country, loadQuestions, options, shuffle } from './questions.js';
 import { el, feedbackFor, onKeys, reportButton, sentence, showQuestion } from './question-card.js';
 import { record } from './progress.js';
+import { startRound } from './backend.js';
 
 const PASS_RATE = 0.6;
 const MINUTES = 68;  // the real exam gives 75 minutes for 60 questions
@@ -44,6 +45,7 @@ let current = 0;
 let deadline = 0;
 let tick = 0;
 let onScreen = null;   // {pick} of the question shown, null outside the exam
+let logging = null;    // backend round; answers go in when the exam is handed in (they can change until then)
 
 /** The parts of the exam as [label, count, predicate], following the toetsmatrijs. */
 function parts() {
@@ -84,6 +86,7 @@ function draw() {
 
 function start() {
   paper = draw();
+  logging = startRound('examen', null, { sendOnLeave: false });
   current = 0;
   deadline = Date.now() + MINUTES * 60_000;
   tick = setInterval(updateTimer, 1000);
@@ -159,6 +162,8 @@ function finish(timedOut = false) {
   exam.hidden = true;
   const answered = paper.filter((entry) => entry.choice);
   answered.forEach((entry) => record(entry.question, entry.choice.correct));
+  answered.forEach((entry) => logging.answer(entry.question, entry.choice));
+  logging.finish();
 
   const right = paper.filter((entry) => entry.choice?.correct).length;
   const needed = Math.ceil(PASS_RATE * paper.length);

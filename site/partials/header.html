@@ -1,6 +1,6 @@
   <header class="site-header">
     <a class="brand" href="index.html">wijntoets<span>.nl</span></a>
-    <nav>
+    <nav id="site-nav">
       <a href="index.html">Home</a>
       <a href="oefenen.html">Oefenen</a>
       <a href="examen.html">Oefenexamen</a>
@@ -8,4 +8,13 @@
       <a href="graaf.html">Graaf</a>
       <a href="vragen.html">Alle vragen</a>
     </nav>
+    <a href="account.html" class="account-link">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>
+      <span class="account-label">Account</span>
+    </a>
+    <button class="menu-button" type="button" aria-expanded="false" aria-controls="site-nav">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      Menu
+    </button>
   </header>
+  <script type="module" src="js/header.js"></script>

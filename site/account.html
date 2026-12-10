@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Account – wijntoets.nl</title>
+  <meta name="description" content="Gratis oefenvragen voor het Wijnbrevet (SDEN niveau 3), open source.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/site.css">
+  <script type="module" src="js/account.js"></script>
+</head>
+<body>
+  <!-- header -->
+  <main>
+    <h1>Account</h1>
+    <p id="unavailable" class="muted" hidden>Inloggen kan hier (nog) niet. Je voortgang staat in deze browser.</p>
+
+    <form id="login" class="mode" hidden>
+      <h2>Inloggen</h2>
+      <p class="muted">Met een account bewaar je je voortgang, ook als je op een ander apparaat oefent. Om in te loggen
+        krijg je een link per e-mail; een wachtwoord is niet nodig. Heb je nog geen account, dan maakt de link er een
+        aan. Wat je al in deze browser hebt geoefend, wordt opgeslagen in je account.</p>
+      <p class="actions">
+        <input class="field" type="email" name="email" autocomplete="email" required placeholder="jij@voorbeeld.nl" aria-label="E-mailadres">
+        <button class="button" type="submit">Stuur inloglink</button>
+      </p>
+      <div id="captcha"></div>
+      <p id="login-status" class="muted" role="status"></p>
+    </form>
+
+    <section id="account" class="mode" hidden>
+      <h2>Ingelogd</h2>
+      <p>Je bent ingelogd als <b id="email"></b>. Je voortgang wordt bewaard bij je account.</p>
+      <p class="actions">
+        <button id="logout" class="button secondary" type="button">Uitloggen</button>
+        <button id="delete" class="button danger" type="button">Account verwijderen</button>
+      </p>
+      <p id="account-status" class="muted" role="status"></p>
+    </section>
+
+    <section class="mode">
+      <h2>Wat wordt opgeslagen</h2>
+      <ul>
+        <li>De site houdt bij welke vragen er worden beantwoord, en hoe. Zonder account gaat dat anoniem, zonder enige
+          verwijzing naar jou. Zo zien we welke vragen moeilijk zijn.</li>
+        <li>Als je een account aanmaakt, wordt je e-mailadres opgeslagen, net als je voortgang per vraag.</li>
+        <li>Verwijder je je account, dan worden je e-mailadres en voortgang gewist uit de database. De beantwoorde
+          vragen blijven anoniem bewaard.</li>
+        <li>Zes maanden na je laatste activiteit wordt je account automatisch verwijderd.</li>
+        <li>De site plaatst geen cookies. Ingelogd blijven werkt via de opslag van je browser.</li>
+      </ul>
+    </section>
+  </main>
+  <!-- footer -->
+</body>
+</html>

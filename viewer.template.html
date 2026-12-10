@@ -26,8 +26,9 @@
  .q.good{background:#ebfbee}.q.bad{background:#fff5f5}
  .q b{font-size:14px}.q ol{margin:4px 0 0;padding-left:20px}.q li.ok{color:#2b8a3e;font-weight:600}
  .q .meta,.skip{color:#777;font-size:12px}.q .ex{color:#555;font-style:italic}
- .q .rate button,.q .report{font:inherit;border:1px solid #ccc;background:#fff;border-radius:4px;cursor:pointer;padding:2px 8px}
+ .q .rate button,.q .report,.q .rep .send{font:inherit;border:1px solid #ccc;background:#fff;border-radius:4px;cursor:pointer;padding:2px 8px}
  .q .report{font-size:12px;margin-top:4px}.q .rep{font-size:12px;margin-top:4px}
+ .q .rep textarea{display:block;width:100%;max-width:560px;min-height:60px;margin-bottom:4px;font:inherit;padding:6px;border:1px solid #ccc;border-radius:4px;box-sizing:border-box}
  .q.good .rate .g,.q.bad .rate .b{background:#222;color:#fff}
  .q input.note{width:220px;font:inherit;padding:2px 6px}
  .badge{background:#ffe066;border-radius:3px;padding:0 4px;font-size:11px}
@@ -107,7 +108,7 @@ const TERMS={'1.3':'1.3 Druivenrassen','2a.3':'2a.3 Werk in de wijngaard','2b.3'
   '3a.3':'3a.3 Wijnbereiding','3b.3':'3b.3 Mousserende en versterkte wijn','4.3':'4.3 Wijnlanden en -streken',
   '5a.3':'5a.3 Etiketten en wetgeving','5b.3':'5b.3 Verantwoord drinken','6a.3':'6a.3 Wijn herkennen','6b.3':'6b.3 Wijn serveren en adviseren'};
 const START='france';  // public start view when the url names no node
-const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();  // "Grüner" ~ "gruner"
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 const goLink=(id,text)=>`<a onclick="go('${id.replace(/'/g,"\\'")}')">${esc(text)}</a>`;
@@ -272,10 +273,17 @@ function card(q,showKind){const r=ratings[q.id]||{},st=state(q);
   <div class=meta>${meta}</div>${PUBLIC?'<button class=report type=button>Meld een fout</button><div class=rep hidden></div>':''}</div>
   ${DEV?`<div class=rate><button class=g data-r=good>goed</button> <button class=b data-r=bad>slecht</button><br>
   <input class=note placeholder="notitie" value="${esc(r.note||'')}"></div>`:''}</div>`}
-// shortcut: placeholder text; later this stores q.id and q.version in the Supabase `reports` table
-function report(q,el){el.hidden=false;
- el.innerHTML='Fouten melden kan binnenkort hier op de site. Tot die tijd kun je een fout melden op '
-  +'<a href="https://github.com/niekvandenbos/wijntoets/issues" target="_blank" rel="noopener">GitHub</a>.'}
+// public: a report form that stores q.id and q.version through the site's js/backend.js (same origin as viewer.html)
+const GITHUB='<a href="https://github.com/niekvandenbos/wijntoets/issues" target="_blank" rel="noopener">GitHub</a>';
+async function report(q,el){el.hidden=false;
+ const backend=await import('./js/backend.js').catch(()=>null);
+ if(!backend?.enabled){el.innerHTML='Melden kan hier niet. Meld de fout op '+GITHUB+'.';return}
+ el.innerHTML='<form><textarea required maxlength=2000 placeholder="Wat klopt er niet? Een bron helpt." aria-label="Wat klopt er niet aan deze vraag?"></textarea>'
+  +'<div><button class=send type=submit>Verstuur</button> <span class=st role=status></span></div></form>';
+ const form=el.querySelector('form'),text=form.querySelector('textarea'),send=form.querySelector('button');text.focus();
+ form.onsubmit=async e=>{e.preventDefault();send.disabled=true;
+  try{await backend.report('question',q.id,q.version,text.value.trim());el.textContent='Bedankt, je melding is verstuurd.'}
+  catch(err){form.querySelector('.st').innerHTML=`${esc(backend.reportError(err))} <a href="account.html" target="_top">Inloggen</a> · of meld het op ${GITHUB}.`;send.disabled=false}}}
 function renderQs(){const by=document.getElementById('qgroup').value||GROUP0,term=norm(document.getElementById('qq').value.trim()),
   want=DEV&&document.getElementById('qrate').value;
  const list=QUESTIONS.filter(q=>(!term||q.find.includes(term))&&(!want||state(q)===want));

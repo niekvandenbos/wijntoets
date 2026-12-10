@@ -19,6 +19,10 @@ concurrency:
   # never cancel a running deploy on main (it may be mid db push); a newer PR push replaces the old preview
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+# read-only token by default; a job that needs more says so
+permissions:
+  contents: read
+
 jobs:
   site:
     # secrets are not passed to pull requests from forks
@@ -41,7 +45,20 @@ jobs:
         uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e  # v6
       - if: github.event.action != 'closed'
         run: uv sync --locked
+      - name: Point the site at Supabase
+        if: github.event.action != 'closed'
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+          SCHEMA: ${{ github.event_name == 'pull_request' && format('pr_{0}', github.event.pull_request.number) || 'public' }}
+        run: |
+          # the publishable key is public (it ships in every page); RLS and the functions decide what it may do
+          key=$(curl -sf -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" "https://api.supabase.com/v1/projects/$REF/api-keys" \
+            | jq -er '[.[] | select(.type == "publishable")][0].api_key')
+          { echo "SUPABASE_URL=https://$REF.supabase.co"; echo "SUPABASE_KEY=$key"; echo "SUPABASE_SCHEMA=$SCHEMA"; } >> "$GITHUB_ENV"
       - if: github.event.action != 'closed'
+        env:
+          TURNSTILE_SITE_KEY: ${{ vars.TURNSTILE_SITE_KEY }}
         run: uv run python build_site.py
       - id: deploy
         if: github.event.action != 'closed'
@@ -121,7 +138,7 @@ jobs:
           PGPASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
         run: |
           # the same check as CI, which this job doesn't wait for: a schema name would point the migration at prod
-          if grep -rniE '\bpublic\s*\.|"public"|search_path\s*(=|to)|set schema' supabase/migrations; then exit 1; fi
+          supabase/check-migrations.sh
           psql -q -v ON_ERROR_STOP=1 -c "drop schema if exists $SCHEMA cascade" -c "create schema $SCHEMA"
           for f in supabase/migrations/*.sql; do
             PGOPTIONS="-c search_path=$SCHEMA" psql -q -v ON_ERROR_STOP=1 -f "$f"

@@ -134,8 +134,9 @@ Private exam notes (never commit): `docs/private/sden-exam.md`.
 ## Site
 
 - `site/`: vanilla HTML/CSS and ES modules, no framework, no build step. `js/questions.js` loads the bank,
-  `js/progress.js` is the only place that stores progress (localStorage now, Supabase `progress` next), `js/question-card.js`
-  renders a question. One script per page (`oefenen.js`, `examen.js`, `voortgang.js`); `onKeys()` in `question-card.js` handles A/B/C and the arrow keys.
+  `js/progress.js` is the only place that stores progress (localStorage, synced with the account when logged in),
+  `js/backend.js` the only one that talks to Supabase (login, round logging, reports; off while `js/config.js` has no URL), `js/question-card.js`
+  renders a question. One script per page (`oefenen.js`, `examen.js`, `voortgang.js`, `account.js`); `onKeys()` in `question-card.js` handles A/B/C and the arrow keys.
 - Header and footer live once in `site/partials/`; pages hold `<!-- header -->` and `<!-- footer -->`, filled in by
   `build_site.py` (build and `--serve`), which also marks the current nav link.
 - `uv run python build_site.py [--serve]` builds `build/site/` (with `sitemap.xml` listing every `site/*.html`); the graph page (`graaf.html`) and the question list (`vragen.html`) show the viewer in an iframe below the site header; framed there, the viewer hides its own tabs and a switch loads the other page. The site uses `view.build(public=True)` (`build/viewer.html`): no editor, Dutch side panel, rating tools only with `?dev=1`; `view.py` stays the local editor.
@@ -145,7 +146,7 @@ Private exam notes (never commit): `docs/private/sden-exam.md`.
 
 - Overview of tables, functions, retention and environments: `docs/database.md`. Keep it and the `comment on`
   descriptions in the migrations up to date when the schema changes.
-- Migrations never name a schema (no `public.`; CI checks): prod is `public`, each PR gets `pr_<number>` in the same
+- Migrations never name a schema (no `public.`, no changes to `auth`, `cron` and the like; `supabase/check-migrations.sh`): prod is `public`, each PR gets `pr_<number>` in the same
   project. `sync_questions.py` syncs `questions/` into `question_versions` (CI runs it).
   The browser reads only its own `progress`; every write goes through a `security definer` function.
 - `supabase start` runs it locally (Docker), `supabase test db` runs the pgTAP tests. `maintenance.yml` keeps the

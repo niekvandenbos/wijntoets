@@ -39,6 +39,8 @@ erDiagram
   `updated_at`, the last activity.
 - **`user_reports`**: target (`question`/`node`/`edge` + ID, plus `version` for questions), message, status
   (`open`/`fixed`/`rejected`).
+- **`throttle`**: recent calls per bucket (`merge:<user id>`, `report-ip:<sha256 of IP>`) for rate limits that can't
+  be counted from the data itself. Rows are deleted after an hour and never linked to answers or reports.
 
 ## Functions
 
@@ -47,11 +49,11 @@ browser itself cannot touch.
 
 | Function | Who | What |
 |---|---|---|
-| `log_round(round_id, mode, topic, seconds, completed, items)` | anyone | Logs a round. `items` holds all answers of the round so far, in order (`[{id, version, correct, choice, ms}]`, at most 200). Sending the same `round_id` again (on `pagehide`, then at the end of the round, or a retry) updates `seconds`/`completed` and stores only the new answers. For an account the new answers are added to `progress`: the only write path for progress during play. Returns the number of new answers. At most 2,000 rounds an hour across everyone. A token of an account deleted a moment ago logs anonymously. |
-| `merge_progress(local)` | account | Once per device, on first login: adds the device's anonymous progress. Counts are summed; `last`/`at` come from the most recent side. Returns the merged progress; from then on the server is the truth and localStorage a cache. The server cannot tell whether a device merged before, so the site must clear the local anonymous progress in the same step, or a second call counts it twice. |
-| `report(target_type, target_id, version, message)` | anyone | Files a report. At most 30 an hour across everyone (per-person limits if spam shows up). |
+| `log_round(round_id, mode, topic, seconds, completed, items)` | anyone | Logs a round. `items` holds all answers of the round so far, in order (`[{id, version, correct, choice, ms}]`, at most 200). Sending the same `round_id` again (on `pagehide`, then at the end of the round, or a retry) updates `seconds`/`completed` and stores only the new answers. For an account the new answers are added to `progress`: the only write path for progress during play. Returns the number of new answers. Only answers to an existing question `id` + `version` are stored (a made-up round stores nothing), and `choice` only when it is one of that question's options. At most 200 anonymous rounds an hour in total and 100 per account. A token of an account deleted a moment ago logs anonymously. |
+| `merge_progress(local)` | account | Once per device, on first login: adds the device's anonymous progress (real question IDs only, at most 5,000; at most 5 calls an hour). Counts are summed; `last`/`at` come from the most recent side. Returns the merged progress; from then on the server is the truth and localStorage a cache. The server cannot tell whether a device merged before, so the site must clear the local anonymous progress in the same step, or a second call counts it twice. |
+| `report(target_type, target_id, version, message)` | anyone | Files a report. Anonymous: at most 10 an hour per IP and 50 an hour in total; past that the site asks to log in. An account: at most 10 an hour. |
 | `delete_account()` | account | Deletes the account now: progress goes, rounds, answers and reports stay without `user_id`. The site signs out right after. |
-| `purge_inactive()` | owner only | Retention: same as `delete_account` for every account without sign-in or answer for 6 months. Runs daily at 03:00 UTC via `pg_cron`, prod only. |
+| `purge_inactive()` | owner only | Retention: same as `delete_account` for every account without sign-in or answer for 6 months, and for accounts that never confirmed their email after a day (login links requested for someone else's address). Runs daily at 03:00 UTC via `pg_cron`, prod only. |
 
 ## Privacy and retention
 
@@ -60,6 +62,9 @@ browser itself cannot touch.
 - An account is deleted 6 months after its last sign-in or answer (`auth.users.last_sign_in_at`,
   `progress.updated_at`). Its rounds and answers stay, anonymous, for question stats.
 - No raw-answer rollup: at the expected volume (~10 users a month, about 1 MB a month) the log stays small.
+- The anonymous report limit keeps a SHA-256 of the IP for an hour in `throttle`, apart from the report itself.
+- Every write (`log_round`, `merge_progress`, `report`) stops once the database passes 400 MB, before the free
+  plan's 500 MB limit makes the project read-only.
 
 ## Setup
 
@@ -69,8 +74,11 @@ What the project needs before the first deploy (all done for prod):
   `SUPABASE_PROJECT_REF` (the ID in the project URL). Without them the `db` deploy job fails.
 - Branch rule on `main`: required checks `test` and `db-test`.
 - Dashboard, Authentication: email magic link on, password sign-in off; Site URL `https://wijntoets.nl`; redirect
-  URLs `https://wijntoets.nl/**`, `http://localhost:*/**` and the PR preview pattern; SMTP via Brevo
-  (`smtp-relay.brevo.com:587`, sender `noreply@wijntoets.nl`).
+  URLs `https://wijntoets.nl/**`, `http://localhost:*/**` and `https://*-wijntoets.niekvdbos.workers.dev/**` (PR
+  previews); SMTP via Brevo
+  (`smtp-relay.brevo.com:587`, sender `noreply@wijntoets.nl`); Attack Protection: CAPTCHA on with Cloudflare
+  Turnstile (secret key from the Turnstile widget), its site key as repo variable `TURNSTILE_SITE_KEY`. Turn the
+  CAPTCHA on only after a deploy with the site key, or logins fail.
 - Data API on, with automatic RLS for new tables.
 
 ## Environments
@@ -86,7 +94,8 @@ What the project needs before the first deploy (all done for prod):
   pooler (port 5432) as `postgres`, so a PR's SQL runs on the prod database: only same-repo PRs get there, the
   migration schema-name check runs again before the build, and secrets are passed only to the steps that need them
   (actions are pinned to commit SHAs). The free plan has no restorable backups of its own; see
-  Backups below. That is why migrations never name a schema (CI checks for `public.`) and
+  Backups below. That is why migrations never name a schema or change Supabase's own schemas
+  (`supabase/check-migrations.sh`, run by CI and again by the preview deploy) and
   functions use `set search_path from current`, and the grants `public` gets from Supabase defaults (`service_role`)
   are given explicitly. Previews share `auth.users` with prod, so the retention job is only scheduled in `public`, and
   **logging in on a preview uses your real account: `delete_account` there deletes it, including its prod progress.**
@@ -95,6 +104,32 @@ What the project needs before the first deploy (all done for prod):
   Mailpit at http://127.0.0.1:54324 for magic-link mails. `supabase db reset` rebuilds from the migrations plus the
   demo data in `supabase/seed.sql`. `supabase test db` runs the pgTAP tests in `supabase/tests/database/` (one file
   per topic); each starts from empty tables and rolls back, so the seed data stays.
+
+## The site
+
+`site/js/backend.js` is the only module that talks to Supabase (supabase-js, vendored in `site/js/vendor/` and
+loaded only when configured). `js/config.js` holds the project URL, the publishable key and the schema:
+`build_site.py` writes it from `SUPABASE_URL`, `SUPABASE_KEY`, `SUPABASE_SCHEMA` and `TURNSTILE_SITE_KEY`; the
+deploy sets them (key from the Management API, schema `pr_<number>` on previews, Turnstile from the repo variable).
+`build_site.py` also writes `_headers` (Content-Security-Policy and friends; `--serve` sends them too). The committed `config.js` has no URL, so local development
+and the node tests run without accounts, logging or reports. To try them locally:
+
+```bash
+supabase start
+```
+
+```bash
+SUPABASE_URL=http://127.0.0.1:54321 SUPABASE_KEY=<PUBLISHABLE_KEY from supabase status> uv run python build_site.py --serve
+```
+
+- **Rounds**: every practice round and exam is sent through `log_round` (`backend.startRound`): a practice round when
+  it ends, is stopped, or the page is hidden (then `completed` false); an exam when it is handed in (an exam left
+  halfway is not logged: its answers can still change). Logging failures are ignored.
+- **Login**: magic link to `account.html` (PKCE: the link only works in the browser that asked for it; with a
+  Turnstile site key the form shows a CAPTCHA). The first login on a device adds the device's progress to the account
+  (`merge_progress`, once per account and device); after that each page load takes the account's progress
+  (`progress.js` `synced`). Logging out or deleting the account clears progress from the browser.
+- **Reports**: "Meld een fout" under a question opens a form that calls `report` with the question's ID and version.
 
 ## Question sync
 
