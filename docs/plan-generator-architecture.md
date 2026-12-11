@@ -42,7 +42,8 @@ generator/       (not questions/: that is the output folder)
     groups.py    group(-not/-all), zone(-member/-not/-all)
     terms.py     definition, synonym(-of)
     causes.py    chain
-    statements.py, measures.py, aromas.py, profiles.py
+    statements.py
+    numbers.py   measure(-highest/-lowest), aroma, profile-most
 generate.py      CLI only: load, Generator, write
 ```
 
@@ -194,8 +195,9 @@ class Draft:
     date_sensitive: bool = False
 ```
 
-`build(draft, previous) -> Question | None` is today's `question()`; `forms.set_draft`, `forms.pair_draft`, ... are
-today's `set_question`, `pair_question`, `whole_question`, `order_question`, and the NOT branch, returning a `Draft`.
+`Generator.build(draft) -> (file, Question) | None` is the old `question()`; `forms.as_set`, `as_pair`,
+`as_misconceptions` and `as_order` were `set_question`, `pair_question`, `whole_question` and `order_question`, and
+take and return a `Draft`.
 
 Adding a kind:
 
@@ -210,7 +212,10 @@ are enforced; AGENTS.md keeps a short pointer.
 
 ## Order of work
 
-Each step is its own PR with an unchanged `questions/`.
+Done (branch `refactor-pydantic`), each step checked against a snapshot of the old generator in three modes (normal
+run, `--refresh-distractors` on every file, and no previous questions): byte-identical.
+
+Each step is its own commit with an unchanged `questions/`.
 
 1. `pydantic` dependency, models, `FactsFile`, `RefTo` validation, `view.py` schema. Generator untouched.
 2. `Question` / `Distractor` output models; drop `KEY_ORDER` and `check()`.
