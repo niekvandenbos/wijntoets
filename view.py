@@ -13,7 +13,6 @@ the item came from (only that item's lines are rewritten) and rolled back when t
 from __future__ import annotations
 
 import argparse
-import dataclasses
 import http.server
 import io
 import json
@@ -21,13 +20,15 @@ import pathlib
 import socketserver
 import urllib.parse
 from enum import Enum
+from typing import get_args
 
 from ruamel.yaml import YAML
+from pydantic import BaseModel
 from ruamel.yaml.comments import CommentedMap
 
 from generate import OUT as QUESTIONS, TEMPLATES, Generator, read_previous
 from graph import model as m
-from graph.loader import LIST_REFERENCES, NODE_SECTIONS, REFERENCES, Graph
+from graph.loader import NODE_SECTIONS, Graph
 
 ROOT = pathlib.Path(__file__).parent
 FACTS = ROOT / "facts"
@@ -42,8 +43,8 @@ def plain(value):
         return value.value
     if isinstance(value, tuple):
         return [plain(v) for v in value]
-    if dataclasses.is_dataclass(value):
-        return {f.name: plain(getattr(value, f.name)) for f in dataclasses.fields(value)}
+    if isinstance(value, BaseModel):
+        return {name: plain(getattr(value, name)) for name in type(value).model_fields}
     return value
 
 
@@ -115,12 +116,13 @@ def _yaml() -> YAML:
     return y
 
 
-def _field_kind(annotation: str) -> str:
-    if annotation == "bool":
+def _field_kind(annotation) -> str:
+    types = {getattr(t, "__origin__", t) for t in [annotation, *get_args(annotation)]} - {type(None)}
+    if bool in types:
         return "bool"
-    if annotation.startswith(("tuple", "dict")):
+    if types & {tuple, dict}:
         return "json"
-    return "num" if annotation.split(" |")[0] in ("int", "float") else "text"
+    return "num" if types & {int, float} else "text"
 
 
 def _cls(graph: Graph, key: str) -> type:
@@ -133,10 +135,7 @@ def _refs(graph: Graph, key: str) -> tuple[list[str], list[str]]:
     """Edges and nodes that point at node `key`."""
     edges = [e.id for e in graph.edges_of(key)]
     nodes = [n.key for n in graph.nodes.values() if n.key != key and (
-        any(getattr(n, f, None) == key for f in REFERENCES)
-        or any(key in (getattr(n, f, None) or ()) for f in LIST_REFERENCES)
-        or key in (getattr(n, "style_shares", None) or {})
-        or any(key in syn.where for syn in n.synonyms))]
+        any(key in keys for _, keys, _ in m.refs(n)) or key in (getattr(n, "style_shares", None) or {}))]
     return edges, nodes
 
 
@@ -228,35 +227,35 @@ def _keys(graph: Graph, classes, kind: str | None = None) -> list[str]:
 
 def _schema(graph: Graph, cls: type) -> dict:
     """Per field: input kind and default; for fields holding node keys also the keys allowed there
-    (edge roles: per role, from the edge type's ROLE_TYPES), for enum fields the values."""
+    (edge roles: one "roles" entry, per role from the edge type's ROLE_TYPES), for enum fields the values."""
     schema = {}
-    for f in dataclasses.fields(cls):
-        if f.name in ("key", "id"):
+    if issubclass(cls, m.Edge):   # the YAML groups the roles under `roles:`
+        schema["roles"] = {"kind": "roles", "default": None,
+                           "roles": {r: {"keys": _keys(graph, types), "required": r in cls.REQUIRED}
+                                     for r, types in cls.ROLE_TYPES.items()}}
+    for name, f in cls.model_fields.items():
+        if name in ("key", "id", "type") or name in getattr(cls, "ROLES", ()):
             continue
-        s = schema[f.name] = {"kind": _field_kind(f.type),
-                              "default": None if f.default is dataclasses.MISSING else plain(f.default)}
-        enum = getattr(m, f.type.split(" |")[0], None)
-        if isinstance(enum, type) and issubclass(enum, Enum):
+        s = schema[name] = {"kind": _field_kind(f.annotation), "default": None if f.is_required() else plain(f.default)}
+        enum = next((t for t in [f.annotation, *get_args(f.annotation)] if isinstance(t, type) and issubclass(t, Enum)), None)
+        ref = m.ref_to(f)
+        if enum:
             s.update(kind="enum", values=[e.value for e in enum])
-        elif f.name in REFERENCES:
-            s.update(kind="ref", keys=_keys(graph, REFERENCES[f.name], "classification" if f.name == "classification" else None))
-        elif f.name in LIST_REFERENCES:
-            s.update(kind="refs", keys=_keys(graph, LIST_REFERENCES[f.name]))
-        elif f.name == "synonyms":
+        elif ref:
+            single = s["kind"] != "json"
+            s.update(kind="ref" if single else "refs",
+                     keys=_keys(graph, ref.types, "classification" if name == "classification" else None))
+        elif name == "synonyms":
             s.update(kind="synonyms", keys=_keys(graph, m.Place))
-        elif f.name == "distractors":
+        elif name == "distractors":
             s.update(kind="refs", keys=sorted(graph.nodes))
-        elif f.name == "roles" and cls.ROLE_TYPES:  # Other has free roles: stays JSON
-            s.update(kind="roles", roles={r: {"keys": _keys(graph, types), "required": r in cls.REQUIRED}
-                                          for r, types in cls.ROLE_TYPES.items()})
     return schema
 
 
 def save_item(facts: pathlib.Path, key: str, fields: dict):
     """Writes the given fields of one node/edge (None or "" removes the field). Keys, ids and types stay."""
     graph = Graph.load(facts)
-    defaults = {f.name: plain(f.default) for f in dataclasses.fields(_cls(graph, key))
-                if f.default is not dataclasses.MISSING}
+    defaults = {name: plain(f.default) for name, f in _cls(graph, key).model_fields.items() if not f.is_required()}
     path, lines, container, at, start, end = _locate(facts, graph, key)
     if container[at] is None:
         container[at] = CommentedMap()
@@ -268,7 +267,7 @@ def save_item(facts: pathlib.Path, key: str, fields: dict):
             item.pop(k, None)
         elif k in item:
             item[k] = _merge(item[k], v)
-        elif v != defaults.get(k, dataclasses.MISSING):  # don't write defaults that weren't there
+        elif v != defaults.get(k, ...):  # don't write defaults that weren't there
             item[k] = v
     before = {path: path.read_bytes()}
     lines[start:end] = _render(container, at, lines[start:end])
