@@ -55,7 +55,7 @@ def as_pair(ctx, d: Draft, edge: m.Edge, t) -> Draft | None:
     def values(e, role):
         return [k for k in e.roles.get(role, ()) if ctx.g.nodes[k].in_scope
                 and (t.factor_kind is None or role != t.ask or ctx.g.nodes[k].kind == t.factor_kind)]
-    same = [e for e in ctx.g.edges.values() if type(e) is type(edge) and e.in_scope
+    same = [e for e in ctx.g.of_type(type(edge)) if e.in_scope
             and all(r in e.roles for r in t.needs) and values(e, t.ask)]
     lefts = list(dict.fromkeys(k for e in same for k in values(e, t.pair)))
     rights = list(dict.fromkeys(k for e in same for k in values(e, t.ask)))

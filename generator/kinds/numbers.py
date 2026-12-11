@@ -62,7 +62,7 @@ def aromas(ctx):
     "which one is a white-wine aroma" gives it away), never from a wheel group of any aroma the subject has: unstated
     is not false, a grape that smells of blackberry may well smell of blackcurrant."""
     g, words = ctx.g, ctx.words
-    facts = [e for e in g.edges.values() if isinstance(e, m.HasAroma)]
+    facts = g.of_type(m.HasAroma)
     has: dict[str, set[str]] = {}   # subject -> all its aromas
     for e in facts:
         for s in e.subject:

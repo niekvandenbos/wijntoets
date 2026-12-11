@@ -100,6 +100,18 @@ class Graph:
         self.files = files or {}     # node key / edge id -> yaml file it came from, relative to the facts folder
         self._ancestors: dict[str, list[str]] = {}
         self.validate()
+        # indexes; the graph doesn't change after loading. Lists keep the order of the facts.
+        self._by_type: dict[type, list[m.Edge]] = {}
+        self._mentions: dict[str, list[m.Edge]] = {}
+        for e in edges.values():
+            self._by_type.setdefault(type(e), []).append(e)
+            for k in dict.fromkeys(e.node_keys):
+                self._mentions.setdefault(k, []).append(e)
+        self._children: dict[str, list[m.Place]] = {}
+        for n in nodes.values():
+            if isinstance(n, m.Place) and n.located_in:
+                self._children.setdefault(n.located_in, []).append(n)
+        self._descendants: dict[str, list[m.Place]] = {}
 
     @classmethod
     def load(cls, folder: pathlib.Path) -> "Graph":
@@ -226,12 +238,18 @@ class Graph:
         return self.place(up) if up else None
 
     def children(self, key: str) -> list[m.Place]:
-        return [n for n in self.nodes.values() if isinstance(n, m.Place) and n.located_in == key]
+        return list(self._children.get(key, ()))
 
     def descendants(self, key: str) -> list[m.Place]:
-        return [n for n in self.nodes.values() if isinstance(n, m.Place) and key in self.ancestors(n.key)]
+        if key not in self._descendants:
+            self._descendants[key] = [n for n in self.nodes.values()
+                                      if isinstance(n, m.Place) and key in self.ancestors(n.key)]
+        return list(self._descendants[key])
+
+    def of_type(self, edge_type: type) -> list[m.Edge]:
+        """The edges of one type, in the order of the facts."""
+        return self._by_type.get(edge_type, [])
 
     def edges_of(self, key: str, edge_type: type | None = None) -> list[m.Edge]:
         """All edges that mention this node in any role."""
-        return [e for e in self.edges.values()
-                if (edge_type is None or isinstance(e, edge_type)) and any(key in ks for ks in e.roles.values())]
+        return [e for e in self._mentions.get(key, ()) if edge_type is None or isinstance(e, edge_type)]

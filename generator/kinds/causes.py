@@ -9,7 +9,7 @@ from ..output import CLIMATE, N_DISTRACTORS, digest
 
 def from_causes(ctx):
     g, words = ctx.g, ctx.words
-    causation = [e for e in g.edges.values() if isinstance(e, m.Causation) and e.in_scope]
+    causation = [e for e in g.of_type(m.Causation) if e.in_scope]
     for e1 in causation:
         for e2 in causation:
             ctx_place = e1.context

@@ -14,6 +14,7 @@ Rules
 import re
 import sys
 from enum import Enum
+from functools import cached_property
 from typing import Annotated, ClassVar, Literal, Union, get_args
 
 from pydantic import AfterValidator, BaseModel, BeforeValidator, ConfigDict, Field, model_validator
@@ -265,11 +266,11 @@ class Edge(Model):
             raise ValueError(f"missing required role(s) {sorted(missing)}")
         return self
 
-    @property
+    @cached_property   # frozen model: computed once (the generator reads these millions of times)
     def roles(self) -> dict[str, tuple[str, ...]]:
         return {r: getattr(self, r) for r in self.ROLE_TYPES if getattr(self, r)}
 
-    @property
+    @cached_property
     def node_keys(self) -> list[str]:
         """Every node key in the roles, role by role."""
         return [k for ks in self.roles.values() for k in ks]

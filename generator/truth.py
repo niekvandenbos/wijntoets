@@ -83,14 +83,14 @@ class Truth:
     def also_correct(self, edge: m.Edge, ask: str, given: dict[str, tuple[str, ...]], superlative: bool) -> set[str]:
         """Nodes that would also be a right answer: they share an edge with (something related to) every given node."""
         if superlative:   # only the same claim about the same subject competes
-            return {k for e in self.g.edges.values() if type(e) is type(edge)
-                    and all(e.roles.get(r) == ks for r, ks in given.items()) for k in e.roles[ask]}
+            return {k for e in self.g.of_type(type(edge))
+                    if all(e.roles.get(r) == ks for r, ks in given.items()) for k in e.roles[ask]}
         areas = given.get("area", ())
         out = set(edge.roles[ask]) | self.country_grapes(areas)
         if areas and edge.roles[ask] and isinstance(self.g.nodes[edge.roles[ask][0]], (m.Grape, m.Factor)):
             # the climate of a country or region holds for every area in it (Mediterranean South Africa)
             above = {a for g in areas for a in self.g.ancestors(g)}
-            out |= {k for e in self.g.edges.values() if isinstance(e, m.Terroir) and e.in_scope
+            out |= {k for e in self.g.of_type(m.Terroir) if e.in_scope
                     and set(e.area) & above for k in e.factor if self.g.nodes[k].kind == "climate"}
             kind = type(self.g.nodes[edge.roles[ask][0]])
             out |= self.not_wrong_here(areas, [k for k, n in self.g.nodes.items() if isinstance(n, kind)])
@@ -103,17 +103,17 @@ class Truth:
         if isinstance(edge, m.Causation) and ask in ("cause", "effect"):
             via = "cause" if ask == "effect" else "effect"
             # another effect of the same cause anywhere (edelrot -> ingedroogde bessen) is right as well
-            step = {k for e in self.g.edges.values() if isinstance(e, m.Causation) and e.in_scope
+            step = {k for e in self.g.of_type(m.Causation) if e.in_scope
                     and set(e.roles[via]) & set(edge.roles[via]) for k in e.roles[ask]}
             out |= step
             while step:
-                step = {k for e in self.g.edges.values() if isinstance(e, m.Causation) and set(e.roles[via]) & step
+                step = {k for e in self.g.of_type(m.Causation) if set(e.roles[via]) & step
                         for k in e.roles[ask]} - out
                 out |= step
             # the facts of one place form one story (gravel -> cabernet -> ageing in the Médoc, noble rot -> sweet wine
             # and several picking rounds in Sauternes): another cause or effect there is never a wrong option
             ctx = edge.context
-            out |= {k for e in self.g.edges.values() if isinstance(e, m.Causation) and e.in_scope
+            out |= {k for e in self.g.of_type(m.Causation) if e.in_scope
                     and any(self.related(c, x) or self.related(x, c) for c in e.context for x in ctx)
                     for k in (*e.cause, *e.effect)}
         # a right region makes the places inside it right too (grüner veltliner in Niederösterreich -> Kamptal)

@@ -166,7 +166,7 @@ def from_templates(ctx):
                 general = lambda e: not any(isinstance(g.nodes[k], m.Place) for k in e.node_keys)
                 aromatic = lambda e: all(isinstance(g.nodes[k], m.Aroma) for k in e.roles.get("effect", ()))
                 like = lambda e: aromatic(e) if aromas else g.country(e.id) == base.file
-                pool = list(dict.fromkeys(k for e in g.edges.values() if type(e) is type(edge) and e.in_scope
+                pool = list(dict.fromkeys(k for e in g.of_type(type(edge)) if e.in_scope
                                           and not (general(edge) and not (general(e) and like(e)))
                                           for k in e.roles.get(t.pool_role, ())))
                 if len(set(pool) - exclude) < N_DISTRACTORS:
