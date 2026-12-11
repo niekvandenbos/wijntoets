@@ -1,6 +1,8 @@
 """The questions/*.jsonl contract: one Question per line, keys in field order. The site, the viewer and
 sync_questions.py read these files."""
 import hashlib
+import json
+import pathlib
 from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
@@ -8,6 +10,9 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 N_DISTRACTORS = 2
 # SDEN toetstermen (exam terms)
 ExamTerm = Literal["1.3", "2a.3", "2b.3", "2c.3", "3a.3", "3b.3", "4.3", "5a.3", "5b.3", "6a.3", "6b.3"]
+# 1.3 grapes, 2b.3 harvest/noble rot, 2c.3 climate and soil, 3a.3 winemaking, 4.3 countries and regions,
+# 5a.3 labels and terms, 6a.3 tasting
+GRAPES, CLIMATE, MAKING, REGIONS, LABELS, TASTING = "1.3", "2c.3", "3a.3", "4.3", "5a.3", "6a.3"
 
 
 def digest(*parts: str | tuple) -> str:
@@ -50,3 +55,20 @@ class Question(BaseModel):
         if any("{" in t or "}" in t for t in [self.question, *options]):
             raise ValueError(f"{self.id}: unfilled placeholder in {self.question!r} / {options}")
         return self
+
+
+def read_previous(folder: pathlib.Path) -> dict[str, Question]:
+    return {(q := Question.model_validate_json(line)).id: q for path in folder.rglob("*.jsonl")
+            for line in path.read_text(encoding="utf-8").splitlines() if line}
+
+
+def write(files: dict[str, list[Question]], folder: pathlib.Path):
+    folder.mkdir(exist_ok=True)
+    for stale in {p.relative_to(folder).with_suffix("").as_posix() for p in folder.rglob("*.jsonl")} - set(files):
+        (folder / f"{stale}.jsonl").unlink()
+    for name, qs in files.items():   # name is the facts folder: "austria" or "france/bordeaux"
+        (folder / f"{name}.jsonl").parent.mkdir(parents=True, exist_ok=True)
+        (folder / f"{name}.jsonl").write_text("".join(json.dumps(q.model_dump(), ensure_ascii=False) + "\n" for q in qs),
+                                              encoding="utf-8")
+    index = {name: {q.id: q.version for q in qs} for name, qs in sorted(files.items())}
+    (folder / "index.json").write_text(json.dumps(index, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")

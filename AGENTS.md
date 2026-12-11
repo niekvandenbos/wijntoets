@@ -67,9 +67,11 @@ enter this repo or its history: `../data/bank.json`, `../index.html`, `ingest/`,
 
 ## Graph schema
 
-`graph/model.py`: one dataclass per node type (`Place`, `Grape`, `Wine`, `Style`, `Level`, `Concept`, `Factor`,
-`Aroma`, `Dish`, `Producer`) and one thin class per hyperedge type with fixed roles (`GrapeSet`, `Causation`,
-`ZoneMember`, ...) and its required roles. `GrapeSet` holds the important grapes of an area ("kenmerkend", "veel
+`graph/model.py`: one pydantic model per node type (`Place`, `Grape`, `Wine`, `Style`, `Level`, `Concept`, `Factor`,
+`Aroma`, `Dish`, `Producer`) and one thin class per hyperedge type whose roles are fields (`GrapeSet`, `Causation`,
+`ZoneMember`, ...; no default = required). A field holding node keys is typed `Ref(...)`/`Refs(...)` with the node
+classes allowed; `graph/loader.py` parses a file with `FactsFile` and checks those references across files. The YAML
+keeps roles under `roles:`; `edge.roles` gives the filled roles in declaration order. `GrapeSet` holds the important grapes of an area ("kenmerkend", "veel
 verbouwd", "aangeplant" are one relation); superlatives are `MostPlanted` and `Flagship`. `Factor.similar` lists
 factors that read as the same thing (heuvellandschap ~ glooiende hellingen); they never appear as a wrong option next
 to each other. `Place` carries `lat`, `lon`, `hectares`, `hectoliters` (None = not stated) and
@@ -78,7 +80,12 @@ later `bbox`. Informal groupings (banks, north/middle/south) are `Place` nodes o
 
 ## Generator
 
-`uv run python generate.py` writes `questions/<country>.jsonl` and `questions/index.json`. Every question is
+`uv run python generate.py` writes `questions/<country>.jsonl` and `questions/index.json`; the code is in `generator/`:
+`output.py` (the `Question` model, the JSONL contract), `build.py` (`Draft`: everything a kind decides about one
+question; `Generator.build` picks answer and distractors), `forms.py` (set, table row, misconceptions, order),
+`truth.py` (what else counts as right: the fairness rules below), `rank.py` (distractor ranking), `dutch.py` (wording)
+and `kinds/` (one module per topic, listed in `kinds.KINDS`). A new kind is one `Template` line when it is "edge type,
+asked role, form", else a function in `kinds/` yielding Drafts, plus a test. Every question is
 single-answer with 3 options (answer + 2 distractors), like the exam. An option is a node, a set, a table row
 "gebied – druif", a statement ("Welke bewering over X is juist?"), a cause chain ("Ondiep meer dichtbij → herfstmist →
 edelrot"), an order, or the wrong value in a NOT question ("Welke bodem hoort NIET bij de Wachau?").
@@ -112,8 +119,8 @@ wrong options only from general facts of its own topic file; a measure's wrong v
 and are values of other subjects of the quantity (too few: no question); numbers in Dutch (12,5; 12–18 °C; months as
 september–oktober), a month measure is asked per hemisphere only (per country it is the same question); wrong options of a
 group question are members of sibling groups (members of the same kind); wrong aromas are aromas of other subjects of the same colour (another colour only when there are too few), never from a wheel group of any aroma the subject has; "most tannin" (computed from profiles) only offers grapes scoring at least 3 lower than the top. Kinds: the `TEMPLATES` table (edge type, asked role, form) plus
-`from_statements`, `from_causes` and `from_structure` (`located-in`, `contains(-all)`, `largest`,
-`noordelijkst`/`zuidelijkst`, `highest`, `order` (levels, and `Concept.sequence` steps by `rank`), `below`, `zone(-member/-not/-all)` (NOT only with 3+ zones: with two it repeats zone-member of the other; no all-of over countries), `group(-not/-all)`, `level(-member/-not/-all)` (château questions end in `:producer`, so the ID stays when a level gains a place; a château holding a like-named level anywhere, out of scope too, is never a wrong option), `definition`, `synonym(-of)`) `from_measures` (`measure`, `measure-highest`/`-lowest`), `from_aromas` (`aroma`) and `from_profiles` (`profile-most`).
+`from_statements`, `from_causes`, `places`, `levels`, `groups` and `terms` (`located-in`, `contains(-all)`, `largest`,
+`noordelijkst`/`zuidelijkst`, `highest`, `order` (levels, and `Concept.sequence` steps by `rank`), `below`, `zone(-member/-not/-all)` (NOT only with 3+ zones: with two it repeats zone-member of the other; no all-of over countries), `group(-not/-all)`, `level(-member/-not/-all)` (château questions end in `:producer`, so the ID stays when a level gains a place; a château holding a like-named level anywhere, out of scope too, is never a wrong option), `definition`, `synonym(-of)`) and `numbers` (`measure`, `measure-highest`/`-lowest`, `aroma`, `profile-most`).
 Each question carries `exam_term` (SDEN toetsterm; template default, `exam_term:` on an edge overrides; a definition takes that of a fact about the
 term in its own file, else that of its topic file), `taxonomy`
 (kennis/inzicht), `topic` and `date_sensitive`; each distractor an `explanation`. Distractors are ranked by shared

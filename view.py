@@ -26,7 +26,10 @@ from ruamel.yaml import YAML
 from pydantic import BaseModel
 from ruamel.yaml.comments import CommentedMap
 
-from generate import OUT as QUESTIONS, TEMPLATES, Generator, read_previous
+from generate import OUT as QUESTIONS
+from generator import Generator
+from generator.kinds.templates import TEMPLATES
+from generator.output import read_previous
 from graph import model as m
 from graph.loader import NODE_SECTIONS, Graph
 

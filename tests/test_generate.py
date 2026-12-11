@@ -5,8 +5,10 @@ import re
 import shutil
 import tempfile
 
-from generate import cap, N_DISTRACTORS, TEMPLATES, Generator, read_previous, write
-from generator.output import Distractor, Question
+from generator import Generator
+from generator.dutch import cap
+from generator.kinds.templates import TEMPLATES
+from generator.output import N_DISTRACTORS, Distractor, Question, read_previous, write
 from graph import model as m
 from graph.loader import Graph
 
@@ -170,7 +172,7 @@ def test_reverse_questions_only_when_the_place_is_unique(tmp_path):
         if q["kind"] == "grape-area":
             edge = graph.edges[q["id"].split(":", 1)[1]]
             places = {k for e in graph.edges.values() if e.in_scope and set(e.roles.get("grape", ())) & set(edge.roles["grape"])
-                      for k in Generator.keys(e) if isinstance(graph.nodes[k], m.Place)}
+                      for k in e.node_keys if isinstance(graph.nodes[k], m.Place)}
             area = edge.roles["area"][0]
             assert all(p == area or area in graph.ancestors(p) or p in graph.ancestors(area) for p in places), q["id"]
     extra = """grapes:
@@ -226,9 +228,9 @@ def test_similar_factors_never_appear_next_to_each_other():
         keys = [by_name.get(t.lower().removeprefix("een ")) for t in [q["answer"], *(d["text"] for d in q["distractors"])]]
         if q["kind"].endswith("-not"):   # the true options may be similar to each other, not to the wrong answer
             keys = keys[:1] + [k for k in keys[1:] if k]
-            assert not graph.similar({keys[0]}) & set(keys[1:]), q["id"]
+            assert not graph.truth.similar({keys[0]}) & set(keys[1:]), q["id"]
         elif keys[0]:
-            assert not graph.similar({keys[0]}) & set(keys[1:]), q["id"]
+            assert not graph.truth.similar({keys[0]}) & set(keys[1:]), q["id"]
 
 
 def test_claim_within_distractors_lie_inside():
@@ -322,7 +324,7 @@ def test_not_answers_belong_far_away():
     for q in by_id(questions()).values():
         if q["kind"].endswith("-not") and q["kind"] not in ("zone-not", "level-not", "group-not"):   # closed sets
             area = next(n for n in q["nodes"] if n in gen.g.nodes and isinstance(gen.g.nodes[n], m.Place))
-            assert gen.outliers([area], [by_name[q["answer"].lower()]]), q["id"]
+            assert gen.truth.outliers([area], [by_name[q["answer"].lower()]]), q["id"]
 
 
 def test_pair_rows_never_nest_areas():
@@ -331,7 +333,7 @@ def test_pair_rows_never_nest_areas():
     for q in by_id(questions()).values():
         if q["kind"].startswith("pair-"):
             areas = [by_name[t.split(" – ")[0].lower()] for t in options(q)]
-            assert not any(gen.related(a, b) for a in areas for b in areas if a != b), q["id"]
+            assert not any(gen.truth.related(a, b) for a in areas for b in areas if a != b), q["id"]
 
 
 def test_multi_cause_options_have_equal_size():
@@ -379,7 +381,7 @@ def test_wrong_soils_come_from_far_away():
         if q["kind"] == "pair-soil":
             for d in q["distractors"]:
                 area, soil = (by_name[x.lower()] for x in d["text"].split(" – "))
-                assert gen.outliers([area], [soil], None), (q["id"], d["text"])
+                assert gen.truth.outliers([area], [soil], None), (q["id"], d["text"])
 
 
 def test_region_folder_writes_nested_questions_file(tmp_path):
@@ -398,7 +400,7 @@ def test_wrong_grapes_and_climates_are_placed_far_away_in_another_country():
         if q["kind"] in ("grape-set", "terroir-climate"):
             area = next(n for n in q["nodes"] if isinstance(gen.g.nodes.get(n), m.Place))
             for d in q["distractors"]:
-                assert gen.far((area,), by_name[d["text"].lower()]), (q["id"], d["text"])
+                assert gen.truth.far((area,), by_name[d["text"].lower()]), (q["id"], d["text"])
 
 
 def test_chain_options_only_swap_the_order():
@@ -419,7 +421,7 @@ def test_located_in_never_offers_an_overlapping_region():
     for q in qs.values():
         if q["kind"] == "located-in":
             parent = place[q["answer"].lower()]
-            assert not any(gen.overlaps(parent, place[d["text"].lower()]) for d in q["distractors"]), q["id"]
+            assert not any(gen.truth.overlaps(parent, place[d["text"].lower()]) for d in q["distractors"]), q["id"]
     assert "Zuidwest-Frankrijk" not in {d["text"] for d in qs["located-in:medoc"]["distractors"]}
 
 
@@ -428,9 +430,9 @@ def test_names_never_give_the_answer_away():
     place = places_by_name(gen)
     for q in qs.values():
         if q["kind"] == "located-in":
-            assert not gen.named(q["nodes"][0], place[q["answer"].lower()]), q["id"]
+            assert not gen.words.named(q["nodes"][0], place[q["answer"].lower()]), q["id"]
         elif q["kind"] in ("contains", "contains-all"):
-            assert not any(gen.named(place[x], q["nodes"][0]) for x in split(q["answer"])), q["id"]
+            assert not any(gen.words.named(place[x], q["nodes"][0]) for x in split(q["answer"])), q["id"]
         elif q["kind"].startswith("pair-"):
             area, value = q["answer"].lower().split(" – ")
             assert not re.search(rf"\b{re.escape(value)}\b", area), q["id"]
@@ -467,7 +469,7 @@ def test_a_style_never_appears_next_to_its_part():
         if not all(all(o) for o in opts):
             continue
         for i, a in enumerate(opts):
-            assert not any(gen.nested(x, y) for b in opts[i + 1:] for x in a for y in b), q["id"]
+            assert not any(gen.truth.nested(x, y) for b in opts[i + 1:] for x in a for y in b), q["id"]
 
 
 def test_an_unstated_colour_is_never_wrong():
@@ -479,7 +481,7 @@ def test_an_unstated_colour_is_never_wrong():
             continue
         areas = gen.g.edges[q["id"].split(":", 1)[1]].roles["area"]
         colors = {gen.g.style(s).color for e in gen.g.edges.values() if isinstance(e, m.AreaStyle) and e.in_scope
-                  and any(gen.related(a, x) for a in e.roles["area"] for x in areas) for s in e.roles["style"]} - {None}
+                  and any(gen.truth.related(a, x) for a in e.roles["area"] for x in areas) for s in e.roles["style"]} - {None}
         wrong = {gen.g.style(style[x]).color for d in q["distractors"] for x in split(d["text"])} - colors - {None}
         assert not wrong or len(colors) == 1, q["id"]
     assert "area-styles:fr-style-sancerre" not in qs
@@ -516,13 +518,13 @@ def test_other_causes_and_effects_of_one_story_are_never_wrong():
     # Médoc: kiezel -> cabernet -> bewaarpotentieel; edelrot -> zoete wijn here and -> ingedroogde bessen elsewhere
     gen, qs = generator(), by_id(questions())
     causation = [e for e in gen.g.edges.values() if isinstance(e, m.Causation) and e.in_scope]
-    name = {cap(gen.g.nodes[k].name): k for e in causation for k in Generator.keys(e)}
+    name = {cap(gen.g.nodes[k].name): k for e in causation for k in e.node_keys}
     for q in qs.values():
         if q["kind"] != "cause-effect":
             continue
         edge = gen.g.edges[q["id"].split(":", 1)[1]]
         ctx = edge.roles.get("context", ())
-        story = {k for e in causation if any(gen.related(c, x) or gen.related(x, c)
+        story = {k for e in causation if any(gen.truth.related(c, x) or gen.truth.related(x, c)
                                              for c in e.roles.get("context", ()) for x in ctx)
                  for k in (*e.roles["cause"], *e.roles["effect"])}
         story |= {k for e in causation if set(e.roles["cause"]) & set(edge.roles["cause"]) for k in e.roles["effect"]}
@@ -553,7 +555,7 @@ def test_wrong_soils_need_a_small_area_and_a_far_soil():
                 area, soil = place[left], soils[right]
             else:
                 continue
-            assert not gen.big(area) and gen.outliers([area], [soil], None), (q["id"], d["text"])
+            assert not gen.truth.big(area) and gen.truth.outliers([area], [soil], None), (q["id"], d["text"])
 
 
 def test_definitions_never_offer_a_term_of_the_same_sweetness():

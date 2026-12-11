@@ -269,6 +269,11 @@ class Edge(Model):
     def roles(self) -> dict[str, tuple[str, ...]]:
         return {r: getattr(self, r) for r in self.ROLE_TYPES if getattr(self, r)}
 
+    @property
+    def node_keys(self) -> list[str]:
+        """Every node key in the roles, role by role."""
+        return [k for ks in self.roles.values() for k in ks]
+
 
 # One class per edge type: its roles, the node types allowed in each role and which roles are required.
 # Places are anything from country to appellation; "wine" may be a Wine or an appellation Place.
