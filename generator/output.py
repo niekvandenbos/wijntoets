@@ -1,0 +1,52 @@
+"""The questions/*.jsonl contract: one Question per line, keys in field order. The site, the viewer and
+sync_questions.py read these files."""
+import hashlib
+from typing import Annotated, Literal
+
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+N_DISTRACTORS = 2
+# SDEN toetstermen (exam terms)
+ExamTerm = Literal["1.3", "2a.3", "2b.3", "2c.3", "3a.3", "3b.3", "4.3", "5a.3", "5b.3", "6a.3", "6b.3"]
+
+
+def digest(*parts: str | tuple) -> str:
+    """Stable hash; a tuple (set, row, statement option) counts as one part."""
+    flat = (p if isinstance(p, str) else "+".join(map(str, p)) for p in parts)
+    return hashlib.sha1("\x1f".join(flat).encode()).hexdigest()
+
+
+class Distractor(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid")
+    text: str
+    explanation: Annotated[str, Field(min_length=1)]   # why this option is wrong
+
+
+class Question(BaseModel):
+    """Structural problems are generator bugs, so they fail loudly (fair-question checks skip instead)."""
+    model_config = ConfigDict(frozen=True, extra="forbid")
+    id: str
+    version: str                     # 8 hex of hash(question, answer): a changed question is a new version
+    kind: str
+    exam_term: ExamTerm
+    taxonomy: Literal["kennis", "inzicht", "toepassing"]
+    topic: str
+    question: str
+    answer: str
+    distractors: Annotated[tuple[Distractor, ...], Field(min_length=N_DISTRACTORS, max_length=N_DISTRACTORS)]
+    explanation: str
+    date_sensitive: bool
+    nodes: list[str]
+
+    @staticmethod
+    def version_of(question: str, answer: str) -> str:
+        return digest(question, answer)[:8]
+
+    @model_validator(mode="after")
+    def _options(self):
+        options = [self.answer, *(d.text for d in self.distractors)]
+        if len({o.lower() for o in options}) != len(options):
+            raise ValueError(f"{self.id}: options are not unique: {options}")
+        if any("{" in t or "}" in t for t in [self.question, *options]):
+            raise ValueError(f"{self.id}: unfilled placeholder in {self.question!r} / {options}")
+        return self

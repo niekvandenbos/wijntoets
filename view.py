@@ -75,7 +75,7 @@ def question_data(graph: Graph) -> dict:
     """Questions as the generator would write them now (committed picks kept), plus per kind the template text
     and the in-scope facts of its edge type that got no question (skipped as unfair or giving the answer away)."""
     files = Generator(graph, read_previous(QUESTIONS)).all()
-    questions = [{**q, "country": country} for country, qs in files.items() for q in qs]
+    questions = [{**q.model_dump(), "country": country} for country, qs in files.items() for q in qs]
     made = {q["id"] for q in questions}
     kinds = {}
     for t in TEMPLATES:

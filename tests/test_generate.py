@@ -1,4 +1,3 @@
-import copy
 import functools
 import json
 import pathlib
@@ -6,7 +5,8 @@ import re
 import shutil
 import tempfile
 
-from generate import cap, KEY_ORDER, N_DISTRACTORS, TEMPLATES, Generator, read_previous, write
+from generate import cap, N_DISTRACTORS, TEMPLATES, Generator, read_previous, write
+from generator.output import Distractor, Question
 from graph import model as m
 from graph.loader import Graph
 
@@ -24,8 +24,8 @@ def _questions():
     return generator().all()
 
 
-def questions() -> dict[str, list[dict]]:
-    return copy.deepcopy(_questions())   # a copy, so a test can't change what the next one sees
+def questions() -> dict[str, list[Question]]:
+    return _questions()   # frozen models: a test can't change what the next one sees
 
 
 def small_facts(folder: pathlib.Path) -> pathlib.Path:
@@ -43,15 +43,25 @@ def small() -> Generator:
     return Generator(Graph.load(small_facts(pathlib.Path(tempfile.mkdtemp()) / "facts")))
 
 
-def by_id(files):
-    return {q["id"]: q for qs in files.values() for q in qs}
+def by_id(files) -> dict[str, dict]:
+    """Questions by ID, as the dicts written to questions/*.jsonl."""
+    return {q.id: q.model_dump() for qs in files.values() for q in qs}
+
+
+def previous_of(q: dict, **changes) -> dict[str, Question]:
+    """A committed question as the generator reads it back, with changes (old picks)."""
+    return {q["id"]: Question.model_validate({**q, **changes})}
+
+
+def old_distractors(*texts) -> list[Distractor]:
+    return [Distractor(text=t, explanation="x") for t in texts]
 
 
 def test_questions_are_well_formed():
     files = questions()
     assert "austria" in files
     for q in by_id(files).values():
-        assert tuple(q) == KEY_ORDER
+        assert tuple(q) == tuple(Question.model_fields)
         options = [q["answer"], *(d["text"] for d in q["distractors"])]
         assert len(q["distractors"]) == N_DISTRACTORS and len(set(options)) == len(options), q["id"]
 
@@ -68,8 +78,7 @@ def test_distractors_and_chosen_member_are_sticky():
     graph = small()
     q = by_id(graph.all())["contains:niederoesterreich"]       # several right answers: one member is chosen
     other = next(c for c in ("Wachau", "Kremstal", "Kamptal") if c != q["answer"])
-    old = {**q, "answer": other, "distractors": [{"text": "Burgenland"}, {"text": "Steiermark"}]}
-    previous = {q["id"]: old}
+    previous = previous_of(q, answer=other, distractors=old_distractors("Burgenland", "Steiermark"))
     again = by_id(Generator(graph.g, previous).all())["contains:niederoesterreich"]
     assert again["answer"] == other
     # old distractors that are not valid candidates (regions, not subregions) are re-picked
@@ -235,8 +244,8 @@ def test_only_invalid_distractors_are_replaced():
     gen = small()
     q = by_id(gen.all())["located-in:wachau"]
     keep = q["distractors"][0]["text"]
-    old = {**q, "distractors": [{"text": keep}, {"text": "Wachau"}]}   # second one is invalid (the place itself)
-    again = by_id(Generator(gen.g, {q["id"]: old}).all())["located-in:wachau"]
+    old = previous_of(q, distractors=old_distractors(keep, "Wachau"))   # second one is invalid (the place itself)
+    again = by_id(Generator(gen.g, old).all())["located-in:wachau"]
     assert again["distractors"][0]["text"] == keep and len(again["distractors"]) == N_DISTRACTORS
 
 
@@ -374,7 +383,8 @@ def test_wrong_soils_come_from_far_away():
 
 
 def test_region_folder_writes_nested_questions_file(tmp_path):
-    q = {"id": "x", "version": "0"}
+    q = Question(id="x", version="0", kind="k", exam_term="4.3", taxonomy="kennis", topic="t", question="?",
+                 answer="a", distractors=old_distractors("b", "c"), explanation="e", date_sensitive=False, nodes=[])
     write({"france/bordeaux": [q]}, tmp_path)
     assert read_previous(tmp_path) == {"x": q}
     write({"austria": [q]}, tmp_path)                           # stale nested file is removed
@@ -640,8 +650,8 @@ def test_general_causes_take_wrong_options_from_their_own_topic():
     for name in ("general/viticulture", "general/winemaking"):
         effects = {cap(graph.nodes[k].name) for e in graph.edges.values() if isinstance(e, m.Causation)
                    and graph.country(e.id) == name and "context" not in e.roles for k in e.roles["effect"]}
-        asked = [q for q in files[name] if q["kind"] == "cause-effect-general" and not q["question"].startswith("Welk aroma")]
-        assert asked and all(d["text"] in effects for q in asked for d in q["distractors"]), name
+        asked = [q for q in files[name] if q.kind == "cause-effect-general" and not q.question.startswith("Welk aroma")]
+        assert asked and all(d.text in effects for q in asked for d in q.distractors), name
     # aroma effects: wrong options are aromas (of other general causes), never "zachter zuur" next to vanille
     aromas = {cap(n.name) for n in graph.nodes.values() if isinstance(n, m.Aroma)}
     oak = by_id(files)["cause-effect-general:wm-cause-new-oak"]

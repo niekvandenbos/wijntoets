@@ -18,7 +18,6 @@ from __future__ import annotations
 import argparse
 import difflib
 import functools
-import hashlib
 import json
 import math
 import pathlib
@@ -26,13 +25,13 @@ import re
 from dataclasses import dataclass
 from itertools import combinations
 
+from generator.output import N_DISTRACTORS, Distractor, Question, digest
 from graph import model as m
 from graph.loader import GENERAL_TOPICS, Graph
 
 ROOT = pathlib.Path(__file__).parent
 FACTS, OUT = ROOT / "facts", ROOT / "questions"
 GENERAL = "general"          # questions file for nodes without a facts file (shared files go to general/<topic>)
-N_DISTRACTORS = 2
 SET_SIZE = 3                 # members shown in a set option (fewer when the fact has fewer)
 SPELLING_VARIANT = 0.92      # text this similar to the answer is a spelling variant, never a fair distractor
 GEO_KM = 300                 # closeness bonus for places on the map has dropped to 1/e at this distance
@@ -40,8 +39,6 @@ MIN_LAT_GAP = 0.3            # "northernmost of these": every other option lies 
 OUTLIER_KM = 100             # a NOT answer must belong to places at least this far away (else it may be true here)
 OVERLAP = 1.2                # a region whose places spread this far around another region's centre overlaps it
                              # (Zuidwest-Frankrijk around Bordeaux); a centre is a point, the edge lies further out
-KEY_ORDER = ("id", "version", "kind", "exam_term", "taxonomy", "topic", "question", "answer", "distractors",
-             "explanation", "date_sensitive", "nodes")
 GRAPE_ADJ = {"white": "witte", "red": "blauwe", "rose": "roze"}
 WINE = {"white": "witte wijn", "red": "rode wijn", "rose": "rosé"}
 QUANTITY = {"temperature": "temperatuur", "pressure": "druk in de fles"}   # Measure quantity -> Dutch noun
@@ -172,12 +169,6 @@ def join(names: list[str]) -> str:
     return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " en " + names[-1]
 
 
-def digest(*parts: str | tuple) -> str:
-    """Stable hash; a tuple (set, row, statement option) counts as one part."""
-    flat = (p if isinstance(p, str) else "+".join(map(str, p)) for p in parts)
-    return hashlib.sha1("\x1f".join(flat).encode()).hexdigest()
-
-
 def dutch(x: float) -> str:
     """A number as Dutch writes it: 12,5 and 1.500."""
     return f"{x:,g}".translate(str.maketrans(",.", ".,"))
@@ -193,19 +184,8 @@ def pick_any(qid: str, answer, candidates: list, country: str | None) -> list:
     return sorted(candidates, key=lambda k: digest(qid, k))[:N_DISTRACTORS]
 
 
-def check(q: dict):
-    """Structural problems are generator bugs, so they fail loudly (fair-question checks skip instead)."""
-    options = [q["answer"], *(d["text"] for d in q["distractors"])]
-    if len({o.lower() for o in options}) != len(options):
-        raise ValueError(f"{q['id']}: options are not unique: {options}")
-    if any("{" in t or "}" in t for t in [q["question"], *options]):
-        raise ValueError(f"{q['id']}: unfilled placeholder in {q['question']!r} / {options}")
-    if len(q["distractors"]) != N_DISTRACTORS or not all(d["explanation"] for d in q["distractors"]):
-        raise ValueError(f"{q['id']}: needs {N_DISTRACTORS} distractors with an explanation")
-
-
 class Generator:
-    def __init__(self, graph: Graph, previous: dict[str, dict] | None = None, refresh: set[str] | None = None):
+    def __init__(self, graph: Graph, previous: dict[str, Question] | None = None, refresh: set[str] | None = None):
         """previous: committed questions by ID (for sticky picks); refresh: files whose picks are re-made."""
         self.g, self.previous, self.refresh = graph, previous or {}, refresh or set()
         self.country_nodes: dict[str | None, set[str]] = {}  # nodes defined in or used by facts of each country
@@ -559,7 +539,7 @@ class Generator:
         names, pick, why = names or self.name, pick or self.distractors, why or self.why
         old = self.previous.get(qid) if (country or GENERAL) not in self.refresh else None
         by_text = {cap(names(k)): k for k in members}
-        answer = by_text.get(old["answer"]) if old else None
+        answer = by_text.get(old.answer) if old else None
         answer = answer or min(members, key=lambda k: digest(qid, k))
         said = {names(answer).lower()} | (self.all_names(answer) if isinstance(answer, str) and other_names else set())
         if any(re.search(rf"\b{re.escape(n)}\b", text.lower()) for n in said):
@@ -572,7 +552,7 @@ class Generator:
         texts = {cap(names(c)): c for c in reversed(candidates)}   # same text twice: keep the first candidate
         texts.pop(cap(names(answer)), None)
         # keep every old distractor that is still valid; only the invalid ones are re-picked
-        kept = [texts[t["text"]] for t in old["distractors"] if t["text"] in texts][:N_DISTRACTORS] if old else []
+        kept = [texts[d.text] for d in old.distractors if d.text in texts][:N_DISTRACTORS] if old else []
         kept = kept[:1] if len(kept) > 1 and self.nested(*kept) else kept
         if together and len(kept) < N_DISTRACTORS:
             kept = []
@@ -582,15 +562,11 @@ class Generator:
         if len(picked) < N_DISTRACTORS:
             return None
         explanation = explanation(answer) if callable(explanation) else explanation
-        q = {"id": qid, "kind": kind, "exam_term": exam_term, "taxonomy": taxonomy,
-             "topic": self.topic([n for n in nodes if n in self.g.nodes], country), "question": text,
-             "answer": cap(names(answer)),
-             "distractors": [{"text": cap(names(c)), "explanation": why(c)} for c in picked],
-             "explanation": explanation, "date_sensitive": date_sensitive, "nodes": list(dict.fromkeys(nodes))}
-        q["version"] = digest(q["question"], q["answer"])[:8]
-        q = {k: q[k] for k in KEY_ORDER}
-        check(q)
-        return country or GENERAL, q
+        return country or GENERAL, Question(
+            id=qid, version=Question.version_of(text, cap(names(answer))), kind=kind, exam_term=exam_term,
+            taxonomy=taxonomy, topic=self.topic([n for n in nodes if n in self.g.nodes], country), question=text,
+            answer=cap(names(answer)), distractors=[Distractor(text=cap(names(c)), explanation=why(c)) for c in picked],
+            explanation=explanation, date_sensitive=date_sensitive, nodes=list(dict.fromkeys(nodes)))
 
     def set_question(self, qid, kind, country, text, members, exclude, wrong, explanation, nodes, all_wrong=False,
                      areas=(), **meta):
@@ -1300,34 +1276,34 @@ class Generator:
                                 [*best, *rated], exam_term=GRAPES,
                                 why=lambda k, noun=noun: f"{cap(self.name(k))} geeft doorgaans duidelijk minder {noun}.")
 
-    def all(self) -> dict[str, list[dict]]:
-        files: dict[str, list[dict]] = {}
+    def all(self) -> dict[str, list[Question]]:
+        files: dict[str, list[Question]] = {}
         for made in [*self.from_templates(), *self.from_statements(), *self.from_causes(), *self.from_structure(),
                      *self.from_measures(), *self.from_aromas(), *self.from_profiles()]:
             if made:
                 files.setdefault(made[0], []).append(made[1])
         for qs in files.values():
-            qs.sort(key=lambda q: q["id"])
-            ids = [q["id"] for q in qs]
+            qs.sort(key=lambda q: q.id)
+            ids = [q.id for q in qs]
             if dupes := {i for i in ids if ids.count(i) > 1}:
                 raise ValueError(f"duplicate question id(s): {sorted(dupes)}")
         return files
 
 
-def read_previous(folder: pathlib.Path) -> dict[str, dict]:
-    return {(q := json.loads(line))["id"]: q for path in folder.rglob("*.jsonl")
+def read_previous(folder: pathlib.Path) -> dict[str, Question]:
+    return {(q := Question.model_validate_json(line)).id: q for path in folder.rglob("*.jsonl")
             for line in path.read_text(encoding="utf-8").splitlines() if line}
 
 
-def write(files: dict[str, list[dict]], folder: pathlib.Path):
+def write(files: dict[str, list[Question]], folder: pathlib.Path):
     folder.mkdir(exist_ok=True)
     for stale in {p.relative_to(folder).with_suffix("").as_posix() for p in folder.rglob("*.jsonl")} - set(files):
         (folder / f"{stale}.jsonl").unlink()
     for name, qs in files.items():   # name is the facts folder: "austria" or "france/bordeaux"
         (folder / f"{name}.jsonl").parent.mkdir(parents=True, exist_ok=True)
-        (folder / f"{name}.jsonl").write_text("".join(json.dumps(q, ensure_ascii=False) + "\n" for q in qs),
+        (folder / f"{name}.jsonl").write_text("".join(json.dumps(q.model_dump(), ensure_ascii=False) + "\n" for q in qs),
                                               encoding="utf-8")
-    index = {name: {q["id"]: q["version"] for q in qs} for name, qs in sorted(files.items())}
+    index = {name: {q.id: q.version for q in qs} for name, qs in sorted(files.items())}
     (folder / "index.json").write_text(json.dumps(index, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
 
