@@ -1,115 +1,215 @@
 """Kinds from numbers: measure(-highest/-lowest) from Measure edges, aroma from HasAroma, profile-most from
 Grape.profile."""
-from graph.edges import HasAroma, Measure
-from graph.nodes import Grape
+from collections.abc import Iterator
+from typing import TYPE_CHECKING
 
-from ..build import Draft
-from ..dutch import MONTHS, WINE, cap, dutch, join
-from ..output import GRAPES, MAKING, N_DISTRACTORS, TASTING
-from ..rank import pick_any
+from generator.build import Draft
+from generator.dutch import MONTHS, WINE, cap, dutch, join
+from generator.output import GRAPES, MAKING, N_DISTRACTORS, TASTING
+from generator.rank import pick_any
+from graph.edges import HasAroma, Measure
+from graph.fields import Number
+from graph.nodes import Aroma, Color, Grape, Wine
+
+if TYPE_CHECKING:
+    from generator import Generator
 
 QUANTITY = {"temperature": "temperatuur", "pressure": "druk in de fles"}   # Measure quantity -> Dutch noun
 PROFILE = {"tannin": "tannine", "acidity": "zuren", "body": "body"}   # profile scales asked, Dutch noun
 PROFILE_GAP = 3              # "most tannin": every wrong grape scores at least this much lower (no contested pairs)
 
+Span = tuple[Number, Number]   # (low, high) of a measure; low == high for one value
 
-def measures(ctx):
+
+def measures(ctx: Generator) -> Iterator[Draft]:
     """The value of one subject ("Welke temperatuur hoort bij ...?"; wrong values of other subjects of the quantity,
     never overlapping the right one; too few: no question) and per quantity the subject with the highest and the lowest
     value (computed, like the largest area; only options that don't overlap the answer). Months are asked per
     hemisphere ("Wanneer valt de oogst op het zuidelijk halfrond?"), not per country: that would be the same question
     with the same options."""
-    g, words = ctx.g, ctx.words
+    g = ctx.g
     by_quantity: dict[str, list[Measure]] = {}
-    for e in g.edges.values():
-        if isinstance(e, Measure) and e.in_scope and all(g.nodes[k].in_scope for k in e.node_keys):
+    for e in g.of_type(Measure):
+        if e.in_scope and all(g.nodes[k].in_scope for k in e.node_keys):
             by_quantity.setdefault(e.quantity, []).append(e)
     for quantity, edges in by_quantity.items():
-        month, unit = quantity == "month", edges[0].unit
-        span = {e.id: (e.low, e.low if e.high is None else e.high) for e in edges}
-        apart = lambda a, b: a[1] < b[0] or b[1] < a[0]
-        say = (lambda r: "–".join(dict.fromkeys(MONTHS[int(x) - 1] for x in r))) if month else (
-            lambda r, unit=unit: f"{dutch(r[0])}{'' if r[0] == r[1] else '–' + dutch(r[1])} {unit}")
-        label = lambda e, areas: " ".join([words.the(e.subject[0]),
-                                           *(f"van {WINE.get(g.style(s).color) or words.name(s)}" for s in e.style),
-                                           *(words.in_(a) for a in areas)])
+        span = {e.id: _span(e) for e in edges}
         for e in edges:
-            mine, areas = span[e.id], e.area
-            others = {span[o.id]: o for o in edges if apart(span[o.id], mine)}
-            why = lambda r, others=others: f"{say(r)} hoort bij {label(others[r], others[r].area)}."
-            text = f"Wanneer valt {label(e, areas)}?" if month else f"Welke {QUANTITY[quantity]} hoort bij {label(e, areas)}?"
-            yield Draft(id=f"measure:{e.id}", kind="measure", file=g.country(e.id), text=text, answers=[mine],
-                        wrong=list(others), explanation=e.explanation, nodes=[e.id, *e.node_keys], label=say, why=why,
-                        pick=lambda qid, a, cands, c: sorted(cands, key=lambda r: (abs(r[0] - a[0]), r))[:N_DISTRACTORS],
-                        exam_term=e.exam_term or MAKING, date_sensitive=e.date_sensitive)
-        files = [g.country(e.id) for e in edges]
-        for word, sign in () if month else (("highest", 1), ("lowest", -1)):
-            noun = QUANTITY[quantity]
-            top = max(edges, key=lambda e: sign * span[e.id][sign > 0])
-            below = [e.id for e in edges if (span[e.id][1] < span[top.id][0] if sign > 0
-                                             else span[e.id][0] > span[top.id][1])]
-            values = {e.id: f"{cap(label(e, e.area))}: {say(span[e.id])}." for e in edges}
-            yield Draft(id=f"measure-{word}:{quantity}", kind=f"measure-{word}", file=max(files, key=files.count),
-                        text=f"Waarbij is de {noun} het {'hoogst' if sign > 0 else 'laagst'}?", answers=[top.id],
-                        wrong=below, explanation=" ".join(values[k] for k in [top.id, *below]),
-                        nodes=[k for e in edges for k in (e.id, *e.node_keys)],
-                        label=lambda k: label(g.edges[k], g.edges[k].area), why=values.get,
-                        exam_term=top.exam_term or MAKING, pick=pick_any)
+            yield _measure(ctx, e, edges, span)
+        if quantity != "month":
+            yield _extreme(ctx, quantity, edges, span, "highest", 1)
+            yield _extreme(ctx, quantity, edges, span, "lowest", -1)
 
 
-def aromas(ctx):
+def _span(e: Measure) -> Span:
+    """(low, high) of a measure."""
+    assert e.low is not None   # the Measure validator requires low
+    return e.low, e.low if e.high is None else e.high
+
+
+def _apart(a: Span, b: Span) -> bool:
+    """Whether two spans don't overlap."""
+    return a[1] < b[0] or b[1] < a[0]
+
+
+def _nearest(qid: str, answer: Span, cands: list[Span], country: str | None) -> list[Span]:
+    """The values closest to the answer (ties by value)."""
+    return sorted(cands, key=lambda r: (abs(r[0] - answer[0]), r))[:N_DISTRACTORS]
+
+
+def _say(e: Measure, r: Span) -> str:
+    """A value as an option: "september–oktober" for months, else "12–18 °C" (Dutch numbers)."""
+    if e.quantity == "month":
+        return "–".join(dict.fromkeys(MONTHS[int(x) - 1] for x in r))
+    high = "" if r[0] == r[1] else "–" + dutch(r[1])
+    return f"{dutch(r[0])}{high} {e.unit}"
+
+
+def _subject(ctx: Generator, e: Measure) -> str:
+    """What the measure is about: "de gisting van witte wijn op het zuidelijk halfrond"."""
+    words = ctx.words
+    styles = []
+    for s in e.style:
+        color = ctx.g.style(s).color
+        wine = WINE.get(color) if color else None   # "van witte wijn", else the style's own name
+        styles.append(f"van {wine or words.name(s)}")
+    return " ".join([words.the(e.subject[0]), *styles, *(words.in_(a) for a in e.area)])
+
+
+def _measure(ctx: Generator, e: Measure, edges: list[Measure], span: dict[str, Span]) -> Draft:
+    """The value of one measure; wrong options are values of other measures of the quantity that don't overlap it."""
+    mine = span[e.id]
+    others = {span[o.id]: o for o in edges if _apart(span[o.id], mine)}   # value -> a measure that has it
+
+    def label(r: Span) -> str:
+        """The value as text."""
+        return _say(e, r)
+
+    def why(r: Span) -> str:
+        """What a wrong value belongs to."""
+        return f"{_say(e, r)} hoort bij {_subject(ctx, others[r])}."
+
+    subject = _subject(ctx, e)
+    month = e.quantity == "month"
+    text = f"Wanneer valt {subject}?" if month else f"Welke {QUANTITY[e.quantity]} hoort bij {subject}?"
+    return Draft(id=f"measure:{e.id}", kind="measure", file=ctx.g.country(e.id), text=text, answers=[mine],
+                 wrong=list(others), explanation=e.explanation, nodes=[e.id, *e.node_keys], label=label, why=why,
+                 pick=_nearest, exam_term=e.exam_term or MAKING, date_sensitive=e.date_sensitive)
+
+
+def _extreme(ctx: Generator, quantity: str, edges: list[Measure], span: dict[str, Span], word: str, sign: int
+             ) -> Draft:
+    """The measure with the highest (sign 1) or lowest (sign -1) value; wrong options lie wholly below (above) it."""
+    g = ctx.g
+    top = max(edges, key=lambda e: sign * span[e.id][1 if sign > 0 else 0])
+    low, high = span[top.id]
+    # wholly below the highest value, or above the lowest
+    below = ([e.id for e in edges if span[e.id][1] < low] if sign > 0
+             else [e.id for e in edges if span[e.id][0] > high])
+    by_id = {e.id: e for e in edges}
+    values = {e.id: f"{cap(_subject(ctx, e))}: {_say(e, span[e.id])}." for e in edges}
+    files = [g.country(e.id) for e in edges]
+
+    def label(k: str) -> str:
+        """The subject of a measure."""
+        return _subject(ctx, by_id[k])
+
+    return Draft(id=f"measure-{word}:{quantity}", kind=f"measure-{word}", file=max(files, key=files.count),
+                 text=f"Waarbij is de {QUANTITY[quantity]} het {'hoogst' if sign > 0 else 'laagst'}?",
+                 answers=[top.id], wrong=below, explanation=" ".join(values[k] for k in [top.id, *below]),
+                 nodes=[k for e in edges for k in (e.id, *e.node_keys)], label=label, why=values.get,
+                 exam_term=top.exam_term or MAKING, pick=pick_any)
+
+
+def aromas(ctx: Generator) -> Iterator[Draft]:
     """HasAroma: "Welk aroma hoort typisch bij sauvignon blanc?" One aroma of the fact. Wrong options are aromas of
     other subjects of the same colour (rozen for sauvignon blanc; another colour only when there are too few, else
     "which one is a white-wine aroma" gives it away), never from a wheel group of any aroma the subject has: unstated
     is not false, a grape that smells of blackberry may well smell of blackcurrant."""
-    g, words = ctx.g, ctx.words
+    g = ctx.g
     facts = g.of_type(HasAroma)
     has: dict[str, set[str]] = {}   # subject -> all its aromas
     for e in facts:
         for s in e.subject:
             has.setdefault(s, set()).update(e.aroma)
-
-    def colours(e):
-        styles = e.style or [x for s in e.subject for x in
-                             [getattr(g.nodes[s], "style", None), *getattr(g.nodes[s], "styles", ())] if x]
-        return {g.style(x).color for x in styles} - {None}
     for e in facts:
         if not e.in_scope or not all(g.nodes[k].in_scope for k in e.node_keys):
             continue
-        subjects, mine = e.subject, set().union(*(has[s] for s in e.subject))
-        if not colours(e):
+        if not _colours(ctx, e):
             continue   # no colour: no way to tell a fair wrong aroma
-        groups = {g.nodes[a].parent for a in mine}
-        other = [(bool(colours(f) & colours(e)), a) for f in facts if f.in_scope and not set(f.subject) & set(subjects)
-                 for a in f.aroma if a not in mine and g.nodes[a].parent not in groups]
-        wrong = [a for same, a in other if same]
-        if len(set(wrong)) < N_DISTRACTORS:
-            wrong += [a for same, a in other if not same]
-        where = "".join(f" {words.in_(a)}" for a in e.area)
-        style = "".join(f" ({words.name(s)})" for s in e.style)
-        typical = lambda k: f"{cap(words.name(k))} is typisch voor {join([words.name(f.subject[0]) for f in facts if k in f.aroma])}."
-        yield Draft(id=f"aroma:{e.id}", kind="aroma", file=g.country(e.id),
-                    text=f"Welk aroma hoort typisch bij {join([words.the(s) for s in subjects])}{style}{where}?",
-                    answers=[a for a in e.aroma if g.nodes[a].in_scope], wrong=list(dict.fromkeys(wrong)),
-                    explanation=e.explanation, nodes=[e.id, *e.node_keys], why=typical,
-                    exam_term=e.exam_term or TASTING, date_sensitive=e.date_sensitive)
+        yield _aroma(ctx, e, facts, set().union(*(has[s] for s in e.subject)))
 
 
-def profiles(ctx):
+def _colours(ctx: Generator, e: HasAroma) -> set[Color]:
+    """The colours of the fact's style, else of its subjects' styles."""
+    g = ctx.g
+    styles = list(e.style)
+    if not styles:
+        for s in e.subject:
+            node = g.nodes[s]
+            if isinstance(node, Grape) and node.style:
+                styles.append(node.style)
+            elif isinstance(node, Wine):
+                styles.extend(node.styles)
+    colours = set()
+    for x in styles:
+        color = g.style(x).color
+        if color is not None:
+            colours.add(color)
+    return colours
+
+
+def _aroma(ctx: Generator, e: HasAroma, facts: list[HasAroma], mine: set[str]) -> Draft:
+    """The aroma question about one fact; `mine` holds every aroma of its subjects."""
+    g, words = ctx.g, ctx.words
+    colours = _colours(ctx, e)
+    groups = {g.get(a, Aroma).parent for a in mine}
+    same_colour, other_colour = [], []
+    for f in facts:
+        if not f.in_scope or set(f.subject) & set(e.subject):
+            continue
+        fits = bool(_colours(ctx, f) & colours)
+        for a in f.aroma:
+            if a not in mine and g.get(a, Aroma).parent not in groups:
+                (same_colour if fits else other_colour).append(a)
+    wrong = same_colour if len(set(same_colour)) >= N_DISTRACTORS else same_colour + other_colour
+    where = "".join(f" {words.in_(a)}" for a in e.area)
+    style = "".join(f" ({words.name(s)})" for s in e.style)
+
+    def typical(k: str) -> str:
+        """The subjects a wrong aroma is typical for."""
+        subjects = [words.name(f.subject[0]) for f in facts if k in f.aroma]
+        return f"{cap(words.name(k))} is typisch voor {join(subjects)}."
+
+    return Draft(id=f"aroma:{e.id}", kind="aroma", file=g.country(e.id),
+                 text=f"Welk aroma hoort typisch bij {join([words.the(s) for s in e.subject])}{style}{where}?",
+                 answers=[a for a in e.aroma if g.nodes[a].in_scope], wrong=list(dict.fromkeys(wrong)),
+                 explanation=e.explanation, nodes=[e.id, *e.node_keys], why=typical,
+                 exam_term=e.exam_term or TASTING, date_sensitive=e.date_sensitive)
+
+
+def profiles(ctx: Generator) -> Iterator[Draft]:
     """Grape.profile: "Welke druif geeft doorgaans de meeste tannine?" (computed, like the largest area). Only grapes
     scoring at least PROFILE_GAP lower are wrong options; grapes in between are left out, so no contested pairs."""
     g, words = ctx.g, ctx.words
     grapes = [n for n in g.nodes.values() if isinstance(n, Grape) and n.in_scope and n.profile]
     for scale, noun in PROFILE.items():
-        rated = {x.key: x.profile[scale] for x in grapes if scale in x.profile}
+        rated = {x.key: x.profile[scale] for x in grapes if x.profile and scale in x.profile}
         if not rated:
             continue
         top = max(rated.values())
         best = [k for k, v in rated.items() if v == top]
         files = [g.country(k) for k in best]
+
+        def explanation(a: str, noun: str = noun) -> str:
+            """The answer gives much of it."""
+            return f"{cap(words.name(a))} geeft doorgaans wijn met veel {noun}."
+
+        def why(k: str, noun: str = noun) -> str:
+            """A wrong grape gives clearly less."""
+            return f"{cap(words.name(k))} geeft doorgaans duidelijk minder {noun}."
+
         yield Draft(id=f"profile-most:{scale}", kind="profile-most", file=max(files, key=files.count),
                     text=f"Welke druif geeft doorgaans de meeste {noun}?", answers=best,
                     wrong=[k for k, v in rated.items() if v <= top - PROFILE_GAP],
-                    explanation=lambda a, noun=noun: f"{cap(words.name(a))} geeft doorgaans wijn met veel {noun}.",
-                    nodes=[*best, *rated], exam_term=GRAPES,
-                    why=lambda k, noun=noun: f"{cap(words.name(k))} geeft doorgaans duidelijk minder {noun}.")
+                    explanation=explanation, nodes=[*best, *rated], exam_term=GRAPES, why=why)
