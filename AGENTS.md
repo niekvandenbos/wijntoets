@@ -71,7 +71,8 @@ enter this repo or its history: `../data/bank.json`, `../index.html`, `ingest/`,
 `Aroma`, `Dish`, `Producer`); `graph/edges.py`: one thin class per hyperedge type whose roles are fields (`GrapeSet`,
 `Causation`, `ZoneMember`, ...; no default = required). A field holding node keys is annotated
 `Annotated[Key(s), RefTo("Place", ...)]` with the node classes allowed (`graph/fields.py`); `graph/loader.py` reads a
-file into a `FactsFile` and `graph/graph.py` (`Graph`) checks those references across files and indexes the edges. The YAML
+file into a `FactsFile` and `graph/graph.py` (`Graph`) checks those references across files and indexes the edges.
+`Factor.kind` and `Concept.kind` are enums (`FactorKind`, `ConceptKind`): a new kind is added there first. The YAML
 keeps roles under `roles:`; `edge.roles` gives the filled roles in declaration order. `GrapeSet` holds the important grapes of an area ("kenmerkend", "veel
 verbouwd", "aangeplant" are one relation); superlatives are `MostPlanted` and `Flagship`. `Factor.similar` lists
 factors that read as the same thing (heuvellandschap ~ glooiende hellingen); they never appear as a wrong option next
@@ -101,7 +102,7 @@ all-wrong soil sets, wrong soil rows and statements) is only asked for subregion
 their own (not for a district like the Médoc); grapes of the whole country are never wrong for one of its areas; a
 wrong grape, climate or location must be placed by the facts ≥ 100 km away and in another country, and the climate of
 a country or region holds for its areas; a colour is only wrong for an area (or the region around it) whose facts give
-one colour (Sancerre makes red and white, so rosé is unknown there); relative climates ("wat warmer ...") are never
+one colour (Sancerre makes red and white, so rosé is unknown there); relative climates (`Factor.relative: true`, "wat warmer ...") are never
 options; a style never appears next to its part or whole (wit and droge witte wijn, zoet and edelzoet); label terms
 for the same sweetness (demi-sec, halbtrocken, feinherb) are never wrong definitions for each other; cause options
 are the fact's misconceptions only (skipped with fewer than 2) and chains only swap the order; hand-picked
@@ -137,7 +138,7 @@ Private exam notes (never commit): `docs/private/sden-exam.md`.
   grapes, hectares, hectoliters or coordinates; duplicate texts, names, edges; unused nodes).
 - Skills in `.claude/skills/`: `graph-review` (facts audit) and `question-review` (turn ratings exported from the
   viewer into general fixes).
-- `uv run python view.py`: graph viewer and question browser with an editor that writes straight into the YAML.
+- `uv run python view.py`: graph viewer and question browser with an editor (`graph/editor.py`) that writes straight into the YAML.
 
 ## Site
 
