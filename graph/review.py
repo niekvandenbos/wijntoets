@@ -69,7 +69,7 @@ def duplicate_names(graph: Graph) -> list[Finding]:
     seen: dict[tuple[str, str], str] = {}
     out = []
     for node in graph.nodes.values():
-        for name in {node.name, *(s.name for s in node.synonyms)}:
+        for name in dict.fromkeys([node.name, *(s.name for s in node.synonyms)]):   # ordered: stable output
             slot = (type(node).__name__, name.lower())
             if slot in seen and seen[slot] != node.key:
                 out.append(Finding("duplicate-name", node.key, f"{name!r} is also a name of {seen[slot]}"))
