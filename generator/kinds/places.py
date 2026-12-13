@@ -1,31 +1,36 @@
 """Kinds from the place tree and the map: located-in, contains(-all), largest, noordelijkst/zuidelijkst."""
 import math
+from collections.abc import Callable, Iterator
+from typing import TYPE_CHECKING
 
+from generator.build import Draft
+from generator.dutch import cap, join
+from generator.forms import as_set
+from generator.output import N_DISTRACTORS
 from graph.nodes import Place, PlaceKind
 
-from ..build import Draft
-from ..dutch import cap, join
-from ..forms import as_set
-from ..output import N_DISTRACTORS
+if TYPE_CHECKING:
+    from generator import Generator
 
 MIN_LAT_GAP = 0.3            # "northernmost of these": every other option lies at least ~33 km further south
 
 
-def _places(ctx) -> list[Place]:
+def _places(ctx: Generator) -> list[Place]:
+    """Every place node."""
     return [n for n in ctx.g.nodes.values() if isinstance(n, Place)]
 
 
-def _named(ctx, p: Place) -> bool:
+def _named(ctx: Generator, p: Place) -> bool:
     """A place whose name gives its region away (Südsteiermark, Mâcon-Villages, Languedoc) is never the answer of a
     "which region / which area" question (as a wrong option it's fine)."""
     return bool(p.located_in) and ctx.words.named(p.key, p.located_in)
 
 
-def located_in(ctx):
+def located_in(ctx: Generator) -> Iterator[Draft]:
     """In which region does this area lie (not asked when the parent is the country)."""
     g, words, places = ctx.g, ctx.words, _places(ctx)
     for p in places:
-        parent = p.located_in and g.place(p.located_in)
+        parent = g.parent(p.key)
         if not p.in_scope or not parent or parent.kind is PlaceKind.COUNTRY or _named(ctx, p):
             continue
         siblings = [x.key for x in places if x.kind is parent.kind and x.key != parent.key]
@@ -34,25 +39,40 @@ def located_in(ctx):
         yield Draft(id=f"located-in:{p.key}", kind="located-in", file=g.country(p.key),
                     text=f"In welke regio ligt {words.the(p.key)}?", answers=[parent.key], exclude=exclude,
                     wrong=siblings, explanation=f"{cap(words.the(p.key))} ligt in {words.the(parent.key)}.",
-                    nodes=[p.key, parent.key], why=lambda k, child=p.key: f"{cap(words.the(child))} ligt niet in {words.the(k)}.")
+                    nodes=[p.key, parent.key], why=_not_in(ctx, p.key))
 
 
-def _not_outside(ctx, p: Place, places) -> set[str]:
+def _not_in(ctx: Generator, child: str) -> Callable[[str], str]:
+    """Why a wrong region is wrong: the child doesn't lie in it."""
+    words = ctx.words
+
+    def why(k: str) -> str:
+        """"De Wachau ligt niet in het Burgenland."""
+        return f"{cap(words.the(child))} ligt niet in {words.the(k)}."
+    return why
+
+
+def _not_outside(ctx: Generator, p: Place, places: list[Place]) -> set[str]:
     """Never a wrong area for p: p itself, places in it or around it, and places that lie in a region around p
     but are no part of it like p (Côtes du Rhône spans the whole Rhône, so also the Noordelijke Rhône; the
     Zuidelijke Rhône is a part like the Noordelijke and lies outside it)."""
     g = ctx.g
     line = [p.key, *g.ancestors(p.key)]
-    part = {a: g.place(c).kind for c, a in zip(line, line[1:]) if g.place(a).kind is not PlaceKind.COUNTRY}
-    return (set(line) | {c.key for c in g.descendants(p.key)}
-            | {x.key for x in places if x.located_in in part and x.kind is not part[x.located_in]})
+    # region around p -> the kind of p's line in it (the part p belongs to)
+    part = {}
+    for c, a in zip(line, line[1:], strict=False):
+        if g.place(a).kind is not PlaceKind.COUNTRY:
+            part[a] = g.place(c).kind
+    unlike = {x.key for x in places if x.located_in in part and x.kind is not part[x.located_in]}
+    return set(line) | {c.key for c in g.descendants(p.key)} | unlike
 
 
-def _children(ctx, p: Place) -> list[str]:
+def _children(ctx: Generator, p: Place) -> list[str]:
+    """The in-scope children of p whose name doesn't give p away."""
     return [c.key for c in ctx.g.children(p.key) if c.in_scope and not _named(ctx, c)]
 
 
-def contains(ctx):
+def contains(ctx: Generator) -> Iterator[Draft]:
     """Which of these areas lies in this region (exam: region -> subregions)."""
     g, words, places = ctx.g, ctx.words, _places(ctx)
     for p in places:
@@ -67,7 +87,7 @@ def contains(ctx):
                     nodes=[p.key, *children])
 
 
-def contains_all(ctx):
+def contains_all(ctx: Generator) -> Iterator[Draft | None]:
     """All areas of a region (exam: "Hoe heten de drie subregio's van Rioja?")."""
     g, words, places = ctx.g, ctx.words, _places(ctx)
     for p in places:
@@ -83,43 +103,71 @@ def contains_all(ctx):
             nodes=[p.key, *children]))
 
 
-def largest(ctx):
+def largest(ctx: Generator) -> Iterator[Draft]:
     """Largest by vineyard area among the children of a place (only the largest: 2nd/3rd is too detailed)."""
     g, words = ctx.g, ctx.words
+
+    def hectares(k: str) -> str:
+        """"Kamptal: 3.800 ha." (Dutch thousands separator)."""
+        return f"{cap(words.name(k))}: {g.place(k).hectares:,.0f} ha.".replace(",", ".")
+
     for p in _places(ctx):
-        sized = sorted((c for c in g.children(p.key) if c.hectares), key=lambda c: -c.hectares)
+        sized = {c.key: c.hectares for c in g.children(p.key) if c.hectares}
         if len(sized) < 1 + N_DISTRACTORS:
             continue
-        figures = join([f"{c.name} {c.hectares:,.0f} ha".replace(",", ".") for c in sized])
-        keys = [c.key for c in sized]
-        hectares = lambda k: f"{cap(words.name(k))}: {g.place(k).hectares:,.0f} ha.".replace(",", ".")
+        keys = sorted(sized, key=lambda k: -sized[k])
+        figures = join([f"{words.name(k)} {sized[k]:,.0f} ha".replace(",", ".") for k in keys])
         # "of these": children without a figure (Weinviertel) may be larger, so only compare the options
         yield Draft(id=f"largest:{p.key}", kind="largest", file=g.country(p.key),
-                    text=f"Welk van deze gebieden in {words.the(p.key)} heeft de meeste wijngaarden?", answers=[keys[0]],
-                    wrong=keys, explanation=f"Wijngaardoppervlakte: {figures}.", nodes=[p.key, *keys], why=hectares,
-                    date_sensitive=True)
+                    text=f"Welk van deze gebieden in {words.the(p.key)} heeft de meeste wijngaarden?",
+                    answers=[keys[0]], wrong=keys, explanation=f"Wijngaardoppervlakte: {figures}.",
+                    nodes=[p.key, *keys], why=hectares, date_sensitive=True)
 
 
-def compass(ctx):
+def compass(ctx: Generator) -> Iterator[Draft]:
     """Northernmost / southernmost of the areas in a place (exam: "waar in het land ...")."""
-    g, words = ctx.g, ctx.words
     for p in _places(ctx):
-        # an island far off the coast (Madeira) makes north/south trivial
-        located = [c for c in g.children(p.key) if c.in_scope and c.lat is not None and c.kind is not PlaceKind.ISLAND]
-        # compare like with like: the most common kind only (not subregions next to an appellation)
-        kinds = [c.kind for c in located]
-        located = [c for c in located if c.kind is max(kinds, key=lambda k: (kinds.count(k), k.value))] if kinds else []
+        located = _comparable(ctx, p)
         for word, sign in (("noordelijkst", 1), ("zuidelijkst", -1)):
             if len(located) < 1 + N_DISTRACTORS:
                 break
-            top = max(located, key=lambda c: sign * c.lat)
-            # the direction must be the main difference: more north-south than east-west between the options
-            sideways = lambda c, top=top: abs(c.lon - top.lon) * math.cos(math.radians(top.lat))
-            others = [c.key for c in located if sign * (top.lat - c.lat) >= MIN_LAT_GAP
-                      and c.lon is not None and sideways(c) <= sign * (top.lat - c.lat)]
-            yield Draft(id=f"{word}:{p.key}", kind=word, file=g.country(p.key),
-                        text=f"Welk van deze gebieden {words.in_(p.key)} ligt het {word}?", answers=[top.key],
-                        wrong=others, explanation=f"{cap(words.the(top.key))} ligt het {word} van deze gebieden.",
-                        nodes=[p.key, *(c.key for c in located)],
-                        why=lambda k, top=top.key, other="zuidelijker" if sign > 0 else "noordelijker":
-                            f"{cap(words.the(k))} ligt {other} dan {words.the(top)}.")
+            yield _compass(ctx, p, located, word, sign)
+
+
+def _comparable(ctx: Generator, p: Place) -> dict[str, Place]:
+    """The children of p on the map that north/south compares, by key and with a latitude: no islands (Madeira far
+    off the coast makes it trivial), and only the most common kind (not subregions next to an appellation)."""
+    located = [c for c in ctx.g.children(p.key)
+               if c.in_scope and c.lat is not None and c.kind is not PlaceKind.ISLAND]
+    if not located:
+        return {}
+    kinds = [c.kind for c in located]
+    common = max(kinds, key=lambda k: (kinds.count(k), k.value))
+    return {c.key: c for c in located if c.kind is common}
+
+
+def _compass(ctx: Generator, p: Place, located: dict[str, Place], word: str, sign: int) -> Draft:
+    """The northernmost (sign 1) or southernmost (sign -1) of the located places. Wrong options lie at least
+    MIN_LAT_GAP further south (north), and less east-west than north-south from the answer: the direction must be
+    the main difference."""
+    g, words = ctx.g, ctx.words
+    lat = {k: c.lat for k, c in located.items() if c.lat is not None}
+    top = max(located.values(), key=lambda c: sign * lat[c.key])
+    others = []
+    for c in located.values():
+        gap = sign * (lat[top.key] - lat[c.key])
+        if gap < MIN_LAT_GAP or c.lon is None or top.lon is None:
+            continue
+        sideways = abs(c.lon - top.lon) * math.cos(math.radians(lat[top.key]))
+        if sideways <= gap:
+            others.append(c.key)
+    other = "zuidelijker" if sign > 0 else "noordelijker"
+
+    def why(k: str) -> str:
+        """"Het Kamptal ligt zuidelijker dan het Weinviertel."""
+        return f"{cap(words.the(k))} ligt {other} dan {words.the(top.key)}."
+
+    return Draft(id=f"{word}:{p.key}", kind=word, file=g.country(p.key),
+                 text=f"Welk van deze gebieden {words.in_(p.key)} ligt het {word}?", answers=[top.key],
+                 wrong=others, explanation=f"{cap(words.the(top.key))} ligt het {word} van deze gebieden.",
+                 nodes=[p.key, *located], why=why)

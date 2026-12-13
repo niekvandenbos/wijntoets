@@ -1,64 +1,126 @@
 """statement: "Welke bewering over X is juist?" One true sentence from a fact about area X; the wrong ones take
 another fact about X and put in a value that is wrong there. Misconceptions of X's facts go first."""
-from ..build import Draft
-from ..dutch import cap
-from ..output import N_DISTRACTORS, digest
-from .templates import TEMPLATES
+from collections.abc import Iterator
+from dataclasses import dataclass, field
+from typing import TYPE_CHECKING
+
+from generator.build import Draft
+from generator.dutch import cap
+from generator.kinds.templates import TEMPLATES, Template
+from generator.output import N_DISTRACTORS, digest
+from graph.edges import Edge
+
+if TYPE_CHECKING:
+    from generator import Generator
+
+Option = tuple[str, str, str]   # (template kind or "misconception", edge id, value or misconception number)
+Fact = tuple[Template, Edge, dict[str, tuple[str, ...]], list[str]]   # template, edge, given roles, asked values
 
 
-def from_statements(ctx):
-    g, words, truth, rank = ctx.g, ctx.words, ctx.truth, ctx.rank
-    by_area: dict[str, list] = {}
+@dataclass
+class _Sentences:
+    """The options of one statement question: their text, the fact each comes from, and which are true."""
+
+    sentence: dict[Option, str] = field(default_factory=dict)
+    source: dict[Option, Edge] = field(default_factory=dict)
+    true: list[Option] = field(default_factory=list)
+    false: list[Option] = field(default_factory=list)
+
+    def add(self, key: Option, text: str, edge: Edge) -> None:
+        """Remember the text and the fact of an option."""
+        self.sentence[key], self.source[key] = text, edge
+
+
+def from_statements(ctx: Generator) -> Iterator[Draft]:
+    """One statement question per area with facts that have a statement template."""
+    for area, facts in _facts_by_area(ctx).items():
+        options = _sentences(ctx, area, facts)
+        if len({k[1] for k in options.true}) < 1 or len(options.false) < N_DISTRACTORS:
+            continue
+        yield _draft(ctx, area, facts, options)
+
+
+def _facts_by_area(ctx: Generator) -> dict[str, list[Fact]]:
+    """Area -> the facts about it (one area only) that a template can turn into a sentence."""
+    g = ctx.g
+    by_area: dict[str, list[Fact]] = {}
     for t in TEMPLATES:
         if not t.statement:
             continue
         for edge in g.edges.values():
-            if (type(edge) is not t.edge or not edge.in_scope or len(edge.roles.get("area", ())) != 1
-                    or any(r not in edge.roles for r in t.needs) or any(r in edge.roles for r in t.without)):
+            if not t.fits(edge) or len(edge.roles.get("area", ())) != 1:
                 continue
             area = edge.roles["area"][0]
             given = {r: ks for r, ks in edge.roles.items() if r != t.ask}
-            values = [k for k in edge.roles[t.ask] if t.factor_kind is None or g.nodes[k].kind == t.factor_kind]
+            values = [k for k in edge.roles[t.ask] if t.of_kind(g.nodes[k])]
             if values and g.nodes[area].in_scope:
                 by_area.setdefault(area, []).append((t, edge, given, values))
-    for area, facts in by_area.items():
-        sentence, source, true, false = {}, {}, [], []
-        for t, edge, given, values in facts:
-            fill = words.fill(given)
-            say = lambda v, t=t, fill=fill: cap(t.statement.format(**fill, ask=words.the(v)))
-            exclude = truth.also_correct(edge, t.ask, given, t.superlative)
-            exclude |= truth.similar(exclude)
-            for v in values:
-                key = (t.kind, edge.id, v)
-                sentence[key], source[key] = say(v), edge
-                true.append(key)
-            wrong = [c for c in rank.pool(values[0]) if c not in exclude]
-            if t.factor_kind == "soil":   # as in soil rows: only a small area, only soils placed far away
-                wrong = [] if truth.big(area) else truth.outliers([area], wrong, None)
-            for w in rank.ranked(f"statement:{area}", values[0], wrong, g.country(edge.id))[:4]:
-                key = (t.kind, edge.id, w)
-                sentence[key], source[key] = say(w), edge
-                false.append(key)
-            for i, text in enumerate(edge.misconceptions):
-                key = ("misconception", edge.id, str(i))
-                sentence[key], source[key] = cap(text), edge
-                false.insert(0, key)
-        if len({k[1] for k in true}) < 1 or len(false) < N_DISTRACTORS:
-            continue
+    return by_area
 
-        def pick(qid, ans, cands, country):   # misconceptions first, then wrong values from different facts
-            out, used = [], {ans[1]}
-            for c in sorted(cands, key=lambda c: (c[0] != "misconception", digest(qid, *c))):
-                if any(truth.nested(c[2], o[2]) for o in [ans, *out]):
-                    continue   # zoete and edelzoete witte wijn in two statements
-                if c[1] not in used or c[0] == "misconception":
-                    out.append(c)
-                    used.add(c[1])
-            return out[:N_DISTRACTORS]
 
-        yield Draft(id=f"statement:{area}", kind="statement", file=g.country(area),
-                    text=f"Welke bewering over {words.the(area)} is juist?", answers=true, wrong=false,
-                    explanation=lambda k, source=source: source[k].explanation,
-                    nodes=[area, *dict.fromkeys(e.id for _, e, _, _ in facts)],
-                    label=lambda k, sentence=sentence: sentence[k], pick=pick,
-                    why=lambda c, source=source: f"Onjuist. {source[c].explanation}", taxonomy="inzicht")
+def _sentences(ctx: Generator, area: str, facts: list[Fact]) -> _Sentences:
+    """True sentences from every value of the facts, false ones from up to 4 wrong values per fact, and the facts'
+    misconceptions (first)."""
+    g, words, truth = ctx.g, ctx.words, ctx.truth
+    out = _Sentences()
+    for t, edge, given, values in facts:
+        fill = words.fill(given)
+        statement = t.statement or ""
+
+        def say(value: str, statement: str = statement, fill: dict[str, str] = fill) -> str:
+            """The template's sentence with this value filled in."""
+            return cap(statement.format(**fill, ask=words.the(value)))
+
+        exclude = truth.also_correct(edge, t.ask, given, t.superlative)
+        exclude |= truth.similar(exclude)
+        for v in values:
+            key = (t.kind, edge.id, v)
+            out.add(key, say(v), edge)
+            out.true.append(key)
+        wrong = [c for c in ctx.rank.pool(values[0]) if c not in exclude]
+        if t.factor_kind == "soil":   # as in soil rows: only a small area, only soils placed far away
+            wrong = [] if truth.big(area) else truth.outliers([area], wrong, None)
+        for w in ctx.rank.ranked(f"statement:{area}", values[0], wrong, g.country(edge.id))[:4]:
+            key = (t.kind, edge.id, w)
+            out.add(key, say(w), edge)
+            out.false.append(key)
+        for i, text in enumerate(edge.misconceptions):
+            key = ("misconception", edge.id, str(i))
+            out.add(key, cap(text), edge)
+            out.false.insert(0, key)
+    return out
+
+
+def _draft(ctx: Generator, area: str, facts: list[Fact], options: _Sentences) -> Draft:
+    """The statement question about an area."""
+    truth, words = ctx.truth, ctx.words
+    source = options.source
+
+    def pick(qid: str, answer: Option, cands: list[Option], country: str | None) -> list[Option]:
+        """Misconceptions first, then wrong values from different facts."""
+        out, used = [], {answer[1]}
+        for c in sorted(cands, key=lambda c: (c[0] != "misconception", digest(qid, *c))):
+            if any(truth.nested(c[2], o[2]) for o in [answer, *out]):
+                continue   # zoete and edelzoete witte wijn in two statements
+            if c[1] not in used or c[0] == "misconception":
+                out.append(c)
+                used.add(c[1])
+        return out[:N_DISTRACTORS]
+
+    def explanation(answer: Option) -> str:
+        """The explanation of the fact the true sentence comes from."""
+        return source[answer].explanation
+
+    def why(option: Option) -> str:
+        """The explanation of the fact a false sentence comes from."""
+        return f"Onjuist. {source[option].explanation}"
+
+    def label(option: Option) -> str:
+        """The sentence of an option."""
+        return options.sentence[option]
+
+    edge_ids = dict.fromkeys(edge.id for _, edge, _, _ in facts)
+    return Draft(id=f"statement:{area}", kind="statement", file=ctx.g.country(area),
+                 text=f"Welke bewering over {words.the(area)} is juist?", answers=options.true,
+                 wrong=options.false, explanation=explanation, nodes=[area, *edge_ids],
+                 label=label, pick=pick, why=why, taxonomy="inzicht")
