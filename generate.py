@@ -16,7 +16,8 @@ ROOT = pathlib.Path(__file__).parent
 FACTS, OUT = ROOT / "facts", ROOT / "questions"
 
 
-def main():
+def main() -> None:
+    """Write the questions files and print the number of questions per file."""
     parser = argparse.ArgumentParser()
     parser.add_argument("--refresh-distractors", nargs="?", const="*", metavar="FILE",
                         help="re-pick distractors and chosen members (all files, or one: austria, france/bordeaux, "
@@ -29,7 +30,8 @@ def main():
     if refresh:
         files = Generator(graph, previous, refresh).all()
     write(files, OUT)
-    print(", ".join(f"{name}: {len(qs)}" for name, qs in sorted(files.items())))
+    counts = [f"{name}: {len(qs)}" for name, qs in sorted(files.items())]
+    print(", ".join(counts))
 
 
 if __name__ == "__main__":

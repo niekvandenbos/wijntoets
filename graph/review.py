@@ -17,7 +17,7 @@ from dataclasses import dataclass
 
 from graph.edges import AreaStyle, Flagship, GrapeSet, MostPlanted
 from graph.graph import Graph
-from graph.nodes import Level, Place, PlaceKind
+from graph.nodes import Concept, Factor, Grape, Level, Node, Place, PlaceKind, Style, Wine
 
 MAJOR = (PlaceKind.COUNTRY, PlaceKind.REGION, PlaceKind.SUBREGION)   # places that should be complete
 NEAR_DUPLICATE = 0.9          # text this similar (after normalising) counts as written twice
@@ -26,18 +26,32 @@ GRAPE_EDGES = (GrapeSet, MostPlanted, Flagship)
 
 @dataclass(frozen=True)
 class Finding:
+    """One thing a check found: which check, about which node or edge, and what."""
+
     check: str
     key: str            # node key or edge id
     message: str
 
 
 def norm(text: str) -> str:
+    """Text lowercased with only letters, digits and spaces left, to compare texts loosely."""
     return re.sub(r"[^a-z0-9 ]", "", text.lower()).strip()
+
+
+def _definition(node: Node) -> str | None:
+    """The definition of a node that can have one (grape, wine, level, concept)."""
+    if isinstance(node, (Grape, Wine, Level, Concept)):
+        return node.definition
+    return None
 
 
 def duplicate_texts(graph: Graph) -> list[Finding]:
     """The same definition or explanation written twice usually means one fact is stored twice."""
-    texts = [(n.key, n.definition) for n in graph.nodes.values() if getattr(n, "definition", None)]
+    texts: list[tuple[str, str]] = []
+    for node in graph.nodes.values():
+        definition = _definition(node)
+        if definition:
+            texts.append((node.key, definition))
     texts += [(e.id, e.explanation) for e in graph.edges.values() if e.explanation]
     out = []
     # shortcut: pairwise comparison, fine for a few thousand texts; bucket by first words when it gets slow
@@ -64,10 +78,12 @@ def duplicate_names(graph: Graph) -> list[Finding]:
 
 
 def duplicate_edges(graph: Graph) -> list[Finding]:
+    """Two edges of one type with the same nodes in the same roles state one fact twice."""
     seen: dict[tuple, str] = {}
     out = []
     for edge in graph.edges.values():
-        sig = (type(edge).__name__, tuple(sorted((r, tuple(sorted(ks))) for r, ks in edge.roles.items())))
+        roles = tuple(sorted((role, tuple(sorted(keys))) for role, keys in edge.roles.items()))
+        sig = (type(edge).__name__, roles)
         if sig in seen:
             out.append(Finding("duplicate-edge", edge.id, f"same type and roles as {seen[sig]}"))
         seen.setdefault(sig, edge.id)
@@ -114,23 +130,32 @@ def unused(graph: Graph) -> list[Finding]:
         for field in ("located_in", "style", "classification", "part_of", "origin", "parent"):
             if getattr(node, field, None):
                 used.add(getattr(node, field))
-        used.update(getattr(node, "components", ()) or ())
-        used.update(getattr(node, "similar", ()) or ())
+        if isinstance(node, Style):
+            used.update(node.components)
+        if isinstance(node, Factor):
+            used.update(node.similar)
         used.update(k for s in node.synonyms for k in s.where)
-    return [Finding("unused", n.key, "not used by any fact") for n in graph.nodes.values()
-            if n.in_scope and "/" in graph.files.get(n.key, "") and n.key not in used   # shared nodes may wait for a fact
-            and not isinstance(n, (Place, Level)) and not getattr(n, "definition", None)]
+    out = []
+    for n in graph.nodes.values():
+        in_country = "/" in graph.files.get(n.key, "")   # shared nodes may wait for a fact
+        if not n.in_scope or not in_country or n.key in used:
+            continue
+        if not isinstance(n, (Place, Level)) and not _definition(n):
+            out.append(Finding("unused", n.key, "not used by any fact"))
+    return out
 
 
 CHECKS = (duplicate_texts, duplicate_names, duplicate_edges, place_gaps, unused)
 
 
 def review(graph: Graph, country: str | None = None) -> list[Finding]:
+    """The findings of every check, optionally only those in one country folder (austria, france/bordeaux)."""
     findings = [f for check in CHECKS for f in check(graph)]
     return [f for f in findings if country is None or f"{graph.country(f.key)}/".startswith(f"{country}/")]
 
 
 def report(graph: Graph, findings: list[Finding]) -> str:
+    """The findings as markdown, one section per check."""
     if not findings:
         return "No findings."
     lines = []
@@ -141,13 +166,15 @@ def report(graph: Graph, findings: list[Finding]) -> str:
     return "\n".join(lines)
 
 
-def main():
+def main() -> None:
+    """Print the review of facts/ (or --facts), optionally for one country."""
     parser = argparse.ArgumentParser()
     parser.add_argument("--facts", type=pathlib.Path, default=pathlib.Path(__file__).parent.parent / "facts")
     parser.add_argument("--country", help="only findings for one folder, e.g. austria, france or france/bordeaux")
     args = parser.parse_args()
     graph = Graph.load(args.facts)
-    print(report(graph, review(graph, args.country)))
+    findings = review(graph, args.country)
+    print(report(graph, findings))
 
 
 if __name__ == "__main__":

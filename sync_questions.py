@@ -17,6 +17,7 @@ TAG = "$questions$"
 
 
 def rows() -> list[dict]:
+    """Every question in questions/ as a question_versions row (columns that aren't in the database left out)."""
     out = []
     for path in sorted(QUESTIONS.rglob("*.jsonl")):
         for line in path.read_text(encoding="utf-8").splitlines():
@@ -37,6 +38,7 @@ def rows() -> list[dict]:
 
 
 def sql(data: list[dict]) -> str:
+    """One transaction that upserts the rows and marks versions missing from them as not current."""
     assert data, "no questions found: syncing nothing would mark every version as not current"
     payload = json.dumps(data, ensure_ascii=False)
     assert TAG not in payload, "question text contains the dollar-quote tag"
@@ -61,4 +63,5 @@ commit;
 
 
 if __name__ == "__main__":
-    print(sql(rows()))
+    data = rows()
+    print(sql(data))
