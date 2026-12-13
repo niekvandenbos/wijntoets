@@ -24,8 +24,11 @@ one small module instead of a 1350-line class. Every step is a pure refactor: `u
 
 ```
 graph/
-  model.py       pydantic nodes and edges; Ref/Refs types carry the allowed node classes
-  loader.py      FactsFile model (one YAML file), Graph (cross-file references, indexes)
+  fields.py      shared field types; RefTo marks a field of node keys and its allowed node classes
+  nodes.py       pydantic node models
+  edges.py       pydantic edge models (roles are fields), AnyEdge
+  loader.py      FactsFile model (one YAML file), read_facts
+  graph.py       Graph (cross-file references, indexes, lookups)
   review.py
 generator/       (not questions/: that is the output folder)
   output.py      Question, Distractor: the JSONL contract, validated (replaces KEY_ORDER and check())

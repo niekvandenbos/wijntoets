@@ -11,7 +11,7 @@ Found a wrong fact or question? [Open an issue](https://github.com/niekvandenbos
 
 ## Layout
 
-- `graph/` – node and edge models (`model.py`, pydantic) and the YAML loader with validation (`loader.py`).
+- `graph/` – node and edge models (`nodes.py`, `edges.py`, pydantic), the YAML loader (`loader.py`) and the `Graph` with its cross-file checks (`graph.py`).
 - `facts/` – the facts: `_shared.yaml` and `_terroir.yaml` for shared nodes, one folder per country (`facts/austria/`). Keys are English ASCII slugs; the text content (names, definitions, explanations) is Dutch.
 - `generate.py` – generates `questions/<country>.jsonl` and `questions/index.json` from the facts; the generator itself is in `generator/` (question kinds in `generator/kinds/`).
 - `view.py` – local graph viewer and editor (`uv run python view.py`, then open http://localhost:8000).

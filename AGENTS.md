@@ -67,10 +67,11 @@ enter this repo or its history: `../data/bank.json`, `../index.html`, `ingest/`,
 
 ## Graph schema
 
-`graph/model.py`: one pydantic model per node type (`Place`, `Grape`, `Wine`, `Style`, `Level`, `Concept`, `Factor`,
-`Aroma`, `Dish`, `Producer`) and one thin class per hyperedge type whose roles are fields (`GrapeSet`, `Causation`,
-`ZoneMember`, ...; no default = required). A field holding node keys is typed `Ref(...)`/`Refs(...)` with the node
-classes allowed; `graph/loader.py` parses a file with `FactsFile` and checks those references across files. The YAML
+`graph/nodes.py`: one pydantic model per node type (`Place`, `Grape`, `Wine`, `Style`, `Level`, `Concept`, `Factor`,
+`Aroma`, `Dish`, `Producer`); `graph/edges.py`: one thin class per hyperedge type whose roles are fields (`GrapeSet`,
+`Causation`, `ZoneMember`, ...; no default = required). A field holding node keys is annotated
+`Annotated[Key(s), RefTo("Place", ...)]` with the node classes allowed (`graph/fields.py`); `graph/loader.py` reads a
+file into a `FactsFile` and `graph/graph.py` (`Graph`) checks those references across files and indexes the edges. The YAML
 keeps roles under `roles:`; `edge.roles` gives the filled roles in declaration order. `GrapeSet` holds the important grapes of an area ("kenmerkend", "veel
 verbouwd", "aangeplant" are one relation); superlatives are `MostPlanted` and `Flagship`. `Factor.similar` lists
 factors that read as the same thing (heuvellandschap ~ glooiende hellingen); they never appear as a wrong option next
@@ -163,3 +164,5 @@ Private exam notes (never commit): `docs/private/sden-exam.md`.
 ## Conventions
 
 - Python via uv. Site: vanilla HTML/JS, no framework.
+- `uv run ruff check .` and `uv run pyright` clean; every function typed and documented, absolute imports only.
+- Tests mirror the code: `tests/graph/`, `tests/generator/`, `tests/generator/kinds/test_<kind module>.py`.
