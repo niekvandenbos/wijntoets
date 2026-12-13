@@ -1,45 +1,56 @@
 """Draft: everything a kind decides about one question. Generator.build turns it into a Question."""
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
-from typing import Any
 
 from generator.output import LABELS, REGIONS
 from graph.graph import Graph
 from graph.loader import GENERAL_TOPICS
 
-# An option is a node key, or a tuple (a set, a table row, a cause chain, an order, a number row) that the Draft's
-# `label` turns into text. Any: each kind picks its own tuple shape, and its functions take just that shape.
-type Option = Any
+# An option is a node key, or a tuple (a set, a table row, a cause chain, an order, a number range) that the Draft's
+# `label` turns into text. Each kind picks its own shape O and types its Draft[O] with it.
+type Option = str | tuple[object, ...]
 # wrong-option candidates, a function answer -> candidates, or None: nodes of the answer's sort
-type Wrong = Iterable[Option] | Callable[[Option], Iterable[Option]] | None
-type Label = Callable[[Option], str]                                   # option -> text
-type Why = Callable[[Option], str]                                     # wrong option -> why it is wrong
+type Wrong[O] = Iterable[O] | Callable[[O], Iterable[O]] | None
+type Label[O] = Callable[[O], str]                                     # option -> text
+type Why[O] = Callable[[O], str]                                       # wrong option -> why it is wrong
 # (question id, answer, candidates, questions file) -> the wrong options, best first
-type Pick = Callable[[str, Option, list[Option], str], list[Option]]
+type Pick[O] = Callable[[str, O, list[O], str], list[O]]
 
 
 @dataclass
-class Draft:
+class Draft[O: Option]:
     """One question before the answer and distractors are picked. An option is a node key, or a tuple (a set, a
-    table row, a cause chain, an order) that `label` turns into text."""
+    table row, a cause chain, an order) that `label` turns into text; label, pick and why may only be left out for
+    node keys."""
     id: str                          # question kind + the node keys or edge IDs it is about (anchors only)
     kind: str
     file: str                 # questions file: the facts folder of the anchor (Graph.questions_file)
     text: str
-    answers: list[Option]            # every right option; one is chosen and stays chosen (sticky)
-    wrong: Wrong
-    explanation: str | Label         # text, or a function of the chosen answer
+    answers: list[O]                 # every right option; one is chosen and stays chosen (sticky)
+    wrong: Wrong[O]
+    explanation: str | Label[O]      # text, or a function of the chosen answer
     nodes: list[str]                 # node keys and edge IDs the question is about
-    exclude: set[Option] = field(default_factory=set)   # never a wrong option (also right, or reads the same)
-    label: Label | None = None       # None: the node's name, and then none of its other names may appear in the
+    exclude: set[O] = field(default_factory=set)   # never a wrong option (also right, or reads the same)
+    label: Label[O] | None = None    # None: the node's name, and then none of its other names may appear in the
                                      # question
-    pick: Pick | None = None         # None: best ranked
-    why: Why | None = None           # None: what the node does belong to
+    pick: Pick[O] | None = None      # None: best ranked
+    why: Why[O] | None = None        # None: what the node does belong to
     avoid: tuple[str, ...] = ()      # texts no option may contain (the term a definition is about)
     together: bool = False           # the wrong options only work as a pair (sets): one invalid old one re-picks both
     exam_term: str = REGIONS         # checked against ExamTerm when the Question is made
     taxonomy: str = "kennis"
     date_sensitive: bool = False
+
+    def with_options[P: Option](self, answers: list[P], wrong: Wrong[P], label: Label[P], why: Why[P],
+                                pick: Pick[P] | None = None, together: bool = False) -> Draft[P]:
+        """The same question with options of another shape (sets, rows, orders) and nothing excluded. The
+        explanation must be text: a function of a node answer can't explain a set."""
+        if not isinstance(self.explanation, str):
+            raise TypeError(f"{self.id}: a form needs the explanation as text")
+        return Draft(id=self.id, kind=self.kind, file=self.file, text=self.text, answers=answers, wrong=wrong,
+                     explanation=self.explanation, nodes=self.nodes, label=label, pick=pick, why=why, avoid=self.avoid,
+                     together=together, exam_term=self.exam_term, taxonomy=self.taxonomy,
+                     date_sensitive=self.date_sensitive)
 
 
 def term_of(graph: Graph, key: str) -> str:

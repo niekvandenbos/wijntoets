@@ -14,7 +14,7 @@ from graph.nodes import FactorKind
 if TYPE_CHECKING:
     from generator import Generator
 
-Option = tuple[str, str, str]   # (template kind or "misconception", edge id, value or misconception number)
+type Statement = tuple[str, str, str]   # (template kind or "misconception", edge id, value or misconception number)
 Fact = tuple[Template, Edge, dict[str, tuple[str, ...]], list[str]]   # template, edge, given roles, asked values
 
 
@@ -22,17 +22,17 @@ Fact = tuple[Template, Edge, dict[str, tuple[str, ...]], list[str]]   # template
 class _Sentences:
     """The options of one statement question: their text, the fact each comes from, and which are true."""
 
-    sentence: dict[Option, str] = field(default_factory=dict)
-    source: dict[Option, Edge] = field(default_factory=dict)
-    true: list[Option] = field(default_factory=list)
-    false: list[Option] = field(default_factory=list)
+    sentence: dict[Statement, str] = field(default_factory=dict)
+    source: dict[Statement, Edge] = field(default_factory=dict)
+    true: list[Statement] = field(default_factory=list)
+    false: list[Statement] = field(default_factory=list)
 
-    def add(self, key: Option, text: str, edge: Edge) -> None:
+    def add(self, key: Statement, text: str, edge: Edge) -> None:
         """Remember the text and the fact of an option."""
         self.sentence[key], self.source[key] = text, edge
 
 
-def from_statements(ctx: Generator) -> Iterator[Draft]:
+def from_statements(ctx: Generator) -> Iterator[Draft[Statement]]:
     """One statement question per area with facts that have a statement template."""
     for area, facts in _facts_by_area(ctx).items():
         options = _sentences(ctx, area, facts)
@@ -93,12 +93,12 @@ def _sentences(ctx: Generator, area: str, facts: list[Fact]) -> _Sentences:
     return out
 
 
-def _draft(ctx: Generator, area: str, facts: list[Fact], options: _Sentences) -> Draft:
+def _draft(ctx: Generator, area: str, facts: list[Fact], options: _Sentences) -> Draft[Statement]:
     """The statement question about an area."""
     truth, words = ctx.truth, ctx.words
     source = options.source
 
-    def pick(qid: str, answer: Option, cands: list[Option], file: str) -> list[Option]:
+    def pick(qid: str, answer: Statement, cands: list[Statement], file: str) -> list[Statement]:
         """Misconceptions first, then wrong values from different facts."""
         out, used = [], {answer[1]}
         for c in sorted(cands, key=lambda c: (c[0] != "misconception", digest(qid, *c))):
@@ -109,15 +109,15 @@ def _draft(ctx: Generator, area: str, facts: list[Fact], options: _Sentences) ->
                 used.add(c[1])
         return out[:N_DISTRACTORS]
 
-    def explanation(answer: Option) -> str:
+    def explanation(answer: Statement) -> str:
         """The explanation of the fact the true sentence comes from."""
         return source[answer].explanation
 
-    def why(option: Option) -> str:
+    def why(option: Statement) -> str:
         """The explanation of the fact a false sentence comes from."""
         return f"Onjuist. {source[option].explanation}"
 
-    def label(option: Option) -> str:
+    def label(option: Statement) -> str:
         """The sentence of an option."""
         return options.sentence[option]
 

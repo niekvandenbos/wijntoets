@@ -1,6 +1,8 @@
 from dataclasses import replace
 from typing import Any
 
+import pytest
+
 from generator import Generator
 from generator.build import Draft, term_of
 from graph.graph import GENERAL
@@ -24,6 +26,12 @@ def test_build_picks_answer_and_distractors(tmp_path):
     assert {d.text for d in q.distractors} <= {"Ferra", "Gialla"}   # Rubra is red: white wrong options rank first
     assert q.topic == "Wijnland – Hoogland" and q.exam_term == "4.3" and q.taxonomy == "kennis"
     assert all(d.explanation for d in q.distractors)
+
+
+def test_a_form_needs_the_explanation_as_text():
+    assert draft().with_options([("alba",)], [], str, str).answers == [("alba",)]
+    with pytest.raises(TypeError, match="explanation as text"):
+        draft(explanation=str.upper).with_options([("alba",)], [], str, str)
 
 
 def test_build_skips_unfair_questions(tmp_path):

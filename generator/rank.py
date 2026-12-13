@@ -18,7 +18,7 @@ def lex(a: str, b: str) -> float:
     return difflib.SequenceMatcher(None, a.lower(), b.lower()).ratio()
 
 
-def pick_any(qid: str, answer: Option, candidates: list[Option], file: str) -> list[Option]:
+def pick_any[O: Option](qid: str, answer: O, candidates: list[O], file: str) -> list[O]:
     """Stable arbitrary pick, for options that are all equally fair (the true values in a NOT question). Takes the
     Draft.pick arguments; only qid and candidates matter."""
     return sorted(candidates, key=lambda k: digest(qid, k))[:N_DISTRACTORS]

@@ -6,6 +6,7 @@ an area, the areas inside it) count as right, and so do the parts and wholes of 
 (`Factor.similar`), and every step of a cause chain.
 """
 from collections.abc import Iterable
+from typing import TypeIs
 
 from generator.output import N_DISTRACTORS
 from graph.edges import AreaStyle, Causation, Edge, Flagship, GrapeSet, MostPlanted, Terroir, ZoneMember
@@ -210,7 +211,7 @@ class Truth:
         pa, pb = self.parts(a), self.parts(b)
         return a in pb or b in pa or bool(pa - {a}) and pa - {a} <= pb or bool(pb - {b}) and pb - {b} <= pa
 
-    def _is_style(self, option: object) -> bool:
+    def _is_style(self, option: object) -> TypeIs[str]:
         """The option is the key of a style node."""
         return isinstance(option, str) and option in self.g.nodes and isinstance(self.g.nodes[option], Style)
 

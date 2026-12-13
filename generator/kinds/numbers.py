@@ -19,10 +19,10 @@ QUANTITY: dict[Quantity, str] = {"temperature": "temperatuur", "pressure": "druk
 PROFILE = {"tannin": "tannine", "acidity": "zuren", "body": "body"}   # profile scales asked, Dutch noun
 PROFILE_GAP = 3              # "most tannin": every wrong grape scores at least this much lower (no contested pairs)
 
-Span = tuple[Number, Number]   # (low, high) of a measure; low == high for one value
+type Span = tuple[Number, Number]   # (low, high) of a measure; low == high for one value
 
 
-def measures(ctx: Generator) -> Iterator[Draft]:
+def measures(ctx: Generator) -> Iterator[Draft[Span] | Draft[str]]:
     """The value of one subject ("Welke temperatuur hoort bij ...?"; wrong values of other subjects of the quantity,
     never overlapping the right one; too few: no question) and per quantity the subject with the highest and the lowest
     value (computed, like the largest area; only options that don't overlap the answer). Months are asked per
@@ -76,7 +76,7 @@ def _subject(ctx: Generator, e: Measure) -> str:
     return " ".join([words.the(e.subject[0]), *styles, *(words.in_(a) for a in e.area)])
 
 
-def _measure(ctx: Generator, e: Measure, edges: list[Measure], span: dict[str, Span]) -> Draft:
+def _measure(ctx: Generator, e: Measure, edges: list[Measure], span: dict[str, Span]) -> Draft[Span]:
     """The value of one measure; wrong options are values of other measures of the quantity that don't overlap it."""
     mine = span[e.id]
     others = {span[o.id]: o for o in edges if _apart(span[o.id], mine)}   # value -> a measure that has it
@@ -98,7 +98,7 @@ def _measure(ctx: Generator, e: Measure, edges: list[Measure], span: dict[str, S
 
 
 def _extreme(ctx: Generator, quantity: Quantity, edges: list[Measure], span: dict[str, Span], word: str, sign: int
-             ) -> Draft:
+             ) -> Draft[str]:
     """The measure with the highest (sign 1) or lowest (sign -1) value; wrong options lie wholly below (above) it."""
     g = ctx.g
     top = max(edges, key=lambda e: sign * span[e.id][1 if sign > 0 else 0])
@@ -121,7 +121,7 @@ def _extreme(ctx: Generator, quantity: Quantity, edges: list[Measure], span: dic
                  exam_term=top.exam_term or MAKING, pick=pick_any)
 
 
-def aromas(ctx: Generator) -> Iterator[Draft]:
+def aromas(ctx: Generator) -> Iterator[Draft[str]]:
     """HasAroma: "Welk aroma hoort typisch bij sauvignon blanc?" One aroma of the fact. Wrong options are aromas of
     other subjects of the same colour (rozen for sauvignon blanc; another colour only when there are too few, else
     "which one is a white-wine aroma" gives it away), never from a wheel group of any aroma the subject has: unstated
@@ -159,7 +159,7 @@ def _colours(ctx: Generator, e: HasAroma) -> set[Color]:
     return colours
 
 
-def _aroma(ctx: Generator, e: HasAroma, facts: list[HasAroma], mine: set[str]) -> Draft:
+def _aroma(ctx: Generator, e: HasAroma, facts: list[HasAroma], mine: set[str]) -> Draft[str]:
     """The aroma question about one fact; `mine` holds every aroma of its subjects."""
     g, words = ctx.g, ctx.words
     colours = _colours(ctx, e)
@@ -188,7 +188,7 @@ def _aroma(ctx: Generator, e: HasAroma, facts: list[HasAroma], mine: set[str]) -
                  exam_term=e.exam_term or TASTING, date_sensitive=e.date_sensitive)
 
 
-def profiles(ctx: Generator) -> Iterator[Draft]:
+def profiles(ctx: Generator) -> Iterator[Draft[str]]:
     """Grape.profile: "Welke druif geeft doorgaans de meeste tannine?" (computed, like the largest area). Only grapes
     scoring at least PROFILE_GAP lower are wrong options; grapes in between are left out, so no contested pairs."""
     g, words = ctx.g, ctx.words

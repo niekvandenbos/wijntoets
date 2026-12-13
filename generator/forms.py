@@ -3,11 +3,10 @@ values, and returns the Draft with tuple options (sets, table rows, misconceptio
 can't be made fairly."""
 import re
 from collections.abc import Sequence
-from dataclasses import replace
 from itertools import combinations
 from typing import TYPE_CHECKING
 
-from generator.build import Draft, Option
+from generator.build import Draft
 from generator.dutch import cap, join
 from generator.output import N_DISTRACTORS, digest
 from graph.edges import Edge
@@ -19,10 +18,14 @@ if TYPE_CHECKING:   # both import this module
 
 SET_SIZE = 3                 # members shown in a set option (fewer when the fact has fewer)
 
-type Row = tuple[str, str]   # a table row: (left, right)
+type Members = tuple[str, ...]   # a set option, members sorted
+type Row = tuple[str, str]       # a table row: (left, right)
+type Misconception = tuple[str, ...]   # ("misconception", text), or the right values sorted
+type Order = tuple[str, ...]     # the steps in this order
 
 
-def as_set(ctx: Generator, d: Draft, all_wrong: bool = False, areas: Sequence[str] = ()) -> Draft | None:
+def as_set(ctx: Generator, d: Draft[str], all_wrong: bool = False, areas: Sequence[str] = ()
+           ) -> Draft[Members] | None:
     """Answer: SET_SIZE members of the fact. Each wrong set keeps one different true member, shares one wrong
     member with the other wrong set and fills up with its own wrong members ({A, B}: {A, w} and {B, w}). Then every
     option holds members that appear equally often, so counting members gives nothing away (one-swap sets do:
@@ -35,11 +38,11 @@ def as_set(ctx: Generator, d: Draft, all_wrong: bool = False, areas: Sequence[st
     answers = [tuple(sorted(c)) for c in combinations(sorted(members), size)]
     keep = 0 if all_wrong else 1   # true members per wrong set
 
-    def pool(ans: tuple[str, ...]) -> list[tuple[str, ...]]:
+    def pool(ans: Members) -> list[Members]:
         """Every wrong set for this answer: `keep` of its members plus wrong members."""
         return [tuple(sorted(t + w)) for t in combinations(ans, keep) for w in combinations(wrong, size - keep)]
 
-    def pick(qid: str, ans: tuple[str, ...], cands: list[Option], file: str) -> list[Option]:
+    def pick(qid: str, ans: Members, cands: list[Members], file: str) -> list[Members]:
         """The two wrong sets built from the best ranked wrong members; none when either isn't a candidate."""
         rank = ctx.rank.ranked(qid, ans[0], wrong, file)
         if all_wrong:
@@ -51,15 +54,14 @@ def as_set(ctx: Generator, d: Draft, all_wrong: bool = False, areas: Sequence[st
         sets = [tuple(sorted(c)) for c in out if len(c) == size]
         return sets if all(c in cands for c in sets) else []
 
-    def why(c: tuple[str, ...]) -> str:
+    def why(c: Members) -> str:
         """Why a set is wrong: what its first wrong member belongs to."""
         return ctx.words.why(next(x for x in c if x not in members))
 
-    return replace(d, answers=answers, exclude=set(), wrong=pool, label=ctx.words.names, pick=pick, why=why,
-                   together=True)
+    return d.with_options(answers, pool, ctx.words.names, why, pick=pick, together=True)
 
 
-def _set_wrong(ctx: Generator, d: Draft, all_wrong: bool, areas: Sequence[str]) -> list[str]:
+def _set_wrong(ctx: Generator, d: Draft[str], all_wrong: bool, areas: Sequence[str]) -> list[str]:
     """The wrong members of a set: not excluded, not true, no style nested in a true one. all_wrong with areas: only
     values the facts place far away, since a set without any true member claims "none of these grow here"."""
     if d.wrong is None or callable(d.wrong):
@@ -76,7 +78,7 @@ def _set_wrong(ctx: Generator, d: Draft, all_wrong: bool, areas: Sequence[str]) 
     return wrong
 
 
-def as_pair(ctx: Generator, d: Draft, edge: Edge, t: Template) -> Draft | None:
+def as_pair(ctx: Generator, d: Draft[str], edge: Edge, t: Template) -> Draft[Row] | None:
     """A table row "gebied – druif". Answer: (left, right) from this edge (t.pair, t.ask). Distractors: rows made of
     lefts and rights of other edges of the same type that don't belong together, each with a left and a right not used
     elsewhere in the question."""
@@ -95,9 +97,9 @@ def as_pair(ctx: Generator, d: Draft, edge: Edge, t: Template) -> Draft | None:
         return [(a, b) for a in lefts for b in rights
                 if a != ans[0] and b != ans[1] and not ctx.truth.linked(left_role, t.ask, a, b)]
 
-    def pick(qid: str, ans: Row, cands: list[Option], file: str) -> list[Option]:
+    def pick(qid: str, ans: Row, cands: list[Row], file: str) -> list[Row]:
         """Rows from the same country first, each left and right used once in the question."""
-        out: list[Option] = []
+        out: list[Row] = []
         used = {ans[0], ans[1]}
         for a, b in sorted(cands, key=lambda c: (not ctx.truth.in_country(c[0], file), digest(qid, *c))):
             if len(out) == N_DISTRACTORS:
@@ -119,7 +121,7 @@ def as_pair(ctx: Generator, d: Draft, edge: Edge, t: Template) -> Draft | None:
         """The row's text: "Kamptal – grüner veltliner"."""
         return f"{cap(ctx.words.name(ab[0]))} – {ctx.words.name(ab[1])}"
 
-    return replace(d, answers=answers, exclude=set(), wrong=pool, label=row, pick=pick, why=why)
+    return d.with_options(answers, pool, row, why, pick=pick)
 
 
 def _pair_values(ctx: Generator, t: Template, e: Edge, role: str) -> list[str]:
@@ -157,38 +159,48 @@ def _fair_row(ctx: Generator, t: Template, a: str, b: str, used: set[str]) -> bo
     return not any(ctx.truth.related(a, x) or ctx.truth.related(x, a) for x in places)
 
 
-def as_misconceptions(ctx: Generator, d: Draft, edge: Edge) -> Draft | None:
+def as_misconceptions(ctx: Generator, d: Draft[str], edge: Edge) -> Draft[Misconception] | None:
     """Answer: all right values as one option ("Een ligging recht op het zuiden en grote temperatuurverschillen").
     Wrong options: only the fact's misconceptions (wrong causes from other facts can be physically true as well);
     skipped with fewer than N_DISTRACTORS."""
-    texts = {("misconception", s.rstrip(".")) for s in edge.misconceptions}
+    texts: set[Misconception] = {("misconception", s.rstrip(".")) for s in edge.misconceptions}
     if len(texts) < N_DISTRACTORS:
         return None
 
-    def label(c: tuple[str, ...]) -> str:
+    def label(c: Misconception) -> str:
         """A misconception's text, or the right values joined."""
         if c[0] == "misconception":
             return c[1]
         return cap(join([ctx.words.the(k) for k in c]))
 
-    return replace(d, answers=[tuple(sorted(d.answers))], exclude=set(), wrong=list(texts), label=label,
-                   pick=lambda qid, ans, cands, file: sorted(cands, key=lambda c: digest(qid, *c))[:N_DISTRACTORS],
-                   why=lambda c: "Dit is een veelgemaakte denkfout.")
+    def pick(qid: str, ans: Misconception, cands: list[Misconception], file: str) -> list[Misconception]:
+        """A stable arbitrary pick of the misconceptions."""
+        return sorted(cands, key=lambda c: digest(qid, *c))[:N_DISTRACTORS]
+
+    def why(c: Misconception) -> str:
+        """Every wrong option is a misconception."""
+        return "Dit is een veelgemaakte denkfout."
+
+    return d.with_options([tuple(sorted(d.answers))], list(texts), label, why, pick=pick)
 
 
-def as_order(ctx: Generator, d: Draft, ordered: list[str]) -> Draft:
+def as_order(ctx: Generator, d: Draft[str], ordered: list[str]) -> Draft[Order]:
     """The order as one option ("Spätlese, Auslese, ..."); each wrong option swaps two neighbours."""
     name = ctx.words.name
-    swaps = [tuple(ordered[:i] + [ordered[i + 1], ordered[i]] + ordered[i + 2:]) for i in range(len(ordered) - 1)]
+    swaps: list[Order] = [tuple(ordered[:i] + [ordered[i + 1], ordered[i]] + ordered[i + 2:])
+                          for i in range(len(ordered) - 1)]
 
-    def label(o: tuple[str, ...]) -> str:
+    def label(o: Order) -> str:
         """The steps in this order, the first capitalised."""
         return ", ".join([cap(name(o[0])), *(name(k) for k in o[1:])])
 
-    def why(o: tuple[str, ...]) -> str:
+    def why(o: Order) -> str:
         """The first pair this order swaps, the right way round."""
         i = next(i for i, (x, y) in enumerate(zip(o, ordered, strict=True)) if x != y)
         return f"{cap(name(ordered[i]))} komt vóór {name(ordered[i + 1])}."
 
-    return replace(d, answers=[tuple(ordered)], exclude=set(), wrong=swaps, label=label, why=why,
-                   pick=lambda qid, ans, cands, c: sorted(cands, key=lambda o: digest(qid, *o))[:N_DISTRACTORS])
+    def pick(qid: str, ans: Order, cands: list[Order], file: str) -> list[Order]:
+        """A stable arbitrary pick of the swaps."""
+        return sorted(cands, key=lambda o: digest(qid, *o))[:N_DISTRACTORS]
+
+    return d.with_options([tuple(ordered)], swaps, label, why, pick=pick)

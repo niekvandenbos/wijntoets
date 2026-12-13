@@ -26,7 +26,8 @@ FACTS = {
     "grapes": {"local": {"style": "white"}, "neighbour": {"style": "white"}, "southern": {"style": "white"},
                "foreign": {"style": "white"}, "national": {"style": "white"}},
     "factors": {"slate": {"kind": "soil"}, "granite": {"kind": "soil"}, "fog": {"kind": "climate"},
-                "lake": {"kind": "location"}, "rot": {"kind": "trait"}, "sweet-wine": {"kind": "trait"}},
+                "lake": {"kind": "location"}, "rot": {"kind": "trait"}, "sweet-wine": {"kind": "trait"},
+                "hot": {"kind": "climate"}, "hotter": {"kind": "climate", "relative": True}},
     "edges": [
         edge("e-local", "GrapeSet", {"area": "sub", "grape": "local"}),
         edge("e-neighbour", "GrapeSet", {"area": "next-door", "grape": "neighbour"}),
@@ -35,6 +36,7 @@ FACTS = {
         edge("e-national", "GrapeSet", {"area": "land", "grape": "national"}),
         edge("e-slate", "Terroir", {"area": "sub", "factor": "slate"}),
         edge("e-granite", "Terroir", {"area": "abroad-region", "factor": "granite"}),
+        edge("e-hot", "Terroir", {"area": "abroad-region", "factor": ["hot", "hotter"]}),
         edge("c1", "Causation", {"cause": "lake", "effect": "fog", "context": "sub"}),
         edge("c2", "Causation", {"cause": "fog", "effect": "rot", "context": "sub"}),
         edge("c3", "Causation", {"cause": "rot", "effect": "sweet-wine"}),
@@ -68,6 +70,8 @@ def test_far_needs_distance_and_another_country(truth):
     assert not truth.far(("sub",), "southern")    # 200 km away, but in the same country
     assert {"neighbour", "southern"} <= truth.not_wrong_here(["sub"], ["neighbour", "southern", "foreign"])
     assert "foreign" not in truth.not_wrong_here(["sub"], ["foreign"])
+    # a relative climate only means something next to its own place, however far away that is
+    assert truth.not_wrong_here(["sub"], ["hot", "hotter"]) == {"hotter"}
 
 
 def test_country_grapes_are_right_everywhere_in_the_country(truth):
@@ -94,6 +98,7 @@ def test_zone_mates_overlap(truth):
 
 def test_big_and_country_of(truth):
     assert truth.big("land") and truth.big("region") and not truth.big("sub")
+    assert truth.absence_fair(["sub"]) and not truth.absence_fair(["sub", "region"])
     assert truth.g.country_of("sub") == "land" and truth.g.country_of("zone") is None
     assert truth.g.km("sub", "sub") == 0 and truth.g.km("sub", "local") is None
 

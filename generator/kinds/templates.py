@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING, Literal
 
 from generator.build import Draft
 from generator.dutch import cap, join
-from generator.forms import as_misconceptions, as_pair, as_set
+from generator.forms import Members, Misconception, Row, as_misconceptions, as_pair, as_set
 from generator.output import CLIMATE, GRAPES, LABELS, MAKING, N_DISTRACTORS, REGIONS
 from generator.rank import pick_any
 from graph.edges import (
@@ -32,6 +32,7 @@ if TYPE_CHECKING:
     from generator import Generator
 
 type Form = Literal["one", "set", "pair", "not", "whole"]
+type TemplateDraft = Draft[str] | Draft[Members] | Draft[Row] | Draft[Misconception] | None
 
 
 @dataclass(frozen=True)
@@ -160,7 +161,7 @@ TEMPLATES = (
              form="pair", pair="area", exam_term=CLIMATE),
 )
 
-def from_templates(ctx: Generator) -> Iterator[Draft | None]:
+def from_templates(ctx: Generator) -> Iterator[TemplateDraft]:
     """One question per (template, fitting edge), in the template's form."""
     for t in TEMPLATES:
         for edge in ctx.g.edges.values():
@@ -168,7 +169,7 @@ def from_templates(ctx: Generator) -> Iterator[Draft | None]:
                 yield from _from_edge(ctx, t, edge)
 
 
-def _from_edge(ctx: Generator, t: Template, edge: Edge) -> Iterator[Draft | None]:
+def _from_edge(ctx: Generator, t: Template, edge: Edge) -> Iterator[TemplateDraft]:
     """The question of one template about one edge, or nothing when it would be unfair."""
     g, truth, rank = ctx.g, ctx.truth, ctx.rank
     members = _members(ctx, t, edge)
@@ -220,7 +221,7 @@ def _members(ctx: Generator, t: Template, edge: Edge) -> list[str]:
 
 
 def _base(ctx: Generator, t: Template, edge: Edge, members: list[str], given: dict[str, tuple[str, ...]],
-          aromas: bool) -> Draft:
+          aromas: bool) -> Draft[str]:
     """The Draft every form starts from: the question text, the members as answers and the fact's metadata."""
     text = (t.aroma_text if aromas and t.aroma_text else t.text).format(**ctx.words.fill(given))
     return Draft(id=f"{t.kind}:{edge.id}", kind=t.kind, file=ctx.g.questions_file(edge.id), text=text, answers=members,
@@ -272,8 +273,8 @@ def _pool(ctx: Generator, t: Template, edge: Edge, aromas: bool, file: str, excl
     return pool if len(set(pool) - exclude) >= N_DISTRACTORS else None
 
 
-def _not_form(ctx: Generator, t: Template, base: Draft, edge: Edge, members: list[str], right: set[str],
-              exclude: set[str], areas: tuple[str, ...]) -> Draft | None:
+def _not_form(ctx: Generator, t: Template, base: Draft[str], edge: Edge, members: list[str], right: set[str],
+              exclude: set[str], areas: tuple[str, ...]) -> Draft[str] | None:
     """NOT: the answer is a value placed clearly elsewhere, the wrong options are values stated here or in a related
     place."""
     g, words, truth = ctx.g, ctx.words, ctx.truth
@@ -307,8 +308,8 @@ def _not_form(ctx: Generator, t: Template, base: Draft, edge: Edge, members: lis
     return replace(base, answers=wrong, wrong=stated, pick=pick_any, explanation=explanation, why=why)
 
 
-def _one_form(ctx: Generator, base: Draft, edge: Edge, members: list[str], pool: list[str] | None,
-              exclude: set[str]) -> Draft:
+def _one_form(ctx: Generator, base: Draft[str], edge: Edge, members: list[str], pool: list[str] | None,
+              exclude: set[str]) -> Draft[str]:
     """A single node as the answer. Hand-picked distractors of the fact go first while they are valid, best ranked
     first."""
     g, rank = ctx.g, ctx.rank

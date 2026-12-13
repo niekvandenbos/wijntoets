@@ -13,7 +13,7 @@ if TYPE_CHECKING:
     from generator import Generator
 
 
-def definitions(ctx: Generator) -> Iterator[Draft]:
+def definitions(ctx: Generator) -> Iterator[Draft[str]]:
     """"Wat betekent X?" for every defined concept and level; the wrong options are other definitions."""
     g, words = ctx.g, ctx.words
     defined: list[Concept | Level] = [
@@ -39,7 +39,7 @@ def _sweetness(g: Graph) -> dict[str, set[Sweetness]]:
     return out
 
 
-def synonyms(ctx: Generator) -> Iterator[Draft]:
+def synonyms(ctx: Generator) -> Iterator[Draft[str]]:
     """Local grape names: "Hoe heet X in Y?" and the other way round (exam: "Wat is het synoniem in Frankrijk voor
     spätburgunder?")."""
     for grape in ctx.g.nodes.values():
@@ -52,7 +52,7 @@ def synonyms(ctx: Generator) -> Iterator[Draft]:
                 yield from _synonym(ctx, grape, syn, where)
 
 
-def _synonym(ctx: Generator, grape: Grape, syn: Synonym, where: str) -> Iterator[Draft]:
+def _synonym(ctx: Generator, grape: Grape, syn: Synonym, where: str) -> Iterator[Draft[str]]:
     """The synonym and synonym-of questions about one local name of a grape."""
     g, words = ctx.g, ctx.words
     # distractors: other local names first (Morillon, Muskateller), else plain grape names
