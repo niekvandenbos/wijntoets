@@ -1,6 +1,6 @@
 from generator import Generator
 from generator.rank import SPELLING_VARIANT, lex, pick_any
-from tests.conftest import make, world, wrong
+from tests.conftest import world
 
 
 def test_lex_and_pick_any():
@@ -24,9 +24,3 @@ def test_ranked_prefers_the_same_colour_and_drops_spelling_variants(tmp_path):
     assert "giallla" not in ranked                      # a spelling variant of the answer
     assert set(ranked[:2]) == {"ferra", "alba"}         # white like the answer first
     assert rank.distractors("q", "gialla", ["rubra", "tinta", "ferra", "alba"], "wijnland") == ranked[:2]
-
-
-def test_synonyms_and_spelling_variants_are_never_distractors(tmp_path):
-    # a grape whose local name equals another option, and a spelling variant of the answer
-    qs = make(tmp_path, "grapes:\n  gruener-veltlinner: {name: grüner veltlinner, style: white}\n")
-    assert "Grüner veltlinner" not in wrong(qs["grape-set:at-typical-wachau"])

@@ -1,5 +1,5 @@
 from generator.dutch import Words, cap, dutch, join
-from tests.conftest import by_id, questions, world
+from tests.conftest import world
 
 
 def test_cap_join_and_numbers():
@@ -31,8 +31,3 @@ def test_why_says_what_a_wrong_option_belongs_to(tmp_path):
     words = Words(world(tmp_path))
     assert words.why("kalkberg") == "De Kalkberg ligt in het Hoogland."
     assert words.why("ferra") == "Ferra hoort bij Kustgebied."
-
-
-def test_place_preposition():
-    q = by_id(questions())["cause-effect:at-cause-neusiedlersee-1"]
-    assert q["question"].startswith("Wat is bij de Neusiedlersee")

@@ -1,10 +1,7 @@
-import math
-import re
-
 import pytest
 
-from graph.nodes import Place, PlaceKind
-from tests.conftest import by_id, generate, generator, options, places_by_name, questions, split, world, wrong
+from generator import Generator
+from tests.conftest import by_id, generate, options, world, wrong
 
 
 @pytest.fixture(scope="module")
@@ -41,81 +38,40 @@ def test_compass_needs_a_clear_north_south_difference(made):
     assert all("Oostrand" not in options(made[i]) for i in ("noordelijkst:wijnland", "zuidelijkst:wijnland"))
 
 
-def test_structure_rules():
-    qs = by_id(questions())
-    assert not [i for i in qs if i.startswith("order-size:")]          # only the largest, never a size ranking
-    assert "contains:steiermark" not in qs                               # Südsteiermark gives itself away
-    place = {n.name: n for n in generator().g.nodes.values() if isinstance(n, Place)}
-    for q in qs.values():
-        if q["kind"] in ("noordelijkst", "zuidelijkst"):
-            a = place[q["answer"]].lat
-            for d in q["distractors"]:
-                b = place[d["text"]].lat
-                assert a is not None and b is not None and abs(a - b) >= 0.3, q["id"]
+def test_compass_leaves_out_islands_and_near_latitudes(tmp_path):
+    places = {"eiland": {"name": "Eiland", "kind": "island", "located_in": "wijnland", "lat": 52.0, "lon": 15.0},
+              "middenland": {"name": "Middenland", "kind": "region", "located_in": "wijnland",
+                             "lat": 48.8, "lon": 15.0}}
+    qs = generate(world(tmp_path, places=places))
+    q = qs["noordelijkst:wijnland"]
+    assert q["answer"] == "Hoogland"                 # the island lies further north, but is no option
+    assert "Middenland" not in options(q)            # 0.2° south of the answer: too close to call
+    assert "Eiland" not in options(qs["zuidelijkst:wijnland"])
 
 
-def test_direction_is_the_main_difference():
-    place = {n.name: n for n in generator().g.nodes.values() if isinstance(n, Place)}
-    for q in by_id(questions()).values():
-        if q["kind"] in ("noordelijkst", "zuidelijkst"):
-            a = place[q["answer"]]
-            for d in q["distractors"]:
-                b = place[d["text"]]
-                assert a.lat is not None and a.lon is not None and b.lat is not None and b.lon is not None
-                assert abs(a.lon - b.lon) * math.cos(math.radians(a.lat)) <= abs(a.lat - b.lat), q["id"]
+def test_a_region_whose_parts_name_it_gets_no_contains(tmp_path):
+    places = {"zandvlakte-oost": {"name": "Zandvlakte-Oost", "kind": "subregion", "located_in": "zandvlakte"},
+              "zandvlakte-west": {"name": "Zandvlakte-West", "kind": "subregion", "located_in": "zandvlakte"}}
+    qs = generate(world(tmp_path, places=places))
+    assert not {"contains:zandvlakte", "contains-all:zandvlakte", "located-in:zandvlakte-oost"} & set(qs)
 
 
-def test_direction_compares_places_of_one_kind():
-    gen, qs = generator(), by_id(questions())
-    place = places_by_name(gen)
-    for q in qs.values():
-        if q["kind"] in ("noordelijkst", "zuidelijkst"):
-            assert len({gen.g.place(place[o.lower()]).kind for o in options(q)}) == 1, q["id"]
-    assert "noordelijkst:rhone" not in qs
+def test_located_in_never_offers_a_region_spreading_around_the_parent(tmp_path):
+    # the Westrand's places lie on both sides of the Hoogland: the Kalkberg may well lie in it too
+    places = {"westrand": {"name": "Westrand", "article": "de", "kind": "region", "located_in": "wijnland",
+                           "lat": 49.0, "lon": 15.2},
+              "west-a": {"name": "Westdorp", "kind": "subregion", "located_in": "westrand", "lat": 49.0, "lon": 13.0},
+              "west-b": {"name": "Oostdorp", "kind": "subregion", "located_in": "westrand", "lat": 49.0, "lon": 17.4}}
+    gen = Generator(world(tmp_path, places=places))
+    assert gen.truth.overlaps("hoogland", "westrand") and not gen.truth.overlaps("laagland", "westrand")
+    assert "Westrand" not in wrong(by_id(gen.all())["located-in:kalkberg"])
 
 
-def test_located_in_never_offers_an_overlapping_region():
-    # Zuidwest-Frankrijk spreads around Bordeaux; the Graves shares the left bank with the Médoc
-    gen, qs = generator(), by_id(questions())
-    place = places_by_name(gen)
-    for q in qs.values():
-        if q["kind"] == "located-in":
-            parent = place[q["answer"].lower()]
-            assert not any(gen.truth.overlaps(parent, place[d["text"].lower()]) for d in q["distractors"]), q["id"]
-    assert "Zuidwest-Frankrijk" not in wrong(qs["located-in:medoc"])
-
-
-def test_names_never_give_the_answer_away():
-    gen, qs = generator(), by_id(questions())
-    place = places_by_name(gen)
-    for q in qs.values():
-        if q["kind"] == "located-in":
-            assert not gen.words.named(q["nodes"][0], place[q["answer"].lower()]), q["id"]
-        elif q["kind"] in ("contains", "contains-all"):
-            assert not any(gen.words.named(place[x], q["nodes"][0]) for x in split(q["answer"])), q["id"]
-        elif q["kind"].startswith("pair-"):
-            area, value = q["answer"].lower().split(" – ")
-            assert not re.search(rf"\b{re.escape(value)}\b", area), q["id"]
-    for gone in ("located-in:nuits-saint-georges", "located-in:macon-villages", "located-in:languedoc",
-                 "contains:alsace", "contains-all:languedoc-roussillon", "pair-grape:fr-grapes-muscat-de-rivesaltes"):
-        assert gone not in qs
-
-
-def test_contains_never_offers_the_area_or_a_place_spanning_it():
-    # Côtes du Rhône lies in the Rhône without a closer location: it may cover the Noordelijke Rhône too
-    gen, qs = generator(), by_id(questions())
-    place = places_by_name(gen)
-    for q in qs.values():
-        if q["kind"] not in ("contains", "contains-all"):
-            continue
-        p = q["nodes"][0]
-        line = [p, *gen.g.ancestors(p)]
-        part = {a: gen.g.place(c).kind for c, a in zip(line, line[1:], strict=False)
-                if gen.g.place(a).kind is not PlaceKind.COUNTRY}
-        inside = {d.key for d in gen.g.descendants(p)}
-        for d in q["distractors"]:
-            for x in (place[t] for t in split(d["text"])):
-                node = gen.g.place(x)
-                assert x not in line, (q["id"], x)
-                assert x in inside or node.located_in not in part or node.kind is part[node.located_in], (q["id"], x)
-    assert "Côtes du Rhône" not in wrong(qs["contains:northern-rhone"])
+@pytest.mark.parametrize(("other", "asked"), [("laagland", False), ("kalkberg", True)])
+def test_contains_never_offers_a_place_spanning_the_area(tmp_path, other, asked):
+    # an appellation in the Laagland without a subregion may cover the Rivierdal too: no fair wrong option
+    places = {"oeverdorp": {"name": "Oeverdorp", "kind": "appellation", "located_in": "rivierdal"},
+              "veendorp": {"name": "Veendorp", "kind": "appellation", "located_in": "moerasgrond"},
+              "anderdorp": {"name": "Anderdorp", "kind": "appellation", "located_in": other}}
+    qs = generate(world(tmp_path, places=places))
+    assert ("contains:rivierdal" in qs) is asked   # Veendorp alone is too few

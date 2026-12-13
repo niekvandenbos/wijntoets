@@ -1,9 +1,6 @@
-import json
-
 import pytest
 
-from graph.edges import ZoneMember
-from tests.conftest import by_id, edge, generate, generator, questions, world, wrong
+from tests.conftest import edge, generate, world, wrong
 
 ZONES = {"noordzone": ("Hoogland", "Kalkberg"), "middenzone": ("Oostrand", "Zandvlakte"),
          "zuidzone": ("Laagland", "Rivierdal")}
@@ -43,31 +40,41 @@ def test_zone_questions_of_a_closed_set(made):
     assert made["zone-all:zuidzone"]["answer"] == "Laagland en Rivierdal"
 
 
-def test_zone_sets_ask_the_zone_and_closed_sets_also_not_and_all():
-    qs = by_id(questions())
-    zone = qs["zone:cl-zones:casablanca"]
-    assert zone["answer"] == "Costa" and wrong(zone) == {"Andes", "Entre Cordilleras"}
-    assert not any(i.startswith(("zone-not:costa", "zone-all:costa")) for i in qs)   # the Chile set is open
-    left, right = {"Hermitage", "Crozes-Hermitage"}, {"Côte-Rôtie", "Condrieu"}
-    q = qs["zone-member:rhone-right-bank"]
-    assert q["answer"] in right and wrong(q) <= left
-    assert "zone-not:rhone-left-bank" not in qs   # two zones: the same question as zone-member:rhone-right-bank
-    assert qs["zone-all:rhone-left-bank"]["answer"] == "Crozes-Hermitage en Hermitage"
-    # the member's own sentence, so plurals read right; no all-of over the countries of the world
-    said = {e.explanation for e in generator().g.of_type(ZoneMember)}
-    assert "De Verenigde Staten liggen op het noordelijk halfrond." in said
-    assert all(d["explanation"] in said for d in qs["zone-member:southern-hemisphere"]["distractors"])
-    assert "zone-all:northern-hemisphere" not in qs
-    assert not any("De Verenigde Staten ligt" in json.dumps(q, ensure_ascii=False) for q in qs.values())
+def test_group_explanation_and_too_few_wrong_options(made, tmp_path):
+    assert made["group:plagen"]["explanation"] == "Bij plagen horen phylloxera en wespen."
+    concepts = {"schimmels": {"kind": "group"}, "plagen": {"kind": "group"},
+                "meeldauw": {"kind": "disease", "group": "schimmels"},
+                "grijsrot": {"kind": "disease", "group": "schimmels"},
+                "phylloxera": {"kind": "disease", "group": "plagen"}}
+    qs = generate(world(tmp_path, concepts=concepts))
+    assert "group:schimmels" not in qs   # one pest: too few wrong options
+    assert qs["group:plagen"]["explanation"] == "Bij plagen hoort phylloxera."
 
 
-def test_groups():
-    qs = by_id(questions())
-    mandatory = {"Alcoholpercentage", "Allergenen (zoals sulfieten)", "Botteleerder", "Nominale inhoud", "Herkomst"}
-    q = qs["group:label-mandatory"]
-    assert q["answer"] in mandatory and not wrong(q) & mandatory
-    q = qs["group-not:label-mandatory"]
-    assert q["answer"] not in mandatory and wrong(q) <= mandatory
-    pests = qs["group:pests"]
-    assert pests["answer"] == "Phylloxera" and pests["explanation"] == "Bij de plagen hoort phylloxera."
-    assert "group-not:pests" not in qs and "group:fungal-diseases" not in qs   # open; one pest: too few wrong options
+def test_open_zone_set_asks_only_the_zone(tmp_path):
+    places = {z: {"name": z, "kind": "zone"} for z in ZONES}
+    edges = [edge("wl-zone-noord", "ZoneMember", {"zone": "noordzone", "area": ["hoogland", "kalkberg"]}),
+             edge("wl-zone-midden", "ZoneMember", {"zone": "middenzone", "area": ["oostrand", "zandvlakte"]}),
+             edge("wl-zone-zuid", "ZoneMember", {"zone": "zuidzone", "area": ["laagland", "rivierdal"]}),
+             edge("wl-zones", "ZoneSet", {"area": "wijnland", "zone": list(ZONES)})]
+    qs = generate(world(tmp_path, edges, places=places))
+    assert qs["zone:wl-zones:kalkberg"]["answer"] == "Noordzone"
+    assert not [i for i in qs if i.startswith(("zone-member:", "zone-not:", "zone-all:"))]
+
+
+def test_hemispheres_two_zones_of_countries(tmp_path):
+    places = {"wereld": {"kind": "zone", "in_scope": False},
+              "noord": {"name": "noordelijk halfrond", "kind": "zone", "article": "het", "preposition": "op"},
+              "zuid": {"name": "zuidelijk halfrond", "kind": "zone", "article": "het", "preposition": "op"},
+              "zuidland": {"name": "Zuidland", "kind": "country", "lat": -35.0, "lon": 20.0}}
+    north = "Wijnland en Verland liggen op het noordelijk halfrond."
+    edges = [edge("noord-leden", "ZoneMember", {"zone": "noord", "area": ["wijnland", "verland"]}, explanation=north),
+             edge("zuid-leden", "ZoneMember", {"zone": "zuid", "area": "zuidland"}),
+             edge("halfronden", "ZoneSet", {"area": "wereld", "zone": ["noord", "zuid"]}, closed=True)]
+    qs = generate(world(tmp_path, edges, places=places))
+    q = qs["zone-member:zuid"]
+    assert q["answer"] == "Zuidland" and wrong(q) == {"Wijnland", "Verland"}
+    # the member's own sentence, so plurals read right
+    assert all(d["explanation"] == north for d in q["distractors"])
+    assert "zone-not:noord" not in qs   # two zones: the same question as zone-member:zuid
+    assert "zone-all:noord" not in qs   # no all-of over the countries of the world
