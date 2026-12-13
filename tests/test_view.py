@@ -3,8 +3,8 @@ import shutil
 import pytest
 
 import view
-from graph.nodes import Level, Place
 from graph.graph import Graph
+from graph.nodes import Concept, Level, Place
 
 
 @pytest.fixture
@@ -27,7 +27,7 @@ def test_save_persists_field_and_keeps_comments(facts):
     path = facts / "austria/places.yaml"
     comments = [line for line in path.read_text(encoding="utf-8").splitlines() if line.lstrip().startswith("#")]
     view.save_item(facts, "neusiedlersee", {"hectares": 6500, "preposition": None})
-    place = Graph.load(facts).nodes["neusiedlersee"]
+    place = Graph.load(facts).place("neusiedlersee")
     assert (place.hectares, place.preposition) == (6500, None)
     text = path.read_text(encoding="utf-8")
     assert [line for line in text.splitlines() if line.lstrip().startswith("#")] == comments
@@ -78,7 +78,7 @@ def test_item_info_lists_allowed_keys_per_role_and_field(facts):
     assert all(isinstance(graph.nodes[k], Place) for k in schema["located_in"]["keys"])
     level = next(n for n in graph.nodes.values() if isinstance(n, Level))
     keys = view.item_info(facts, level.key)["schema"]["classification"]["keys"]
-    assert keys and all(graph.nodes[k].kind == "classification" for k in keys)
+    assert keys and all(graph.get(k, Concept).kind == "classification" for k in keys)
 
 
 def test_save_edge_with_editor_payload(facts):
@@ -90,7 +90,8 @@ def test_save_edge_with_editor_payload(facts):
     edge = Graph.load(facts).edges["at-typical-niederoesterreich"]
     assert edge.roles == {"area": ("niederoesterreich",), "grape": ("riesling",)}
     assert edge.distractors == ("chardonnay",)
-    assert "roles: {area: niederoesterreich, grape: [riesling]}" in (facts / "austria/grapes.yaml").read_text(encoding="utf-8")
+    text = (facts / "austria/grapes.yaml").read_text(encoding="utf-8")
+    assert "roles: {area: niederoesterreich, grape: [riesling]}" in text
 
 
 def test_build_public_flag(tmp_path, monkeypatch):
