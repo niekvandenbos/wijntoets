@@ -69,7 +69,8 @@ def test_group_sequence_and_month_checks(tmp_path):
     with pytest.raises(ValueError, match="not a concept of kind group"):
         load_with_shared(tmp_path, a={"concepts": {**concepts, "g": {"kind": "method"}}})
     with pytest.raises(ValueError, match="needs a rank"):
-        load_with_shared(tmp_path, a={"concepts": {"p": {"kind": "method"}, "s": {"kind": "step", "sequence": "p"}}})
+        step = {"kind": "sparkling_step", "sequence": "p"}
+        load_with_shared(tmp_path, a={"concepts": {"p": {"kind": "method"}, "s": step}})
     month = {"id": "m", "type": "Measure", "roles": {"subject": "riesling"}, "quantity": "month", "low": 9, "high": 13,
              "unit": "maand", "explanation": "x"}
     with pytest.raises(ValueError, match="1-12"):

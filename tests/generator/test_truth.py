@@ -82,7 +82,7 @@ def test_styles_count_with_their_parts(truth):
 
 def test_cause_chain_and_story_of_the_place_are_right(truth):
     edge = truth.g.edges["c1"]
-    right = truth.also_correct(edge, "effect", {"cause": ("lake",), "context": ("sub",)}, superlative=False)
+    right = truth.also_correct(edge, "effect", {"cause": ("lake",), "context": ("sub",)})
     assert {"fog", "rot", "sweet-wine"} <= right   # downstream effects count as effects of the lake
 
 
@@ -94,8 +94,8 @@ def test_zone_mates_overlap(truth):
 
 def test_big_and_country_of(truth):
     assert truth.big("land") and truth.big("region") and not truth.big("sub")
-    assert truth.country_of("sub") == "land" and truth.country_of("zone") is None
-    assert truth.km("sub", "sub") == 0 and truth.km("sub", "local") is None
+    assert truth.g.country_of("sub") == "land" and truth.g.country_of("zone") is None
+    assert truth.g.km("sub", "sub") == 0 and truth.g.km("sub", "local") is None
 
 
 # The rules on the generated questions over the real facts

@@ -1,11 +1,12 @@
 """The knowledge graph: all nodes and edges of facts/, checks across files, and lookups."""
+import math
 import pathlib
 from typing import Self
 
 from graph.edges import Edge, Measure, ZoneMember, ZoneSet
 from graph.fields import refs
 from graph.loader import GENERAL_TOPICS, read_facts
-from graph.nodes import Aroma, Concept, Grape, Level, Node, Place, PlaceKind, Producer, Style
+from graph.nodes import Aroma, Concept, ConceptKind, Grape, Level, Node, Place, PlaceKind, Producer, Style
 
 GENERAL = "general"   # questions file of a key without a facts file (shared files go to general/<topic>)
 
@@ -36,6 +37,7 @@ class Graph:
             if isinstance(node, Place) and node.located_in:
                 self._children.setdefault(node.located_in, []).append(node)
         self._descendants: dict[str, list[Place]] = {}
+        self._country_of: dict[str, str | None] = {}
 
     @classmethod
     def load(cls, folder: pathlib.Path | str) -> Self:
@@ -76,10 +78,6 @@ class Graph:
             names = "/".join(cls.__name__ for cls in expected)
             raise ValueError(f"{where}: {key!r} is a {type(node).__name__}, expected {names}")
 
-    def _kind(self, key: str) -> str | PlaceKind | None:
-        """The kind of a node that has one (Place, Concept, Factor)."""
-        return getattr(self.nodes[key], "kind", None)
-
     def validate(self) -> None:
         """What a single model can't check.
 
@@ -107,11 +105,13 @@ class Graph:
         if isinstance(node, Place):
             for key in node.style_shares or {}:
                 self._check(f"{at}.style_shares", key, (Style,))
-        if isinstance(node, (Place, Producer)) and node.located_in and self._kind(node.located_in) is PlaceKind.ZONE:
-            raise ValueError(f"{at}.located_in: {node.located_in!r} is a zone; use a ZoneMember edge")
-        if isinstance(node, Level) and self._kind(node.classification) != "classification":
+        # the refs are checked already, so these keys name nodes of the right class
+        located_in = node.located_in if isinstance(node, (Place, Producer)) else None
+        if located_in and self.place(located_in).kind is PlaceKind.ZONE:
+            raise ValueError(f"{at}.located_in: {located_in!r} is a zone; use a ZoneMember edge")
+        if isinstance(node, Level) and self.get(node.classification, Concept).kind is not ConceptKind.CLASSIFICATION:
             raise ValueError(f"{at}.classification: {node.classification!r} is not a concept of kind classification")
-        if isinstance(node, Concept) and node.group and self._kind(node.group) != "group":
+        if isinstance(node, Concept) and node.group and self.get(node.group, Concept).kind is not ConceptKind.GROUP:
             raise ValueError(f"{at}.group: {node.group!r} is not a concept of kind group")
         self.ancestors(node.key)   # fails on cycles
 
@@ -121,7 +121,7 @@ class Graph:
             if not isinstance(edge, (ZoneMember, ZoneSet)):
                 continue
             for key in edge.zone:
-                if self._kind(key) is not PlaceKind.ZONE:
+                if self.place(key).kind is not PlaceKind.ZONE:
                     raise ValueError(f"{self._where(edge.id)}: {key!r} is not a place of kind zone")
             if isinstance(edge, ZoneSet) and edge.closed:
                 self._validate_closed(edge)
@@ -199,6 +199,25 @@ class Graph:
             return None
         return self.place(up)
 
+    def country_of(self, key: str) -> str | None:
+        """The country a place is or lies in (None for a zone outside any country)."""
+        if key not in self._country_of:
+            chain = [key, *self.ancestors(key)]
+            self._country_of[key] = next((a for a in chain if self.place(a).kind is PlaceKind.COUNTRY), None)
+        return self._country_of[key]
+
+    def km(self, a: str, b: str) -> float | None:
+        """Great-circle distance between two places in km; None when either is not a place on the map."""
+        pa, pb = self.nodes[a], self.nodes[b]
+        if not (isinstance(pa, Place) and isinstance(pb, Place)):
+            return None
+        if pa.lat is None or pa.lon is None or pb.lat is None or pb.lon is None:
+            return None
+        dlat, dlon = math.radians(pb.lat - pa.lat), math.radians(pb.lon - pa.lon)
+        h = (math.sin(dlat / 2) ** 2
+             + math.cos(math.radians(pa.lat)) * math.cos(math.radians(pb.lat)) * math.sin(dlon / 2) ** 2)
+        return 12742 * math.asin(math.sqrt(h))
+
     def children(self, key: str) -> list[Place]:
         """The places directly inside a place."""
         return list(self._children.get(key, ()))
@@ -206,9 +225,13 @@ class Graph:
     def descendants(self, key: str) -> list[Place]:
         """Every place inside a place, at any depth."""
         if key not in self._descendants:
-            places = [node for node in self.nodes.values() if isinstance(node, Place)]
+            places = self.nodes_of(Place)
             self._descendants[key] = [place for place in places if key in self.ancestors(place.key)]
         return list(self._descendants[key])
+
+    def nodes_of[N: Node](self, cls: type[N]) -> list[N]:
+        """The nodes of one class, in the order of the facts."""
+        return [node for node in self.nodes.values() if isinstance(node, cls)]
 
     def of_type[E: Edge](self, edge_type: type[E]) -> list[E]:
         """The edges of one type, in the order of the facts."""

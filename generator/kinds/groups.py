@@ -18,8 +18,8 @@ def groups(ctx: Generator) -> Iterator[Draft | None]:
     """Which concept belongs to a group; closed groups also NOT and all-of."""
     g = ctx.g
     members: dict[str, list[str]] = {}   # group -> its member concepts
-    for n in g.nodes.values():
-        if isinstance(n, Concept) and n.group and n.in_scope:
+    for n in g.nodes_of(Concept):
+        if n.group and n.in_scope:
             members.setdefault(n.group, []).append(n.key)
     group_of = {k: grp for grp, ks in members.items() for k in ks}
     kinds = {grp: {g.get(k, Concept).kind for k in ks} for grp, ks in members.items()}

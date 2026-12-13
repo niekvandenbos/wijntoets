@@ -128,7 +128,7 @@ class Ranker:
     def _score(self, qid: str, answer: str, c: str, file: str) -> tuple[float, str]:
         """Sort key, best first: minus the plausibility (rounded, so float noise never reorders), then a stable hash."""
         a, n = self.g.nodes[answer], self.g.nodes[c]
-        km = self.truth.km(answer, c)
+        km = self.g.km(answer, c)
         near = math.exp(-km / GEO_KM) if km is not None else 0.0
         spelling = max(0.0, lex(n.name, a.name) - 0.5)
         s = (2 * _similar(a, n) + self.cosine(answer, c) + 0.5 * near + 0.5 * spelling

@@ -1,7 +1,10 @@
+from typing import get_args
+
 import pytest
 
 from generator.dutch import cap
-from graph.edges import HasAroma
+from generator.kinds.numbers import QUANTITY
+from graph.edges import HasAroma, Quantity
 from graph.nodes import Aroma, Grape
 from tests.conftest import by_id, edge, generate, generator, make, questions, world, wrong
 
@@ -126,3 +129,7 @@ def test_profile_most_only_with_a_clear_gap_on_the_real_grapes():
              if isinstance(n, Grape) and n.profile and "tannin" in n.profile}
     assert all(score[d["text"]] <= 9 - 3 for d in q["distractors"])
     assert "Cabernet sauvignon" not in wrong(q)   # 8: too close to call
+
+
+def test_every_quantity_but_month_has_a_dutch_noun():
+    assert set(QUANTITY) == set(get_args(Quantity.__value__)) - {"month"}

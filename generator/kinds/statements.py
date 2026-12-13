@@ -9,6 +9,7 @@ from generator.dutch import cap
 from generator.kinds.templates import TEMPLATES, Template
 from generator.output import N_DISTRACTORS, digest
 from graph.edges import Edge
+from graph.nodes import FactorKind
 
 if TYPE_CHECKING:
     from generator import Generator
@@ -71,15 +72,16 @@ def _sentences(ctx: Generator, area: str, facts: list[Fact]) -> _Sentences:
             """The template's sentence with this value filled in."""
             return cap(statement.format(**fill, ask=words.the(value)))
 
-        exclude = truth.also_correct(edge, t.ask, given, t.superlative)
+        also_right = truth.same_claim if t.superlative else truth.also_correct
+        exclude = also_right(edge, t.ask, given)
         exclude |= truth.similar(exclude)
         for v in values:
             key = (t.kind, edge.id, v)
             out.add(key, say(v), edge)
             out.true.append(key)
         wrong = [c for c in ctx.rank.pool(values[0]) if c not in exclude]
-        if t.factor_kind == "soil":   # as in soil rows: only a small area, only soils placed far away
-            wrong = [] if truth.big(area) else truth.outliers([area], wrong, None)
+        if t.factor_kind is FactorKind.SOIL:   # as in soil rows: only a small area, only soils placed far away
+            wrong = truth.outliers([area], wrong, None) if truth.absence_fair([area]) else []
         for w in ctx.rank.ranked(f"statement:{area}", values[0], wrong, g.questions_file(edge.id))[:4]:
             key = (t.kind, edge.id, w)
             out.add(key, say(w), edge)

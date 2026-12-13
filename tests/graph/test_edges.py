@@ -48,8 +48,12 @@ def test_measure_numbers_and_one_unit_per_quantity(tmp_path):
     assert isinstance(measure, Measure) and measure.high == 18
     with pytest.raises(ValueError, match="larger number high"):
         load_with_shared(tmp_path, a={"edges": [{**ok, "high": 10}]})
-    with pytest.raises(ValueError, match="quantity slug, a unit"):
+    with pytest.raises(ValueError, match="unit: String should have at least 1 character"):
         load_with_shared(tmp_path, a={"edges": [{**ok, "unit": ""}]})
+    with pytest.raises(ValueError, match="missing required field 'low'"):
+        load_with_shared(tmp_path, a={"edges": [{k: v for k, v in ok.items() if k != "low"}]})
+    with pytest.raises(ValueError, match="quantity: Input should be"):
+        load_with_shared(tmp_path, a={"edges": [{**ok, "quantity": "alcohol"}]})
     with pytest.raises(ValueError, match="measured in"):
         load_with_shared(tmp_path, a={"edges": [ok, {**ok, "id": "m2", "unit": "°F"}]})
 

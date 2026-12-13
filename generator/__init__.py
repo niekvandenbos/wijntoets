@@ -27,7 +27,6 @@ class Generator:
         self.truth = Truth(graph)
         self.words = Words(graph)
         self.rank = Ranker(graph, self.truth, self.words)
-        self.cache: dict[tuple[str, ...], bool] = {}   # per-run memo for kinds (pair rows: is this pair linked?)
 
     def build(self, d: Draft) -> tuple[str, Question] | None:
         """Returns (questions file, question), or None when the question can't be made fairly."""

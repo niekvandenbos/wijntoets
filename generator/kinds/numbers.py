@@ -7,14 +7,15 @@ from generator.build import Draft
 from generator.dutch import MONTHS, WINE, cap, dutch, join
 from generator.output import GRAPES, MAKING, N_DISTRACTORS, TASTING
 from generator.rank import pick_any
-from graph.edges import HasAroma, Measure
+from graph.edges import HasAroma, Measure, Quantity
 from graph.fields import Number
 from graph.nodes import Aroma, Color, Grape, Wine
 
 if TYPE_CHECKING:
     from generator import Generator
 
-QUANTITY = {"temperature": "temperatuur", "pressure": "druk in de fles"}   # Measure quantity -> Dutch noun
+# Measure quantity -> Dutch noun (months are asked as "wanneer", see measures)
+QUANTITY: dict[Quantity, str] = {"temperature": "temperatuur", "pressure": "druk in de fles"}
 PROFILE = {"tannin": "tannine", "acidity": "zuren", "body": "body"}   # profile scales asked, Dutch noun
 PROFILE_GAP = 3              # "most tannin": every wrong grape scores at least this much lower (no contested pairs)
 
@@ -28,7 +29,7 @@ def measures(ctx: Generator) -> Iterator[Draft]:
     hemisphere ("Wanneer valt de oogst op het zuidelijk halfrond?"), not per country: that would be the same question
     with the same options."""
     g = ctx.g
-    by_quantity: dict[str, list[Measure]] = {}
+    by_quantity: dict[Quantity, list[Measure]] = {}
     for e in g.of_type(Measure):
         if e.in_scope and all(g.nodes[k].in_scope for k in e.node_keys):
             by_quantity.setdefault(e.quantity, []).append(e)
@@ -43,7 +44,6 @@ def measures(ctx: Generator) -> Iterator[Draft]:
 
 def _span(e: Measure) -> Span:
     """(low, high) of a measure."""
-    assert e.low is not None   # the Measure validator requires low
     return e.low, e.low if e.high is None else e.high
 
 
@@ -97,7 +97,7 @@ def _measure(ctx: Generator, e: Measure, edges: list[Measure], span: dict[str, S
                  pick=_nearest, exam_term=e.exam_term or MAKING, date_sensitive=e.date_sensitive)
 
 
-def _extreme(ctx: Generator, quantity: str, edges: list[Measure], span: dict[str, Span], word: str, sign: int
+def _extreme(ctx: Generator, quantity: Quantity, edges: list[Measure], span: dict[str, Span], word: str, sign: int
              ) -> Draft:
     """The measure with the highest (sign 1) or lowest (sign -1) value; wrong options lie wholly below (above) it."""
     g = ctx.g
@@ -192,7 +192,7 @@ def profiles(ctx: Generator) -> Iterator[Draft]:
     """Grape.profile: "Welke druif geeft doorgaans de meeste tannine?" (computed, like the largest area). Only grapes
     scoring at least PROFILE_GAP lower are wrong options; grapes in between are left out, so no contested pairs."""
     g, words = ctx.g, ctx.words
-    grapes = [n for n in g.nodes.values() if isinstance(n, Grape) and n.in_scope and n.profile]
+    grapes = [n for n in g.nodes_of(Grape) if n.in_scope and n.profile]
     for scale, noun in PROFILE.items():
         rated = {x.key: x.profile[scale] for x in grapes if x.profile and scale in x.profile}
         if not rated:

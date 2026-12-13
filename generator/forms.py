@@ -11,7 +11,7 @@ from generator.build import Draft, Option
 from generator.dutch import cap, join
 from generator.output import N_DISTRACTORS, digest
 from graph.edges import Edge
-from graph.nodes import Concept, Factor, Place
+from graph.nodes import FactorKind, Place
 
 if TYPE_CHECKING:   # both import this module
     from generator import Generator
@@ -90,24 +90,10 @@ def as_pair(ctx: Generator, d: Draft, edge: Edge, t: Template) -> Draft | None:
     answers = _pair_answers(ctx, t, edge, left_role)
     if not answers or len(lefts) < 1 + N_DISTRACTORS:
         return None
-    partner_map = _partner_map(ctx, t, left_role)
-
-    def partners(b: str) -> list[str]:
-        """The lefts that b is the right of in any fact."""
-        return partner_map.get(b, [])
-
-    def linked(a: str, b: str) -> bool:
-        """True for a, a place in it or its region; a value that reads the same as b counts as b."""
-        key = ("linked", t.kind, a, b)   # the same for every question of this template
-        if key not in ctx.cache:
-            same_as_b = {b} | ctx.truth.similar({b})
-            ctx.cache[key] = (any(ctx.truth.related(k, a) for x in same_as_b for k in partners(x))
-                              or b in ctx.truth.country_grapes([a]) or b in ctx.truth.not_wrong_here([a], [b]))
-        return ctx.cache[key]
-
     def pool(ans: Row) -> list[Row]:
         """Every row of a left and a right not in the answer that don't belong together."""
-        return [(a, b) for a in lefts for b in rights if a != ans[0] and b != ans[1] and not linked(a, b)]
+        return [(a, b) for a in lefts for b in rights
+                if a != ans[0] and b != ans[1] and not ctx.truth.linked(left_role, t.ask, a, b)]
 
     def pick(qid: str, ans: Row, cands: list[Option], file: str) -> list[Option]:
         """Rows from the same country first, each left and right used once in the question."""
@@ -123,7 +109,7 @@ def as_pair(ctx: Generator, d: Draft, edge: Edge, t: Template) -> Draft | None:
 
     def why(ab: Row) -> str:
         """Where the right value does belong."""
-        where = list(dict.fromkeys(partners(ab[1])))
+        where = list(dict.fromkeys(ctx.truth.partners(left_role, t.ask, ab[1])))
         name = ctx.words.name
         if where:
             return f"{cap(name(ab[1]))} hoort bij {join([name(k) for k in where[:3]])}, niet bij {name(ab[0])}."
@@ -143,8 +129,7 @@ def _pair_values(ctx: Generator, t: Template, e: Edge, role: str) -> list[str]:
         node = ctx.g.nodes[k]
         if not node.in_scope:
             continue
-        if t.factor_kind is None or role != t.ask or (
-                isinstance(node, (Place, Factor, Concept)) and node.kind == t.factor_kind):
+        if role != t.ask or t.of_kind(node):
             values.append(k)
     return values
 
@@ -161,21 +146,12 @@ def _pair_answers(ctx: Generator, t: Template, edge: Edge, left_role: str) -> li
     return answers
 
 
-def _partner_map(ctx: Generator, t: Template, left_role: str) -> dict[str, list[str]]:
-    """Right value -> the lefts it is paired with in any fact (in or out of scope), in fact order."""
-    partner_map: dict[str, list[str]] = {}
-    for e in ctx.g.edges.values():
-        for b in e.roles.get(t.ask, ()):
-            partner_map.setdefault(b, []).extend(e.roles.get(left_role, ()))
-    return partner_map
-
-
 def _fair_row(ctx: Generator, t: Template, a: str, b: str, used: set[str]) -> bool:
     """A wrong row may join the question: its left and right are new, and its left doesn't contain or lie in a place
     already used (Niederösterreich next to the Kremstal shares its facts)."""
     if a in used or b in used:
         return False
-    if t.factor_kind == "soil" and (ctx.truth.big(a) or not ctx.truth.outliers([a], [b], None)):
+    if t.factor_kind is FactorKind.SOIL and (not ctx.truth.absence_fair([a]) or not ctx.truth.outliers([a], [b], None)):
         return False   # a big region's soils are never all listed; a soil from next door may grow here too
     places = [x for x in used if isinstance(ctx.g.nodes[x], Place)]
     return not any(ctx.truth.related(a, x) or ctx.truth.related(x, a) for x in places)

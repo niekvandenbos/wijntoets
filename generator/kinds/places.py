@@ -4,20 +4,16 @@ from collections.abc import Callable, Iterator
 from typing import TYPE_CHECKING
 
 from generator.build import Draft
-from generator.dutch import cap, join
+from generator.dutch import cap, dutch, join
 from generator.forms import as_set
 from generator.output import N_DISTRACTORS
+from graph.fields import Number
 from graph.nodes import Place, PlaceKind
 
 if TYPE_CHECKING:
     from generator import Generator
 
 MIN_LAT_GAP = 0.3            # "northernmost of these": every other option lies at least ~33 km further south
-
-
-def _places(ctx: Generator) -> list[Place]:
-    """Every place node."""
-    return [n for n in ctx.g.nodes.values() if isinstance(n, Place)]
 
 
 def _named(ctx: Generator, p: Place) -> bool:
@@ -28,7 +24,7 @@ def _named(ctx: Generator, p: Place) -> bool:
 
 def located_in(ctx: Generator) -> Iterator[Draft]:
     """In which region does this area lie (not asked when the parent is the country)."""
-    g, words, places = ctx.g, ctx.words, _places(ctx)
+    g, words, places = ctx.g, ctx.words, ctx.g.nodes_of(Place)
     for p in places:
         parent = g.parent(p.key)
         if not p.in_scope or not parent or parent.kind is PlaceKind.COUNTRY or _named(ctx, p):
@@ -74,7 +70,7 @@ def _children(ctx: Generator, p: Place) -> list[str]:
 
 def contains(ctx: Generator) -> Iterator[Draft]:
     """Which of these areas lies in this region (exam: region -> subregions)."""
-    g, words, places = ctx.g, ctx.words, _places(ctx)
+    g, words, places = ctx.g, ctx.words, ctx.g.nodes_of(Place)
     for p in places:
         children = _children(ctx, p)
         if not children or p.kind is PlaceKind.COUNTRY:
@@ -89,7 +85,7 @@ def contains(ctx: Generator) -> Iterator[Draft]:
 
 def contains_all(ctx: Generator) -> Iterator[Draft | None]:
     """All areas of a region (exam: "Hoe heten de drie subregio's van Rioja?")."""
-    g, words, places = ctx.g, ctx.words, _places(ctx)
+    g, words, places = ctx.g, ctx.words, ctx.g.nodes_of(Place)
     for p in places:
         children = _children(ctx, p)
         if len(children) < 2 or p.kind is PlaceKind.COUNTRY:
@@ -106,17 +102,17 @@ def contains_all(ctx: Generator) -> Iterator[Draft | None]:
 def largest(ctx: Generator) -> Iterator[Draft]:
     """Largest by vineyard area among the children of a place (only the largest: 2nd/3rd is too detailed)."""
     g, words = ctx.g, ctx.words
-
-    def hectares(k: str) -> str:
-        """"Kamptal: 3.800 ha." (Dutch thousands separator)."""
-        return f"{cap(words.name(k))}: {g.place(k).hectares:,.0f} ha.".replace(",", ".")
-
-    for p in _places(ctx):
+    for p in g.nodes_of(Place):
         sized = {c.key: c.hectares for c in g.children(p.key) if c.hectares}
+
+        def hectares(k: str, sized: dict[str, Number] = sized) -> str:
+            """"Kamptal: 3.800 ha." (Dutch thousands separator)."""
+            return f"{cap(words.name(k))}: {dutch(round(sized[k]))} ha."
+
         if len(sized) < 1 + N_DISTRACTORS:
             continue
         keys = sorted(sized, key=lambda k: -sized[k])
-        figures = join([f"{words.name(k)} {sized[k]:,.0f} ha".replace(",", ".") for k in keys])
+        figures = join([f"{words.name(k)} {dutch(round(sized[k]))} ha" for k in keys])
         # "of these": children without a figure (Weinviertel) may be larger, so only compare the options
         yield Draft(id=f"largest:{p.key}", kind="largest", file=g.questions_file(p.key),
                     text=f"Welk van deze gebieden in {words.the(p.key)} heeft de meeste wijngaarden?",
@@ -126,7 +122,7 @@ def largest(ctx: Generator) -> Iterator[Draft]:
 
 def compass(ctx: Generator) -> Iterator[Draft]:
     """Northernmost / southernmost of the areas in a place (exam: "waar in het land ...")."""
-    for p in _places(ctx):
+    for p in ctx.g.nodes_of(Place):
         located = _comparable(ctx, p)
         for word, sign in (("noordelijkst", 1), ("zuidelijkst", -1)):
             if len(located) < 1 + N_DISTRACTORS:

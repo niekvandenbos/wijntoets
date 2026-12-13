@@ -13,9 +13,9 @@ LEVELS = {"wl-a": "Landwijn", "wl-b": "Kwaliteitswijn", "wl-c": "Premier Cru", "
 def made(tmp_path_factory) -> dict[str, dict]:
     concepts = {"wl-klassen": {"name": "klassen", "article": "de", "kind": "classification"},
                 "persing": {"name": "persing", "article": "de", "kind": "method"},
-                "plukken": {"kind": "step", "sequence": "persing", "rank": 1},
-                "kneuzen": {"kind": "step", "sequence": "persing", "rank": 2},
-                "persen": {"kind": "step", "sequence": "persing", "rank": 3}}
+                "plukken": {"kind": "winemaking", "sequence": "persing", "rank": 1},
+                "kneuzen": {"kind": "winemaking", "sequence": "persing", "rank": 2},
+                "persen": {"kind": "winemaking", "sequence": "persing", "rank": 3}}
     levels = {k: {"name": name, "classification": "wl-klassen", "rank": i}
               for i, (k, name) in enumerate(LEVELS.items(), start=1)}
     producers = {k: {"name": f"Château {k[-1].upper()}", "located_in": "hoogland"}
