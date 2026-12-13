@@ -3,8 +3,8 @@ import shutil
 import pytest
 
 import view
-from graph import model as m
-from graph.loader import Graph
+from graph.nodes import Level, Place
+from graph.graph import Graph
 
 
 @pytest.fixture
@@ -75,8 +75,8 @@ def test_item_info_lists_allowed_keys_per_role_and_field(facts):
     schema = view.item_info(facts, "wachau")["schema"]
     assert schema["kind"]["kind"] == "enum" and "region" in schema["kind"]["values"]
     assert schema["located_in"]["kind"] == "ref"
-    assert all(isinstance(graph.nodes[k], m.Place) for k in schema["located_in"]["keys"])
-    level = next(n for n in graph.nodes.values() if isinstance(n, m.Level))
+    assert all(isinstance(graph.nodes[k], Place) for k in schema["located_in"]["keys"])
+    level = next(n for n in graph.nodes.values() if isinstance(n, Level))
     keys = view.item_info(facts, level.key)["schema"]["classification"]["keys"]
     assert keys and all(graph.nodes[k].kind == "classification" for k in keys)
 

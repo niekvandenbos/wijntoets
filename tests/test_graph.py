@@ -4,8 +4,8 @@ import shutil
 import pytest
 import yaml
 
-from graph import model as m
-from graph.loader import Graph
+from graph.nodes import Color
+from graph.graph import Graph
 
 SHARED = pathlib.Path(__file__).parent.parent / "facts" / "_shared.yaml"
 
@@ -21,7 +21,7 @@ def load(tmp_path, **files):
 def test_shared_facts_load(tmp_path):
     graph = load(tmp_path)
     assert graph.grape("riesling").style == "white"
-    assert graph.style("white").color is m.Color.WHITE
+    assert graph.style("white").color is Color.WHITE
 
 
 def test_unknown_reference_and_wrong_type_fail(tmp_path):

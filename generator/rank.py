@@ -3,8 +3,8 @@ import difflib
 import functools
 import math
 
-from graph import model as m
-from graph.loader import Graph
+from graph.nodes import Aroma, Concept, Factor, Grape, Level, Place, Style
+from graph.graph import Graph
 
 from .dutch import Words
 from .output import N_DISTRACTORS, digest
@@ -61,15 +61,15 @@ class Ranker:
         def same(c):
             if type(c) is not type(a) or c.key == answer:
                 return False
-            if isinstance(a, (m.Place, m.Factor, m.Concept)):
+            if isinstance(a, (Place, Factor, Concept)):
                 return c.kind == a.kind
-            if isinstance(a, m.Style):
+            if isinstance(a, Style):
                 if a.color is None:   # a sweetness level or "sparkling": compare like with like
                     return (c.color, c.sweetness is None, c.sparkling) == (None, a.sweetness is None, a.sparkling)
                 return c.color is not None and c.sparkling == a.sparkling   # wines with a colour: rood, droge witte wijn
-            if isinstance(a, m.Level):
+            if isinstance(a, Level):
                 return c.classification == a.classification
-            if isinstance(a, m.Aroma):   # aromas, not the groups or categories of the wheel
+            if isinstance(a, Aroma):   # aromas, not the groups or categories of the wheel
                 return c.depth == a.depth
             return True
         return [c.key for c in self.g.nodes.values() if same(c)]
@@ -84,21 +84,21 @@ class Ranker:
             return not names & taken and max(lex(x, y) for x in names for y in taken) < SPELLING_VARIANT
         def score(c):
             n = self.g.nodes[c]
-            similar = (isinstance(n, m.Grape) and n.style == a.style
-                       or isinstance(n, m.Place) and n.located_in == a.located_in
-                       or isinstance(n, m.Style) and n.color == a.color
-                       or isinstance(n, m.Level) and n.classification == getattr(a, "classification", None)
-                       or isinstance(n, m.Concept) and n.kind == getattr(a, "kind", None))
+            similar = (isinstance(n, Grape) and n.style == a.style
+                       or isinstance(n, Place) and n.located_in == a.located_in
+                       or isinstance(n, Style) and n.color == a.color
+                       or isinstance(n, Level) and n.classification == getattr(a, "classification", None)
+                       or isinstance(n, Concept) and n.kind == getattr(a, "kind", None))
             km = self.truth.km(answer, c)
             near = math.exp(-km / GEO_KM) if km is not None else 0.0
             spelling = max(0.0, lex(n.name, a.name) - 0.5)
             s = 2 * similar + self.cosine(answer, c) + 0.5 * near + 0.5 * spelling + 0.3 * self.truth.in_country(c, country)
             return (-round(s, 6), digest(qid, c))
-        if isinstance(a, m.Place):   # Burgenland as a wrong area in California is fair but silly
+        if isinstance(a, Place):   # Burgenland as a wrong area in California is fair but silly
             local = [c for c in candidates if self.truth.in_country(c, country)]
             candidates = local if len(local) >= N_DISTRACTORS else candidates
         out = sorted((c for c in candidates if ok(c)), key=score)
-        if isinstance(a, m.Style):   # no style next to its part or whole (wit and droge witte wijn)
+        if isinstance(a, Style):   # no style next to its part or whole (wit and droge witte wijn)
             out = functools.reduce(lambda kept, c: kept if any(self.truth.nested(c, k) for k in [answer, *kept])
                                    else [*kept, c], out, [])
         return out

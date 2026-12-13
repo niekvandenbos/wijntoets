@@ -1,7 +1,8 @@
 """Edge-driven kinds: one Template per (edge type, asked role, form). Adding such a kind is one line in TEMPLATES."""
 from dataclasses import dataclass, replace
 
-from graph import model as m
+from graph.edges import AreaStyle, Causation, Claim, Crossing, DesignationFor, EuCategory, Flagship, GrapeSet, GrapeStyle, LabelTerm, MostPlanted, Production, Remedy, Terroir, WineContains
+from graph.nodes import Aroma, Factor, Place
 
 from ..build import Draft
 from ..dutch import cap, join
@@ -47,79 +48,79 @@ class Template:
 
 
 TEMPLATES = (
-    Template("grape-set", m.GrapeSet, "grape", "Welke druif wordt veel verbouwd {in_area}?",
+    Template("grape-set", GrapeSet, "grape", "Welke druif wordt veel verbouwd {in_area}?",
              statement="{in_area} wordt veel {ask} verbouwd."),
-    Template("grape-area", m.GrapeSet, "area", "In welk gebied {wordt} {grape} veel verbouwd?", unique="grape"),
-    Template("most-planted", m.MostPlanted, "grape", "Wat is de meest aangeplante druif van {area}?",
+    Template("grape-area", GrapeSet, "area", "In welk gebied {wordt} {grape} veel verbouwd?", unique="grape"),
+    Template("most-planted", MostPlanted, "grape", "Wat is de meest aangeplante druif van {area}?",
              superlative=True, without=("style",), statement="{ask} is de meest aangeplante druif van {area}."),
-    Template("most-planted-style", m.MostPlanted, "grape", "Wat is de meest aangeplante {style_grape} druif van {area}?",
+    Template("most-planted-style", MostPlanted, "grape", "Wat is de meest aangeplante {style_grape} druif van {area}?",
              superlative=True, needs=("style",)),
-    Template("flagship", m.Flagship, "grape", "Met welke druif pronkt {area} vooral?", superlative=True,
+    Template("flagship", Flagship, "grape", "Met welke druif pronkt {area} vooral?", superlative=True,
              statement="{area} pronkt vooral met {ask}."),
-    Template("crossing", m.Crossing, "parent", "Welke druif is een van de ouders van {child}?", exam_term=GRAPES),
-    Template("grape-style", m.GrapeStyle, "style", "Welke wijn wordt van {grape} gemaakt?", exam_term=GRAPES),
-    Template("area-style", m.AreaStyle, "style", "Welke wijn is typisch voor {area}?",
+    Template("crossing", Crossing, "parent", "Welke druif is een van de ouders van {child}?", exam_term=GRAPES),
+    Template("grape-style", GrapeStyle, "style", "Welke wijn wordt van {grape} gemaakt?", exam_term=GRAPES),
+    Template("area-style", AreaStyle, "style", "Welke wijn is typisch voor {area}?",
              statement="{ask} is typisch voor {area}."),
-    Template("production", m.Production, "method", "Hoe wordt {style_wine} {in_area} vaak gemaakt?",
+    Template("production", Production, "method", "Hoe wordt {style_wine} {in_area} vaak gemaakt?",
              needs=("area", "style"), exam_term=MAKING),
-    Template("eu-category", m.EuCategory, "eu", "Onder welke EU-categorie valt {level}?", exam_term=LABELS),
-    Template("label-term", m.LabelTerm, "style", "Wat betekent {term} op een etiket uit {area}?", needs=("style",),
+    Template("eu-category", EuCategory, "eu", "Onder welke EU-categorie valt {level}?", exam_term=LABELS),
+    Template("label-term", LabelTerm, "style", "Wat betekent {term} op een etiket uit {area}?", needs=("style",),
              exam_term=LABELS),
-    Template("designation-grape", m.DesignationFor, "grape", "Voor welke druif bestaat de {designation_name} {area_name}?",
+    Template("designation-grape", DesignationFor, "grape", "Voor welke druif bestaat de {designation_name} {area_name}?",
              needs=("grape",)),
-    Template("designation-area", m.DesignationFor, "area", "Voor welk gebied bestaat er een {designation_name} voor {grape}?",
+    Template("designation-area", DesignationFor, "area", "Voor welk gebied bestaat er een {designation_name} voor {grape}?",
              needs=("grape",), unique="grape"),
-    Template("terroir-soil", m.Terroir, "factor", "Op welke bodem groeien de druiven {in_area}?", factor_kind="soil",
+    Template("terroir-soil", Terroir, "factor", "Op welke bodem groeien de druiven {in_area}?", factor_kind="soil",
              exam_term=CLIMATE, statement="{in_area} groeien de druiven onder meer op {ask}.", single=True),
-    Template("terroir-climate", m.Terroir, "factor", "Wat kenmerkt het klimaat van {area}?", factor_kind="climate",
+    Template("terroir-climate", Terroir, "factor", "Wat kenmerkt het klimaat van {area}?", factor_kind="climate",
              exam_term=CLIMATE, single=True),
-    Template("terroir-location", m.Terroir, "factor", "Wat kenmerkt de ligging van de wijngaarden {in_area}?",
+    Template("terroir-location", Terroir, "factor", "Wat kenmerkt de ligging van de wijngaarden {in_area}?",
              factor_kind="location", exam_term=CLIMATE, single=True),
     # NOT: when an area has several values of one kind, a single "which one" has too many arguably right options
-    Template("terroir-soil-not", m.Terroir, "factor", "Welke bodem hoort NIET bij {area}?", factor_kind="soil",
+    Template("terroir-soil-not", Terroir, "factor", "Welke bodem hoort NIET bij {area}?", factor_kind="soil",
              form="not", exam_term=CLIMATE),
-    Template("terroir-climate-not", m.Terroir, "factor", "Welk kenmerk hoort NIET bij het klimaat van {area}?",
+    Template("terroir-climate-not", Terroir, "factor", "Welk kenmerk hoort NIET bij het klimaat van {area}?",
              factor_kind="climate", form="not", exam_term=CLIMATE),
     # no NOT form for location: slopes, terraces and south-facing sites occur in most hilly areas, so "not here"
     # can't be told from the facts
-    Template("terroir-river", m.Terroir, "factor", "Aan welke rivier ligt {area}?", factor_kind="river",
+    Template("terroir-river", Terroir, "factor", "Aan welke rivier ligt {area}?", factor_kind="river",
              statement="{area} ligt aan {ask}."),
-    Template("cause-effect", m.Causation, "effect", "Wat is {in_context} het gevolg van {cause}?", needs=("context",),
+    Template("cause-effect", Causation, "effect", "Wat is {in_context} het gevolg van {cause}?", needs=("context",),
              pool_role="effect", exam_term=CLIMATE, taxonomy="inzicht"),
     # waarom: the cause(s) as one option; misconceptions of the fact are the wrong options
-    Template("cause", m.Causation, "cause", "Wat is {in_context} de oorzaak van {effect}?", needs=("context",),
+    Template("cause", Causation, "cause", "Wat is {in_context} de oorzaak van {effect}?", needs=("context",),
              pool_role="cause", form="whole", exam_term=CLIMATE, taxonomy="inzicht"),
     # general causes without a place (terraces -> less erosion)
-    Template("cause-effect-general", m.Causation, "effect", "Wat is een gevolg van {cause}?", without=("context",),
+    Template("cause-effect-general", Causation, "effect", "Wat is een gevolg van {cause}?", without=("context",),
              pool_role="effect", exam_term=CLIMATE, taxonomy="inzicht",
              aroma_text="Welk aroma krijgt een wijn door {cause}?"),
-    Template("cause-general", m.Causation, "cause", "Waardoor {ontstaat} {effect}?", without=("context",),
+    Template("cause-general", Causation, "cause", "Waardoor {ontstaat} {effect}?", without=("context",),
              pool_role="cause", form="whole", exam_term=CLIMATE, taxonomy="inzicht",
              aroma_text="Waardoor krijgt een wijn tonen van {effect_name}?"),
-    Template("remedy", m.Remedy, "remedy", "Wat helpt tegen {problem}?", pool_role="remedy", exam_term="2b.3"),
-    Template("wine-grape", m.WineContains, "grape", "Welke druif zit in {wine}?"),
-    Template("claim-within", m.Claim, "subject", "Wat is binnen {within} het {trait_name}?", superlative=True,
+    Template("remedy", Remedy, "remedy", "Wat helpt tegen {problem}?", pool_role="remedy", exam_term="2b.3"),
+    Template("wine-grape", WineContains, "grape", "Welke druif zit in {wine}?"),
+    Template("claim-within", Claim, "subject", "Wat is binnen {within} het {trait_name}?", superlative=True,
              needs=("within",)),
-    Template("claim", m.Claim, "subject", "Welk gebied staat bekend als {trait}?", without=("within", "style")),
-    Template("claim-style", m.Claim, "trait", "Wat geldt vaak voor {style_wine} uit {subject}?", needs=("style",),
+    Template("claim", Claim, "subject", "Welk gebied staat bekend als {trait}?", without=("within", "style")),
+    Template("claim-style", Claim, "trait", "Wat geldt vaak voor {style_wine} uit {subject}?", needs=("style",),
              taxonomy="inzicht"),
     # sets: the exam's "welke druiven ..." and "in welke regel staan uitsluitend ..."
-    Template("grape-set-all", m.GrapeSet, "grape", "Welke druiven worden veel verbouwd {in_area}?", form="set"),
-    Template("crossing-parents", m.Crossing, "parent", "Uit welke druiven is {child} gekruist?", form="set",
+    Template("grape-set-all", GrapeSet, "grape", "Welke druiven worden veel verbouwd {in_area}?", form="set"),
+    Template("crossing-parents", Crossing, "parent", "Uit welke druiven is {child} gekruist?", form="set",
              exam_term=GRAPES),
-    Template("grape-styles", m.GrapeStyle, "style", "Welke wijnen worden van {grape} gemaakt?", form="set",
+    Template("grape-styles", GrapeStyle, "style", "Welke wijnen worden van {grape} gemaakt?", form="set",
              exam_term=GRAPES),
-    Template("area-styles", m.AreaStyle, "style", "Welke wijnen maakt men {in_area}?", form="set"),
-    Template("production-methods", m.Production, "method", "Hoe wordt {style_wine} {in_area} vaak gemaakt?",
+    Template("area-styles", AreaStyle, "style", "Welke wijnen maakt men {in_area}?", form="set"),
+    Template("production-methods", Production, "method", "Hoe wordt {style_wine} {in_area} vaak gemaakt?",
              needs=("area", "style"), form="set", exam_term=MAKING),
-    Template("terroir-soils", m.Terroir, "factor", "Op welke bodems groeien de druiven {in_area}?", factor_kind="soil",
+    Template("terroir-soils", Terroir, "factor", "Op welke bodems groeien de druiven {in_area}?", factor_kind="soil",
              form="set", exam_term=CLIMATE, all_wrong=True),
     # table rows: "in welke regel staat de juiste combinatie van ..."
-    Template("pair-grape", m.GrapeSet, "grape", "Welke combinatie van gebied en veel verbouwde druif klopt?",
+    Template("pair-grape", GrapeSet, "grape", "Welke combinatie van gebied en veel verbouwde druif klopt?",
              form="pair", pair="area"),
-    Template("pair-designation", m.DesignationFor, "grape", "Welke combinatie van {designation_name} en druif klopt?",
+    Template("pair-designation", DesignationFor, "grape", "Welke combinatie van {designation_name} en druif klopt?",
              needs=("grape",), form="pair", pair="area"),
-    Template("pair-soil", m.Terroir, "factor", "Welke combinatie van gebied en bodem klopt?", factor_kind="soil",
+    Template("pair-soil", Terroir, "factor", "Welke combinatie van gebied en bodem klopt?", factor_kind="soil",
              form="pair", pair="area", exam_term=CLIMATE),
 )
 
@@ -139,7 +140,7 @@ def from_templates(ctx):
             given = {r: ks for r, ks in roles.items() if r != t.ask}
             if not members or not all(g.nodes[k].in_scope for ks in given.values() for k in ks):
                 continue
-            aromas = t.aroma_text and all(isinstance(g.nodes[k], m.Aroma) for k in roles.get("effect", ()))
+            aromas = t.aroma_text and all(isinstance(g.nodes[k], Aroma) for k in roles.get("effect", ()))
             text = (t.aroma_text if aromas else t.text).format(**words.fill(given))
             base = Draft(id=f"{t.kind}:{edge.id}", kind=t.kind, file=g.country(edge.id), text=text, answers=members,
                          wrong=None, explanation=edge.explanation, nodes=[edge.id, *edge.node_keys],
@@ -151,7 +152,7 @@ def from_templates(ctx):
             right = truth.also_correct(edge, t.ask, given, t.superlative)
             exclude = right | truth.similar(right)
             if t.unique and any(   # a reverse question is only fair when the given node has one place
-                    isinstance(g.nodes[k], m.Place)
+                    isinstance(g.nodes[k], Place)
                     and not any(truth.related(k, a) or truth.related(a, k) for a in members)
                     for e in g.edges.values() if e.in_scope and set(e.roles.get(t.unique, ())) & set(given[t.unique])
                     for k in e.node_keys):
@@ -163,15 +164,15 @@ def from_templates(ctx):
                 # a general question takes them from general facts of its own topic: an effect of a local fact
                 # (rondere en zachtere wijn) may well hold in general too, one of winemaking is silly for terraces
                 # (aroma effects: from aroma facts in every file, a non-aroma next to vanille gives it away)
-                general = lambda e: not any(isinstance(g.nodes[k], m.Place) for k in e.node_keys)
-                aromatic = lambda e: all(isinstance(g.nodes[k], m.Aroma) for k in e.roles.get("effect", ()))
+                general = lambda e: not any(isinstance(g.nodes[k], Place) for k in e.node_keys)
+                aromatic = lambda e: all(isinstance(g.nodes[k], Aroma) for k in e.roles.get("effect", ()))
                 like = lambda e: aromatic(e) if aromas else g.country(e.id) == base.file
                 pool = list(dict.fromkeys(k for e in g.of_type(type(edge)) if e.in_scope
                                           and not (general(edge) and not (general(e) and like(e)))
                                           for k in e.roles.get(t.pool_role, ())))
                 if len(set(pool) - exclude) < N_DISTRACTORS:
                     pool = None
-            if "within" in given and isinstance(g.nodes[members[0]], m.Place):
+            if "within" in given and isinstance(g.nodes[members[0]], Place):
                 # "the most important area of the Steiermark": only places inside it are fair wrong options
                 inside = {p.key for w in given["within"] for p in g.descendants(w)}
                 pool = [c for c in (pool or rank.pool(members[0])) if c in inside]
@@ -179,7 +180,7 @@ def from_templates(ctx):
                     truth.big(a) for a in given.get("area", ())):
                 continue   # absence of a soil is only fair for a small area
             if t.form == "not":   # true options: every stated value of this kind here or in a related place
-                stated = [k for k in right if isinstance(g.nodes[k], m.Factor)
+                stated = [k for k in right if isinstance(g.nodes[k], Factor)
                           and g.nodes[k].kind == t.factor_kind and g.nodes[k].in_scope]
                 if len(members) < 2 or len(stated) < N_DISTRACTORS:
                     continue

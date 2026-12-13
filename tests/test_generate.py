@@ -9,8 +9,9 @@ from generator import Generator
 from generator.dutch import cap
 from generator.kinds.templates import TEMPLATES
 from generator.output import N_DISTRACTORS, Distractor, Question, read_previous, write
-from graph import model as m
-from graph.loader import Graph
+from graph.edges import AreaStyle, Causation, HasAroma, LabelTerm, ZoneMember
+from graph.nodes import Aroma, Factor, Grape, Level, Place, PlaceKind, Style
+from graph.graph import Graph
 
 FACTS = pathlib.Path(__file__).parent.parent / "facts"
 
@@ -172,7 +173,7 @@ def test_reverse_questions_only_when_the_place_is_unique(tmp_path):
         if q["kind"] == "grape-area":
             edge = graph.edges[q["id"].split(":", 1)[1]]
             places = {k for e in graph.edges.values() if e.in_scope and set(e.roles.get("grape", ())) & set(edge.roles["grape"])
-                      for k in e.node_keys if isinstance(graph.nodes[k], m.Place)}
+                      for k in e.node_keys if isinstance(graph.nodes[k], Place)}
             area = edge.roles["area"][0]
             assert all(p == area or area in graph.ancestors(p) or p in graph.ancestors(area) for p in places), q["id"]
     extra = """grapes:
@@ -185,7 +186,7 @@ edges:
 
 def test_downstream_effects_and_upstream_causes_are_no_distractors():
     graph = generator().g
-    causation = [e for e in graph.edges.values() if isinstance(e, m.Causation)]
+    causation = [e for e in graph.edges.values() if isinstance(e, Causation)]
     def reach(start, src, dst):
         out, step = set(), set(start)
         while step:
@@ -311,7 +312,7 @@ def options(q):
 def test_country_wide_grape_is_never_wrong_for_an_area():
     # zweigelt is the most planted red grape of all Austria: no wrong row may pair it with an Austrian area
     graph = generator().g
-    austrian = {cap(n.name) for k, n in graph.nodes.items() if isinstance(n, m.Place) and "austria" in [k, *graph.ancestors(k)]}
+    austrian = {cap(n.name) for k, n in graph.nodes.items() if isinstance(n, Place) and "austria" in [k, *graph.ancestors(k)]}
     for q in by_id(questions()).values():
         if q["kind"].startswith("pair-grape"):
             rows = [d["text"].rsplit(" – ", 1) for d in q["distractors"]]
@@ -323,13 +324,13 @@ def test_not_answers_belong_far_away():
     by_name = {n.name.lower(): k for k, n in gen.g.nodes.items()}
     for q in by_id(questions()).values():
         if q["kind"].endswith("-not") and q["kind"] not in ("zone-not", "level-not", "group-not"):   # closed sets
-            area = next(n for n in q["nodes"] if n in gen.g.nodes and isinstance(gen.g.nodes[n], m.Place))
+            area = next(n for n in q["nodes"] if n in gen.g.nodes and isinstance(gen.g.nodes[n], Place))
             assert gen.truth.outliers([area], [by_name[q["answer"].lower()]]), q["id"]
 
 
 def test_pair_rows_never_nest_areas():
     gen = generator()
-    by_name = {n.name.lower(): k for k, n in gen.g.nodes.items() if isinstance(n, m.Place)}
+    by_name = {n.name.lower(): k for k, n in gen.g.nodes.items() if isinstance(n, Place)}
     for q in by_id(questions()).values():
         if q["kind"].startswith("pair-"):
             areas = [by_name[t.split(" – ")[0].lower()] for t in options(q)]
@@ -338,7 +339,7 @@ def test_pair_rows_never_nest_areas():
 
 def test_multi_cause_options_have_equal_size():
     gen = generator()
-    names = sorted((n.name for n in gen.g.nodes.values() if isinstance(n, m.Factor)), key=len, reverse=True)
+    names = sorted((n.name for n in gen.g.nodes.values() if isinstance(n, Factor)), key=len, reverse=True)
     def count(text):   # how many cause names an option holds (longest names first, so "dag en nacht" stays one)
         text, n = text.lower(), 0
         for name in names:
@@ -355,7 +356,7 @@ def test_structure_rules():
     assert not [i for i in qs if i.startswith("order-size:")]          # only the largest, never a size ranking
     assert "contains:steiermark" not in qs                               # Südsteiermark gives itself away
     gen = generator()
-    lat = {n.name: n.lat for n in gen.g.nodes.values() if isinstance(n, m.Place)}
+    lat = {n.name: n.lat for n in gen.g.nodes.values() if isinstance(n, Place)}
     for q in qs.values():
         if q["kind"] in ("noordelijkst", "zuidelijkst"):
             assert all(abs(lat[q["answer"]] - lat[d["text"]]) >= 0.3 for d in q["distractors"]), q["id"]
@@ -364,7 +365,7 @@ def test_structure_rules():
 def test_direction_is_the_main_difference():
     import math
     gen = generator()
-    place = {n.name: n for n in gen.g.nodes.values() if isinstance(n, m.Place)}
+    place = {n.name: n for n in gen.g.nodes.values() if isinstance(n, Place)}
     for q in by_id(questions()).values():
         if q["kind"] in ("noordelijkst", "zuidelijkst"):
             a = place[q["answer"]]
@@ -398,7 +399,7 @@ def test_wrong_grapes_and_climates_are_placed_far_away_in_another_country():
     by_name = {n.name.lower(): k for k, n in gen.g.nodes.items()}
     for q in by_id(questions()).values():
         if q["kind"] in ("grape-set", "terroir-climate"):
-            area = next(n for n in q["nodes"] if isinstance(gen.g.nodes.get(n), m.Place))
+            area = next(n for n in q["nodes"] if isinstance(gen.g.nodes.get(n), Place))
             for d in q["distractors"]:
                 assert gen.truth.far((area,), by_name[d["text"].lower()]), (q["id"], d["text"])
 
@@ -411,7 +412,7 @@ def test_chain_options_only_swap_the_order():
 
 
 def places_by_name(gen):
-    return {n.name.lower(): k for k, n in gen.g.nodes.items() if isinstance(n, m.Place)}
+    return {n.name.lower(): k for k, n in gen.g.nodes.items() if isinstance(n, Place)}
 
 
 def test_located_in_never_offers_an_overlapping_region():
@@ -450,7 +451,7 @@ def test_contains_never_offers_the_area_or_a_place_spanning_it():
             continue
         p = q["nodes"][0]
         line = [p, *gen.g.ancestors(p)]
-        part = {a: gen.g.place(c).kind for c, a in zip(line, line[1:]) if gen.g.place(a).kind is not m.PlaceKind.COUNTRY}
+        part = {a: gen.g.place(c).kind for c, a in zip(line, line[1:]) if gen.g.place(a).kind is not PlaceKind.COUNTRY}
         inside = {d.key for d in gen.g.descendants(p)}
         for d in q["distractors"]:
             for x in (place[t] for t in split(d["text"])):
@@ -463,7 +464,7 @@ def test_contains_never_offers_the_area_or_a_place_spanning_it():
 def test_a_style_never_appears_next_to_its_part():
     # wit next to droge witte wijn, zoet next to edelzoet: two options that mean nearly the same
     gen, qs = generator(), by_id(questions())
-    style = {n.name.lower(): k for k, n in gen.g.nodes.items() if isinstance(n, m.Style)}
+    style = {n.name.lower(): k for k, n in gen.g.nodes.items() if isinstance(n, Style)}
     for q in qs.values():
         opts = [[style.get(x) for x in split(o)] for o in options(q)]
         if not all(all(o) for o in opts):
@@ -475,12 +476,12 @@ def test_a_style_never_appears_next_to_its_part():
 def test_an_unstated_colour_is_never_wrong():
     # Sancerre makes red and white: its rosé is unknown, not wrong. Only an area with one stated colour excludes others
     gen, qs = generator(), by_id(questions())
-    style = {n.name.lower(): k for k, n in gen.g.nodes.items() if isinstance(n, m.Style)}
+    style = {n.name.lower(): k for k, n in gen.g.nodes.items() if isinstance(n, Style)}
     for q in qs.values():
         if q["kind"] not in ("area-style", "area-styles"):
             continue
         areas = gen.g.edges[q["id"].split(":", 1)[1]].roles["area"]
-        colors = {gen.g.style(s).color for e in gen.g.edges.values() if isinstance(e, m.AreaStyle) and e.in_scope
+        colors = {gen.g.style(s).color for e in gen.g.edges.values() if isinstance(e, AreaStyle) and e.in_scope
                   and any(gen.truth.related(a, x) for a in e.roles["area"] for x in areas) for s in e.roles["style"]} - {None}
         wrong = {gen.g.style(style[x]).color for d in q["distractors"] for x in split(d["text"])} - colors - {None}
         assert not wrong or len(colors) == 1, q["id"]
@@ -493,7 +494,7 @@ def test_below_offers_one_level_above_and_one_further_below():
         if q["kind"] == "below":
             level = gen.g.nodes[q["id"].split(":", 1)[1]]
             rank = {cap(n.name): n.rank for n in gen.g.nodes.values()
-                    if isinstance(n, m.Level) and n.classification == level.classification}
+                    if isinstance(n, Level) and n.classification == level.classification}
             answer = rank[q["answer"]]
             ranks = sorted(rank[d["text"]] for d in q["distractors"])
             assert ranks[0] < answer and ranks[1] >= level.rank, q["id"]
@@ -517,7 +518,7 @@ def test_direction_compares_places_of_one_kind():
 def test_other_causes_and_effects_of_one_story_are_never_wrong():
     # Médoc: kiezel -> cabernet -> bewaarpotentieel; edelrot -> zoete wijn here and -> ingedroogde bessen elsewhere
     gen, qs = generator(), by_id(questions())
-    causation = [e for e in gen.g.edges.values() if isinstance(e, m.Causation) and e.in_scope]
+    causation = [e for e in gen.g.edges.values() if isinstance(e, Causation) and e.in_scope]
     name = {cap(gen.g.nodes[k].name): k for e in causation for k in e.node_keys}
     for q in qs.values():
         if q["kind"] != "cause-effect":
@@ -533,7 +534,7 @@ def test_other_causes_and_effects_of_one_story_are_never_wrong():
 
 def test_chains_never_put_two_effects_of_one_cause_side_by_side():
     gen, qs = generator(), by_id(questions())
-    causation = [e for e in gen.g.edges.values() if isinstance(e, m.Causation)]
+    causation = [e for e in gen.g.edges.values() if isinstance(e, Causation)]
     for q in qs.values():
         if q["kind"] == "chain":
             steps = set(q["nodes"][2:5])
@@ -544,7 +545,7 @@ def test_wrong_soils_need_a_small_area_and_a_far_soil():
     # Médoc – kalkmergel and "Graves: onder meer op klei" are not clearly wrong: the Médoc and the Graves are districts
     gen, qs = generator(), by_id(questions())
     place = places_by_name(gen)
-    soils = {n.name.lower(): k for k, n in gen.g.nodes.items() if isinstance(n, m.Factor) and n.kind == "soil"}
+    soils = {n.name.lower(): k for k, n in gen.g.nodes.items() if isinstance(n, Factor) and n.kind == "soil"}
     for q in qs.values():
         for d in q["distractors"]:
             if q["kind"] == "statement" and " groeien de druiven onder meer op " in d["text"]:
@@ -563,7 +564,7 @@ def test_definitions_never_offer_a_term_of_the_same_sweetness():
     gen, qs = generator(), by_id(questions())
     sweet: dict[str, set] = {}
     for e in gen.g.edges.values():
-        if isinstance(e, m.LabelTerm):
+        if isinstance(e, LabelTerm):
             for t in e.roles["term"]:
                 sweet.setdefault(t, set()).update(gen.g.style(s).sweetness for s in e.roles.get("style", ()))
     by_definition = {cap(n.definition): k for k, n in gen.g.nodes.items() if getattr(n, "definition", None)}
@@ -586,7 +587,7 @@ def test_zone_sets_ask_the_zone_and_closed_sets_also_not_and_all():
     assert "zone-not:rhone-left-bank" not in qs   # two zones: the same question as zone-member:rhone-right-bank
     assert qs["zone-all:rhone-left-bank"]["answer"] == "Crozes-Hermitage en Hermitage"
     # the member's own sentence, so plurals read right; no all-of over the countries of the world
-    said = {e.explanation for e in generator().g.edges.values() if isinstance(e, m.ZoneMember)}
+    said = {e.explanation for e in generator().g.edges.values() if isinstance(e, ZoneMember)}
     assert "De Verenigde Staten liggen op het noordelijk halfrond." in said
     assert all(d["explanation"] in said for d in qs["zone-member:southern-hemisphere"]["distractors"])
     assert "zone-all:northern-hemisphere" not in qs
@@ -650,12 +651,12 @@ edges:
 def test_general_causes_take_wrong_options_from_their_own_topic():
     graph, files = generator().g, questions()
     for name in ("general/viticulture", "general/winemaking"):
-        effects = {cap(graph.nodes[k].name) for e in graph.edges.values() if isinstance(e, m.Causation)
+        effects = {cap(graph.nodes[k].name) for e in graph.edges.values() if isinstance(e, Causation)
                    and graph.country(e.id) == name and "context" not in e.roles for k in e.roles["effect"]}
         asked = [q for q in files[name] if q.kind == "cause-effect-general" and not q.question.startswith("Welk aroma")]
         assert asked and all(d.text in effects for q in asked for d in q.distractors), name
     # aroma effects: wrong options are aromas (of other general causes), never "zachter zuur" next to vanille
-    aromas = {cap(n.name) for n in graph.nodes.values() if isinstance(n, m.Aroma)}
+    aromas = {cap(n.name) for n in graph.nodes.values() if isinstance(n, Aroma)}
     oak = by_id(files)["cause-effect-general:wm-cause-new-oak"]
     assert oak["question"] == "Welk aroma krijgt een wijn door de rijping op nieuw eikenhout?"
     assert {d["text"] for d in oak["distractors"]} <= aromas
@@ -701,17 +702,17 @@ def test_aromas_take_wrong_options_from_other_groups_of_the_same_colour():
     q = qs["aroma:aroma-sauvignon-blanc"]
     assert q["question"] == "Welk aroma hoort typisch bij sauvignon blanc?" and q["answer"] in {"Kruisbes", "Gras"}
     assert qs["aroma:nz-aroma-marlborough"]["question"] == "Welk aroma hoort typisch bij sauvignon blanc in Marlborough?"
-    by_name = {cap(n.name): n for n in graph.nodes.values() if isinstance(n, m.Aroma) and n.depth == 3}
+    by_name = {cap(n.name): n for n in graph.nodes.values() if isinstance(n, Aroma) and n.depth == 3}
     for q in (q for q in qs.values() if q["kind"] == "aroma"):
         edge = graph.edges[q["nodes"][0]]
         subject = graph.nodes[edge.roles["subject"][0]]
-        mine = {a for e in graph.edges.values() if isinstance(e, m.HasAroma) and subject.key in e.roles["subject"]
+        mine = {a for e in graph.edges.values() if isinstance(e, HasAroma) and subject.key in e.roles["subject"]
                 for a in e.roles["aroma"]}
         for d in q["distractors"]:
             wrong = by_name[d["text"]]
             assert wrong.key not in mine and wrong.parent not in {graph.nodes[a].parent for a in mine}, q["id"]
             owners = [graph.nodes[e.roles["subject"][0]] for e in graph.edges.values()
-                      if isinstance(e, m.HasAroma) and wrong.key in e.roles["aroma"]]
+                      if isinstance(e, HasAroma) and wrong.key in e.roles["aroma"]]
             # same colour, or "which one is a white-wine aroma" gives it away (every subject here has enough)
             assert any(o.style == subject.style for o in owners), q["id"]
     assert qs["cause-effect-general:fr-aroma-maceration-carbonique"]["question"] == \
@@ -724,6 +725,6 @@ def test_profile_most_only_with_a_clear_gap():
     graph, qs = generator().g, by_id(questions())
     q = qs["profile-most:tannin"]
     assert q["question"] == "Welke druif geeft doorgaans de meeste tannine?" and q["answer"] in {"Nebbiolo", "Tannat"}
-    score = {cap(n.name): n.profile.get("tannin") for n in graph.nodes.values() if isinstance(n, m.Grape) and n.profile}
+    score = {cap(n.name): n.profile.get("tannin") for n in graph.nodes.values() if isinstance(n, Grape) and n.profile}
     assert all(score[d["text"]] <= 9 - 3 for d in q["distractors"])
     assert "Cabernet sauvignon" not in {d["text"] for d in q["distractors"]}   # 8: too close to call

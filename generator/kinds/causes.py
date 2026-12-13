@@ -1,6 +1,6 @@
 """chain: cause chains, A leads to B and B leads to C in the same place. Wrong options swap A and B, or B and C
 (another cause in front can be physically true as well)."""
-from graph import model as m
+from graph.edges import Causation
 
 from ..build import Draft
 from ..dutch import cap
@@ -9,7 +9,7 @@ from ..output import CLIMATE, N_DISTRACTORS, digest
 
 def from_causes(ctx):
     g, words = ctx.g, ctx.words
-    causation = [e for e in g.of_type(m.Causation) if e.in_scope]
+    causation = [e for e in g.of_type(Causation) if e.in_scope]
     for e1 in causation:
         for e2 in causation:
             ctx_place = e1.context

@@ -15,12 +15,13 @@ import re
 from collections import defaultdict
 from dataclasses import dataclass
 
-from . import model as m
-from .loader import Graph
+from graph.edges import AreaStyle, Flagship, GrapeSet, MostPlanted
+from graph.graph import Graph
+from graph.nodes import Level, Place, PlaceKind
 
-MAJOR = (m.PlaceKind.COUNTRY, m.PlaceKind.REGION, m.PlaceKind.SUBREGION)   # places that should be complete
+MAJOR = (PlaceKind.COUNTRY, PlaceKind.REGION, PlaceKind.SUBREGION)   # places that should be complete
 NEAR_DUPLICATE = 0.9          # text this similar (after normalising) counts as written twice
-GRAPE_EDGES = (m.GrapeSet, m.MostPlanted, m.Flagship)
+GRAPE_EDGES = (GrapeSet, MostPlanted, Flagship)
 
 
 @dataclass(frozen=True)
@@ -80,13 +81,13 @@ def place_gaps(graph: Graph) -> list[Finding]:
         if not edge.in_scope:
             continue
         for area in edge.roles.get("area", ()):
-            if isinstance(edge, m.AreaStyle):
+            if isinstance(edge, AreaStyle):
                 has[area].add("style")
             if isinstance(edge, GRAPE_EDGES):
                 has[area].add("grapes")
     out = []
     for p in graph.nodes.values():
-        if not (isinstance(p, m.Place) and p.in_scope and p.kind in MAJOR):
+        if not (isinstance(p, Place) and p.in_scope and p.kind in MAJOR):
             continue
         missing = []
         if "style" not in has[p.key] and not p.style_shares:
@@ -95,7 +96,7 @@ def place_gaps(graph: Graph) -> list[Finding]:
             missing.append("grapes (GrapeSet, MostPlanted or Flagship edge)")
         if p.hectares is None:
             missing.append("hectares")
-        if p.hectoliters is None and p.kind is not m.PlaceKind.SUBREGION:
+        if p.hectoliters is None and p.kind is not PlaceKind.SUBREGION:
             missing.append("hectoliters")
         if p.lat is None or p.lon is None:
             missing.append("lat/lon")
@@ -118,7 +119,7 @@ def unused(graph: Graph) -> list[Finding]:
         used.update(k for s in node.synonyms for k in s.where)
     return [Finding("unused", n.key, "not used by any fact") for n in graph.nodes.values()
             if n.in_scope and "/" in graph.files.get(n.key, "") and n.key not in used   # shared nodes may wait for a fact
-            and not isinstance(n, (m.Place, m.Level)) and not getattr(n, "definition", None)]
+            and not isinstance(n, (Place, Level)) and not getattr(n, "definition", None)]
 
 
 CHECKS = (duplicate_texts, duplicate_names, duplicate_edges, place_gaps, unused)

@@ -30,9 +30,11 @@ from generate import OUT as QUESTIONS
 from generator import Generator
 from generator.kinds.templates import TEMPLATES
 from generator.output import read_previous
-from graph import model as m
-from graph.loader import NODE_SECTIONS, Graph
-
+from graph.edges import Edge
+from graph.fields import ref_to, refs
+from graph.nodes import Place, PlaceKind
+from graph.graph import Graph
+from graph.loader import NODE_SECTIONS
 ROOT = pathlib.Path(__file__).parent
 FACTS = ROOT / "facts"
 OUT = ROOT / "build" / "graph.html"
@@ -91,7 +93,7 @@ def question_data(graph: Graph) -> dict:
                        and (t.factor_kind is None or any(graph.nodes[k].kind == t.factor_kind for k in e.roles.get("factor", ())))
                        for a in e.roles.get("area", ())}
             uncovered = [{"key": p.key, "name": p.name} for p in graph.nodes.values()
-                         if isinstance(p, m.Place) and p.in_scope and p.kind in (m.PlaceKind.REGION, m.PlaceKind.SUBREGION)
+                         if isinstance(p, Place) and p.in_scope and p.kind in (PlaceKind.REGION, PlaceKind.SUBREGION)
                          and p.key not in covered]
         kinds[t.kind] = {"text": t.text, "form": t.form, "edge": t.edge.__name__,
                          "skipped": [e for e in edges if f"{t.kind}:{e}" not in made], "uncovered": uncovered}
@@ -138,7 +140,7 @@ def _refs(graph: Graph, key: str) -> tuple[list[str], list[str]]:
     """Edges and nodes that point at node `key`."""
     edges = [e.id for e in graph.edges_of(key)]
     nodes = [n.key for n in graph.nodes.values() if n.key != key and (
-        any(key in keys for _, keys, _ in m.refs(n)) or key in (getattr(n, "style_shares", None) or {}))]
+        any(key in keys for _, keys, _ in refs(n)) or key in (getattr(n, "style_shares", None) or {}))]
     return edges, nodes
 
 
@@ -232,7 +234,7 @@ def _schema(graph: Graph, cls: type) -> dict:
     """Per field: input kind and default; for fields holding node keys also the keys allowed there
     (edge roles: one "roles" entry, per role from the edge type's ROLE_TYPES), for enum fields the values."""
     schema = {}
-    if issubclass(cls, m.Edge):   # the YAML groups the roles under `roles:`
+    if issubclass(cls, Edge):   # the YAML groups the roles under `roles:`
         schema["roles"] = {"kind": "roles", "default": None,
                            "roles": {r: {"keys": _keys(graph, types), "required": r in cls.REQUIRED}
                                      for r, types in cls.ROLE_TYPES.items()}}
@@ -241,7 +243,7 @@ def _schema(graph: Graph, cls: type) -> dict:
             continue
         s = schema[name] = {"kind": _field_kind(f.annotation), "default": None if f.is_required() else plain(f.default)}
         enum = next((t for t in [f.annotation, *get_args(f.annotation)] if isinstance(t, type) and issubclass(t, Enum)), None)
-        ref = m.ref_to(f)
+        ref = ref_to(f)
         if enum:
             s.update(kind="enum", values=[e.value for e in enum])
         elif ref:
@@ -249,7 +251,7 @@ def _schema(graph: Graph, cls: type) -> dict:
             s.update(kind="ref" if single else "refs",
                      keys=_keys(graph, ref.types, "classification" if name == "classification" else None))
         elif name == "synonyms":
-            s.update(kind="synonyms", keys=_keys(graph, m.Place))
+            s.update(kind="synonyms", keys=_keys(graph, Place))
         elif name == "distractors":
             s.update(kind="refs", keys=sorted(graph.nodes))
     return schema

@@ -11,10 +11,37 @@ dependencies = [
 
 [dependency-groups]
 dev = [
+    "pyright>=1.1.414",
     "pytest>=8",
     "ruamel-yaml>=0.19.1",
+    "ruff>=0.17.7",
 ]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
+
+[tool.ruff]
+line-length = 120
+target-version = "py314"
+extend-exclude = [".claude"]
+
+[tool.ruff.lint]
+# E/W/F style and errors, I import order, ANN type hints, D1 docstrings, TID252 no relative imports, E731 no lambda
+# assigned to a name, B bugbear, SIM simplifications
+select = ["E", "W", "F", "I", "ANN", "D1", "TID252", "E731", "B", "SIM"]
+ignore = [
+    "D105", "D107",   # magic methods and __init__ are documented on the class
+    "ANN401",         # pydantic validators and YAML data take Any
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["D1", "ANN"]   # test names say what they check
+
+[tool.ruff.lint.flake8-tidy-imports]
+ban-relative-imports = "all"
+
+[tool.pyright]
+venvPath = "."
+venv = ".venv"
+include = ["graph", "generator", "tests", "generate.py", "view.py", "build_site.py", "sync_questions.py"]

@@ -10,7 +10,7 @@ import pathlib
 
 from generator import Generator
 from generator.output import read_previous, write
-from graph.loader import Graph
+from graph.graph import Graph
 
 ROOT = pathlib.Path(__file__).parent
 FACTS, OUT = ROOT / "facts", ROOT / "questions"

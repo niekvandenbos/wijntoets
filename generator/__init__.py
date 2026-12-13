@@ -6,7 +6,7 @@ that became invalid are re-picked.
 """
 import re
 
-from graph.loader import Graph
+from graph.graph import Graph
 
 from .build import GENERAL, Draft
 from .dutch import Words, cap

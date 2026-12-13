@@ -1,6 +1,7 @@
 """Kinds from numbers: measure(-highest/-lowest) from Measure edges, aroma from HasAroma, profile-most from
 Grape.profile."""
-from graph import model as m
+from graph.edges import HasAroma, Measure
+from graph.nodes import Grape
 
 from ..build import Draft
 from ..dutch import MONTHS, WINE, cap, dutch, join
@@ -19,9 +20,9 @@ def measures(ctx):
     hemisphere ("Wanneer valt de oogst op het zuidelijk halfrond?"), not per country: that would be the same question
     with the same options."""
     g, words = ctx.g, ctx.words
-    by_quantity: dict[str, list[m.Measure]] = {}
+    by_quantity: dict[str, list[Measure]] = {}
     for e in g.edges.values():
-        if isinstance(e, m.Measure) and e.in_scope and all(g.nodes[k].in_scope for k in e.node_keys):
+        if isinstance(e, Measure) and e.in_scope and all(g.nodes[k].in_scope for k in e.node_keys):
             by_quantity.setdefault(e.quantity, []).append(e)
     for quantity, edges in by_quantity.items():
         month, unit = quantity == "month", edges[0].unit
@@ -62,7 +63,7 @@ def aromas(ctx):
     "which one is a white-wine aroma" gives it away), never from a wheel group of any aroma the subject has: unstated
     is not false, a grape that smells of blackberry may well smell of blackcurrant."""
     g, words = ctx.g, ctx.words
-    facts = g.of_type(m.HasAroma)
+    facts = g.of_type(HasAroma)
     has: dict[str, set[str]] = {}   # subject -> all its aromas
     for e in facts:
         for s in e.subject:
@@ -98,7 +99,7 @@ def profiles(ctx):
     """Grape.profile: "Welke druif geeft doorgaans de meeste tannine?" (computed, like the largest area). Only grapes
     scoring at least PROFILE_GAP lower are wrong options; grapes in between are left out, so no contested pairs."""
     g, words = ctx.g, ctx.words
-    grapes = [n for n in g.nodes.values() if isinstance(n, m.Grape) and n.in_scope and n.profile]
+    grapes = [n for n in g.nodes.values() if isinstance(n, Grape) and n.in_scope and n.profile]
     for scale, noun in PROFILE.items():
         rated = {x.key: x.profile[scale] for x in grapes if scale in x.profile}
         if not rated:

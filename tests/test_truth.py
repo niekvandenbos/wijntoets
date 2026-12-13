@@ -5,8 +5,8 @@ import yaml
 
 from generator.kinds.templates import Template
 from generator.truth import Truth
-from graph import model as m
-from graph.loader import Graph
+from graph.edges import GrapeSet
+from graph.graph import Graph
 
 FACTS = {
     "styles": {"white": {"color": "white"}, "dry": {"sweetness": "dry"},
@@ -91,6 +91,6 @@ def test_zone_mates_overlap(truth):
 
 def test_template_roles_are_checked():
     with pytest.raises(ValueError, match="no role"):
-        Template("x", m.GrapeSet, "grap", "?")
+        Template("x", GrapeSet, "grap", "?")
     with pytest.raises(ValueError, match="pair"):
-        Template("x", m.GrapeSet, "grape", "?", form="pair")
+        Template("x", GrapeSet, "grape", "?", form="pair")

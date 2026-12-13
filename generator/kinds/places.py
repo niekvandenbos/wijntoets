@@ -1,7 +1,7 @@
 """Kinds from the place tree and the map: located-in, contains(-all), largest, noordelijkst/zuidelijkst."""
 import math
 
-from graph import model as m
+from graph.nodes import Place, PlaceKind
 
 from ..build import Draft
 from ..dutch import cap, join
@@ -11,11 +11,11 @@ from ..output import N_DISTRACTORS
 MIN_LAT_GAP = 0.3            # "northernmost of these": every other option lies at least ~33 km further south
 
 
-def _places(ctx) -> list[m.Place]:
-    return [n for n in ctx.g.nodes.values() if isinstance(n, m.Place)]
+def _places(ctx) -> list[Place]:
+    return [n for n in ctx.g.nodes.values() if isinstance(n, Place)]
 
 
-def _named(ctx, p: m.Place) -> bool:
+def _named(ctx, p: Place) -> bool:
     """A place whose name gives its region away (Südsteiermark, Mâcon-Villages, Languedoc) is never the answer of a
     "which region / which area" question (as a wrong option it's fine)."""
     return bool(p.located_in) and ctx.words.named(p.key, p.located_in)
@@ -26,7 +26,7 @@ def located_in(ctx):
     g, words, places = ctx.g, ctx.words, _places(ctx)
     for p in places:
         parent = p.located_in and g.place(p.located_in)
-        if not p.in_scope or not parent or parent.kind is m.PlaceKind.COUNTRY or _named(ctx, p):
+        if not p.in_scope or not parent or parent.kind is PlaceKind.COUNTRY or _named(ctx, p):
             continue
         siblings = [x.key for x in places if x.kind is parent.kind and x.key != parent.key]
         # a region spreading around the parent may well hold this place too (Bordeaux in Zuidwest-Frankrijk)
@@ -37,18 +37,18 @@ def located_in(ctx):
                     nodes=[p.key, parent.key], why=lambda k, child=p.key: f"{cap(words.the(child))} ligt niet in {words.the(k)}.")
 
 
-def _not_outside(ctx, p: m.Place, places) -> set[str]:
+def _not_outside(ctx, p: Place, places) -> set[str]:
     """Never a wrong area for p: p itself, places in it or around it, and places that lie in a region around p
     but are no part of it like p (Côtes du Rhône spans the whole Rhône, so also the Noordelijke Rhône; the
     Zuidelijke Rhône is a part like the Noordelijke and lies outside it)."""
     g = ctx.g
     line = [p.key, *g.ancestors(p.key)]
-    part = {a: g.place(c).kind for c, a in zip(line, line[1:]) if g.place(a).kind is not m.PlaceKind.COUNTRY}
+    part = {a: g.place(c).kind for c, a in zip(line, line[1:]) if g.place(a).kind is not PlaceKind.COUNTRY}
     return (set(line) | {c.key for c in g.descendants(p.key)}
             | {x.key for x in places if x.located_in in part and x.kind is not part[x.located_in]})
 
 
-def _children(ctx, p: m.Place) -> list[str]:
+def _children(ctx, p: Place) -> list[str]:
     return [c.key for c in ctx.g.children(p.key) if c.in_scope and not _named(ctx, c)]
 
 
@@ -57,7 +57,7 @@ def contains(ctx):
     g, words, places = ctx.g, ctx.words, _places(ctx)
     for p in places:
         children = _children(ctx, p)
-        if not children or p.kind is m.PlaceKind.COUNTRY:
+        if not children or p.kind is PlaceKind.COUNTRY:
             continue
         others = [x.key for x in places if x.kind is g.place(children[0]).kind]
         yield Draft(id=f"contains:{p.key}", kind="contains", file=g.country(p.key),
@@ -72,7 +72,7 @@ def contains_all(ctx):
     g, words, places = ctx.g, ctx.words, _places(ctx)
     for p in places:
         children = _children(ctx, p)
-        if len(children) < 2 or p.kind is m.PlaceKind.COUNTRY:
+        if len(children) < 2 or p.kind is PlaceKind.COUNTRY:
             continue
         others = [x.key for x in places if x.kind is g.place(children[0]).kind]
         yield as_set(ctx, Draft(
@@ -105,7 +105,7 @@ def compass(ctx):
     g, words = ctx.g, ctx.words
     for p in _places(ctx):
         # an island far off the coast (Madeira) makes north/south trivial
-        located = [c for c in g.children(p.key) if c.in_scope and c.lat is not None and c.kind is not m.PlaceKind.ISLAND]
+        located = [c for c in g.children(p.key) if c.in_scope and c.lat is not None and c.kind is not PlaceKind.ISLAND]
         # compare like with like: the most common kind only (not subregions next to an appellation)
         kinds = [c.kind for c in located]
         located = [c for c in located if c.kind is max(kinds, key=lambda k: (kinds.count(k), k.value))] if kinds else []

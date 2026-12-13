@@ -5,7 +5,8 @@ import re
 from dataclasses import replace
 from itertools import combinations
 
-from graph import model as m
+from graph.edges import Edge
+from graph.nodes import Place
 
 from .build import Draft
 from .dutch import cap, join
@@ -48,7 +49,7 @@ def as_set(ctx, d: Draft, all_wrong: bool = False, areas=()) -> Draft | None:
                    why=lambda c: ctx.words.why(first_wrong(c)), together=True)
 
 
-def as_pair(ctx, d: Draft, edge: m.Edge, t) -> Draft | None:
+def as_pair(ctx, d: Draft, edge: Edge, t) -> Draft | None:
     """A table row "gebied – druif". Answer: (left, right) from this edge (t.pair, t.ask). Distractors: rows made of
     lefts and rights of other edges of the same type that don't belong together, each with a left and a right not used
     elsewhere in the question."""
@@ -88,7 +89,7 @@ def as_pair(ctx, d: Draft, edge: m.Edge, t) -> Draft | None:
             # an area that contains or lies in another area of the question shares its facts (Niederösterreich
             # next to the Kremstal), so it never makes a wrong row
             nested = any(ctx.truth.related(a, x) or ctx.truth.related(x, a) for x in used
-                         if isinstance(ctx.g.nodes[x], m.Place))
+                         if isinstance(ctx.g.nodes[x], Place))
             if t.factor_kind == "soil" and (ctx.truth.big(a) or not ctx.truth.outliers([a], [b], None)):
                 continue   # a big region's soils are never all listed; a soil from next door may grow here too
             if not nested:
@@ -106,7 +107,7 @@ def as_pair(ctx, d: Draft, edge: m.Edge, t) -> Draft | None:
     return replace(d, answers=answers, exclude=set(), wrong=pool, label=row, pick=pick, why=why)
 
 
-def as_misconceptions(ctx, d: Draft, edge: m.Edge) -> Draft | None:
+def as_misconceptions(ctx, d: Draft, edge: Edge) -> Draft | None:
     """Answer: all right values as one option ("Een ligging recht op het zuiden en grote temperatuurverschillen").
     Wrong options: only the fact's misconceptions (wrong causes from other facts can be physically true as well);
     skipped with fewer than N_DISTRACTORS."""

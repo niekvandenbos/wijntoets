@@ -2,8 +2,8 @@
 from dataclasses import dataclass, field
 from typing import Callable
 
-from graph.loader import GENERAL_TOPICS, Graph
-
+from graph.graph import Graph
+from graph.loader import GENERAL_TOPICS
 from .output import LABELS, REGIONS
 
 GENERAL = "general"          # questions file for nodes without a facts file (shared files go to general/<topic>)

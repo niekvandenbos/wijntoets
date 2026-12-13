@@ -1,6 +1,7 @@
 """Kinds from groupings: group(-not/-all) for concepts of a group (fungal diseases), zone(-member/-not/-all) for the
 zones that divide an area (left and right bank). NOT and all-of only when the group or zone set is closed."""
-from graph import model as m
+from graph.edges import Edge, ZoneMember, ZoneSet
+from graph.nodes import Concept, PlaceKind
 
 from ..build import Draft, term_of
 from ..dutch import cap, join
@@ -12,7 +13,7 @@ def groups(ctx):
     g, words = ctx.g, ctx.words
     members: dict[str, list[str]] = {}   # group -> its member concepts
     for n in g.nodes.values():
-        if isinstance(n, m.Concept) and n.group and n.in_scope:
+        if isinstance(n, Concept) and n.group and n.in_scope:
             members.setdefault(n.group, []).append(n.key)
     kinds = {grp: {g.nodes[k].kind for k in ks} for grp, ks in members.items()}
     for grp, mine in members.items():   # which concept belongs to a group; closed groups also NOT and all-of
@@ -35,13 +36,13 @@ def groups(ctx):
 
 def zones(ctx):
     g, words = ctx.g, ctx.words
-    zone_of: dict[str, dict[str, m.Edge]] = {}   # zone -> member area -> its ZoneMember edge
+    zone_of: dict[str, dict[str, Edge]] = {}   # zone -> member area -> its ZoneMember edge
     for e in g.edges.values():
-        if isinstance(e, m.ZoneMember) and e.in_scope:
+        if isinstance(e, ZoneMember) and e.in_scope:
             for z in e.zone:
                 zone_of.setdefault(z, {}).update({a: e for a in e.area if g.nodes[a].in_scope})
     for s in g.edges.values():   # zone sets: which zone; closed sets also which area, NOT and all-of
-        if not isinstance(s, m.ZoneSet) or not s.in_scope:
+        if not isinstance(s, ZoneSet) or not s.in_scope:
             continue
         country, zones, area = g.country(s.id), s.zone, s.area[0]
         where = {a: z for z in zones for a in zone_of.get(z, {})}
@@ -66,7 +67,7 @@ def zones(ctx):
                             text=f"Welk gebied {words.in_(area)} ligt NIET {words.in_(z)}?", answers=outside,
                             wrong=list(inside), explanation=lambda a, say=say: f"{say(a)} {s.explanation}", nodes=nodes,
                             pick=pick_any, why=say)
-            if any(g.place(a).kind is m.PlaceKind.COUNTRY for a in inside):
+            if any(g.place(a).kind is PlaceKind.COUNTRY for a in inside):
                 continue   # "which countries lie on the northern hemisphere" lists the world: trivial, no all-of
             yield as_set(ctx, Draft(id=f"zone-all:{z}", kind="zone-all", file=country,
                                     text=f"Welke gebieden {words.in_(area)} liggen {words.in_(z)}?", answers=list(inside),

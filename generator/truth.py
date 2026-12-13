@@ -8,8 +8,9 @@ an area, the areas inside it) count as right, and so do the parts and wholes of 
 import functools
 import math
 
-from graph import model as m
-from graph.loader import Graph
+from graph.edges import AreaStyle, Causation, Edge, Flagship, GrapeSet, MostPlanted, Terroir, ZoneMember
+from graph.nodes import Factor, Grape, Place, PlaceKind, Style
+from graph.graph import Graph
 
 from .output import N_DISTRACTORS
 
@@ -43,8 +44,8 @@ class Truth:
             if e.in_scope:
                 keys = e.node_keys
                 for k in keys:
-                    self.places_of.setdefault(k, set()).update(p for p in keys if isinstance(graph.nodes[p], m.Place))
-            if isinstance(e, m.ZoneMember):
+                    self.places_of.setdefault(k, set()).update(p for p in keys if isinstance(graph.nodes[p], Place))
+            if isinstance(e, ZoneMember):
                 for a in e.area:
                     self.zone_mates.setdefault(a, set()).update(e.area)
 
@@ -62,10 +63,10 @@ class Truth:
         red typical for every Austrian area; grapes of the whole country are handled in country_grapes)."""
         if key == given:
             return True
-        if not (isinstance(self.g.nodes[key], m.Place) and isinstance(self.g.nodes[given], m.Place)):
+        if not (isinstance(self.g.nodes[key], Place) and isinstance(self.g.nodes[given], Place)):
             return False
         return given in self.g.ancestors(key) or (
-            key in self.g.ancestors(given) and self.g.place(key).kind is not m.PlaceKind.COUNTRY)
+            key in self.g.ancestors(given) and self.g.place(key).kind is not PlaceKind.COUNTRY)
 
     def country_grapes(self, places) -> set[str]:
         """Grapes the facts give for the whole country (zweigelt, its most planted red): grown all over it, so never a
@@ -73,24 +74,24 @@ class Truth:
         places = frozenset(places)
         if places in self._country_grapes:
             return self._country_grapes[places]
-        countries = {a for p in places if isinstance(self.g.nodes.get(p), m.Place) for a in [p, *self.g.ancestors(p)]
-                     if self.g.place(a).kind is m.PlaceKind.COUNTRY}
+        countries = {a for p in places if isinstance(self.g.nodes.get(p), Place) for a in [p, *self.g.ancestors(p)]
+                     if self.g.place(a).kind is PlaceKind.COUNTRY}
         out = self._country_grapes[places] = {
-            k for e in self.g.edges.values() if isinstance(e, (m.GrapeSet, m.MostPlanted, m.Flagship))
+            k for e in self.g.edges.values() if isinstance(e, (GrapeSet, MostPlanted, Flagship))
             and e.in_scope and set(e.area) & countries for k in e.grape}
         return out
 
-    def also_correct(self, edge: m.Edge, ask: str, given: dict[str, tuple[str, ...]], superlative: bool) -> set[str]:
+    def also_correct(self, edge: Edge, ask: str, given: dict[str, tuple[str, ...]], superlative: bool) -> set[str]:
         """Nodes that would also be a right answer: they share an edge with (something related to) every given node."""
         if superlative:   # only the same claim about the same subject competes
             return {k for e in self.g.of_type(type(edge))
                     if all(e.roles.get(r) == ks for r, ks in given.items()) for k in e.roles[ask]}
         areas = given.get("area", ())
         out = set(edge.roles[ask]) | self.country_grapes(areas)
-        if areas and edge.roles[ask] and isinstance(self.g.nodes[edge.roles[ask][0]], (m.Grape, m.Factor)):
+        if areas and edge.roles[ask] and isinstance(self.g.nodes[edge.roles[ask][0]], (Grape, Factor)):
             # the climate of a country or region holds for every area in it (Mediterranean South Africa)
             above = {a for g in areas for a in self.g.ancestors(g)}
-            out |= {k for e in self.g.of_type(m.Terroir) if e.in_scope
+            out |= {k for e in self.g.of_type(Terroir) if e.in_scope
                     and set(e.area) & above for k in e.factor if self.g.nodes[k].kind == "climate"}
             kind = type(self.g.nodes[edge.roles[ask][0]])
             out |= self.not_wrong_here(areas, [k for k, n in self.g.nodes.items() if isinstance(n, kind)])
@@ -100,35 +101,35 @@ class Truth:
                 out |= set(keys)
         # a cause chain makes what follows an effect an effect too (ondiep meer -> herfstmist -> edelrot), and what
         # precedes a cause a cause too
-        if isinstance(edge, m.Causation) and ask in ("cause", "effect"):
+        if isinstance(edge, Causation) and ask in ("cause", "effect"):
             via = "cause" if ask == "effect" else "effect"
             # another effect of the same cause anywhere (edelrot -> ingedroogde bessen) is right as well
-            step = {k for e in self.g.of_type(m.Causation) if e.in_scope
+            step = {k for e in self.g.of_type(Causation) if e.in_scope
                     and set(e.roles[via]) & set(edge.roles[via]) for k in e.roles[ask]}
             out |= step
             while step:
-                step = {k for e in self.g.of_type(m.Causation) if set(e.roles[via]) & step
+                step = {k for e in self.g.of_type(Causation) if set(e.roles[via]) & step
                         for k in e.roles[ask]} - out
                 out |= step
             # the facts of one place form one story (gravel -> cabernet -> ageing in the Médoc, noble rot -> sweet wine
             # and several picking rounds in Sauternes): another cause or effect there is never a wrong option
             ctx = edge.context
-            out |= {k for e in self.g.of_type(m.Causation) if e.in_scope
+            out |= {k for e in self.g.of_type(Causation) if e.in_scope
                     and any(self.related(c, x) or self.related(x, c) for c in e.context for x in ctx)
                     for k in (*e.cause, *e.effect)}
         # a right region makes the places inside it right too (grüner veltliner in Niederösterreich -> Kamptal)
-        out |= {p.key for k in out if isinstance(self.g.nodes[k], m.Place)
-                and self.g.place(k).kind is not m.PlaceKind.COUNTRY for p in self.g.descendants(k)}
-        styles = [n for n in self.g.nodes.values() if isinstance(n, m.Style)]
-        if isinstance(edge, m.AreaStyle):
+        out |= {p.key for k in out if isinstance(self.g.nodes[k], Place)
+                and self.g.place(k).kind is not PlaceKind.COUNTRY for p in self.g.descendants(k)}
+        styles = [n for n in self.g.nodes.values() if isinstance(n, Style)]
+        if isinstance(edge, AreaStyle):
             # unstated is not false: a colour is only wrong for an area whose facts give it one colour (red-only
             # Gevrey); Sancerre makes red and white, so its rosé is unknown, not wrong
-            colors = {self.g.nodes[k].color for k in out if isinstance(self.g.nodes[k], m.Style)} - {None}
+            colors = {self.g.nodes[k].color for k in out if isinstance(self.g.nodes[k], Style)} - {None}
             if len(colors) > 1:
                 out |= {s.key for s in styles if s.color and s.color not in colors}
         # a right style makes its parts right (droge witte wijn -> wit, droog), styles built on it, and styles made
         # only of its parts (edelzoete witte wijn -> zoete witte wijn, because edelzoet is a kind of zoet)
-        right = set().union(*(self.parts(k) for k in out if isinstance(self.g.nodes[k], m.Style)))
+        right = set().union(*(self.parts(k) for k in out if isinstance(self.g.nodes[k], Style)))
         return out | right | {s.key for s in styles
                               if s.components and (self.parts(s.key) - {s.key} <= right or set(s.components) & out)}
 
@@ -140,7 +141,7 @@ class Truth:
     def nested(self, a, b) -> bool:
         """Two styles of which one is part of the other (wit, droge witte wijn) or made only of its parts (zoete and
         edelzoete witte wijn): never two separate options."""
-        if a == b or not all(isinstance(k, str) and isinstance(self.g.nodes.get(k), m.Style) for k in (a, b)):
+        if a == b or not all(isinstance(k, str) and isinstance(self.g.nodes.get(k), Style) for k in (a, b)):
             return False
         pa, pb = self.parts(a), self.parts(b)
         return a in pb or b in pa or bool(pa - {a}) and pa - {a} <= pb or bool(pb - {b}) and pb - {b} <= pa
@@ -165,7 +166,7 @@ class Truth:
         """Countries and regions are too varied for "doesn't have this soil": the facts never list all of them
         (Burgenland: "lopen sterk uiteen"). So is a district made of several areas (the Médoc: gravel, but clay at
         Saint-Estèphe). Subregions and appellations of their own are small enough."""
-        return (self.g.place(place).kind in (m.PlaceKind.COUNTRY, m.PlaceKind.REGION)
+        return (self.g.place(place).kind in (PlaceKind.COUNTRY, PlaceKind.REGION)
                 or any(c.in_scope for c in self.g.children(place)))
 
     @functools.cache
@@ -184,7 +185,7 @@ class Truth:
 
     @functools.cache
     def country_of(self, place: str) -> str | None:
-        return next((a for a in [place, *self.g.ancestors(place)] if self.g.place(a).kind is m.PlaceKind.COUNTRY), None)
+        return next((a for a in [place, *self.g.ancestors(place)] if self.g.place(a).kind is PlaceKind.COUNTRY), None)
 
     @functools.cache
     def far(self, areas: tuple, key: str) -> bool:
@@ -200,7 +201,7 @@ class Truth:
         out = set()
         for k in keys:
             node = self.g.nodes[k]
-            if isinstance(node, m.Grape) or isinstance(node, m.Factor) and node.kind in ("climate", "location"):
+            if isinstance(node, Grape) or isinstance(node, Factor) and node.kind in ("climate", "location"):
                 if node.name.lower().startswith("wat ") or not self.far(tuple(areas), k):
                     out.add(k)
         return out

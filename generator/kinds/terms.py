@@ -1,5 +1,6 @@
 """Kinds about words: definition ("Wat betekent X?") and local grape names, synonym / synonym-of."""
-from graph import model as m
+from graph.edges import LabelTerm
+from graph.nodes import Concept, Grape, Level
 
 from ..build import Draft, term_of
 from ..dutch import cap
@@ -8,11 +9,11 @@ from ..output import GRAPES
 
 def definitions(ctx):
     g, words = ctx.g, ctx.words
-    defined = [n for n in g.nodes.values() if isinstance(n, (m.Concept, m.Level)) and n.definition and n.in_scope]
+    defined = [n for n in g.nodes.values() if isinstance(n, (Concept, Level)) and n.definition and n.in_scope]
     # label terms for one sweetness (demi-sec, halbtrocken, feinherb) mean the same: never wrong for each other
     sweetness: dict[str, set] = {}
     for e in g.edges.values():
-        if isinstance(e, m.LabelTerm):
+        if isinstance(e, LabelTerm):
             for t in e.term:
                 sweetness.setdefault(t, set()).update(g.style(s).sweetness for s in e.style if g.style(s).sweetness)
     for n in defined:
@@ -28,14 +29,14 @@ def synonyms(ctx):
     spätburgunder?")."""
     g, words = ctx.g, ctx.words
     for grape in g.nodes.values():
-        if not isinstance(grape, m.Grape):
+        if not isinstance(grape, Grape):
             continue
         seen = set()   # two local names in one place (cariñena, samsó): the first one is asked
         for syn in grape.synonyms:
             for where in [w for w in syn.where if w not in seen]:
                 seen.add(where)
                 # distractors: other local names first (Morillon, Muskateller), else plain grape names
-                same = [x for x in g.nodes.values() if isinstance(x, m.Grape) and x.key != grape.key
+                same = [x for x in g.nodes.values() if isinstance(x, Grape) and x.key != grape.key
                         and x.style == grape.style]
                 others = [x.key for x in same if x.synonyms] or [x.key for x in same]
                 local = {grape.key: syn.name} | {

@@ -1,7 +1,7 @@
 import pathlib
 import shutil
 
-from graph.loader import Graph
+from graph.graph import Graph
 from graph.review import review
 
 FACTS = pathlib.Path(__file__).parent.parent / "facts"
