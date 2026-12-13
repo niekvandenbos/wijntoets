@@ -117,7 +117,7 @@ def _extreme(ctx: Generator, quantity: str, edges: list[Measure], span: dict[str
     return Draft(id=f"measure-{word}:{quantity}", kind=f"measure-{word}", file=max(files, key=files.count),
                  text=f"Waarbij is de {QUANTITY[quantity]} het {'hoogst' if sign > 0 else 'laagst'}?",
                  answers=[top.id], wrong=below, explanation=" ".join(values[k] for k in [top.id, *below]),
-                 nodes=[k for e in edges for k in (e.id, *e.node_keys)], label=label, why=values.get,
+                 nodes=[k for e in edges for k in (e.id, *e.node_keys)], label=label, why=values.__getitem__,
                  exam_term=top.exam_term or MAKING, pick=pick_any)
 
 

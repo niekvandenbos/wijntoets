@@ -18,7 +18,7 @@ def definitions(ctx: Generator) -> Iterator[Draft]:
     g, words = ctx.g, ctx.words
     defined: list[Concept | Level] = [
         n for n in g.nodes.values() if isinstance(n, (Concept, Level)) and n.definition and n.in_scope]
-    definition = {n.key: n.definition for n in defined}
+    definition = {n.key: n.definition for n in defined if n.definition}   # narrows to str
     sweetness = _sweetness(g)
     for n in defined:
         # label terms for one sweetness (demi-sec, halbtrocken, feinherb) mean the same: never wrong for each other
