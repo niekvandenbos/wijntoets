@@ -4,9 +4,9 @@ from typing import Any
 import pytest
 
 from generator import Generator
-from generator.build import Draft, term_of
+from generator.build import Draft
 from graph.graph import GENERAL
-from tests.conftest import by_id, generator, questions, world
+from tests.conftest import edge, generate, world
 
 
 def draft(**changes: Any) -> Draft:
@@ -52,23 +52,8 @@ def test_build_uses_labels_explanation_functions_and_general_file(tmp_path):
     assert [d.text for d in q.distractors] == ["Druif ferra", "Druif gialla"]
 
 
-def test_out_of_scope_places_get_no_questions():
-    ids = by_id(questions())
-    assert not [i for i in ids if "weinviertel" in i or "carnuntum" in i or i.endswith(":wien")]
-
-
-def test_metadata_and_distractor_explanations():
-    qs = by_id(questions())
-    q = qs["terroir-soil-not:at-soil-wachau"]
-    assert q["exam_term"] == "2c.3" and q["topic"] == "Oostenrijk – Niederösterreich"
-    assert all(d["explanation"] for d in q["distractors"])
-    assert qs["largest:austria"]["date_sensitive"] is True
-    assert qs["statement:wachau"]["taxonomy"] == "inzicht"
-
-
-def test_definitions_take_the_exam_term_of_their_topic():
-    qs = by_id(questions())
-    assert qs["definition:downy-mildew"]["exam_term"] == "2b.3"   # from its fact (vt-cause-humid-diseases)
-    assert qs["definition:winter-pruning"]["exam_term"] == "2a.3"  # no fact: the topic's first term
-    assert qs["definition:cuve-close"]["exam_term"] == "3b.3" and qs["definition:aop"]["exam_term"] == "5a.3"
-    assert term_of(generator().g, "downy-mildew") == "2b.3"
+def test_out_of_scope_places_get_no_questions(tmp_path):
+    places = {"buitenland": {"name": "Buitenland", "kind": "subregion", "located_in": "hoogland", "lat": 49.2,
+                             "lon": 15.1, "in_scope": False}}
+    edges = [edge("wl-grapes-buitenland", "GrapeSet", {"area": "buitenland", "grape": "alba"})]
+    assert not [i for i in generate(world(tmp_path, edges, places=places)) if "buitenland" in i]

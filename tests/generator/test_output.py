@@ -3,8 +3,9 @@ import json
 import pytest
 from pydantic import ValidationError
 
-from generator.output import N_DISTRACTORS, Question, digest, read_previous, write
-from tests.conftest import by_id, generator, old_distractors, questions
+from generator import Generator
+from generator.output import Question, digest, read_previous, write
+from tests.conftest import edge, old_distractors, world, write_facts
 
 
 def question(**changes) -> Question:
@@ -13,22 +14,13 @@ def question(**changes) -> Question:
     return Question.model_validate(fields | changes)
 
 
-def test_questions_are_well_formed():
-    files = questions()
-    assert "austria" in files
-    for q in by_id(files).values():
-        assert tuple(q) == tuple(Question.model_fields)
-        options = [q["answer"], *(d["text"] for d in q["distractors"])]
-        assert len(q["distractors"]) == N_DISTRACTORS and len(set(options)) == len(options), q["id"]
-
-
 def test_written_files_are_sorted_jsonl(tmp_path):
-    write(questions(), tmp_path)
-    lines = (tmp_path / "austria.jsonl").read_text(encoding="utf-8").splitlines()
+    write(Generator(world(tmp_path / "facts")).all(), tmp_path)
+    lines = (tmp_path / "wijnland.jsonl").read_text(encoding="utf-8").splitlines()
     ids = [json.loads(line)["id"] for line in lines]
-    assert ids == sorted(ids)
+    assert ids and ids == sorted(ids)
     index = json.loads((tmp_path / "index.json").read_text(encoding="utf-8"))
-    assert set(index["austria"]) == set(ids)
+    assert set(index["wijnland"]) == set(ids)
 
 
 def test_region_folder_writes_nested_questions_file(tmp_path):
@@ -40,11 +32,14 @@ def test_region_folder_writes_nested_questions_file(tmp_path):
 
 
 def test_shared_terroir_fact_lands_in_its_topic_file(tmp_path):
-    assert generator().g.files["cause-terraces-erosion"] == "_terroir.yaml"
-    write(questions(), tmp_path)
-    lines = (tmp_path / "general" / "terroir.jsonl").read_text(encoding="utf-8").splitlines()
-    assert "cause-general:cause-terraces-erosion" in {json.loads(line)["id"] for line in lines}
-    assert not (tmp_path / "general.jsonl").exists()
+    facts = {"factors": {"terrassen": {"kind": "location"}, "erosie": {"name": "minder erosie", "kind": "trait"}},
+             "edges": [edge("cause-terrassen", "Causation", {"cause": "terrassen", "effect": "erosie"},
+                            misconceptions=["Door de wind.", "Door de zon."])]}
+    write_facts(tmp_path / "facts", {"_terroir.yaml": facts})
+    write(Generator(world(tmp_path / "facts")).all(), tmp_path / "out")
+    lines = (tmp_path / "out" / "general" / "terroir.jsonl").read_text(encoding="utf-8").splitlines()
+    assert "cause-general:cause-terrassen" in {json.loads(line)["id"] for line in lines}
+    assert not (tmp_path / "out" / "general.jsonl").exists()
 
 
 def test_question_rejects_repeated_options_placeholders_and_wrong_counts():

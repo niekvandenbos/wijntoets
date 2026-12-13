@@ -1,7 +1,6 @@
 import pytest
 
-from graph.nodes import Factor
-from tests.conftest import by_id, edge, generate, generator, places_by_name, questions, world, wrong
+from tests.conftest import edge, generate, world, wrong
 
 MISCONCEPTION = "In de Kalkberg groeit vooral tinta."
 
@@ -30,21 +29,3 @@ def test_misconceptions_go_first_and_wrong_values_come_from_other_facts(made):
     assert all(d["explanation"].startswith("Onjuist.") for d in q["distractors"])
     # the Laagland has one fact without misconceptions: every wrong sentence would come from the answer's own fact
     assert "statement:laagland" not in made
-
-
-def test_wrong_soils_need_a_small_area_and_a_far_soil():
-    # Médoc – kalkmergel and "Graves: onder meer op klei" are not clearly wrong: the Médoc and the Graves are districts
-    gen, qs = generator(), by_id(questions())
-    place = places_by_name(gen)
-    soils = {n.name.lower(): k for k, n in gen.g.nodes.items() if isinstance(n, Factor) and n.kind == "soil"}
-    for q in qs.values():
-        for d in q["distractors"]:
-            if q["kind"] == "statement" and " groeien de druiven onder meer op " in d["text"]:
-                area, tail = q["nodes"][0], d["text"].lower().rstrip(".")
-                soil = next(k for n, k in soils.items() if tail.endswith(" " + n))
-            elif q["kind"] == "pair-soil":
-                left, right = d["text"].lower().split(" – ")
-                area, soil = place[left], soils[right]
-            else:
-                continue
-            assert not gen.truth.big(area) and gen.truth.outliers([area], [soil], None), (q["id"], d["text"])

@@ -1,9 +1,7 @@
 import pytest
 
 from generator.dutch import cap
-from graph.edges import LabelTerm
-from graph.nodes import Concept, Level
-from tests.conftest import by_id, edge, generate, generator, questions, world, wrong
+from tests.conftest import edge, generate, world, wrong
 
 DEFINITIONS = {"halfdroog": "Met een beetje restsuiker.", "lieflijk": "Met merkbaar restsuiker.",
                "snoei": "Het wegknippen van hout.", "oogst": "Het plukken van de druiven."}
@@ -39,27 +37,3 @@ def test_local_grape_names(made):
     q = made["synonym-of:alba:hoogland"]
     assert q["question"] == "Welke druif heet in het Hoogland witling?" and q["answer"] == "Alba"
     assert "synonym:gialla:laagland" in made and "synonym:bianca:laagland" in made
-
-
-def test_definition_never_names_the_term():
-    qs = by_id(questions())
-    for q in (q for q in qs.values() if q["kind"] == "definition"):
-        term = q["question"].split("'")[1].lower()
-        assert all(term not in o.lower() for o in [q["answer"], *(d["text"] for d in q["distractors"])]), q["id"]
-
-
-def test_definitions_never_offer_a_term_of_the_same_sweetness():
-    # demi-sec, halbtrocken and feinherb all mean off-dry
-    gen, qs = generator(), by_id(questions())
-    sweet: dict[str, set] = {}
-    for e in gen.g.of_type(LabelTerm):
-        for t in e.roles["term"]:
-            sweet.setdefault(t, set()).update(gen.g.style(s).sweetness for s in e.roles.get("style", ()))
-    by_definition = {cap(n.definition): k for k, n in gen.g.nodes.items()
-                     if isinstance(n, (Concept, Level)) and n.definition}
-    for q in qs.values():
-        if q["kind"] == "definition":
-            term = q["id"].split(":", 1)[1]
-            for d in q["distractors"]:
-                same = sweet.get(by_definition[d["text"]], set()) & sweet.get(term, set()) - {None}
-                assert not same, (q["id"], d["text"])

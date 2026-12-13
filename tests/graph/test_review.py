@@ -1,15 +1,21 @@
-import shutil
+import pathlib
 
 from graph.graph import Graph
 from graph.review import Finding, norm, report, review
-from tests.conftest import FACTS
+from tests.conftest import SHARED, write_facts
 
 
-def findings(tmp_path, extra: str):
-    shutil.copy(FACTS / "_shared.yaml", tmp_path / "_shared.yaml")
+def load(tmp_path: pathlib.Path, extra: str) -> Graph:
+    """SHARED plus one country file land/facts.yaml with the given yaml text."""
+    write_facts(tmp_path, {"_shared.yaml": SHARED})
     (tmp_path / "land").mkdir()
     (tmp_path / "land" / "facts.yaml").write_text(extra, encoding="utf-8")
-    return {(f.check, f.key) for f in review(Graph.load(tmp_path))}
+    return Graph.load(tmp_path)
+
+
+def findings(tmp_path: pathlib.Path, extra: str) -> set[tuple[str, str]]:
+    """The (check, key) pairs review() finds."""
+    return {(f.check, f.key) for f in review(load(tmp_path, extra))}
 
 
 def test_place_gaps_and_complete_place(tmp_path):
@@ -43,10 +49,7 @@ grapes:
 def test_norm_report_and_country_filter(tmp_path):
     assert norm("Riesling groeit hier veel!") == norm("riesling groeit hier veel")
     extra = "places:\n  land: {kind: country}\n  bare: {kind: region, located_in: land}\n"
-    shutil.copy(FACTS / "_shared.yaml", tmp_path / "_shared.yaml")
-    (tmp_path / "land").mkdir()
-    (tmp_path / "land" / "facts.yaml").write_text(extra, encoding="utf-8")
-    graph = Graph.load(tmp_path)
+    graph = load(tmp_path, extra)
     assert ("place-gap", "bare") in {(f.check, f.key) for f in review(graph, "land")}
     assert review(graph, "elders") == []
     assert report(graph, []) == "No findings."

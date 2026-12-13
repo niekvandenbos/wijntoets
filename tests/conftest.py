@@ -1,9 +1,6 @@
-"""Shared test helpers: the generator over the real facts (made once), small fact sets written to a tmp folder, and
-questions by ID as the dicts written to questions/*.jsonl."""
-import functools
+"""Shared test helpers: small hand-made fact sets written to a tmp folder, and questions by ID as the dicts written
+to questions/*.jsonl. Only tests/test_real_facts.py reads the real facts/."""
 import pathlib
-import shutil
-import tempfile
 from typing import Any
 
 import yaml
@@ -14,6 +11,12 @@ from graph.graph import Graph
 from graph.nodes import Place
 
 FACTS = pathlib.Path(__file__).parent.parent / "facts"
+
+# A hand-made stand-in for facts/_shared.yaml: the two styles and grapes the graph tests point at.
+SHARED: dict[str, Any] = {
+    "styles": {"white": {"name": "wit", "color": "white"}, "red": {"name": "rood", "color": "red"}},
+    "grapes": {"riesling": {"style": "white"}, "chardonnay": {"style": "white"}},
+}
 
 # A small hand-made world for the kind tests: one country with three regions (two with subregions), a far-away
 # second country, styles, grapes and soils. Tests add the facts of their kind with `world(...)`.
@@ -80,46 +83,6 @@ WORLD: dict[str, Any] = {
 }
 
 
-@functools.cache
-def generator() -> Generator:
-    """The generator over the real facts, made once: generating every country takes seconds."""
-    return Generator(Graph.load(FACTS))
-
-
-@functools.cache
-def _questions() -> dict[str, list[Question]]:
-    return generator().all()
-
-
-def questions() -> dict[str, list[Question]]:
-    """Every question over the real facts by questions file (frozen models: a test can't change what the next one
-    sees)."""
-    return _questions()
-
-
-def small_facts(folder: pathlib.Path) -> pathlib.Path:
-    """The shared facts plus Austria and Germany: generates in a fraction of a second, for tests that regenerate."""
-    folder.mkdir(parents=True, exist_ok=True)
-    for path in FACTS.glob("_*.yaml"):
-        shutil.copy(path, folder)
-    for country in ("austria", "germany"):   # wrong grapes must come from another country
-        shutil.copytree(FACTS / country, folder / country)
-    return folder
-
-
-@functools.cache
-def small() -> Generator:
-    """The generator over small_facts(), made once."""
-    return Generator(Graph.load(small_facts(pathlib.Path(tempfile.mkdtemp()) / "facts")))
-
-
-def make(tmp_path: pathlib.Path, extra: str) -> dict[str, dict]:
-    """Questions by ID of small_facts() plus one extra yaml file under austria/."""
-    facts = small_facts(tmp_path / "facts")
-    (facts / "austria" / "extra.yaml").write_text(extra, encoding="utf-8")
-    return by_id(Generator(Graph.load(facts)).all())
-
-
 def write_facts(folder: pathlib.Path, files: dict[str, dict]) -> Graph:
     """Write hand-made facts (relative path -> yaml data) into folder and load them."""
     for name, data in files.items():
@@ -130,9 +93,8 @@ def write_facts(folder: pathlib.Path, files: dict[str, dict]) -> Graph:
 
 
 def load_with_shared(folder: pathlib.Path, **files: dict) -> Graph:
-    """Load the real shared facts plus extra yaml files given as name=data."""
-    shutil.copy(FACTS / "_shared.yaml", folder / "_shared.yaml")
-    return write_facts(folder, {f"{name}.yaml": data for name, data in files.items()})
+    """Load SHARED as _shared.yaml plus extra yaml files given as name=data."""
+    return write_facts(folder, {"_shared.yaml": SHARED, **{f"{name}.yaml": data for name, data in files.items()}})
 
 
 def world(folder: pathlib.Path, edges: list[dict] | None = None, **sections: dict) -> Graph:
