@@ -1,10 +1,8 @@
-import pathlib
 import shutil
 
 from graph.graph import Graph
-from graph.review import review
-
-FACTS = pathlib.Path(__file__).parent.parent / "facts"
+from graph.review import Finding, norm, report, review
+from tests.conftest import FACTS
 
 
 def findings(tmp_path, extra: str):
@@ -40,3 +38,17 @@ grapes:
     found = findings(tmp_path, extra)
     assert {("duplicate-text", "l-a"), ("duplicate-edge", "l-b"), ("duplicate-name", "rijnriesling"),
             ("unused", "lonely")} <= found
+
+
+def test_norm_report_and_country_filter(tmp_path):
+    assert norm("Riesling groeit hier veel!") == norm("riesling groeit hier veel")
+    extra = "places:\n  land: {kind: country}\n  bare: {kind: region, located_in: land}\n"
+    shutil.copy(FACTS / "_shared.yaml", tmp_path / "_shared.yaml")
+    (tmp_path / "land").mkdir()
+    (tmp_path / "land" / "facts.yaml").write_text(extra, encoding="utf-8")
+    graph = Graph.load(tmp_path)
+    assert ("place-gap", "bare") in {(f.check, f.key) for f in review(graph, "land")}
+    assert review(graph, "elders") == []
+    assert report(graph, []) == "No findings."
+    text = report(graph, [Finding("unused", "bare", "not used by any fact")])
+    assert text.startswith("## unused") and "`bare` (land/facts.yaml)" in text
