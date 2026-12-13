@@ -18,7 +18,7 @@ def lex(a: str, b: str) -> float:
     return difflib.SequenceMatcher(None, a.lower(), b.lower()).ratio()
 
 
-def pick_any(qid: str, answer: Option, candidates: list[Option], file: str) -> list[Option]:
+def pick_any[O: Option](qid: str, answer: O, candidates: list[O], file: str) -> list[O]:
     """Stable arbitrary pick, for options that are all equally fair (the true values in a NOT question). Takes the
     Draft.pick arguments; only qid and candidates matter."""
     return sorted(candidates, key=lambda k: digest(qid, k))[:N_DISTRACTORS]
@@ -128,7 +128,7 @@ class Ranker:
     def _score(self, qid: str, answer: str, c: str, file: str) -> tuple[float, str]:
         """Sort key, best first: minus the plausibility (rounded, so float noise never reorders), then a stable hash."""
         a, n = self.g.nodes[answer], self.g.nodes[c]
-        km = self.truth.km(answer, c)
+        km = self.g.km(answer, c)
         near = math.exp(-km / GEO_KM) if km is not None else 0.0
         spelling = max(0.0, lex(n.name, a.name) - 0.5)
         s = (2 * _similar(a, n) + self.cosine(answer, c) + 0.5 * near + 0.5 * spelling

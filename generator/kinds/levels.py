@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING
 
 from generator.build import Draft, term_of
 from generator.dutch import cap, join
-from generator.forms import as_order, as_set
+from generator.forms import Members, Order, as_order, as_set
 from generator.output import LABELS, N_DISTRACTORS, digest
 from generator.rank import pick_any
 from graph.edges import LevelOf
@@ -25,11 +25,11 @@ def _rank(node: Level | Concept) -> int:
     return node.rank
 
 
-def ladders(ctx: Generator) -> Iterator[Draft]:
+def ladders(ctx: Generator) -> Iterator[Draft[str] | Draft[Order]]:
     """The levels of a classification, low to high: the highest one, the order, and the level directly below one."""
     by_cls: dict[str, list[Level]] = {}   # classification -> its ranked levels
-    for n in ctx.g.nodes.values():
-        if isinstance(n, Level) and n.rank is not None:
+    for n in ctx.g.nodes_of(Level):
+        if n.rank is not None:
             by_cls.setdefault(n.classification, []).append(n)
     for cls, levels in by_cls.items():
         ranked = sorted(levels, key=_rank)
@@ -37,7 +37,7 @@ def ladders(ctx: Generator) -> Iterator[Draft]:
             yield from _ladder(ctx, cls, ranked)
 
 
-def _ladder(ctx: Generator, cls: str, ranked: list[Level]) -> Iterator[Draft]:
+def _ladder(ctx: Generator, cls: str, ranked: list[Level]) -> Iterator[Draft[str] | Draft[Order]]:
     """highest, order and below questions about one classification, its levels ranked low to high."""
     g, words = ctx.g, ctx.words
     order = f"Van laag naar hoog: {join([lv.name for lv in ranked])}."
@@ -76,12 +76,12 @@ def _ladder(ctx: Generator, cls: str, ranked: list[Level]) -> Iterator[Draft]:
                     explanation=order, nodes=[cls, level.key, below.key], exam_term=LABELS, why=step, pick=pick)
 
 
-def sequences(ctx: Generator) -> Iterator[Draft]:
+def sequences(ctx: Generator) -> Iterator[Draft[Order]]:
     """The steps of a process in order (traditional method), from Concept.sequence and rank."""
     g, words = ctx.g, ctx.words
     by_seq: dict[str, list[Concept]] = {}   # process -> its steps
-    for n in g.nodes.values():
-        if isinstance(n, Concept) and n.sequence and n.in_scope:
+    for n in g.nodes_of(Concept):
+        if n.sequence and n.in_scope:
             by_seq.setdefault(n.sequence, []).append(n)
     for seq, steps in by_seq.items():
         keys = [n.key for n in sorted(steps, key=_rank)]
@@ -94,7 +94,7 @@ def sequences(ctx: Generator) -> Iterator[Draft]:
                                   exam_term=term_of(g, seq)), keys)
 
 
-def level_of(ctx: Generator) -> Iterator[Draft | None]:
+def level_of(ctx: Generator) -> Iterator[Draft[str] | Draft[Members] | None]:
     """LevelOf: which class a château or area has (level), which château or area has a class (level-member), and for
     closed levels also NOT and all-of. Château questions end in `:producer`, so their IDs stay when a level gains a
     place."""
@@ -116,11 +116,11 @@ def level_of(ctx: Generator) -> Iterator[Draft | None]:
 
 
 def _which_class(ctx: Generator, level: Level, held: dict[str, LevelOf], holders: dict[str, dict[str, LevelOf]],
-                 subjects: dict[str, str]) -> Iterator[Draft]:
+                 subjects: dict[str, str]) -> Iterator[Draft[str]]:
     """level: which class this château or area has, for every holder of the level."""
     g, words = ctx.g, ctx.words
     lv, cls = level.key, level.classification
-    levels = [n for n in g.nodes.values() if isinstance(n, Level) and n.classification == cls]
+    levels = [n for n in g.nodes_of(Level) if n.classification == cls]
     # a château class sits on top of the appellation pyramid (Latour's wine is also a Pauillac): for a
     # château only the levels above every level a place holds are wrong, for a place only those up to there
     place_ranks = [g.get(subjects[k], Level).rank or 0 for k in subjects if isinstance(g.nodes[k], Place)]
@@ -158,7 +158,7 @@ def _alike(ctx: Generator, level: Level) -> set[str]:
 
 
 def _which_holder(ctx: Generator, level: Level, held: dict[str, LevelOf], holders: dict[str, dict[str, LevelOf]],
-                  subjects: dict[str, str]) -> Iterator[Draft | None]:
+                  subjects: dict[str, str]) -> Iterator[Draft[str] | Draft[Members] | None]:
     """level-member (and for a closed level level-not and level-all): which château or area has this class, per sort
     of holder."""
     g, words, truth = ctx.g, ctx.words, ctx.truth

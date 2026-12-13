@@ -1,7 +1,7 @@
 import pytest
 from pydantic import ValidationError
 
-from graph.nodes import Color, Concept, Grape, Place, PlaceKind, Style, Sweetness
+from graph.nodes import Color, Concept, ConceptKind, Grape, Place, PlaceKind, Style, Sweetness
 from tests.conftest import load_with_shared
 
 
@@ -22,9 +22,9 @@ def test_place_and_style_fields():
 
 
 def test_a_step_needs_its_rank():
-    assert Concept(key="s", name="s", kind="step", sequence="p", rank=1).rank == 1
+    assert Concept(key="s", name="s", kind=ConceptKind.SPARKLING_STEP, sequence="p", rank=1).rank == 1
     with pytest.raises(ValidationError, match="needs a rank"):
-        Concept(key="s", name="s", kind="step", sequence="p")
+        Concept(key="s", name="s", kind=ConceptKind.SPARKLING_STEP, sequence="p")
 
 
 def test_profile_scales_are_checked():

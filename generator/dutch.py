@@ -35,10 +35,9 @@ class Words:
         # a word used only within one area names it (Rhône, Nuits, Rioja); one shared by unrelated places is generic
         # (côte, saint, valley)
         holders: dict[str, set[str]] = {}
-        for n in graph.nodes.values():
-            if isinstance(n, Place):
-                for w in self.words(n.name, *(s.name for s in n.synonyms)):
-                    holders.setdefault(w, set()).add(n.key)
+        for n in graph.nodes_of(Place):
+            for w in self.words(n.name, *(s.name for s in n.synonyms)):
+                holders.setdefault(w, set()).add(n.key)
         self.generic = {w for w, ps in holders.items()
                         if not any(all(p == r or r in graph.ancestors(p) for p in ps) for r in ps)}
 

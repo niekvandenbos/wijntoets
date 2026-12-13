@@ -11,10 +11,10 @@ from graph.edges import Causation
 if TYPE_CHECKING:
     from generator import Generator
 
-Chain = tuple[str, str, str]   # (cause, middle, effect)
+type Chain = tuple[str, str, str]   # (cause, middle, effect)
 
 
-def from_causes(ctx: Generator) -> Iterator[Draft]:
+def from_causes(ctx: Generator) -> Iterator[Draft[Chain]]:
     """A chain question for every two facts in the same place where an effect of the first causes the second."""
     g = ctx.g
     causation = [e for e in g.of_type(Causation) if e.in_scope]
@@ -33,7 +33,7 @@ def from_causes(ctx: Generator) -> Iterator[Draft]:
             yield _chain(ctx, e1, e2, (a, b, c))
 
 
-def _chain(ctx: Generator, e1: Causation, e2: Causation, chain: Chain) -> Draft:
+def _chain(ctx: Generator, e1: Causation, e2: Causation, chain: Chain) -> Draft[Chain]:
     """The question "which chain leads to C" with A → B → C as the answer."""
     words = ctx.words
     a, b, c = chain

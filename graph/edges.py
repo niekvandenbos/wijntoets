@@ -2,9 +2,9 @@
 from functools import cached_property
 from typing import Annotated, Any, ClassVar, Literal, Self, get_args
 
-from pydantic import Field, model_validator
+from pydantic import Field, StringConstraints, model_validator
 
-from graph.fields import SLUG, Keys, Model, Number, RefTo, Slug, ref_to
+from graph.fields import Keys, Model, Number, RefTo, Slug, ref_to
 
 
 class Edge(Model):
@@ -243,31 +243,30 @@ class Remedy(Edge):
     remedy: Annotated[Keys, RefTo("Concept")]
 
 
+type Quantity = Literal["temperature", "pressure", "month"]   # what a Measure measures; Dutch nouns in kinds.numbers
+
+
 class Measure(Edge):
     """A number with a unit: low alone is one value, low-high a range (white wine ferments at 12-18 °C).
 
-    quantity is a slug (temperature, pressure); one unit per quantity (checked by the loader), so the generator
-    compares values of one quantity. quantity month: low-high are month numbers 1-12 (harvest September-October), per
-    hemisphere as area.
+    One unit per quantity (checked by the loader), so the generator compares values of one quantity. quantity month:
+    low-high are month numbers 1-12 (harvest September-October), per hemisphere as area.
     """
     type: Literal["Measure"] = "Measure"
     subject: Annotated[Keys, RefTo("Node")]
     area: Annotated[Keys, RefTo("Place")] = ()
     style: Annotated[Keys, RefTo("Style")] = ()
-    quantity: str = ""
-    low: Number | None = None
+    quantity: Quantity
+    low: Number
     high: Number | None = None
-    unit: str = ""
+    unit: Annotated[str, StringConstraints(min_length=1)]
 
     @model_validator(mode="after")
     def _numbers(self) -> Self:
-        """The generator compares and formats these numbers, so they must be complete and in order."""
-        low, high = self.low, self.high
-        complete = SLUG.fullmatch(self.quantity) and self.unit and low is not None
-        if not complete or low is None or (high is not None and high <= low):
-            raise ValueError(
-                "a Measure needs a quantity slug, a unit, a number low and optionally a larger number high")
-        months = [low] if high is None else [low, high]
+        """The generator compares and formats these numbers, so a range must be in order and months real."""
+        if self.high is not None and self.high <= self.low:
+            raise ValueError("a Measure needs a number low and optionally a larger number high")
+        months = [self.low] if self.high is None else [self.low, self.high]
         if self.quantity == "month" and not all(1 <= month <= 12 for month in months):
             raise ValueError("months are numbered 1-12")
         return self

@@ -10,7 +10,7 @@ Rules
 - Free text (explanations, definitions) is Dutch and written in our own words.
 - A field holding node keys is annotated with `RefTo(...)`; the loader checks the node classes there across files.
 """
-from enum import Enum
+from enum import Enum, StrEnum
 from typing import Annotated, Self
 
 from pydantic import model_validator
@@ -48,6 +48,53 @@ class Sweetness(str, Enum):
     OFF_DRY = "off_dry"
     SWEET = "sweet"
     NOBLE_SWEET = "noble_sweet"      # edelzoet: botrytis, Eiswein, straw wine, ...
+
+
+class FactorKind(StrEnum):
+    """Kind of a terroir factor or trait; the generator asks soils, climates, locations and rivers by kind."""
+
+    CLIMATE = "climate"
+    EFFECT = "effect"
+    LOCATION = "location"
+    METHOD = "method"
+    MOMENT = "moment"
+    MOUNTAINS = "mountains"
+    POSITION = "position"
+    REPUTATION = "reputation"
+    RIVER = "river"
+    SEA = "sea"
+    SOIL = "soil"
+    SOIL_TRAIT = "soil_trait"
+    TRAIT = "trait"
+    VINEYARD_TERM = "vineyard_term"
+    VITICULTURE = "viticulture"
+    WEATHER = "weather"
+
+
+class ConceptKind(StrEnum):
+    """Kind of a concept; a classification holds levels, a group holds concepts."""
+
+    BOTTLE = "bottle"
+    CLASSIFICATION = "classification"
+    DESIGNATION = "designation"
+    DISEASE = "disease"
+    EU_CATEGORY = "eu_category"
+    GROUP = "group"
+    GROWTH_STAGE = "growth_stage"
+    LABEL_ITEM = "label_item"
+    LABEL_TERM = "label_term"
+    MEASURE = "measure"
+    METHOD = "method"
+    ORGANISATION = "organisation"
+    PORT_STYLE = "port_style"
+    SHERRY_TYPE = "sherry_type"
+    SPARKLING_STEP = "sparkling_step"
+    TASTING_TERM = "tasting_term"
+    VINEYARD_TERM = "vineyard_term"
+    VITICULTURE = "viticulture"
+    WINE_FAULT = "wine_fault"
+    WINE_TYPE = "wine_type"
+    WINEMAKING = "winemaking"
 
 
 class Synonym(Model):
@@ -123,7 +170,7 @@ class Level(Node):
 class Concept(Node):
     """A term, method, rule, classification or group of concepts."""
 
-    kind: str                        # classification, method, label_term, rule, designation, group, ...
+    kind: ConceptKind
     definition: str | None = None
     # a Concept of kind group this one belongs to (fungal diseases)
     group: Annotated[Key, RefTo("Concept")] | None = None
@@ -143,8 +190,10 @@ class Concept(Node):
 class Factor(Node):
     """A terroir factor or trait: climate, soil, location, ..."""
 
-    kind: str                        # climate, soil, river, mountains, location, trait, moment, ...
+    kind: FactorKind
     reason: str | None = None
+    # only means something next to its own place ("wat warmer en droger klimaat"): never an option elsewhere
+    relative: bool = False
     # Factors that read as (nearly) the same thing (heuvellandschap ~ glooiende hellingen): never a wrong option next
     # to this one. Symmetric; list it once.
     similar: Annotated[Keys, RefTo("Factor")] = ()

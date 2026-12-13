@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING
 
 from generator.build import Draft, term_of
 from generator.dutch import cap, join
-from generator.forms import as_set
+from generator.forms import Members, as_set
 from generator.rank import pick_any
 from graph.edges import ZoneMember, ZoneSet
 from graph.nodes import Concept, PlaceKind
@@ -14,12 +14,12 @@ if TYPE_CHECKING:
     from generator import Generator
 
 
-def groups(ctx: Generator) -> Iterator[Draft | None]:
+def groups(ctx: Generator) -> Iterator[Draft[str] | Draft[Members] | None]:
     """Which concept belongs to a group; closed groups also NOT and all-of."""
     g = ctx.g
     members: dict[str, list[str]] = {}   # group -> its member concepts
-    for n in g.nodes.values():
-        if isinstance(n, Concept) and n.group and n.in_scope:
+    for n in g.nodes_of(Concept):
+        if n.group and n.in_scope:
             members.setdefault(n.group, []).append(n.key)
     group_of = {k: grp for grp, ks in members.items() for k in ks}
     kinds = {grp: {g.get(k, Concept).kind for k in ks} for grp, ks in members.items()}
@@ -30,7 +30,7 @@ def groups(ctx: Generator) -> Iterator[Draft | None]:
 
 
 def _group(ctx: Generator, grp: str, mine: list[str], outside: list[str], group_of: dict[str, str]
-           ) -> Iterator[Draft | None]:
+           ) -> Iterator[Draft[str] | Draft[Members] | None]:
     """The group, group-not and group-all questions about one group."""
     g, words = ctx.g, ctx.words
     verb = "hoort" if len(mine) == 1 else "horen"
@@ -57,7 +57,7 @@ def _group(ctx: Generator, grp: str, mine: list[str], outside: list[str], group_
                             explanation=explanation, nodes=nodes, exam_term=exam_term))
 
 
-def zones(ctx: Generator) -> Iterator[Draft | None]:
+def zones(ctx: Generator) -> Iterator[Draft[str] | Draft[Members] | None]:
     """Zone sets: which zone an area lies in; closed sets also which area, NOT and all-of."""
     g = ctx.g
     zone_of: dict[str, dict[str, ZoneMember]] = {}   # zone -> member area -> its ZoneMember edge
@@ -70,7 +70,8 @@ def zones(ctx: Generator) -> Iterator[Draft | None]:
             yield from _zone_set(ctx, s, zone_of)
 
 
-def _zone_set(ctx: Generator, s: ZoneSet, zone_of: dict[str, dict[str, ZoneMember]]) -> Iterator[Draft | None]:
+def _zone_set(ctx: Generator, s: ZoneSet, zone_of: dict[str, dict[str, ZoneMember]]
+              ) -> Iterator[Draft[str] | Draft[Members] | None]:
     """The questions about the zones of one zone set."""
     g, words = ctx.g, ctx.words
     file, area = g.questions_file(s.id), s.area[0]
@@ -107,7 +108,7 @@ def _zone_set(ctx: Generator, s: ZoneSet, zone_of: dict[str, dict[str, ZoneMembe
                                 wrong=outside, explanation=texts, nodes=nodes))
 
 
-def _zone(ctx: Generator, s: ZoneSet, z: str, a: str, e: ZoneMember) -> Draft:
+def _zone(ctx: Generator, s: ZoneSet, z: str, a: str, e: ZoneMember) -> Draft[str]:
     """In which zone of the set an area lies."""
     words = ctx.words
     area = s.area[0]

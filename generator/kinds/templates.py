@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING, Literal
 
 from generator.build import Draft
 from generator.dutch import cap, join
-from generator.forms import as_misconceptions, as_pair, as_set
+from generator.forms import Members, Misconception, Row, as_misconceptions, as_pair, as_set
 from generator.output import CLIMATE, GRAPES, LABELS, MAKING, N_DISTRACTORS, REGIONS
 from generator.rank import pick_any
 from graph.edges import (
@@ -26,12 +26,13 @@ from graph.edges import (
     Terroir,
     WineContains,
 )
-from graph.nodes import Aroma, Factor, Node, Place
+from graph.nodes import Aroma, Factor, FactorKind, Node, Place
 
 if TYPE_CHECKING:
     from generator import Generator
 
 type Form = Literal["one", "set", "pair", "not", "whole"]
+type TemplateDraft = Draft[str] | Draft[Members] | Draft[Row] | Draft[Misconception] | None
 
 
 @dataclass(frozen=True)
@@ -46,7 +47,7 @@ class Template:
     superlative: bool = False         # only edges of the same type make other options correct (most planted, ...)
     needs: tuple[str, ...] = ()       # roles the edge must fill
     without: tuple[str, ...] = ()     # roles the edge must leave empty
-    factor_kind: str | None = None    # only ask factors of this kind
+    factor_kind: FactorKind | None = None   # only ask factors of this kind
     pool_role: str | None = None      # distractors: values of this role in edges of the same type (all effects, ...)
     form: Form = "one"                # one: a single node; set: all members; pair: a table row (pair role, asked role);
                                       # not: the answer is a wrong node, the distractors are true ones; whole: all
@@ -79,7 +80,7 @@ class Template:
 
     def of_kind(self, node: Node) -> bool:
         """Whether a node is of the factor kind this template asks (every node when it asks no kind)."""
-        return self.factor_kind is None or (isinstance(node, Factor) and node.kind == self.factor_kind)
+        return self.factor_kind is None or (isinstance(node, Factor) and node.kind is self.factor_kind)
 
 
 TEMPLATES = (
@@ -105,20 +106,21 @@ TEMPLATES = (
              "Voor welke druif bestaat de {designation_name} {area_name}?", needs=("grape",)),
     Template("designation-area", DesignationFor, "area",
              "Voor welk gebied bestaat er een {designation_name} voor {grape}?", needs=("grape",), unique="grape"),
-    Template("terroir-soil", Terroir, "factor", "Op welke bodem groeien de druiven {in_area}?", factor_kind="soil",
-             exam_term=CLIMATE, statement="{in_area} groeien de druiven onder meer op {ask}.", single=True),
-    Template("terroir-climate", Terroir, "factor", "Wat kenmerkt het klimaat van {area}?", factor_kind="climate",
-             exam_term=CLIMATE, single=True),
+    Template("terroir-soil", Terroir, "factor", "Op welke bodem groeien de druiven {in_area}?",
+             factor_kind=FactorKind.SOIL, exam_term=CLIMATE,
+             statement="{in_area} groeien de druiven onder meer op {ask}.", single=True),
+    Template("terroir-climate", Terroir, "factor", "Wat kenmerkt het klimaat van {area}?",
+             factor_kind=FactorKind.CLIMATE, exam_term=CLIMATE, single=True),
     Template("terroir-location", Terroir, "factor", "Wat kenmerkt de ligging van de wijngaarden {in_area}?",
-             factor_kind="location", exam_term=CLIMATE, single=True),
+             factor_kind=FactorKind.LOCATION, exam_term=CLIMATE, single=True),
     # NOT: when an area has several values of one kind, a single "which one" has too many arguably right options
-    Template("terroir-soil-not", Terroir, "factor", "Welke bodem hoort NIET bij {area}?", factor_kind="soil",
+    Template("terroir-soil-not", Terroir, "factor", "Welke bodem hoort NIET bij {area}?", factor_kind=FactorKind.SOIL,
              form="not", exam_term=CLIMATE),
     Template("terroir-climate-not", Terroir, "factor", "Welk kenmerk hoort NIET bij het klimaat van {area}?",
-             factor_kind="climate", form="not", exam_term=CLIMATE),
+             factor_kind=FactorKind.CLIMATE, form="not", exam_term=CLIMATE),
     # no NOT form for location: slopes, terraces and south-facing sites occur in most hilly areas, so "not here"
     # can't be told from the facts
-    Template("terroir-river", Terroir, "factor", "Aan welke rivier ligt {area}?", factor_kind="river",
+    Template("terroir-river", Terroir, "factor", "Aan welke rivier ligt {area}?", factor_kind=FactorKind.RIVER,
              statement="{area} ligt aan {ask}."),
     Template("cause-effect", Causation, "effect", "Wat is {in_context} het gevolg van {cause}?", needs=("context",),
              pool_role="effect", exam_term=CLIMATE, taxonomy="inzicht"),
@@ -148,18 +150,18 @@ TEMPLATES = (
     Template("area-styles", AreaStyle, "style", "Welke wijnen maakt men {in_area}?", form="set"),
     Template("production-methods", Production, "method", "Hoe wordt {style_wine} {in_area} vaak gemaakt?",
              needs=("area", "style"), form="set", exam_term=MAKING),
-    Template("terroir-soils", Terroir, "factor", "Op welke bodems groeien de druiven {in_area}?", factor_kind="soil",
-             form="set", exam_term=CLIMATE, all_wrong=True),
+    Template("terroir-soils", Terroir, "factor", "Op welke bodems groeien de druiven {in_area}?",
+             factor_kind=FactorKind.SOIL, form="set", exam_term=CLIMATE, all_wrong=True),
     # table rows: "in welke regel staat de juiste combinatie van ..."
     Template("pair-grape", GrapeSet, "grape", "Welke combinatie van gebied en veel verbouwde druif klopt?",
              form="pair", pair="area"),
     Template("pair-designation", DesignationFor, "grape", "Welke combinatie van {designation_name} en druif klopt?",
              needs=("grape",), form="pair", pair="area"),
-    Template("pair-soil", Terroir, "factor", "Welke combinatie van gebied en bodem klopt?", factor_kind="soil",
+    Template("pair-soil", Terroir, "factor", "Welke combinatie van gebied en bodem klopt?", factor_kind=FactorKind.SOIL,
              form="pair", pair="area", exam_term=CLIMATE),
 )
 
-def from_templates(ctx: Generator) -> Iterator[Draft | None]:
+def from_templates(ctx: Generator) -> Iterator[TemplateDraft]:
     """One question per (template, fitting edge), in the template's form."""
     for t in TEMPLATES:
         for edge in ctx.g.edges.values():
@@ -167,7 +169,7 @@ def from_templates(ctx: Generator) -> Iterator[Draft | None]:
                 yield from _from_edge(ctx, t, edge)
 
 
-def _from_edge(ctx: Generator, t: Template, edge: Edge) -> Iterator[Draft | None]:
+def _from_edge(ctx: Generator, t: Template, edge: Edge) -> Iterator[TemplateDraft]:
     """The question of one template about one edge, or nothing when it would be unfair."""
     g, truth, rank = ctx.g, ctx.truth, ctx.rank
     members = _members(ctx, t, edge)
@@ -180,7 +182,7 @@ def _from_edge(ctx: Generator, t: Template, edge: Edge) -> Iterator[Draft | None
     if t.form == "pair":   # rows take the template's exam term, not the fact's
         yield as_pair(ctx, replace(base, exam_term=t.exam_term, date_sensitive=False), edge, t)
         return
-    right = truth.also_correct(edge, t.ask, given, t.superlative)
+    right = truth.same_claim(edge, t.ask, given) if t.superlative else truth.also_correct(edge, t.ask, given)
     exclude = right | truth.similar(right)
     if t.unique and _elsewhere(ctx, t.unique, given[t.unique], members):
         return   # a reverse question is only fair when the given node has one place
@@ -192,7 +194,7 @@ def _from_edge(ctx: Generator, t: Template, edge: Edge) -> Iterator[Draft | None
         inside = {p.key for w in given["within"] for p in g.descendants(w)}
         pool = [c for c in (pool or rank.pool(members[0])) if c in inside]
     areas = given.get("area", ())
-    if (t.form == "not" or t.all_wrong) and t.factor_kind == "soil" and any(truth.big(a) for a in areas):
+    if (t.form == "not" or t.all_wrong) and t.factor_kind is FactorKind.SOIL and not truth.absence_fair(areas):
         return   # absence of a soil is only fair for a small area
     if t.form == "not":
         yield _not_form(ctx, t, base, edge, members, right, exclude, areas)
@@ -219,7 +221,7 @@ def _members(ctx: Generator, t: Template, edge: Edge) -> list[str]:
 
 
 def _base(ctx: Generator, t: Template, edge: Edge, members: list[str], given: dict[str, tuple[str, ...]],
-          aromas: bool) -> Draft:
+          aromas: bool) -> Draft[str]:
     """The Draft every form starts from: the question text, the members as answers and the fact's metadata."""
     text = (t.aroma_text if aromas and t.aroma_text else t.text).format(**ctx.words.fill(given))
     return Draft(id=f"{t.kind}:{edge.id}", kind=t.kind, file=ctx.g.questions_file(edge.id), text=text, answers=members,
@@ -271,15 +273,15 @@ def _pool(ctx: Generator, t: Template, edge: Edge, aromas: bool, file: str, excl
     return pool if len(set(pool) - exclude) >= N_DISTRACTORS else None
 
 
-def _not_form(ctx: Generator, t: Template, base: Draft, edge: Edge, members: list[str], right: set[str],
-              exclude: set[str], areas: tuple[str, ...]) -> Draft | None:
+def _not_form(ctx: Generator, t: Template, base: Draft[str], edge: Edge, members: list[str], right: set[str],
+              exclude: set[str], areas: tuple[str, ...]) -> Draft[str] | None:
     """NOT: the answer is a value placed clearly elsewhere, the wrong options are values stated here or in a related
     place."""
     g, words, truth = ctx.g, ctx.words, ctx.truth
     stated = []
     for k in right:
         node = g.nodes[k]
-        if isinstance(node, Factor) and node.kind == t.factor_kind and node.in_scope:
+        if isinstance(node, Factor) and node.kind is t.factor_kind and node.in_scope:
             stated.append(k)
     if len(members) < 2 or len(stated) < N_DISTRACTORS:
         return None
@@ -306,8 +308,8 @@ def _not_form(ctx: Generator, t: Template, base: Draft, edge: Edge, members: lis
     return replace(base, answers=wrong, wrong=stated, pick=pick_any, explanation=explanation, why=why)
 
 
-def _one_form(ctx: Generator, base: Draft, edge: Edge, members: list[str], pool: list[str] | None,
-              exclude: set[str]) -> Draft:
+def _one_form(ctx: Generator, base: Draft[str], edge: Edge, members: list[str], pool: list[str] | None,
+              exclude: set[str]) -> Draft[str]:
     """A single node as the answer. Hand-picked distractors of the fact go first while they are valid, best ranked
     first."""
     g, rank = ctx.g, ctx.rank

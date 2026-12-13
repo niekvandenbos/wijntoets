@@ -1,7 +1,7 @@
 # Oostenrijk: climate, landscape, soil, causes and claims.
 
 factors:
-  warmer-drier-climate: {kind: climate, name: wat warmer en droger klimaat, article: een, similar: [warm-climate]}
+  warmer-drier-climate: {kind: climate, name: wat warmer en droger klimaat, article: een, similar: [warm-climate], relative: true}
   # the Waldviertel is not SDEN 3 material: kept for context, no questions
   cool-air-waldviertel: {kind: climate, name: koele lucht uit het Waldviertel, in_scope: false}
 
