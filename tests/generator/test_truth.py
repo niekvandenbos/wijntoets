@@ -138,12 +138,11 @@ def test_similar_factors_never_appear_next_to_each_other():
     gen = generator()
     by_name = {n.name.lower(): k for k, n in gen.g.nodes.items()}
     for q in by_id(questions()).values():
-        keys = [by_name.get(t.lower().removeprefix("een ")) for t in options(q)]
-        if q["kind"].endswith("-not"):   # the true options may be similar to each other, not to the wrong answer
-            keys = keys[:1] + [k for k in keys[1:] if k]
-            assert not gen.truth.similar({keys[0]}) & set(keys[1:]), q["id"]
-        elif keys[0]:
-            assert not gen.truth.similar({keys[0]}) & set(keys[1:]), q["id"]
+        answer, *others = [by_name.get(t.lower().removeprefix("een ")) for t in options(q)]
+        if answer is None:   # not a node name (a set, row or statement)
+            continue
+        # in a NOT question the true options may be similar to each other, just not to the wrong answer
+        assert not gen.truth.similar({answer}) & set(others), q["id"]
 
 
 def test_country_wide_grape_is_never_wrong_for_an_area():
