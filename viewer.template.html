@@ -115,7 +115,7 @@ const goLink=(id,text)=>`<a onclick="go('${id.replace(/'/g,"\\'")}')">${esc(text
 const cv=document.getElementById('c'),ctr=document.getElementById('ctr'),ctx=cv.getContext('2d'),side=document.getElementById('side'),bar=document.getElementById('bar'),
   qs=document.getElementById('qs'),depthEl=document.getElementById('depth'),land=document.getElementById('land');
 const HINT=`<div class=hint>pijltjes: graaf schuiven · ${PUBLIC?'':'Enter: bewerk · '}Esc: sluit</div>`;
-side.innerHTML='<i>Klik op een knoop. Sleep om te verplaatsen, scroll om te zoomen, pijltjes om te schuiven.</i>'+HINT;
+side.innerHTML='<i>Klik op een knoop. Sleep om te verplaatsen, scroll of knijp om te zoomen, pijltjes om te schuiven.</i>'+HINT;
 // below 768px the side panel goes under the canvas; the bar wraps, so everything starts below its measured height
 if(EMBED)document.body.classList.add('embed');
 let W,H;function resize(){const top=bar.offsetHeight,narrow=!EMBED&&innerWidth<768;
@@ -200,11 +200,20 @@ function loop(){if(alpha)tick();glide();draw();requestAnimationFrame(loop)}loop(
 // pointer events: mouse and touch alike; a tap may wobble a few pixels and still selects
 const pos=e=>({x:(e.offsetX-ox)/scale,y:(e.offsetY-oy)/scale});
 function pick(e){const p=pos(e);let best=null,bd=1e9;for(const n of nodes){if(!vis(n))continue;const d=Math.hypot(n.x-p.x,n.y-p.y);if(d<r(n)+4&&d<bd){best=n;bd=d}}return best}
-cv.onpointerdown=e=>{moved=false;down={x:e.offsetX,y:e.offsetY};drag=pick(e);if(!drag)pan={x:e.offsetX-ox,y:e.offsetY-oy};cv.setPointerCapture(e.pointerId)};
-cv.onpointermove=e=>{if(!down)return;if(Math.hypot(e.offsetX-down.x,e.offsetY-down.y)>4)moved=true;if(!moved)return;
+// two fingers: pinch zooms around their midpoint and moving them pans; lifting them never selects
+const pts=new Map();let pinch=null;
+function twoFingers(){const[a,b]=[...pts.values()];return{d:Math.hypot(a.x-b.x,a.y-b.y)||1,x:(a.x+b.x)/2,y:(a.y+b.y)/2}}
+cv.onpointerdown=e=>{pts.set(e.pointerId,{x:e.offsetX,y:e.offsetY});
+ if(pts.size===2&&!EMBED){pinch=twoFingers();drag=null;pan=null;moved=true;cv.setPointerCapture(e.pointerId);return}
+ if(pts.size>1)return;moved=false;down={x:e.offsetX,y:e.offsetY};drag=pick(e);if(!drag)pan={x:e.offsetX-ox,y:e.offsetY-oy};cv.setPointerCapture(e.pointerId)};
+cv.onpointermove=e=>{if(pts.has(e.pointerId))pts.set(e.pointerId,{x:e.offsetX,y:e.offsetY});
+ if(pinch){const q=twoFingers(),px=(pinch.x-ox)/scale,py=(pinch.y-oy)/scale;cam=null;scale*=q.d/pinch.d;ox=q.x-px*scale;oy=q.y-py*scale;pinch=q;return}
+ if(!down)return;if(Math.hypot(e.offsetX-down.x,e.offsetY-down.y)>4)moved=true;if(!moved)return;
  if(drag){const p=pos(e);drag.x=p.x;drag.y=p.y;alpha=Math.max(alpha,.15)}else if(pan){cam=null;ox=e.offsetX-pan.x;oy=e.offsetY-pan.y}};
 // public: a click on empty space keeps the selection (deselecting would show the whole graph); Esc deselects
-cv.onpointerup=e=>{if(!moved&&!EMBED){const n=pick(e);if(n||!PUBLIC)select(n,true)}drag=null;pan=null;down=null};
+cv.onpointerup=e=>{pts.delete(e.pointerId);if(pinch&&pts.size<2)pinch=null;if(pts.size)return;
+ if(!moved&&!EMBED){const n=pick(e);if(n||!PUBLIC)select(n,true)}drag=null;pan=null;down=null};
+cv.onpointercancel=e=>{pts.delete(e.pointerId);pinch=null;drag=null;pan=null;down=null};
 cv.onwheel=e=>{if(EMBED)return;e.preventDefault();cam=null;const f=e.deltaY<0?1.1:.9,p=pos(e);scale*=f;ox=e.offsetX-p.x*scale;oy=e.offsetY-p.y*scale};
 function select(n,push){sel=n;recompute();if(push)writeHash(true);
  if(PUBLIC&&n?.cls==='Place'&&n.kind==='country')land.value=n.id;else if(n)land.value='';
