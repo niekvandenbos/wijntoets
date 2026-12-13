@@ -21,11 +21,13 @@ import os
 import pathlib
 import shutil
 import socketserver
+from typing import Any
 
 import view
 
 ROOT = pathlib.Path(__file__).parent
 SITE = ROOT / "site"
+FACTS = ROOT / "facts"
 QUESTIONS = ROOT / "questions"
 OUT = ROOT / "build" / "site"
 PARTIALS = SITE / "partials"
@@ -82,7 +84,7 @@ def sitemap(pages: list[pathlib.Path]) -> str:
 
 def build() -> pathlib.Path:
     """Write the whole site into build/site/ and return that folder."""
-    graph = view.build(view.FACTS, public=True)
+    graph = view.build(FACTS, QUESTIONS, public=True)
     shutil.rmtree(OUT, ignore_errors=True)
     shutil.copytree(SITE, OUT, ignore=shutil.ignore_patterns("partials"))
     pages = sorted(SITE.glob("*.html"), key=_page_order)
@@ -98,7 +100,12 @@ def build() -> pathlib.Path:
 
 
 class DevHandler(http.server.SimpleHTTPRequestHandler):
-    """Serves site/, with /questions/ from questions/ and /viewer.html from the public viewer build."""
+    """Serves site/, with /questions/ from questions/ and /viewer.html from the public viewer build it was given
+    (bind it with functools.partial)."""
+
+    def __init__(self, *a: Any, viewer: pathlib.Path, **kw: Any) -> None:
+        self.viewer = viewer   # set first: the base __init__ already handles the request
+        super().__init__(*a, **kw)
 
     def translate_path(self, path: str) -> str:
         """The file for a URL path: questions/ and the viewer from their build places, the rest from site/."""
@@ -106,7 +113,7 @@ class DevHandler(http.server.SimpleHTTPRequestHandler):
         if served.parts[:1] == ("questions",):
             return str(ROOT / served)
         if served == pathlib.Path("viewer.html"):
-            return str(view.PUBLIC_OUT)
+            return str(self.viewer)
         return str(SITE / served)
 
     def do_GET(self) -> None:
@@ -144,8 +151,8 @@ def main() -> None:
     if not args.serve:
         print(f"wrote {build()}")
         return
-    view.build(view.FACTS, public=True)
-    handler = functools.partial(DevHandler, directory=str(SITE))
+    viewer = view.build(FACTS, QUESTIONS, public=True)
+    handler = functools.partial(DevHandler, directory=str(SITE), viewer=viewer)
     socketserver.TCPServer.allow_reuse_address = True  # restart right away on the same port
     with socketserver.TCPServer(("127.0.0.1", args.port), handler) as server:
         print(f"http://localhost:{args.port}  (Ctrl+C to stop)")

@@ -16,8 +16,9 @@ from collections import defaultdict
 from dataclasses import dataclass
 
 from graph.edges import AreaStyle, Flagship, GrapeSet, MostPlanted
+from graph.fields import refs
 from graph.graph import Graph
-from graph.nodes import Concept, Factor, Grape, Level, Node, Place, PlaceKind, Style, Wine
+from graph.nodes import Concept, Grape, Level, Node, Place, PlaceKind, Wine
 
 MAJOR = (PlaceKind.COUNTRY, PlaceKind.REGION, PlaceKind.SUBREGION)   # places that should be complete
 NEAR_DUPLICATE = 0.9          # text this similar (after normalising) counts as written twice
@@ -127,14 +128,8 @@ def unused(graph: Graph) -> list[Finding]:
     place-gap), levels and defined terms (they get definition questions) are fine on their own."""
     used = {k for e in graph.edges.values() for ks in e.roles.values() for k in ks}
     for node in graph.nodes.values():
-        for field in ("located_in", "style", "classification", "part_of", "origin", "parent"):
-            if getattr(node, field, None):
-                used.add(getattr(node, field))
-        if isinstance(node, Style):
-            used.update(node.components)
-        if isinstance(node, Factor):
-            used.update(node.similar)
-        used.update(k for s in node.synonyms for k in s.where)
+        for _, keys, _ in refs(node):
+            used.update(keys)
     out = []
     for n in graph.nodes.values():
         in_country = "/" in graph.files.get(n.key, "")   # shared nodes may wait for a fact

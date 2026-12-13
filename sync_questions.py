@@ -16,32 +16,36 @@ QUESTIONS = pathlib.Path(__file__).parent / "questions"
 TAG = "$questions$"
 
 
-def rows() -> list[dict]:
-    """Every question in questions/ as a question_versions row (columns that aren't in the database left out)."""
+def rows(folder: pathlib.Path = QUESTIONS) -> list[dict]:
+    """Every question in the folder as a question_versions row (columns that aren't in the database left out).
+    Stdlib only: CI runs this with the runner's python3, without the project's dependencies, so it can't use
+    generator.output.Question. Every field is indexed directly, so a renamed field fails loudly (KeyError)."""
     out = []
-    for path in sorted(QUESTIONS.rglob("*.jsonl")):
+    for path in sorted(folder.rglob("*.jsonl")):
         for line in path.read_text(encoding="utf-8").splitlines():
             q = json.loads(line)
             out.append({
                 "id": q["id"],
                 "version": q["version"],
                 "kind": q["kind"],
-                "exam_term": q.get("exam_term"),
-                "topic": q.get("topic"),
-                "nodes": q.get("nodes", []),
+                "exam_term": q["exam_term"],
+                "topic": q["topic"],
+                "nodes": q["nodes"],
                 "question": q["question"],
                 "answer": q["answer"],
                 "distractors": [d["text"] for d in q["distractors"]],
-                "explanation": q.get("explanation"),
+                "explanation": q["explanation"],
             })
     return out
 
 
 def sql(data: list[dict]) -> str:
     """One transaction that upserts the rows and marks versions missing from them as not current."""
-    assert data, "no questions found: syncing nothing would mark every version as not current"
+    if not data:
+        raise ValueError("no questions found: syncing nothing would mark every version as not current")
     payload = json.dumps(data, ensure_ascii=False)
-    assert TAG not in payload, "question text contains the dollar-quote tag"
+    if TAG in payload:
+        raise ValueError(f"question text contains the dollar-quote tag {TAG}")
     return f"""begin;
 create temp table incoming on commit drop as
 select * from jsonb_to_recordset({TAG}{payload}{TAG}::jsonb) as x (

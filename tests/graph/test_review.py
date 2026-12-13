@@ -52,3 +52,13 @@ def test_norm_report_and_country_filter(tmp_path):
     assert report(graph, []) == "No findings."
     text = report(graph, [Finding("unused", "bare", "not used by any fact")])
     assert text.startswith("## unused") and "`bare` (land/facts.yaml)" in text
+
+
+def test_a_node_only_a_field_points_at_is_used(tmp_path):
+    extra = """concepts:
+  grp: {kind: group, name: groep}
+  member: {kind: label_item, group: grp, name: lid}
+"""
+    found = findings(tmp_path, extra)
+    assert ("unused", "member") in found
+    assert ("unused", "grp") not in found   # Concept.group, which the old field list missed
