@@ -44,7 +44,7 @@ def _chain(ctx: Generator, e1: Causation, e2: Causation, chain: Chain) -> Draft:
         """"Ondiep meer dichtbij → herfstmist → edelrot"."""
         return " → ".join([cap(words.name(x[0])), words.name(x[1]), words.name(x[2])])
 
-    def pick(qid: str, answer: Chain, cands: list[Chain], country: str | None) -> list[Chain]:
+    def pick(qid: str, answer: Chain, cands: list[Chain], file: str) -> list[Chain]:
         """The swapped first pair first."""
         return sorted(cands, key=lambda x: (x[0] != b, digest(qid, *x)))[:N_DISTRACTORS]
 
@@ -54,7 +54,7 @@ def _chain(ctx: Generator, e1: Causation, e2: Causation, chain: Chain) -> Draft:
             return "De volgorde is andersom."
         return f"{cap(words.the(x[2]))} komt vóór {words.the(x[1])}."
 
-    return Draft(id=f"chain:{e1.id}+{e2.id}", kind="chain", file=ctx.g.country(e1.id),
+    return Draft(id=f"chain:{e1.id}+{e2.id}", kind="chain", file=ctx.g.questions_file(e1.id),
                  text=f"Welke keten van oorzaak en gevolg leidt{where} tot {words.the(c)}?", answers=[chain],
                  wrong=[(b, a, c), (a, c, b)], explanation=f"{e1.explanation} {e2.explanation}",
                  nodes=[e1.id, e2.id, a, b, c, *place], label=label, pick=pick, why=why,

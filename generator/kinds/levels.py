@@ -52,10 +52,10 @@ def _ladder(ctx: Generator, cls: str, ranked: list[Level]) -> Iterator[Draft]:
         """Where a level sits on the ladder."""
         return f"{cap(words.name(k))} is trap {g.get(k, Level).rank} van {len(ranked)}."
 
-    yield Draft(id=f"highest:{cls}", kind="highest", file=g.country(cls),
+    yield Draft(id=f"highest:{cls}", kind="highest", file=g.questions_file(cls),
                 text=f"Wat is de hoogste trap van {words.the(cls)}?", answers=[top], wrong=keys,
                 explanation=order, nodes=[cls, *keys], exam_term=LABELS, why=lower)
-    yield as_order(ctx, Draft(id=f"order:{cls}", kind="order", file=g.country(cls),
+    yield as_order(ctx, Draft(id=f"order:{cls}", kind="order", file=g.questions_file(cls),
                               text=f"In welke regel staan de trappen van {words.the(cls)} van laag naar hoog?",
                               answers=[], wrong=[], explanation=order, nodes=[cls, *keys], exam_term=LABELS), keys)
     for below, level in zip(ranked, ranked[1:], strict=False):   # the level directly below
@@ -65,13 +65,13 @@ def _ladder(ctx: Generator, cls: str, ranked: list[Level]) -> Iterator[Draft]:
         if not down:
             continue
 
-        def pick(qid: str, answer: str, cands: list[str], country: str | None,
+        def pick(qid: str, answer: str, cands: list[str], file: str,
                  up: list[str] = up, down: list[str] = down) -> list[str]:
             """One option from above and one from further below, each the first by digest."""
             sides = [[k for k in ks if k in cands] for ks in (up, down)]
             return [min(side, key=lambda k: digest(qid, k)) for side in sides if side]
 
-        yield Draft(id=f"below:{level.key}", kind="below", file=g.country(level.key),
+        yield Draft(id=f"below:{level.key}", kind="below", file=g.questions_file(level.key),
                     text=f"Welke trap komt direct onder {level.name}?", answers=[below.key], wrong=up + down,
                     explanation=order, nodes=[cls, level.key, below.key], exam_term=LABELS, why=step, pick=pick)
 
@@ -88,7 +88,7 @@ def sequences(ctx: Generator) -> Iterator[Draft]:
         if len(keys) < 1 + N_DISTRACTORS:
             continue
         explanation = f"De volgorde: {join([words.name(k) for k in keys])}."
-        yield as_order(ctx, Draft(id=f"order:{seq}", kind="order", file=g.country(seq),
+        yield as_order(ctx, Draft(id=f"order:{seq}", kind="order", file=g.questions_file(seq),
                                   text=f"In welke regel staan de stappen van {words.the(seq)} in de goede volgorde?",
                                   answers=[], wrong=[], explanation=explanation, nodes=[seq, *keys],
                                   exam_term=term_of(g, seq)), keys)
@@ -138,7 +138,7 @@ def _which_class(ctx: Generator, level: Level, held: dict[str, LevelOf], holders
         producer = isinstance(g.nodes[k], Producer)
         others = [n.key for n in levels if n.key != lv and (
             split_at is None or n.rank is not None and (n.rank > split_at) == producer)]
-        yield Draft(id=f"level:{e.id}:{k}", kind="level", file=g.country(e.id),
+        yield Draft(id=f"level:{e.id}:{k}", kind="level", file=g.questions_file(e.id),
                     text=f"Welke klasse heeft {words.the(k)} in {words.the(cls)}?", answers=[lv],
                     exclude={x for x, h in holders.items() if k in h}, wrong=others, explanation=e.explanation,
                     nodes=[e.id, k, lv, cls], why=why, avoid=(words.name(k),),
@@ -187,12 +187,12 @@ def _which_holder(ctx: Generator, level: Level, held: dict[str, LevelOf], holder
         rest = []
         if sort is not Place:
             rest = [k for h in holders.values() for k in h if k not in held and k not in same
-                    and isinstance(g.nodes[k], sort) and truth.in_country(k, g.country(lv))]
+                    and isinstance(g.nodes[k], sort) and truth.in_country(k, g.questions_file(lv))]
         exclude = {x for x in [*same, *rest] if any(truth.related(x, k) or truth.related(k, x) for k in held)}
         exclude |= alike
         suffix = ":producer" if sort is Producer else ""
         wrong = same if len(set(same) - exclude) >= N_DISTRACTORS else [*same, *rest]
-        yield Draft(id=f"level-member:{lv}{suffix}", kind="level-member", file=g.country(lv),
+        yield Draft(id=f"level-member:{lv}{suffix}", kind="level-member", file=g.questions_file(lv),
                     text=f"{one} heeft de klasse {called} {in_cls}?", answers=mine, exclude=exclude,
                     wrong=wrong, explanation=explanation, nodes=nodes + mine, exam_term=exam_term,
                     date_sensitive=date_sensitive, why=why)
@@ -213,11 +213,11 @@ def _which_holder(ctx: Generator, level: Level, held: dict[str, LevelOf], holder
             """A wrong option does have the class."""
             return say(k, "wel")
 
-        yield Draft(id=f"level-not:{lv}{suffix}", kind="level-not", file=g.country(lv),
+        yield Draft(id=f"level-not:{lv}{suffix}", kind="level-not", file=g.questions_file(lv),
                     text=f"{one} heeft NIET de klasse {called} {in_cls}?", answers=outside, wrong=mine,
                     explanation=not_explanation, nodes=nodes, pick=pick_any, why=has_it, exam_term=exam_term,
                     date_sensitive=date_sensitive)
-        yield as_set(ctx, Draft(id=f"level-all:{lv}{suffix}", kind="level-all", file=g.country(lv),
+        yield as_set(ctx, Draft(id=f"level-all:{lv}{suffix}", kind="level-all", file=g.questions_file(lv),
                                 text=f"{many} hebben de klasse {called} {in_cls}?", answers=mine, wrong=outside,
                                 explanation=explanation, nodes=nodes + mine, exam_term=exam_term,
                                 date_sensitive=date_sensitive))

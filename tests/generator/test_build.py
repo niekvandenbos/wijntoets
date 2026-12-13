@@ -2,7 +2,8 @@ from dataclasses import replace
 from typing import Any
 
 from generator import Generator
-from generator.build import GENERAL, Draft, term_of
+from generator.build import Draft, term_of
+from graph.graph import GENERAL
 from tests.conftest import by_id, generator, questions, world
 
 
@@ -35,7 +36,7 @@ def test_build_skips_unfair_questions(tmp_path):
 
 def test_build_uses_labels_explanation_functions_and_general_file(tmp_path):
     gen = Generator(world(tmp_path))
-    made = gen.build(draft(file=None, label=lambda k: f"druif {k}", explanation=lambda a: f"Het is {a}.",
+    made = gen.build(draft(file=GENERAL, label=lambda k: f"druif {k}", explanation=lambda a: f"Het is {a}.",
                            pick=lambda qid, a, cands, file: sorted(cands)[:2]))
     assert made is not None
     file, q = made

@@ -36,7 +36,7 @@ def located_in(ctx: Generator) -> Iterator[Draft]:
         siblings = [x.key for x in places if x.kind is parent.kind and x.key != parent.key]
         # a region spreading around the parent may well hold this place too (Bordeaux in Zuidwest-Frankrijk)
         exclude = set(g.ancestors(p.key)) | {x for x in siblings if ctx.truth.overlaps(parent.key, x)}
-        yield Draft(id=f"located-in:{p.key}", kind="located-in", file=g.country(p.key),
+        yield Draft(id=f"located-in:{p.key}", kind="located-in", file=g.questions_file(p.key),
                     text=f"In welke regio ligt {words.the(p.key)}?", answers=[parent.key], exclude=exclude,
                     wrong=siblings, explanation=f"{cap(words.the(p.key))} ligt in {words.the(parent.key)}.",
                     nodes=[p.key, parent.key], why=_not_in(ctx, p.key))
@@ -80,7 +80,7 @@ def contains(ctx: Generator) -> Iterator[Draft]:
         if not children or p.kind is PlaceKind.COUNTRY:
             continue
         others = [x.key for x in places if x.kind is g.place(children[0]).kind]
-        yield Draft(id=f"contains:{p.key}", kind="contains", file=g.country(p.key),
+        yield Draft(id=f"contains:{p.key}", kind="contains", file=g.questions_file(p.key),
                     text=f"Welk gebied ligt in {words.the(p.key)}?", answers=children,
                     exclude=_not_outside(ctx, p, places), wrong=others,
                     explanation=f"In {words.the(p.key)} liggen onder meer {join([words.name(c) for c in children])}.",
@@ -96,7 +96,7 @@ def contains_all(ctx: Generator) -> Iterator[Draft | None]:
             continue
         others = [x.key for x in places if x.kind is g.place(children[0]).kind]
         yield as_set(ctx, Draft(
-            id=f"contains-all:{p.key}", kind="contains-all", file=g.country(p.key),
+            id=f"contains-all:{p.key}", kind="contains-all", file=g.questions_file(p.key),
             text=f"Welke gebieden liggen in {words.the(p.key)}?", answers=children,
             exclude=_not_outside(ctx, p, places), wrong=others,
             explanation=f"In {words.the(p.key)} liggen onder meer {join([words.name(c) for c in children])}.",
@@ -118,7 +118,7 @@ def largest(ctx: Generator) -> Iterator[Draft]:
         keys = sorted(sized, key=lambda k: -sized[k])
         figures = join([f"{words.name(k)} {sized[k]:,.0f} ha".replace(",", ".") for k in keys])
         # "of these": children without a figure (Weinviertel) may be larger, so only compare the options
-        yield Draft(id=f"largest:{p.key}", kind="largest", file=g.country(p.key),
+        yield Draft(id=f"largest:{p.key}", kind="largest", file=g.questions_file(p.key),
                     text=f"Welk van deze gebieden in {words.the(p.key)} heeft de meeste wijngaarden?",
                     answers=[keys[0]], wrong=keys, explanation=f"Wijngaardoppervlakte: {figures}.",
                     nodes=[p.key, *keys], why=hectares, date_sensitive=True)
@@ -167,7 +167,7 @@ def _compass(ctx: Generator, p: Place, located: dict[str, Place], word: str, sig
         """"Het Kamptal ligt zuidelijker dan het Weinviertel."""
         return f"{cap(words.the(k))} ligt {other} dan {words.the(top.key)}."
 
-    return Draft(id=f"{word}:{p.key}", kind=word, file=g.country(p.key),
+    return Draft(id=f"{word}:{p.key}", kind=word, file=g.questions_file(p.key),
                  text=f"Welk van deze gebieden {words.in_(p.key)} ligt het {word}?", answers=[top.key],
                  wrong=others, explanation=f"{cap(words.the(top.key))} ligt het {word} van deze gebieden.",
                  nodes=[p.key, *located], why=why)

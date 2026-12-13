@@ -24,11 +24,11 @@ def main() -> None:
                              "general/viticulture)")
     args = parser.parse_args()
     graph = Graph.load(FACTS)
-    previous = read_previous(OUT)
-    files = Generator(graph, previous).all()   # first pass only to know the file names for '*'
-    refresh = set(files) if args.refresh_distractors == "*" else {args.refresh_distractors} - {None}
-    if refresh:
-        files = Generator(graph, previous, refresh).all()
+    if args.refresh_distractors == "*":   # every file refreshed: no previous picks to keep
+        files = Generator(graph, {}).all()
+    else:
+        refresh = {args.refresh_distractors} - {None}
+        files = Generator(graph, read_previous(OUT), refresh).all()
     write(files, OUT)
     counts = [f"{name}: {len(qs)}" for name, qs in sorted(files.items())]
     print(", ".join(counts))

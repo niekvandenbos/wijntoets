@@ -3,7 +3,7 @@ wrong option."""
 import re
 from collections.abc import Iterable
 
-from graph.graph import Graph
+from graph.graph import Graph, country_folder
 from graph.nodes import Concept, Grape, Level, Place, PlaceKind, Wine
 
 GRAPE_ADJ = {"white": "witte", "red": "blauwe", "rose": "roze"}
@@ -83,7 +83,7 @@ class Words:
         mine, theirs = self.words(a) - self.generic, self.words(*self.all_names(parent)) - self.generic
         return b in a or a in b or any(x.startswith(y) or y.startswith(x) for x in mine for y in theirs)
 
-    def topic(self, nodes: list[str], country: str | None) -> str:
+    def topic(self, nodes: list[str], file: str) -> str:
         """"Oostenrijk – Burgenland" when the question is about one region, else the country, else "Algemeen"."""
         places: set[str] = set()
         for n in nodes:
@@ -91,7 +91,7 @@ class Words:
                 places.update([n, *self.g.ancestors(n)])
         regions = [k for k in places if self.g.place(k).kind is PlaceKind.REGION]
         countries = [k for k in places if self.g.place(k).kind is PlaceKind.COUNTRY]
-        folder = (country or "").split("/")[0]   # "spain/north-east" -> the country node "spain"
+        folder = country_folder(file)   # "spain/north-east" -> the country node "spain"
         land = self.name(countries[0]) if countries else self.name(folder) if folder in self.g.nodes else None
         if len(regions) == 1:
             return f"{land} – {self.name(regions[0])}" if land else self.name(regions[0])

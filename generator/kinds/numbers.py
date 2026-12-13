@@ -52,7 +52,7 @@ def _apart(a: Span, b: Span) -> bool:
     return a[1] < b[0] or b[1] < a[0]
 
 
-def _nearest(qid: str, answer: Span, cands: list[Span], country: str | None) -> list[Span]:
+def _nearest(qid: str, answer: Span, cands: list[Span], file: str) -> list[Span]:
     """The values closest to the answer (ties by value)."""
     return sorted(cands, key=lambda r: (abs(r[0] - answer[0]), r))[:N_DISTRACTORS]
 
@@ -92,7 +92,7 @@ def _measure(ctx: Generator, e: Measure, edges: list[Measure], span: dict[str, S
     subject = _subject(ctx, e)
     month = e.quantity == "month"
     text = f"Wanneer valt {subject}?" if month else f"Welke {QUANTITY[e.quantity]} hoort bij {subject}?"
-    return Draft(id=f"measure:{e.id}", kind="measure", file=ctx.g.country(e.id), text=text, answers=[mine],
+    return Draft(id=f"measure:{e.id}", kind="measure", file=ctx.g.questions_file(e.id), text=text, answers=[mine],
                  wrong=list(others), explanation=e.explanation, nodes=[e.id, *e.node_keys], label=label, why=why,
                  pick=_nearest, exam_term=e.exam_term or MAKING, date_sensitive=e.date_sensitive)
 
@@ -108,7 +108,7 @@ def _extreme(ctx: Generator, quantity: str, edges: list[Measure], span: dict[str
              else [e.id for e in edges if span[e.id][0] > high])
     by_id = {e.id: e for e in edges}
     values = {e.id: f"{cap(_subject(ctx, e))}: {_say(e, span[e.id])}." for e in edges}
-    files = [g.country(e.id) for e in edges]
+    files = [g.questions_file(e.id) for e in edges]
 
     def label(k: str) -> str:
         """The subject of a measure."""
@@ -181,7 +181,7 @@ def _aroma(ctx: Generator, e: HasAroma, facts: list[HasAroma], mine: set[str]) -
         subjects = [words.name(f.subject[0]) for f in facts if k in f.aroma]
         return f"{cap(words.name(k))} is typisch voor {join(subjects)}."
 
-    return Draft(id=f"aroma:{e.id}", kind="aroma", file=g.country(e.id),
+    return Draft(id=f"aroma:{e.id}", kind="aroma", file=g.questions_file(e.id),
                  text=f"Welk aroma hoort typisch bij {join([words.the(s) for s in e.subject])}{style}{where}?",
                  answers=[a for a in e.aroma if g.nodes[a].in_scope], wrong=list(dict.fromkeys(wrong)),
                  explanation=e.explanation, nodes=[e.id, *e.node_keys], why=typical,
@@ -199,7 +199,7 @@ def profiles(ctx: Generator) -> Iterator[Draft]:
             continue
         top = max(rated.values())
         best = [k for k, v in rated.items() if v == top]
-        files = [g.country(k) for k in best]
+        files = [g.questions_file(k) for k in best]
 
         def explanation(a: str, noun: str = noun) -> str:
             """The answer gives much of it."""

@@ -36,8 +36,8 @@ def test_folder_decides_country(tmp_path):
     (tmp_path / "austria").mkdir()
     (tmp_path / "austria" / "places.yaml").write_text("places:\n  austria: {kind: country}\n", encoding="utf-8")
     graph = load_with_shared(tmp_path)
-    assert graph.country("austria") == "austria"
-    assert graph.country("riesling") == "general/grapes"   # _shared.yaml
+    assert graph.questions_file("austria") == "austria"
+    assert graph.questions_file("riesling") == "general/grapes"   # _shared.yaml
 
 
 def test_region_folder_inside_country(tmp_path):
@@ -46,8 +46,8 @@ def test_region_folder_inside_country(tmp_path):
     (tmp_path / "france" / "bordeaux" / "places.yaml").write_text(
         "places:\n  bordeaux: {kind: region, located_in: france}\n", encoding="utf-8")
     graph = load_with_shared(tmp_path)
-    assert graph.country("france") == "france"
-    assert graph.country("bordeaux") == "france/bordeaux"
+    assert graph.questions_file("france") == "france"
+    assert graph.questions_file("bordeaux") == "france/bordeaux"
 
 
 def test_closed_zone_set_rejects_an_area_in_two_zones(tmp_path):

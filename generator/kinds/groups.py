@@ -35,7 +35,7 @@ def _group(ctx: Generator, grp: str, mine: list[str], outside: list[str], group_
     g, words = ctx.g, ctx.words
     verb = "hoort" if len(mine) == 1 else "horen"
     explanation = f"Bij {words.the(grp)} {verb} {join([words.name(k) for k in mine])}."
-    file, nodes, exam_term = g.country(grp), [grp, *mine], term_of(g, mine[0])
+    file, nodes, exam_term = g.questions_file(grp), [grp, *mine], term_of(g, mine[0])
 
     def say(k: str) -> str:
         """The group a concept belongs to."""
@@ -73,7 +73,7 @@ def zones(ctx: Generator) -> Iterator[Draft | None]:
 def _zone_set(ctx: Generator, s: ZoneSet, zone_of: dict[str, dict[str, ZoneMember]]) -> Iterator[Draft | None]:
     """The questions about the zones of one zone set."""
     g, words = ctx.g, ctx.words
-    country, area = g.country(s.id), s.area[0]
+    file, area = g.questions_file(s.id), s.area[0]
     where = {a: z for z in s.zone for a in zone_of.get(z, {})}   # member area -> its zone
 
     def say(k: str) -> str:
@@ -92,17 +92,17 @@ def _zone_set(ctx: Generator, s: ZoneSet, zone_of: dict[str, dict[str, ZoneMembe
         if not s.closed or not inside or not outside:
             continue
         nodes = [s.id, *dict.fromkeys(inside[a].id for a in inside), z]
-        yield Draft(id=f"zone-member:{z}", kind="zone-member", file=country,
+        yield Draft(id=f"zone-member:{z}", kind="zone-member", file=file,
                     text=f"Welk gebied {words.in_(area)} ligt {words.in_(z)}?", answers=list(inside), wrong=outside,
                     explanation=explanation, nodes=nodes, why=say)
         if len(s.zone) > 2:   # with two zones, NOT in one is the same question as which area lies in the other
-            yield Draft(id=f"zone-not:{z}", kind="zone-not", file=country,
+            yield Draft(id=f"zone-not:{z}", kind="zone-not", file=file,
                         text=f"Welk gebied {words.in_(area)} ligt NIET {words.in_(z)}?", answers=outside,
                         wrong=list(inside), explanation=explanation, nodes=nodes, pick=pick_any, why=say)
         if any(g.place(a).kind is PlaceKind.COUNTRY for a in inside):
             continue   # "which countries lie on the northern hemisphere" lists the world: trivial, no all-of
         texts = " ".join(dict.fromkeys(inside[a].explanation for a in inside))
-        yield as_set(ctx, Draft(id=f"zone-all:{z}", kind="zone-all", file=country,
+        yield as_set(ctx, Draft(id=f"zone-all:{z}", kind="zone-all", file=file,
                                 text=f"Welke gebieden {words.in_(area)} liggen {words.in_(z)}?", answers=list(inside),
                                 wrong=outside, explanation=texts, nodes=nodes))
 
@@ -116,7 +116,7 @@ def _zone(ctx: Generator, s: ZoneSet, z: str, a: str, e: ZoneMember) -> Draft:
         """The area doesn't lie in this zone."""
         return f"{cap(words.the(a))} ligt niet {words.in_(k)}."
 
-    return Draft(id=f"zone:{s.id}:{a}", kind="zone", file=ctx.g.country(s.id),
+    return Draft(id=f"zone:{s.id}:{a}", kind="zone", file=ctx.g.questions_file(s.id),
                  text=f"In welk deel van {words.the(area)} ligt {words.the(a)}?", answers=[z],
                  wrong=[x for x in s.zone if x != z], explanation=e.explanation, nodes=[s.id, e.id, a, *s.zone],
                  why=why)

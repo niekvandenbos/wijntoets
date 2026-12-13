@@ -7,8 +7,6 @@ from generator.output import LABELS, REGIONS
 from graph.graph import Graph
 from graph.loader import GENERAL_TOPICS
 
-GENERAL = "general"          # questions file for nodes without a facts file (shared files go to general/<topic>)
-
 # An option is a node key, or a tuple (a set, a table row, a cause chain, an order, a number row) that the Draft's
 # `label` turns into text. Any: each kind picks its own tuple shape, and its functions take just that shape.
 type Option = Any
@@ -17,7 +15,7 @@ type Wrong = Iterable[Option] | Callable[[Option], Iterable[Option]] | None
 type Label = Callable[[Option], str]                                   # option -> text
 type Why = Callable[[Option], str]                                     # wrong option -> why it is wrong
 # (question id, answer, candidates, questions file) -> the wrong options, best first
-type Pick = Callable[[str, Option, list[Option], str | None], list[Option]]
+type Pick = Callable[[str, Option, list[Option], str], list[Option]]
 
 
 @dataclass
@@ -26,7 +24,7 @@ class Draft:
     table row, a cause chain, an order) that `label` turns into text."""
     id: str                          # question kind + the node keys or edge IDs it is about (anchors only)
     kind: str
-    file: str | None                 # questions file: the facts folder of the anchor (None: general)
+    file: str                 # questions file: the facts folder of the anchor (Graph.questions_file)
     text: str
     answers: list[Option]            # every right option; one is chosen and stays chosen (sticky)
     wrong: Wrong

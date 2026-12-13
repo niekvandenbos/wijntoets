@@ -39,9 +39,9 @@ def as_set(ctx: Generator, d: Draft, all_wrong: bool = False, areas: Sequence[st
         """Every wrong set for this answer: `keep` of its members plus wrong members."""
         return [tuple(sorted(t + w)) for t in combinations(ans, keep) for w in combinations(wrong, size - keep)]
 
-    def pick(qid: str, ans: tuple[str, ...], cands: list[Option], country: str | None) -> list[Option]:
+    def pick(qid: str, ans: tuple[str, ...], cands: list[Option], file: str) -> list[Option]:
         """The two wrong sets built from the best ranked wrong members; none when either isn't a candidate."""
-        rank = ctx.rank.ranked(qid, ans[0], wrong, country)
+        rank = ctx.rank.ranked(qid, ans[0], wrong, file)
         if all_wrong:
             out = [rank[:size], rank[size:2 * size]]
         else:
@@ -109,11 +109,11 @@ def as_pair(ctx: Generator, d: Draft, edge: Edge, t: Template) -> Draft | None:
         """Every row of a left and a right not in the answer that don't belong together."""
         return [(a, b) for a in lefts for b in rights if a != ans[0] and b != ans[1] and not linked(a, b)]
 
-    def pick(qid: str, ans: Row, cands: list[Option], country: str | None) -> list[Option]:
+    def pick(qid: str, ans: Row, cands: list[Option], file: str) -> list[Option]:
         """Rows from the same country first, each left and right used once in the question."""
         out: list[Option] = []
         used = {ans[0], ans[1]}
-        for a, b in sorted(cands, key=lambda c: (not ctx.truth.in_country(c[0], country), digest(qid, *c))):
+        for a, b in sorted(cands, key=lambda c: (not ctx.truth.in_country(c[0], file), digest(qid, *c))):
             if len(out) == N_DISTRACTORS:
                 break
             if _fair_row(ctx, t, a, b, used):
@@ -196,7 +196,7 @@ def as_misconceptions(ctx: Generator, d: Draft, edge: Edge) -> Draft | None:
         return cap(join([ctx.words.the(k) for k in c]))
 
     return replace(d, answers=[tuple(sorted(d.answers))], exclude=set(), wrong=list(texts), label=label,
-                   pick=lambda qid, ans, cands, country: sorted(cands, key=lambda c: digest(qid, *c))[:N_DISTRACTORS],
+                   pick=lambda qid, ans, cands, file: sorted(cands, key=lambda c: digest(qid, *c))[:N_DISTRACTORS],
                    why=lambda c: "Dit is een veelgemaakte denkfout.")
 
 

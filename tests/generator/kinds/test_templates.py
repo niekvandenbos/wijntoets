@@ -113,7 +113,7 @@ def test_general_causes_take_wrong_options_from_their_own_topic():
     graph, files = generator().g, questions()
     for name in ("general/viticulture", "general/winemaking"):
         effects = {cap(graph.nodes[k].name) for e in graph.of_type(Causation)
-                   if graph.country(e.id) == name and "context" not in e.roles for k in e.roles["effect"]}
+                   if graph.questions_file(e.id) == name and "context" not in e.roles for k in e.roles["effect"]}
         asked = [q for q in files[name] if q.kind == "cause-effect-general" and not q.question.startswith("Welk aroma")]
         assert asked and all(d.text in effects for q in asked for d in q.distractors), name
     # aroma effects: wrong options are aromas (of other general causes), never "zachter zuur" next to vanille

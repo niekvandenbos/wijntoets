@@ -23,7 +23,7 @@ def definitions(ctx: Generator) -> Iterator[Draft]:
     for n in defined:
         # label terms for one sweetness (demi-sec, halbtrocken, feinherb) mean the same: never wrong for each other
         same = {d.key for d in defined if sweetness.get(d.key, set()) & sweetness.get(n.key, set())}
-        yield Draft(id=f"definition:{n.key}", kind="definition", file=g.country(n.key),
+        yield Draft(id=f"definition:{n.key}", kind="definition", file=g.questions_file(n.key),
                     text=f"Wat betekent '{n.name}'?", answers=[n.key], exclude=same, wrong=[d.key for d in defined],
                     explanation=f"{n.name}: {n.definition}", nodes=[n.key], label=definition.__getitem__,
                     why=lambda k: f"Dat is {words.name(k)}.", avoid=(n.name,), exam_term=term_of(g, n.key))
@@ -69,11 +69,11 @@ def _synonym(ctx: Generator, grape: Grape, syn: Synonym, where: str) -> Iterator
             return f"{cap(local[k])} is een andere naam voor {words.name(k)}."
         return words.why(k)
 
-    yield Draft(id=f"synonym:{grape.key}:{where}", kind="synonym", file=g.country(where),
+    yield Draft(id=f"synonym:{grape.key}:{where}", kind="synonym", file=g.questions_file(where),
                 text=f"Hoe heet {grape.name} {words.in_(where)}?", answers=[grape.key], wrong=others,
                 explanation=explanation, nodes=[grape.key, where], label=local.__getitem__, why=why,
                 exam_term=GRAPES)
-    yield Draft(id=f"synonym-of:{grape.key}:{where}", kind="synonym-of", file=g.country(where),
+    yield Draft(id=f"synonym-of:{grape.key}:{where}", kind="synonym-of", file=g.questions_file(where),
                 text=f"Welke druif heet {words.in_(where)} {syn.name}?", answers=[grape.key],
                 wrong=[x.key for x in same], explanation=explanation, nodes=[grape.key, where],
                 exam_term=GRAPES,

@@ -80,7 +80,7 @@ def _sentences(ctx: Generator, area: str, facts: list[Fact]) -> _Sentences:
         wrong = [c for c in ctx.rank.pool(values[0]) if c not in exclude]
         if t.factor_kind == "soil":   # as in soil rows: only a small area, only soils placed far away
             wrong = [] if truth.big(area) else truth.outliers([area], wrong, None)
-        for w in ctx.rank.ranked(f"statement:{area}", values[0], wrong, g.country(edge.id))[:4]:
+        for w in ctx.rank.ranked(f"statement:{area}", values[0], wrong, g.questions_file(edge.id))[:4]:
             key = (t.kind, edge.id, w)
             out.add(key, say(w), edge)
             out.false.append(key)
@@ -96,7 +96,7 @@ def _draft(ctx: Generator, area: str, facts: list[Fact], options: _Sentences) ->
     truth, words = ctx.truth, ctx.words
     source = options.source
 
-    def pick(qid: str, answer: Option, cands: list[Option], country: str | None) -> list[Option]:
+    def pick(qid: str, answer: Option, cands: list[Option], file: str) -> list[Option]:
         """Misconceptions first, then wrong values from different facts."""
         out, used = [], {answer[1]}
         for c in sorted(cands, key=lambda c: (c[0] != "misconception", digest(qid, *c))):
@@ -120,7 +120,7 @@ def _draft(ctx: Generator, area: str, facts: list[Fact], options: _Sentences) ->
         return options.sentence[option]
 
     edge_ids = dict.fromkeys(edge.id for _, edge, _, _ in facts)
-    return Draft(id=f"statement:{area}", kind="statement", file=ctx.g.country(area),
+    return Draft(id=f"statement:{area}", kind="statement", file=ctx.g.questions_file(area),
                  text=f"Welke bewering over {words.the(area)} is juist?", answers=options.true,
                  wrong=options.false, explanation=explanation, nodes=[area, *edge_ids],
                  label=label, pick=pick, why=why, taxonomy="inzicht")

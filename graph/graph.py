@@ -7,6 +7,13 @@ from graph.fields import refs
 from graph.loader import GENERAL_TOPICS, read_facts
 from graph.nodes import Aroma, Concept, Grape, Level, Node, Place, PlaceKind, Producer, Style
 
+GENERAL = "general"   # questions file of a key without a facts file (shared files go to general/<topic>)
+
+
+def country_folder(questions_file: str) -> str:
+    """The country part of a questions file: "spain/rioja" -> "spain" (and "general/terroir" -> "general")."""
+    return questions_file.split("/")[0]
+
 
 class Graph:
     """Nodes by key and edges by id, checked on creation and indexed for the generator. Never changes after loading."""
@@ -36,15 +43,15 @@ class Graph:
         nodes, edges, files = read_facts(pathlib.Path(folder))
         return cls(nodes, edges, files)
 
-    def country(self, key: str) -> str | None:
+    def questions_file(self, key: str) -> str:
         """The questions file a node or edge belongs to.
 
         The folder it comes from ("austria", or "france/bordeaux" for a region folder inside a country), or
         "general/<topic>" for the shared files at the top of facts/ (GENERAL_TOPICS, else the file name without "_").
-        None for a key without a file.
+        "general" for a key without a file.
         """
         if key not in self.files:
-            return None
+            return GENERAL
         folder, _, name = self.files[key].rpartition("/")
         if folder:
             return folder

@@ -24,7 +24,7 @@ def test_named_and_topic(tmp_path):
     words = Words(graph)
     assert words.named("hoogland-noord", "hoogland") and not words.named("kalkberg", "hoogland")
     assert words.topic(["kalkberg"], "wijnland") == "Wijnland – Hoogland"
-    assert words.topic(["alba"], "wijnland") == "Wijnland" and words.topic([], None) == "Algemeen"
+    assert words.topic(["alba"], "wijnland") == "Wijnland" and words.topic([], "general") == "Algemeen"
 
 
 def test_why_says_what_a_wrong_option_belongs_to(tmp_path):

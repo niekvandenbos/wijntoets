@@ -151,7 +151,7 @@ CHECKS = (duplicate_texts, duplicate_names, duplicate_edges, place_gaps, unused)
 def review(graph: Graph, country: str | None = None) -> list[Finding]:
     """The findings of every check, optionally only those in one country folder (austria, france/bordeaux)."""
     findings = [f for check in CHECKS for f in check(graph)]
-    return [f for f in findings if country is None or f"{graph.country(f.key)}/".startswith(f"{country}/")]
+    return [f for f in findings if country is None or f"{graph.questions_file(f.key)}/".startswith(f"{country}/")]
 
 
 def report(graph: Graph, findings: list[Finding]) -> str:

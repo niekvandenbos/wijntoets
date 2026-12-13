@@ -18,7 +18,7 @@ def lex(a: str, b: str) -> float:
     return difflib.SequenceMatcher(None, a.lower(), b.lower()).ratio()
 
 
-def pick_any(qid: str, answer: Option, candidates: list[Option], country: str | None) -> list[Option]:
+def pick_any(qid: str, answer: Option, candidates: list[Option], file: str) -> list[Option]:
     """Stable arbitrary pick, for options that are all equally fair (the true values in a NOT question). Takes the
     Draft.pick arguments; only qid and candidates matter."""
     return sorted(candidates, key=lambda k: digest(qid, k))[:N_DISTRACTORS]
@@ -106,16 +106,16 @@ class Ranker:
         a = self.g.nodes[answer]
         return [c.key for c in self.g.nodes.values() if _same_sort(a, c)]
 
-    def ranked(self, qid: str, answer: str, candidates: list[str], country: str | None) -> list[str]:
+    def ranked(self, qid: str, answer: str, candidates: list[str], file: str) -> list[str]:
         """Most plausible first: same colour/parent/kind, then shared neighbours in the graph, closeness on the map,
         similar spelling and the same country. Spelling variants and synonyms of the answer are dropped."""
         a = self.g.nodes[answer]
         if isinstance(a, Place):   # Burgenland as a wrong area in California is fair but silly
-            local = [c for c in candidates if self.truth.in_country(c, country)]
+            local = [c for c in candidates if self.truth.in_country(c, file)]
             candidates = local if len(local) >= N_DISTRACTORS else candidates
         taken = self.words.all_names(answer)
         fair = [c for c in candidates if not self._variant(taken, c)]
-        out = sorted(fair, key=lambda c: self._score(qid, answer, c, country))
+        out = sorted(fair, key=lambda c: self._score(qid, answer, c, file))
         if isinstance(a, Style):
             out = self._without_nested(answer, out)
         return out
@@ -125,14 +125,14 @@ class Ranker:
         names = self.words.all_names(c)
         return bool(names & taken) or max(lex(x, y) for x in names for y in taken) >= SPELLING_VARIANT
 
-    def _score(self, qid: str, answer: str, c: str, country: str | None) -> tuple[float, str]:
+    def _score(self, qid: str, answer: str, c: str, file: str) -> tuple[float, str]:
         """Sort key, best first: minus the plausibility (rounded, so float noise never reorders), then a stable hash."""
         a, n = self.g.nodes[answer], self.g.nodes[c]
         km = self.truth.km(answer, c)
         near = math.exp(-km / GEO_KM) if km is not None else 0.0
         spelling = max(0.0, lex(n.name, a.name) - 0.5)
         s = (2 * _similar(a, n) + self.cosine(answer, c) + 0.5 * near + 0.5 * spelling
-             + 0.3 * self.truth.in_country(c, country))
+             + 0.3 * self.truth.in_country(c, file))
         return (-round(s, 6), digest(qid, c))
 
     def _without_nested(self, answer: str, ranked: list[str]) -> list[str]:
@@ -144,6 +144,6 @@ class Ranker:
                 kept.append(c)
         return kept
 
-    def distractors(self, qid: str, answer: str, candidates: list[str], country: str | None) -> list[str]:
+    def distractors(self, qid: str, answer: str, candidates: list[str], file: str) -> list[str]:
         """The best ranked N_DISTRACTORS: the default Draft.pick."""
-        return self.ranked(qid, answer, candidates, country)[:N_DISTRACTORS]
+        return self.ranked(qid, answer, candidates, file)[:N_DISTRACTORS]

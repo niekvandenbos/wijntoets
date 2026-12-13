@@ -11,7 +11,7 @@ from collections.abc import Iterable
 from generator.build import Option
 from generator.output import N_DISTRACTORS
 from graph.edges import AreaStyle, Causation, Edge, Flagship, GrapeSet, MostPlanted, Terroir, ZoneMember
-from graph.graph import Graph
+from graph.graph import Graph, country_folder
 from graph.nodes import Factor, Grape, Place, PlaceKind, Style
 
 OUTLIER_KM = 100             # a NOT answer must belong to places at least this far away (else it may be true here)
@@ -19,21 +19,16 @@ OVERLAP = 1.2                # a region whose places spread this far around anot
                              # (Zuidwest-Frankrijk around Bordeaux); a centre is a point, the edge lies further out
 
 
-def top(folder: str | None) -> str | None:
-    """The country of a facts folder ("spain/rioja" -> "spain")."""
-    return folder and folder.split("/")[0]
-
-
 class Truth:
     """The fairness rules: what else counts as right, and which values the facts place clearly elsewhere."""
 
     def __init__(self, graph: Graph) -> None:
         self.g = graph
-        self.country_nodes: dict[str | None, set[str]] = {}  # nodes defined in or used by facts of each country
+        self.country_nodes: dict[str, set[str]] = {}  # nodes defined in or used by facts of each country
         for key in graph.nodes:
-            self.country_nodes.setdefault(top(graph.country(key)), set()).add(key)
+            self.country_nodes.setdefault(country_folder(graph.questions_file(key)), set()).add(key)
         for edge in graph.edges.values():
-            self.country_nodes.setdefault(top(graph.country(edge.id)), set()).update(edge.node_keys)
+            self.country_nodes.setdefault(country_folder(graph.questions_file(edge.id)), set()).update(edge.node_keys)
         self.similar_to: dict[str, set[str]] = {}   # Factor.similar in both directions
         for n in graph.nodes.values():
             if isinstance(n, Factor):
@@ -298,9 +293,9 @@ class Truth:
         km = self.km(a, b)
         return km is not None and km < OVERLAP * self.spread(b)
 
-    def in_country(self, key: str, country: str | None) -> bool:
+    def in_country(self, key: str, file: str) -> bool:
         """The node is defined in or used by facts of the country of this facts folder."""
-        return key in self.country_nodes.get(top(country), ())
+        return key in self.country_nodes.get(country_folder(file), ())
 
     def country_of(self, place: str) -> str | None:
         """The country a place is or lies in (None for a zone outside any country)."""

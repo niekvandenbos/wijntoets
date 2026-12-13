@@ -7,7 +7,7 @@ that became invalid are re-picked.
 import re
 from collections.abc import Iterable
 
-from generator.build import GENERAL, Draft, Label, Option, Pick, Why
+from generator.build import Draft, Label, Option, Pick, Why
 from generator.dutch import Words, cap
 from generator.kinds import KINDS
 from generator.output import N_DISTRACTORS, Distractor, Question, digest
@@ -31,6 +31,8 @@ class Generator:
 
     def build(self, d: Draft) -> tuple[str, Question] | None:
         """Returns (questions file, question), or None when the question can't be made fairly."""
+        if not d.id.startswith(f"{d.kind}:"):   # IDs are permanent: a kind typo must not reach them
+            raise ValueError(f"question {d.id!r} does not start with its kind {d.kind!r}")
         label: Label = d.label or self.words.name
         old = self._previous(d)
         answer = self._answer(d, label, old)
@@ -40,11 +42,11 @@ class Generator:
         picked = self._distractors(d, answer, candidates, old)
         if len(picked) < N_DISTRACTORS:
             return None
-        return d.file or GENERAL, self._question(d, label, answer, picked)
+        return d.file, self._question(d, label, answer, picked)
 
     def _previous(self, d: Draft) -> Question | None:
         """The committed question with this ID, unless its file is refreshed (then every pick is made anew)."""
-        if (d.file or GENERAL) in self.refresh or d.id not in self.previous:
+        if d.file in self.refresh or d.id not in self.previous:
             return None
         return self.previous[d.id]
 

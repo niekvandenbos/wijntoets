@@ -6,7 +6,7 @@ from tests.conftest import make, world, wrong
 def test_lex_and_pick_any():
     assert lex("Pouilly-Fuissé", "pouilly-fuissé") == 1.0
     assert 0.5 < lex("Pouilly-Fuissé", "Pouilly-Fumé") < SPELLING_VARIANT
-    picked = pick_any("q", "a", ["x", "y", "z"], None)
+    picked = pick_any("q", "a", ["x", "y", "z"], "general")
     assert len(picked) == 2 and picked == pick_any("q", "b", ["z", "y", "x"], "elders")   # stable, order-free
 
 

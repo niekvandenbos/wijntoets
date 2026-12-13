@@ -1,7 +1,7 @@
 """Edge-driven kinds: one Template per (edge type, asked role, form). Adding such a kind is one line in TEMPLATES."""
 from collections.abc import Iterator
 from dataclasses import dataclass, replace
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal
 
 from generator.build import Draft
 from generator.dutch import cap, join
@@ -31,7 +31,7 @@ from graph.nodes import Aroma, Factor, Node, Place
 if TYPE_CHECKING:
     from generator import Generator
 
-FORMS = ("one", "set", "pair", "not", "whole")
+type Form = Literal["one", "set", "pair", "not", "whole"]
 
 
 @dataclass(frozen=True)
@@ -48,7 +48,7 @@ class Template:
     without: tuple[str, ...] = ()     # roles the edge must leave empty
     factor_kind: str | None = None    # only ask factors of this kind
     pool_role: str | None = None      # distractors: values of this role in edges of the same type (all effects, ...)
-    form: str = "one"                 # one: a single node; set: all members; pair: a table row (pair role, asked role);
+    form: Form = "one"                # one: a single node; set: all members; pair: a table row (pair role, asked role);
                                       # not: the answer is a wrong node, the distractors are true ones; whole: all
                                       # values as one option, the misconceptions as wrong ones
     pair: str | None = None           # left column of a pair question
@@ -68,8 +68,8 @@ class Template:
         unknown = {self.ask, *self.needs, *self.without, *optional} - self.edge.ROLES
         if unknown:
             raise ValueError(f"template {self.kind}: {self.edge.__name__} has no role(s) {sorted(unknown)}")
-        if self.form not in FORMS or (self.form == "pair") != bool(self.pair):
-            raise ValueError(f"template {self.kind}: form {self.form!r} (pair needs `pair`, and only pair)")
+        if (self.form == "pair") != bool(self.pair):
+            raise ValueError(f"template {self.kind}: form {self.form!r}: pair needs `pair`, and only pair")
 
     def fits(self, edge: Edge) -> bool:
         """Whether this template asks about the edge: its type, in scope, the needed roles filled, the others not."""
@@ -222,7 +222,7 @@ def _base(ctx: Generator, t: Template, edge: Edge, members: list[str], given: di
           aromas: bool) -> Draft:
     """The Draft every form starts from: the question text, the members as answers and the fact's metadata."""
     text = (t.aroma_text if aromas and t.aroma_text else t.text).format(**ctx.words.fill(given))
-    return Draft(id=f"{t.kind}:{edge.id}", kind=t.kind, file=ctx.g.country(edge.id), text=text, answers=members,
+    return Draft(id=f"{t.kind}:{edge.id}", kind=t.kind, file=ctx.g.questions_file(edge.id), text=text, answers=members,
                  wrong=None, explanation=edge.explanation, nodes=[edge.id, *edge.node_keys],
                  exam_term=edge.exam_term or t.exam_term, taxonomy=t.taxonomy, date_sensitive=edge.date_sensitive)
 
@@ -241,7 +241,7 @@ def _elsewhere(ctx: Generator, role: str, given: tuple[str, ...], members: list[
     return False
 
 
-def _pool(ctx: Generator, t: Template, edge: Edge, aromas: bool, file: str | None, exclude: set[str]
+def _pool(ctx: Generator, t: Template, edge: Edge, aromas: bool, file: str, exclude: set[str]
           ) -> list[str] | None:
     """Wrong options from the pool role (all effects, ...) of edges of the same type; None (nodes of the answer's
     sort) when there are too few.
@@ -260,7 +260,7 @@ def _pool(ctx: Generator, t: Template, edge: Edge, aromas: bool, file: str | Non
         """A fact of the same sort as this one: all-aroma effects, else the same questions file."""
         if aromas:
             return all(isinstance(g.nodes[k], Aroma) for k in e.roles.get("effect", ()))
-        return g.country(e.id) == file
+        return g.questions_file(e.id) == file
 
     keys: list[str] = []
     for e in g.of_type(type(edge)):
@@ -315,10 +315,10 @@ def _one_form(ctx: Generator, base: Draft, edge: Edge, members: list[str], pool:
     if not hand:
         return replace(base, wrong=pool, exclude=exclude)
 
-    def hand_first(qid: str, answer: str, cands: list[str], country: str | None) -> list[str]:
+    def hand_first(qid: str, answer: str, cands: list[str], file: str) -> list[str]:
         """The valid hand-picked distractors, then the rest, each part best ranked first."""
-        mine = rank.ranked(qid, answer, [x for x in hand if x in cands], country)
-        rest = rank.ranked(qid, answer, [x for x in cands if x not in hand], country)
+        mine = rank.ranked(qid, answer, [x for x in hand if x in cands], file)
+        rest = rank.ranked(qid, answer, [x for x in cands if x not in hand], file)
         return (mine + rest)[:N_DISTRACTORS]
 
     return replace(base, wrong=[*hand, *(pool or rank.pool(members[0]))], exclude=exclude, pick=hand_first)
