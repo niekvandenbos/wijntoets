@@ -2,8 +2,8 @@
 // Smart picks the questions you need most (progress.priority), random picks any; both take `count` of the selection.
 // Keys: A/B/C answer, ← goes back through answered questions, → (or Enter on the button) forward. The filters are remembered.
 
-import { EXAM_TERMS, country, loadQuestions, options, region, shuffle, uniqueSorted } from './questions.js';
-import { el, feedbackFor, onKeys, reportButton, showQuestion } from './question-card.js';
+import { EXAM_TERMS, country, loadQuestions, options, region, shuffle, spreadFamilies, uniqueSorted } from './questions.js';
+import { el, onKeys, reviewCard, showQuestion } from './question-card.js';
 import { known, record, seen, smartRound, synced } from './progress.js';
 import { startRound } from './backend.js';
 
@@ -26,14 +26,11 @@ const nextButton = document.getElementById('next');
 const previousButton = document.getElementById('previous');
 
 let questions = [];
-let round = [];       // the questions of this round, in order
-let queue = [];       // what is left of the round
-let wrong = [];       // answered wrong this round
-let shown = [];       // {question, choices (display order), choice (null until answered)} of this round so far
-let at = 0;           // index in `shown` of the question on screen
-let score = { asked: 0, right: 0 };
+// The round being played, null before the first one:
+// list: its questions in order; shown: {question, choices (display order), choice (null until answered), shownAt} so far;
+// at: index in `shown` of the question on screen; logging: the backend round, null once finished.
+let round = null;
 let current = null;   // {pick} of the question on screen, null when none is open
-let logging = null;   // backend round of the round being played, null when none
 
 const checked = (list) => new Set([...list.querySelectorAll('input:checked')].map((input) => input.value));
 const unchecked = (list) => [...list.querySelectorAll('input:not(:checked)')].map((input) => input.value);
@@ -118,7 +115,7 @@ function updateSummary() {
 function pick(mode) {
   const list = matching();
   const take = Number(form.elements.count.value) || list.length;
-  if (mode === 'random') return shuffle(list).slice(0, take);
+  if (mode === 'random') return shuffle(spreadFamilies(shuffle(list)).slice(0, take));
   return shuffle(smartRound(list, take));
 }
 
@@ -130,13 +127,8 @@ function roundTopic() {
 }
 
 function play(list, topic = roundTopic()) {
-  logging?.finish(false);
-  logging = startRound('oefenen', topic);
-  round = list;
-  queue = [...list];
-  wrong = [];
-  shown = [];
-  score = { asked: 0, right: 0 };
+  round?.logging?.finish(false);
+  round = { list, shown: [], at: 0, logging: startRound('oefenen', topic) };
   setup.hidden = true;
   session.hidden = false;
   advance();
@@ -144,16 +136,16 @@ function play(list, topic = roundTopic()) {
 
 /** The next question of the round, or the end screen when none is left. */
 function advance() {
-  const question = queue.shift();
+  const question = round.list[round.shown.length];
   if (!question) return finish();
-  shown.push({ question, choices: options(question), choice: null, shownAt: Date.now() });
-  at = shown.length - 1;
+  round.shown.push({ question, choices: options(question), choice: null, shownAt: Date.now() });
+  round.at = round.shown.length - 1;
   render();
 }
 
 /** Shows shown[at]: open when not answered yet, else with its answer and explanation (going back is read-only). */
 function render() {
-  const entry = shown[at];
+  const entry = round.shown[round.at];
   const { question, choices } = entry;
   current = showQuestion(card, question, {
     choices,
@@ -161,10 +153,7 @@ function render() {
     onAnswer(choice) {
       entry.choice = choice;
       record(question, choice.correct);
-      logging.answer(question, choice, Math.min(Date.now() - entry.shownAt, 3_600_000));
-      score.asked += 1;
-      if (choice.correct) score.right += 1;
-      else wrong.push(question);
+      round.logging.answer(question, choice, Math.min(Date.now() - entry.shownAt, 3_600_000));
       showMeta(entry);
       updateNav();
       nextButton.focus({ preventScroll: true });
@@ -179,17 +168,20 @@ function showMeta({ question }) {
   card.querySelector('.question-meta').textContent = `${question.topic} · ${EXAM_TERMS[question.exam_term] ?? question.exam_term}`;
 }
 
+const rightCount = () => round.shown.filter((entry) => entry.choice?.correct).length;
+
 function updateNav() {
+  const { list, shown, at } = round;
   previousButton.hidden = at === 0;
   nextButton.hidden = !shown[at].choice;
-  nextButton.textContent = at < shown.length - 1 || queue.length ? 'Volgende vraag' : 'Afronden';
-  status.textContent = `Vraag ${at + 1} van ${round.length} · ${score.right} goed`;
+  nextButton.textContent = at < list.length - 1 ? 'Volgende vraag' : 'Afronden';
+  status.textContent = `Vraag ${at + 1} van ${list.length} · ${rightCount()} goed`;
 }
 
 function forward() {
   if (nextButton.hidden) return;
-  if (at < shown.length - 1) {
-    at += 1;
+  if (round.at < round.shown.length - 1) {
+    round.at += 1;
     render();
   } else {
     advance();
@@ -197,43 +189,40 @@ function forward() {
 }
 
 function back() {
-  if (at === 0) return;
-  at -= 1;
+  if (round.at === 0) return;
+  round.at -= 1;
   render();
 }
 
 function finish() {
   current = null;
-  logging.finish();
-  logging = null;
+  round.logging.finish();
+  round.logging = null;
   nextButton.hidden = previousButton.hidden = true;
   status.textContent = '';
-  const percent = score.asked ? Math.round((100 * score.right) / score.asked) : 0;
+  const { list, shown } = round;
+  const right = rightCount();
+  const wrong = shown.filter((entry) => !entry.choice.correct).map((entry) => entry.question);
+  const percent = shown.length ? Math.round((100 * right) / shown.length) : 0;
   const button = (label, onclick, secondary = true) =>
     el('button', { className: secondary ? 'button secondary' : 'button', type: 'button', onclick }, label);
   card.replaceChildren(
     el('h2', {}, 'Klaar!'),
-    el('p', {}, `Je had ${score.right} van de ${score.asked} vragen goed (${percent}%).`),
+    el('p', {}, `Je had ${right} van de ${shown.length} vragen goed (${percent}%).`),
     el('p', { className: 'actions' },
       wrong.length ? button(`Herhaal foute vragen (${wrong.length})`, () => play(shuffle(wrong), null), false) : '',
-      button('Opnieuw', () => play(shuffle(round), null), wrong.length > 0),
+      button('Opnieuw', () => play(shuffle(list), null), wrong.length > 0),
       button('Andere selectie', stop),
       el('a', { href: 'voortgang.html' }, 'Voortgang')),
     el('h3', {}, 'Alle vragen van deze ronde'),
-    ...shown.map(({ question, choice }) => el('div', { className: choice.correct ? 'review right' : 'review' },
-      el('p', { className: 'question-meta' }, question.topic),
-      el('p', { className: 'question-text' }, question.question),
-      el('p', {}, `Jouw antwoord: ${choice.text}`),
-      ...feedbackFor(question, choice),
-      reportButton(question))),
+    ...shown.map(({ question, choice }) => reviewCard(question, choice)),
   );
   window.scrollTo(0, 0);
 }
 
 function stop() {
   current = null;
-  logging?.finish(false);
-  logging = null;
+  round?.logging?.finish(false);
   session.hidden = true;
   setup.hidden = false;
   update();

@@ -145,7 +145,8 @@ Private exam notes (never commit): `docs/private/sden-exam.md`.
 - `site/`: vanilla HTML/CSS and ES modules, no framework, no build step. `js/questions.js` loads the bank,
   `js/progress.js` is the only place that stores progress (localStorage, synced with the account when logged in),
   `js/backend.js` the only one that talks to Supabase (login, round logging, reports; off while `js/config.js` has no URL), `js/question-card.js`
-  renders a question. One script per page (`oefenen.js`, `examen.js`, `voortgang.js`, `account.js`); `onKeys()` in `question-card.js` handles A/B/C and the arrow keys.
+  renders a question. Questions sharing the anchor in their ID form a family (`questions.family`): a round or exam
+  takes one per family while it can, and smart practice keeps a question back for 3 days after a sibling was answered. One script per page (`oefenen.js`, `examen.js`, `voortgang.js`, `account.js`); `onKeys()` in `question-card.js` handles A/B/C and the arrow keys.
 - Header and footer live once in `site/partials/`; pages hold `<!-- header -->` and `<!-- footer -->`, filled in by
   `build_site.py` (build and `--serve`), which also marks the current nav link.
 - `uv run python build_site.py [--serve]` builds `build/site/` (with `sitemap.xml` listing every `site/*.html`); the graph page (`graaf.html`) and the question list (`vragen.html`) show the viewer in an iframe below the site header; framed there, the viewer hides its own tabs and a switch loads the other page. The site uses `view.build(public=True)` (`build/viewer.html`): no editor, Dutch side panel, rating tools only with `?dev=1`; `view.py` stays the local editor.

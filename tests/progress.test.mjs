@@ -10,7 +10,7 @@ globalThis.localStorage = {
 };
 const { newest, priority, record, reset, smartRound } = await import('../site/js/progress.js');
 
-const DAY = 864e5;
+const DAY = 24 * 60 * 60 * 1000;
 const q = (id) => ({ id });
 
 beforeEach(reset);
@@ -73,4 +73,36 @@ test('newest keeps per question the entry with the most answers', () => {
   const server = { a: { right: 3, wrong: 1, last: true, at: 5 }, b: { right: 1, wrong: 0, last: true, at: 5 } };
   const local = { a: { right: 2, wrong: 1, last: false, at: 9 }, b: { right: 1, wrong: 1, last: false, at: 9 }, c: { right: 0, wrong: 1, last: false, at: 9 } };
   assert.deepEqual(newest(server, local), { a: server.a, b: local.b, c: local.c });
+});
+
+const { family, spreadFamilies } = await import('../site/js/questions.js');
+
+test('a family is the anchor of the ID', () => {
+  assert.equal(family('contains:niederoesterreich'), 'niederoesterreich');
+  assert.equal(family('contains-all:niederoesterreich'), 'niederoesterreich');
+  assert.equal(family('synonym-of:muscat:italy'), 'muscat');
+  assert.equal(family('chain:at-cause-a+at-cause-b'), 'at-cause-a');
+});
+
+test('spreadFamilies puts one question per family first, siblings after', () => {
+  const ids = ['contains:a', 'largest:a', 'contains:b', 'contains-all:b', 'contains:c'];
+  assert.deepEqual(spreadFamilies(ids.map(q)).map((x) => x.id),
+    ['contains:a', 'contains:b', 'contains:c', 'largest:a', 'contains-all:b']);
+});
+
+test('a question waits after a sibling was answered, not after itself', () => {
+  record(q('contains:a'), false);
+  const now = Date.now();
+  for (let i = 0; i < 200; i++) {
+    assert.ok(priority(q('contains-all:a'), now) < priority(q('contains:z'), now), 'sibling of a fresh answer drops');
+    assert.ok(priority(q('contains:a'), now) > priority(q('contains:z'), now), 'the failed question itself stays up');
+  }
+  const later = now + 4 * DAY;
+  for (let i = 0; i < 200; i++) assert.ok(priority(q('contains-all:a'), later) > 50, 'cooldown over');
+});
+
+test('a smart round takes one question per family while there are enough', () => {
+  const all = ['contains:a', 'contains-all:a', 'largest:a', 'contains:b', 'contains-all:b', 'contains:c'].map(q);
+  assert.equal(new Set(smartRound(all, 3).map((x) => family(x.id))).size, 3);
+  assert.equal(smartRound(all, 6).length, 6, 'too few families: siblings fill up');
 });

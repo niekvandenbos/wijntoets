@@ -3,9 +3,12 @@
 // answers reach the server through log_round (backend.startRound), and sync() brings the server copy back here.
 
 import { currentUser, enabled, mergeProgress, serverProgress } from './backend.js';
+import { family, spreadFamilies } from './questions.js';
 
 const KEY = 'wijntoets.progress';
 const MERGED = 'wijntoets.merged.';  // + user id: this device's anonymous progress was added to that account
+const DAY = 24 * 60 * 60 * 1000;  // in ms, like Date.now()
+const COOLDOWN = 3 * DAY;  // a question waits this long after another question of its family was answered
 
 /** {questionId: {right: number, wrong: number, last: boolean, at: ms timestamp of the last answer}} */
 function read() {
@@ -79,24 +82,37 @@ export function seen(question) {
   return question.id in progress;
 }
 
-/** Smart practice order, higher first: wrong last time, never seen, long ago, often wrong. Random spread within a band. */
-export function priority(question, now = Date.now()) {
+/** {family: [[question id, ms timestamp of its last answer], ...]} of every answered question. */
+function familyTimes() {
+  const times = {};
+  for (const [id, entry] of Object.entries(progress)) (times[family(id)] ??= []).push([id, entry.at ?? 0]);
+  return times;
+}
+
+/**
+ * Smart practice order, higher first: wrong last time, never seen, long ago, often wrong. Random spread within a band.
+ * A question whose family had another question answered in the last COOLDOWN drops behind the unseen ones.
+ */
+export function priority(question, now = Date.now(), times = familyTimes()) {
+  const siblings = (times[family(question.id)] ?? []).filter(([id]) => id !== question.id);
+  const cooling = siblings.some(([, at]) => now - at < COOLDOWN) ? 50 : 0;
   const entry = progress[question.id];
-  if (!entry) return 55 + Math.random() * 10;
-  const days = entry.at ? (now - entry.at) / 864e5 : 30;  // answered before timestamps were kept: treat as long ago
+  if (!entry) return 55 + Math.random() * 10 - cooling;
+  const days = entry.at ? (now - entry.at) / DAY : 30;  // answered before timestamps were kept: treat as long ago
   const share = entry.right / (entry.right + entry.wrong);
-  return (entry.last ? 0 : 60) + Math.min(days, 30) * 1.5 + (1 - share) * 25 + Math.random() * 8;
+  return (entry.last ? 0 : 60) + Math.min(days, 30) * 1.5 + (1 - share) * 25 + Math.random() * 8 - cooling;
 }
 
 /**
  * The questions of a smart round, highest priority first, but at most half of them answered wrong last time:
  * a round never repeats only failed questions, so redoing 10 failed ones takes at least 2 rounds of 10.
- * Fewer other questions than needed: topped up with more failed ones.
+ * Fewer other questions than needed: topped up with more failed ones. One question per family while there are enough.
  */
 export function smartRound(list, take, now = Date.now()) {
-  const ranked = (qs) => qs.map((q) => [priority(q, now), q]).sort((a, b) => b[0] - a[0]).map(([, q]) => q);
-  const failed = ranked(list.filter((q) => seen(q) && !known(q)));
-  const others = ranked(list.filter((q) => !seen(q) || known(q)));
+  const times = familyTimes();
+  const ranked = spreadFamilies(list.map((q) => [priority(q, now, times), q]).sort((a, b) => b[0] - a[0]).map(([, q]) => q));
+  const failed = ranked.filter((q) => seen(q) && !known(q));
+  const others = ranked.filter((q) => !seen(q) || known(q));
   const half = Math.floor(take / 2);
   const round = [...failed.slice(0, half), ...others.slice(0, take - Math.min(half, failed.length))];
   return [...round, ...failed.slice(half, half + take - round.length)];

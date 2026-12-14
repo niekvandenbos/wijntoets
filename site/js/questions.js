@@ -34,6 +34,27 @@ export async function loadQuestions() {
   return files.flatMap((text) => text.split('\n').filter(Boolean).map((line) => JSON.parse(line)));
 }
 
+/**
+ * Questions about the same fact share a family: the anchor in the ID, so `contains:x` and `contains-all:x`, or
+ * `synonym:muscat:austria` and `synonym-of:muscat:italy`; a chain belongs to the family of its first fact.
+ */
+export function family(id) {
+  return id.slice(id.indexOf(':') + 1).split(':')[0].split('+')[0];
+}
+
+/** The first question of each family, then the other ones, both in list order: a round only gets two questions of
+ * one family when the selection has too few families. */
+export function spreadFamilies(list) {
+  const taken = new Set();
+  const first = [];
+  const rest = [];
+  for (const question of list) {
+    (taken.has(family(question.id)) ? rest : first).push(question);
+    taken.add(family(question.id));
+  }
+  return [...first, ...rest];
+}
+
 /** Answer and distractors in random order, each as {text, explanation, correct}. */
 export function options(question) {
   return shuffle([
