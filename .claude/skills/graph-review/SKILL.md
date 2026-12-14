@@ -6,7 +6,7 @@ description: Review the wijntoets knowledge graph (facts/) for duplicates, gaps 
 # Graph review
 
 Goal: a short, prioritised list of what in `facts/` is wrong, duplicated or missing, with a concrete fix per item.
-Loading (`graph/loader.py`) already rejects broken references, non-slug keys and missing roles; this review is about
+Loading (`graph/loader.py`, `graph/graph.py`) already rejects broken references, non-slug keys and missing roles; this review is about
 content that is valid but probably wrong or incomplete.
 
 ## 1. Run the automatic checks

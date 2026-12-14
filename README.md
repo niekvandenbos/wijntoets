@@ -11,10 +11,10 @@ Found a wrong fact or question? [Open an issue](https://github.com/niekvandenbos
 
 ## Layout
 
-- `graph/` – node and edge dataclasses (`model.py`) and the YAML loader with validation (`loader.py`).
+- `graph/` – node and edge models (`nodes.py`, `edges.py`, pydantic), the YAML loader (`loader.py`) and the `Graph` with its cross-file checks (`graph.py`).
 - `facts/` – the facts: `_shared.yaml` and `_terroir.yaml` for shared nodes, one folder per country (`facts/austria/`). Keys are English ASCII slugs; the text content (names, definitions, explanations) is Dutch.
-- `generate.py` – generates `questions/<country>.jsonl` and `questions/index.json` from the facts.
-- `view.py` – local graph viewer and editor (`uv run python view.py`, then open http://localhost:8000).
+- `generate.py` – generates `questions/<country>.jsonl` and `questions/index.json` from the facts; the generator itself is in `generator/` (question kinds in `generator/kinds/`).
+- `view.py` – local graph viewer and editor (`uv run python view.py`, then open http://localhost:8000); the YAML editing itself is in `graph/editor.py`.
 - `site/` – the static website (vanilla HTML/JS, no build step): practice, oefenexamen, progress, and the viewer (`viewer.html`, shown in `graaf.html` and `vragen.html`).
 - `build_site.py` – builds `build/site/` (site + questions + graph); `--serve` serves it on http://localhost:8010 for development.
 - `wrangler.jsonc`, `.github/workflows/` – CI runs the tests (Python, site, database) and checks `questions/` is up to

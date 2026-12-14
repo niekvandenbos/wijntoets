@@ -68,8 +68,8 @@ Show the maintainer:
 - counts: good / bad per kind;
 - the bad ones grouped by tag, each with question, options and note;
 - per group, a numbered **general** fix: facts content (`in_scope: false`, delete, a missing fact) → node or edge
-  fields (`name`, `article`, `preposition`, `similar`, `distractors`, `misconceptions`) → a rule in `generate.py`
-  → drop a template. Never special-case one question ID.
+  fields (`name`, `article`, `preposition`, `similar`, `distractors`, `misconceptions`) → a rule in `generator/` (`truth.py` for what counts as
+  right, the kind's module in `generator/kinds/` for one kind) → drop a template. Never special-case one question ID.
 - doubts: questions where you're unsure, marked as such, not guessed.
 
 Wait for the maintainer's numbered answers. They may overrule a rating: that is the most useful input.
