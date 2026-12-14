@@ -7,7 +7,8 @@ import { family, spreadFamilies } from './questions.js';
 
 const KEY = 'wijntoets.progress';
 const MERGED = 'wijntoets.merged.';  // + user id: this device's anonymous progress was added to that account
-const COOLDOWN = 3 * 864e5;  // a question waits this long after another question of its family was answered
+const DAY = 24 * 60 * 60 * 1000;  // in ms, like Date.now()
+const COOLDOWN = 3 * DAY;  // a question waits this long after another question of its family was answered
 
 /** {questionId: {right: number, wrong: number, last: boolean, at: ms timestamp of the last answer}} */
 function read() {
@@ -97,7 +98,7 @@ export function priority(question, now = Date.now(), times = familyTimes()) {
   const cooling = siblings.some(([, at]) => now - at < COOLDOWN) ? 50 : 0;
   const entry = progress[question.id];
   if (!entry) return 55 + Math.random() * 10 - cooling;
-  const days = entry.at ? (now - entry.at) / 864e5 : 30;  // answered before timestamps were kept: treat as long ago
+  const days = entry.at ? (now - entry.at) / DAY : 30;  // answered before timestamps were kept: treat as long ago
   const share = entry.right / (entry.right + entry.wrong);
   return (entry.last ? 0 : 60) + Math.min(days, 30) * 1.5 + (1 - share) * 25 + Math.random() * 8 - cooling;
 }

@@ -10,7 +10,7 @@ globalThis.localStorage = {
 };
 const { newest, priority, record, reset, smartRound } = await import('../site/js/progress.js');
 
-const DAY = 864e5;
+const DAY = 24 * 60 * 60 * 1000;
 const q = (id) => ({ id });
 
 beforeEach(reset);
