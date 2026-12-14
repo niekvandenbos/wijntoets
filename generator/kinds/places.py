@@ -76,10 +76,11 @@ def contains(ctx: Generator) -> Iterator[Draft[str]]:
         if not children or p.kind is PlaceKind.COUNTRY:
             continue
         others = [x.key for x in places if x.kind is g.place(children[0]).kind]
+        verb = "ligt" if len(children) == 1 else "liggen"
         yield Draft(id=f"contains:{p.key}", kind="contains", file=g.questions_file(p.key),
                     text=f"Welk gebied ligt in {words.the(p.key)}?", answers=children,
                     exclude=_not_outside(ctx, p, places), wrong=others,
-                    explanation=f"In {words.the(p.key)} liggen onder meer {join([words.name(c) for c in children])}.",
+                    explanation=f"In {words.the(p.key)} {verb} onder meer {join([words.name(c) for c in children])}.",
                     nodes=[p.key, *children])
 
 

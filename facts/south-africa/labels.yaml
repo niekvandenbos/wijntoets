@@ -28,7 +28,7 @@ concepts:
   za-wine-of-origin-seal:
     kind: label_term
     name: Wine of Origin-zegel
-    definition: "Zegel op de fles dat garandeert dat de herkomst (100 procent), het druivenras en het oogstjaar (elk minstens 85 procent) op het etiket kloppen."
+    definition: "Zegel dat garandeert dat herkomst, druif en oogstjaar op het etiket kloppen."
   methode-cap-classique:
     kind: designation
     name: Méthode Cap Classique

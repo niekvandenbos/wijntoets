@@ -24,7 +24,7 @@ levels:
   fr-bx-premier-grand-cru-classe: {name: Premier Grand Cru Classé, classification: fr-bordeaux-pyramid, rank: 7, definition: "Wijn van een château uit de hoogste klasse van het klassement van 1855."}
   fr-se-saint-emilion: {name: Saint-Émilion, classification: fr-saint-emilion-classification, rank: 1}
   fr-se-grand-cru: {name: Saint-Émilion Grand Cru, classification: fr-saint-emilion-classification, rank: 2, definition: "Wijn uit Saint-Émilion die aan strengere eisen voldoet dan de gewone AOP."}
-  fr-se-grand-cru-classe: {name: Saint-Émilion Grand Cru Classé, classification: fr-saint-emilion-classification, rank: 3, definition: "Wijn van een château dat bij de regelmatige herziening van de classificatie van Saint-Émilion is opgenomen."}
+  fr-se-grand-cru-classe: {name: Saint-Émilion Grand Cru Classé, classification: fr-saint-emilion-classification, rank: 3, definition: "Wijn van een château dat bij de herziening van de classificatie is opgenomen."}
   fr-se-premier-grand-cru-classe: {name: Saint-Émilion Premier Grand Cru Classé, classification: fr-saint-emilion-classification, rank: 4}
   fr-sa-deuxieme-cru: {name: Deuxième cru classé, classification: fr-sauternes-1855, rank: 1}
   fr-sa-premier-cru: {name: Premier cru classé, classification: fr-sauternes-1855, rank: 2}

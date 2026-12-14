@@ -30,7 +30,7 @@ def as_set(ctx: Generator, d: Draft[str], all_wrong: bool = False, areas: Sequen
     wrong member ({A, B}: {A, x} and {A, y}). Counting members gives nothing away (one-swap sets with different true
     members do: the answer is exactly the members seen twice), and no single wrong member rules out both wrong sets
     (a wrong member shared by both does). all_wrong: the wrong sets hold only wrong members, no overlap."""
-    members = d.answers
+    members, member_why = d.answers, d.why
     if len(members) < 2:
         return None
     size = min(len(members), SET_SIZE)
@@ -54,8 +54,8 @@ def as_set(ctx: Generator, d: Draft[str], all_wrong: bool = False, areas: Sequen
         return sets if len(sets) == N_DISTRACTORS and all(c in cands for c in sets) else []
 
     def why(c: Members) -> str:
-        """Why a set is wrong: what its first wrong member belongs to."""
-        return ctx.words.why(next(x for x in c if x not in members))
+        """Why a set is wrong: the draft's own reason for its first wrong member, else what it belongs to."""
+        return (member_why or ctx.words.why)(next(x for x in c if x not in members))
 
     return d.with_options(answers, pool, ctx.words.names, why, pick=pick, together=True)
 

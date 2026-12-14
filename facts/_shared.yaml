@@ -24,7 +24,7 @@ styles:
   # --- added for spain ---
   fortified: {name: versterkte wijn, fortified: true}
   # --- added for france ---
-  sweet-fortified: {name: versterkte zoete wijn, sweetness: sweet, fortified: true, components: [sweet]}
+  sweet-fortified: {name: versterkte zoete wijn, sweetness: sweet, fortified: true, components: [sweet, fortified]}
 
 # Grapes from the SDEN book: white first, then red, each alphabetical.
 # Names used in only some countries (shiraz, garnacha, ...) go in that country's `synonyms:` section.

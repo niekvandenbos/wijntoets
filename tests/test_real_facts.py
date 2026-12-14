@@ -411,3 +411,33 @@ def test_pair_rows_use_areas_of_the_same_country():
     gen = generator()
     names = {cap(n.name): n.key for n in gen.g.nodes.values()}
     assert all(gen.g.country_of(names[d["text"].split(" – ")[0]]) == "italy" for d in q["distractors"])
+
+
+def test_area_style_asks_the_main_style_only():
+    gen = generator()
+    for q in of_kind("area-style"):
+        edge = gen.g.edges[q["id"].split(":", 1)[1]]
+        assert q["answer"] == cap(gen.g.nodes[edge.roles["style"][0]].name), q["id"]   # Hermitage: rood, not wit
+
+
+def test_not_climate_options_are_stated_for_the_place():
+    gen = generator()
+    for q in of_kind("terroir-climate-not"):
+        edge = gen.g.edges[q["id"].split(":", 1)[1]]
+        here = {a for area in edge.roles["area"] for a in (area, *gen.g.ancestors(area))}
+        stated = {cap(gen.g.nodes[k].name) for e in gen.g.of_type(type(edge)) if here & set(e.roles["area"])
+                  for k in e.roles["factor"] if not getattr(gen.g.nodes[k], "relative", False)}
+        assert {d["text"] for d in q["distractors"]} <= stated, q["id"]
+
+
+def test_wrong_grapes_come_from_different_places():
+    gen = generator()
+    names = {cap(n.name): n.key for n in gen.g.nodes_of(Grape)}
+    for q in of_kind("grape-set"):
+        a, b = (gen.truth.places_of.get(names[d["text"]], set()) for d in q["distractors"])
+        assert not a & b, q["id"]   # xarel·lo and parellada together point at the odd one out
+
+
+def test_a_flagship_never_offers_a_grape_grown_there():
+    q = _by_id()["flagship:za-flagship-stellenbosch"]
+    assert not {d["text"] for d in q["distractors"]} & {"Merlot", "Syrah", "Shiraz"}

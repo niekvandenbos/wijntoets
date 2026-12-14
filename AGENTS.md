@@ -94,7 +94,9 @@ Fairness rules: both wrong sets keep the same true members but one and each adds
 members gives nothing away and no single wrong member rules out both (soil sets: only wrong members); a terroir fact listing several values of one kind
 gets NOT and set questions instead of "which one"; reverse questions (grape → area) only when the grape belongs to no
 other place in any fact; effects further down a cause chain (and causes further up), other effects of the same cause
-anywhere, and every cause and effect of a fact about the same or a related place count as right; `within` claims take wrong options from inside that place. Unstated
+anywhere, and every cause and effect of a fact about the same or a related place count as right; `within` claims take wrong options from inside that place. A NOT question's wrong options are values the facts state for the place or a region around it
+(never a merely unknown value or a relative climate); "typisch voor" asks only an area's first listed style; the two
+wrong grapes of a question come from different places; a superlative (flagship) never offers a grape grown there. Unstated
 is not false: a NOT answer must be placed clearly elsewhere by the facts (≥ 100 km away), and soil absence (NOT,
 all-wrong soil sets, wrong soil rows and statements) is only asked for subregions and appellations without areas of
 their own (not for a district like the Médoc); grapes of the whole country are never wrong for one of its areas; a
