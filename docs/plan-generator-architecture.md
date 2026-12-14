@@ -44,7 +44,6 @@ generator/       (not questions/: that is the output folder)
     levels.py    highest, order, below, level(-member/-not/-all)
     groups.py    group(-not/-all), zone(-member/-not/-all)
     terms.py     definition, synonym(-of)
-    causes.py    chain
     statements.py
     numbers.py   measure(-highest/-lowest), aroma, profile-most
 generate.py      CLI only: load, Generator, write

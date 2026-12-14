@@ -53,7 +53,7 @@ enter this repo or its history: `../data/bank.json`, `../index.html`, `ingest/`,
   questions file: everything under `facts/austria/` ends up in `questions/austria.jsonl`. Each shared file is one
   topic and writes to `questions/general/<topic>.jsonl` (`GENERAL_TOPICS` in `graph/loader.py`: file, Dutch name,
   exam terms; `_shared.yaml` is `grapes`, `_terroir.yaml` is `terroir`). A question goes to the file of the node or
-  edge in its ID (the anchor; a chain: its first edge, a synonym: the place), so moving a fact to another topic file
+  edge in its ID (the anchor; a synonym: the place), so moving a fact to another topic file
   moves its questions and keeps their IDs and sticky distractors.
 - Node keys and edge IDs are lowercase ASCII slugs (`gruener-veltliner`, `niederoesterreich`; ä/ö/ü as ae/oe/ue).
   Display text goes in `name:`. The loader rejects anything else.
@@ -89,14 +89,12 @@ question; `Generator.build` picks answer and distractors), `forms.py` (set, tabl
 and `kinds/` (one module per topic, listed in `kinds.KINDS`). A new kind is one `Template` line when it is "edge type,
 asked role, form", else a function in `kinds/` yielding Drafts, plus a test. Every question is
 single-answer with 3 options (answer + 2 distractors), like the exam. An option is a node, a set, a table row
-"gebied – druif", a statement ("Welke bewering over X is juist?"), a cause chain ("Ondiep meer dichtbij → herfstmist →
-edelrot"), an order, or the wrong value in a NOT question ("Welke bodem hoort NIET bij de Wachau?").
+"gebied – druif", a statement ("Welke bewering over X is juist?"), an order, or the wrong value in a NOT question ("Welke bodem hoort NIET bij de Wachau?").
 Fairness rules: a wrong set keeps one different true member and shares one wrong member with the other wrong set, so
 counting members gives nothing away (soil sets: only wrong members); a terroir fact listing several values of one kind
 gets NOT and set questions instead of "which one"; reverse questions (grape → area) only when the grape belongs to no
 other place in any fact; effects further down a cause chain (and causes further up), other effects of the same cause
-anywhere, and every cause and effect of a fact about the same or a related place count as right; chains never put two
-effects (or two causes) of one fact side by side; `within` claims take wrong options from inside that place. Unstated
+anywhere, and every cause and effect of a fact about the same or a related place count as right; `within` claims take wrong options from inside that place. Unstated
 is not false: a NOT answer must be placed clearly elsewhere by the facts (≥ 100 km away), and soil absence (NOT,
 all-wrong soil sets, wrong soil rows and statements) is only asked for subregions and appellations without areas of
 their own (not for a district like the Médoc); grapes of the whole country are never wrong for one of its areas; a
@@ -105,7 +103,7 @@ a country or region holds for its areas; a colour is only wrong for an area (or 
 one colour (Sancerre makes red and white, so rosé is unknown there); relative climates (`Factor.relative: true`, "wat warmer ...") are never
 options; a style never appears next to its part or whole (wit and droge witte wijn, zoet and edelzoet); label terms
 for the same sweetness (demi-sec, halbtrocken, feinherb) are never wrong definitions for each other; cause options
-are the fact's misconceptions only (skipped with fewer than 2) and chains only swap the order; hand-picked
+are the fact's misconceptions only (skipped with fewer than 2); hand-picked
 `distractors:` are ranked; NOT answers prefer values of several places; place options come from the same country
 when there are enough; islands are left out of north/south, which compares places of one kind only; no NOT form for
 location; wrong pair rows never use an area containing or inside another one in the question; north/south only with
@@ -121,7 +119,7 @@ wrong options only from general facts of its own topic file; a measure's wrong v
 and are values of other subjects of the quantity (too few: no question); numbers in Dutch (12,5; 12–18 °C; months as
 september–oktober), a month measure is asked per hemisphere only (per country it is the same question); wrong options of a
 group question are members of sibling groups (members of the same kind); wrong aromas are aromas of other subjects of the same colour (another colour only when there are too few), never from a wheel group of any aroma the subject has; "most tannin" (computed from profiles) only offers grapes scoring at least 3 lower than the top. Kinds: the `TEMPLATES` table (edge type, asked role, form) plus
-`from_statements`, `from_causes`, `places`, `levels`, `groups` and `terms` (`located-in`, `contains(-all)`, `largest`,
+`from_statements`, `places`, `levels`, `groups` and `terms` (`located-in`, `contains(-all)`, `largest`,
 `noordelijkst`/`zuidelijkst`, `highest`, `order` (levels, and `Concept.sequence` steps by `rank`), `below`, `zone(-member/-not/-all)` (NOT only with 3+ zones: with two it repeats zone-member of the other; no all-of over countries), `group(-not/-all)`, `level(-member/-not/-all)` (château questions end in `:producer`, so the ID stays when a level gains a place; a château holding a like-named level anywhere, out of scope too, is never a wrong option), `definition`, `synonym(-of)`) and `numbers` (`measure`, `measure-highest`/`-lowest`, `aroma`, `profile-most`).
 Each question carries `exam_term` (SDEN toetsterm; template default, `exam_term:` on an edge overrides; a definition takes that of a fact about the
 term in its own file, else that of its topic file), `taxonomy`

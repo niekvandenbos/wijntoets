@@ -7,7 +7,6 @@ from collections.abc import Callable, Iterable
 from typing import TYPE_CHECKING, Any
 
 from generator.build import Draft
-from generator.kinds.causes import from_causes
 from generator.kinds.groups import groups, zones
 from generator.kinds.levels import ladders, level_of, sequences
 from generator.kinds.numbers import aromas, measures, profiles
@@ -23,7 +22,7 @@ if TYPE_CHECKING:
 type Kind = Callable[[Generator], Iterable[Draft[Any] | None]]
 
 KINDS: tuple[Kind, ...] = (
-    from_templates, from_statements, from_causes,
+    from_templates, from_statements,
     located_in, contains, contains_all, largest, compass,
     ladders, sequences, groups, zones, level_of, definitions, synonyms,
     measures, aromas, profiles,
