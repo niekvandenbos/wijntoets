@@ -264,13 +264,22 @@ def _pool(ctx: Generator, t: Template, edge: Edge, aromas: bool, file: str, excl
             return all(isinstance(g.nodes[k], Aroma) for k in e.roles.get("effect", ()))
         return g.questions_file(e.id) == file
 
+    def sorts(e: Edge, role: str) -> set[tuple[str, object]]:
+        """The sorts of an edge's nodes in a role (a soil, a climate, a disease, ...)."""
+        return {(type(g.nodes[k]).__name__, getattr(g.nodes[k], "kind", None)) for k in e.roles.get(role, ())}
+
     keys: list[str] = []
+    near: list[str] = []   # like effects of like causes: a soil's effect next to other soil effects
     for e in g.of_type(type(edge)):
         if not e.in_scope or (general(edge) and not (general(e) and like(e))):
             continue
         keys.extend(e.roles.get(t.pool_role, ()))
-    pool = list(dict.fromkeys(keys))
-    return pool if len(set(pool) - exclude) >= N_DISTRACTORS else None
+        if t.pool_role == "effect" and sorts(e, "cause") & sorts(edge, "cause"):
+            near.extend(k for k in e.roles["effect"] if sorts(e, "effect") & sorts(edge, "effect"))
+    for pool in (list(dict.fromkeys(near)), list(dict.fromkeys(keys))):
+        if len(set(pool) - exclude) >= N_DISTRACTORS:
+            return pool
+    return None
 
 
 def _not_form(ctx: Generator, t: Template, base: Draft[str], edge: Edge, members: list[str], right: set[str],

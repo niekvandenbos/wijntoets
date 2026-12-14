@@ -1,10 +1,10 @@
 # Nodes used by several countries. Only what is needed; grows with each country.
 # Keys are ASCII slugs; `name` holds the display text when it differs.
 styles:
-  white: {name: wit, color: white}
-  red: {name: rood, color: red}
+  white: {name: witte wijn, color: white}
+  red: {name: rode wijn, color: red}
   rose: {name: rosé, color: rose}
-  sparkling: {name: mousserend, sparkling: true}
+  sparkling: {name: mousserende wijn, sparkling: true}
   # sweetness levels, and colour + sweetness combinations built from them
   dry: {name: droog, sweetness: dry}
   off-dry: {name: halfdroog, sweetness: off_dry}
@@ -15,7 +15,7 @@ styles:
   white-noble-sweet: {name: edelzoete witte wijn, color: white, sweetness: noble_sweet, components: [white, noble-sweet]}
   # --- added for italy ---
   # licht mousserend (frizzante) is its own style, not a component of sparkling: the two must stay apart
-  semi-sparkling: {name: licht mousserend, sparkling: true}
+  semi-sparkling: {name: licht mousserende wijn, sparkling: true}
   red-dry: {name: droge rode wijn, color: red, sweetness: dry, components: [red, dry]}
   red-sweet: {name: zoete rode wijn, color: red, sweetness: sweet, components: [red, sweet]}
   red-semi-sparkling: {name: licht mousserende rode wijn, color: red, sparkling: true, components: [red, semi-sparkling]}

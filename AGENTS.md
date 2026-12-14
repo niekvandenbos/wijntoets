@@ -90,8 +90,8 @@ and `kinds/` (one module per topic, listed in `kinds.KINDS`). A new kind is one 
 asked role, form", else a function in `kinds/` yielding Drafts, plus a test. Every question is
 single-answer with 3 options (answer + 2 distractors), like the exam. An option is a node, a set, a table row
 "gebied – druif", a statement ("Welke bewering over X is juist?"), an order, or the wrong value in a NOT question ("Welke bodem hoort NIET bij de Wachau?").
-Fairness rules: a wrong set keeps one different true member and shares one wrong member with the other wrong set, so
-counting members gives nothing away (soil sets: only wrong members); a terroir fact listing several values of one kind
+Fairness rules: both wrong sets keep the same true members but one and each adds its own wrong member, so counting
+members gives nothing away and no single wrong member rules out both (soil sets: only wrong members); a terroir fact listing several values of one kind
 gets NOT and set questions instead of "which one"; reverse questions (grape → area) only when the grape belongs to no
 other place in any fact; effects further down a cause chain (and causes further up), other effects of the same cause
 anywhere, and every cause and effect of a fact about the same or a related place count as right; `within` claims take wrong options from inside that place. Unstated

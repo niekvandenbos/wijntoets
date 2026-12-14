@@ -14,7 +14,7 @@ from generator.output import N_DISTRACTORS, Question, read_previous, write
 from graph import editor
 from graph.edges import AreaStyle, Causation, HasAroma, LabelTerm
 from graph.graph import Graph
-from graph.nodes import Aroma, Concept, Factor, Grape, Level, Place, PlaceKind, Style
+from graph.nodes import Aroma, Concept, Factor, FactorKind, Grape, Level, Place, PlaceKind, Style
 from tests.conftest import FACTS, by_id, options, places_by_name, split
 
 SET_KINDS = {t.kind for t in TEMPLATES if t.form == "set"} | {"contains-all"}
@@ -303,6 +303,7 @@ def test_definitions_never_offer_a_term_of_the_same_sweetness():
 
 
 def test_below_offers_one_level_above_and_one_further_below():
+    """Or two further below for the level under the top; the asked level itself is never an option."""
     gen = generator()
     for q in of_kind("below"):
         level = gen.g.get(q["id"].split(":", 1)[1], Level)
@@ -310,12 +311,14 @@ def test_below_offers_one_level_above_and_one_further_below():
                 if isinstance(n, Level) and n.classification == level.classification and n.rank is not None}
         answer = rank[q["answer"]]
         ranks = sorted(rank[d["text"]] for d in q["distractors"])
-        assert level.rank is not None and ranks[0] < answer and ranks[1] >= level.rank, q["id"]
+        assert level.rank is not None and ranks[0] < answer and level.rank not in ranks, q["id"]
+        top = max(rank.values())
+        assert ranks[1] > level.rank or (level.rank == top and ranks[1] < answer), q["id"]
 
 
 def test_highest_explains_that_the_others_rank_lower():
     for q in of_kind("highest"):
-        assert all("lagere trap" in d["explanation"] for d in q["distractors"]), q["id"]
+        assert all("staat lager dan" in d["explanation"] for d in q["distractors"]), q["id"]
 
 
 def test_compass_options_differ_mainly_north_south_and_are_of_one_kind():
@@ -392,3 +395,19 @@ def test_profile_most_offers_only_grapes_well_below_the_top():
         scale = q["id"].split(":", 1)[1]
         top = score[q["answer"]][scale]
         assert all(score[d["text"]][scale] <= top - 3 for d in q["distractors"]), q["id"]
+
+
+def test_a_soil_effect_gets_other_soil_effects_as_wrong_options():
+    q = next(q for q in of_kind("cause-effect") if q["id"] == "cause-effect:es-cause-jerez")
+    gen = generator()
+    soil_effects = {cap(gen.g.nodes[k].name) for e in gen.g.of_type(Causation) if e.in_scope
+                    and any(getattr(gen.g.nodes[c], "kind", None) == FactorKind.SOIL for c in e.roles["cause"])
+                    for k in e.roles["effect"]}
+    assert {d["text"] for d in q["distractors"]} <= soil_effects
+
+
+def test_pair_rows_use_areas_of_the_same_country():
+    q = next(q for q in of_kind("pair-grape") if q["answer"] == "Veneto – corvina")
+    gen = generator()
+    names = {cap(n.name): n.key for n in gen.g.nodes.values()}
+    assert all(gen.g.country_of(names[d["text"].split(" – ")[0]]) == "italy" for d in q["distractors"])

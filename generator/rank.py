@@ -45,7 +45,9 @@ def _same_sort(a: Node, c: Node) -> bool:
     if isinstance(a, Style) and isinstance(c, Style):
         if a.color is None:   # a sweetness level or "sparkling": compare like with like
             return (c.color, c.sweetness is None, c.sparkling) == (None, a.sweetness is None, a.sparkling)
-        return c.color is not None and c.sparkling == a.sparkling   # wines with a colour: rood, droge witte wijn
+        if c.color is None:   # a wine type without colour (mousserende wijn) reads as a wine too, next to rode wijn
+            return a.sweetness is None and not a.sparkling and c.sweetness is None and (c.sparkling or c.fortified)
+        return c.sparkling == a.sparkling   # wines with a colour: rode wijn, droge witte wijn
     if isinstance(a, Level) and isinstance(c, Level):
         return c.classification == a.classification
     if isinstance(a, Aroma) and isinstance(c, Aroma):   # aromas, not the groups or categories of the wheel

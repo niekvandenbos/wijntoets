@@ -24,7 +24,9 @@ def test_set_form_on_a_small_graph(tmp_path):
     q = made[1]
     assert q.answer == "Alba en bianca"
     kept = [split(d.text) & {"alba", "bianca"} for d in q.distractors]
-    assert all(len(k) == 1 for k in kept) and kept[0] != kept[1]   # each wrong set keeps a different true member
+    added = [split(d.text) - {"alba", "bianca"} for d in q.distractors]
+    assert len(kept[0]) == 1 and kept[0] == kept[1]   # both wrong sets keep the same true member
+    assert all(len(a) == 1 for a in added) and not added[0] & added[1]   # each adds its own wrong member
 
 
 def test_order_form_swaps_neighbours(tmp_path):
