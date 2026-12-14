@@ -3,8 +3,8 @@
 // the numbered overview jumps to any question.
 // Questions are drawn per part of the SDEN toetsmatrijs; the 6 tasting questions are left out.
 
-import { EXAM_TERMS, country, loadQuestions, options, shuffle } from './questions.js';
-import { el, feedbackFor, onKeys, reportButton, sentence, showQuestion } from './question-card.js';
+import { EXAM_TERMS, country, family, loadQuestions, options, shuffle } from './questions.js';
+import { el, onKeys, reviewCard, showQuestion } from './question-card.js';
 import { record } from './progress.js';
 import { startRound } from './backend.js';
 
@@ -59,14 +59,14 @@ function parts() {
 }
 
 function draw() {
-  // by text, not by id: some kinds share one wording ("Welke combinatie van gebied en druif klopt?")
+  // one question per family, and per text: some kinds share one wording ("Welke combinatie van gebied en druif klopt?")
   const used = new Set();
   const take = (candidates, n, part) => {
     const picked = [];
     for (const question of shuffle(candidates)) {
       if (picked.length === n) break;
-      if (used.has(question.question)) continue;
-      used.add(question.question);
+      if (used.has(question.question) || used.has(family(question.id))) continue;
+      used.add(question.question).add(family(question.id));
       picked.push({ question, part, choices: options(question), picked: null, choice: null });
     }
     return picked;
@@ -177,14 +177,7 @@ function finish(timedOut = false) {
       answered.length < paper.length ? `Niet beantwoord: ${paper.length - answered.length}.` : ''].filter(Boolean).join(' ')),
     partTable(),
     wrong.length ? el('h3', {}, 'Je fouten') : '',
-    ...wrong.map(({ question, choice }) => el('div', { className: 'review' },
-      el('p', { className: 'question-meta' }, question.topic),
-      el('p', { className: 'question-text' }, question.question),
-      choice ? el('p', {}, `Jouw antwoord: ${choice.text}`) : '',
-      ...(choice ? feedbackFor(question, choice)
-        : [el('p', { className: 'verdict wrong' }, `Niet beantwoord. Het juiste antwoord is: ${sentence(question.answer)}`),
-          question.explanation ? el('p', {}, question.explanation) : '']),
-      reportButton(question))),
+    ...wrong.map(({ question, choice }) => reviewCard(question, choice)),
     el('p', {}, el('button', { className: 'button', type: 'button', onclick: start }, 'Nieuw oefenexamen')),
   );
   results.hidden = false;

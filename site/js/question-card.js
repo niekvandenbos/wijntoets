@@ -65,6 +65,17 @@ export function feedbackFor(question, choice) {
   ];
 }
 
+/** A question on the results screen: the answer given (choice null: none), right or wrong and why, and "Meld een fout". */
+export function reviewCard(question, choice) {
+  return el('div', { className: choice?.correct ? 'review right' : 'review' },
+    el('p', { className: 'question-meta' }, question.topic),
+    el('p', { className: 'question-text' }, question.question),
+    ...(choice ? [el('p', {}, `Jouw antwoord: ${choice.text}`), ...feedbackFor(question, choice)]
+      : [el('p', { className: 'verdict wrong' }, `Niet beantwoord. Het juiste antwoord is: ${sentence(question.answer)}`),
+        question.explanation ? el('p', {}, question.explanation) : '']),
+    reportButton(question));
+}
+
 /** Ends text with a full stop unless it already ends with a punctuation mark. */
 export function sentence(text) {
   return /[.!?]$/.test(text) ? text : `${text}.`;
