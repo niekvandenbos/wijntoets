@@ -1,0 +1,9 @@
+# Install once: uvx pre-commit install
+repos:
+  - repo: local
+    hooks:
+      - id: ruff
+        name: ruff check
+        entry: uv run ruff check   # the ruff version pinned in uv.lock
+        language: system
+        types: [python]

@@ -166,4 +166,5 @@ Private exam notes (never commit): `docs/private/sden-exam.md`.
 
 - Python via uv. Site: vanilla HTML/JS, no framework.
 - `uv run ruff check .` and `uv run pyright` clean; every function typed and documented, absolute imports only.
+  `uvx pre-commit install` once runs ruff on every commit (`.pre-commit-config.yaml`).
 - Tests mirror the code: `tests/graph/`, `tests/generator/`, `tests/generator/kinds/test_<kind module>.py`.
