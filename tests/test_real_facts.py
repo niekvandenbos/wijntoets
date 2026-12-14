@@ -157,19 +157,6 @@ def test_other_causes_and_effects_of_one_story_are_never_wrong():
         assert not {name.get(d["text"]) for d in q["distractors"]} & story, q["id"]
 
 
-def test_chain_options_only_swap_the_order():
-    for q in of_kind("chain"):
-        steps = sorted(q["answer"].lower().split(" → "))
-        assert all(sorted(d["text"].lower().split(" → ")) == steps for d in q["distractors"]), q["id"]
-
-
-def test_chains_never_put_two_effects_of_one_cause_side_by_side():
-    causation = generator().g.of_type(Causation)
-    for q in of_kind("chain"):
-        steps = set(q["nodes"][2:5])
-        assert all(len(steps & set(e.roles[r])) < 2 for e in causation for r in ("cause", "effect")), q["id"]
-
-
 def test_multi_cause_options_have_equal_size():
     gen = generator()
     names = sorted((n.name for n in gen.g.nodes.values() if isinstance(n, Factor)), key=len, reverse=True)

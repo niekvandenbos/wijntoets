@@ -6,7 +6,7 @@ from generator.output import LABELS, REGIONS
 from graph.graph import Graph
 from graph.loader import GENERAL_TOPICS
 
-# An option is a node key, or a tuple (a set, a table row, a cause chain, an order, a number range) that the Draft's
+# An option is a node key, or a tuple (a set, a table row, an order, a number range) that the Draft's
 # `label` turns into text. Each kind picks its own shape O and types its Draft[O] with it.
 type Option = str | tuple[object, ...]
 # wrong-option candidates, a function answer -> candidates, or None: nodes of the answer's sort
@@ -20,7 +20,7 @@ type Pick[O] = Callable[[str, O, list[O], str], list[O]]
 @dataclass
 class Draft[O: Option]:
     """One question before the answer and distractors are picked. An option is a node key, or a tuple (a set, a
-    table row, a cause chain, an order) that `label` turns into text; label, pick and why may only be left out for
+    table row, an order) that `label` turns into text; label, pick and why may only be left out for
     node keys."""
     id: str                          # question kind + the node keys or edge IDs it is about (anchors only)
     kind: str
