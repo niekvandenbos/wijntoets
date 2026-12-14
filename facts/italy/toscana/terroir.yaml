@@ -12,6 +12,6 @@ edges:
   - {id: it-sea-bolgheri, type: Terroir, roles: {area: bolgheri, factor: tyrrhenian-sea},
      explanation: "Bolgheri ligt aan de Toscaanse kust, vlak bij de Tyrreense Zee."}
   - {id: it-cause-bolgheri-sea, type: Causation, roles: {cause: tyrrhenian-sea, effect: mild-climate, context: bolgheri},
-     misconceptions: ["Een ligging hoog in de Apennijnen.", "Koude lucht uit de Alpen."], explanation: "De zee tempert de temperatuur en de zeewind koelt de wijngaarden, terwijl de druiven toch goed rijp worden."}
+     misconceptions: [apennines, alps], explanation: "De zee tempert de temperatuur en de zeewind koelt de wijngaarden, terwijl de druiven toch goed rijp worden."}
   - {id: it-cause-bolgheri-oak, type: Causation, roles: {cause: new-oak, effect: vanilla-toast, context: bolgheri},
-     misconceptions: ["Rijping in roestvrijstalen tanks.", "Een lange schilweking."], explanation: "Nieuw eikenhout geeft de rode wijn tonen van vanille, toast en kruiden."}
+     misconceptions: [steel-tank, maceration], explanation: "Nieuw eikenhout geeft de rode wijn tonen van vanille, toast en kruiden."}

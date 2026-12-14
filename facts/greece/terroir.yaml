@@ -8,4 +8,4 @@ edges:
   - {id: gr-soil-santorini, type: Terroir, roles: {area: santorini, factor: volcanic},
      explanation: "Santorini is een vulkanisch eiland: de druiven groeien op vulkanische as en puimsteen."}
   - {id: gr-cause-santorini-basket, type: Causation, roles: {cause: wind-and-sun, effect: basket-training, context: santorini},
-     misconceptions: ["Oogsten met de machine", "Strenge vorst in de winter", "Zo veel mogelijk stokken per hectare"], explanation: "Op Santorini worden de stokken laag als een mand gevlochten, zodat de druiven beschut hangen tegen de harde wind en de felle zon."}
+     misconceptions: [machine-harvest, harsh-winters, high-density], explanation: "Op Santorini worden de stokken laag als een mand gevlochten, zodat de druiven beschut hangen tegen de harde wind en de felle zon."}

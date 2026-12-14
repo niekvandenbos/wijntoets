@@ -5,4 +5,4 @@ factors:
 
 edges:
   - {id: hu-cause-tokaj-aszu, type: Causation, roles: {cause: noble-rot, effect: aszu-berries, context: tokaj},
-     misconceptions: ["Valse meeldauw tast de bessen aan, waardoor ze indrogen.", "Oïdium laat de schil barsten, waardoor de suiker zich ophoopt."], explanation: "Edelrot (Botrytis cinerea) laat de bessen indrogen, zodat suiker en smaak sterk geconcentreerd raken: de aszúbessen."}
+     misconceptions: [downy-mildew, oidium], explanation: "Edelrot (Botrytis cinerea) laat de bessen indrogen, zodat suiker en smaak sterk geconcentreerd raken: de aszúbessen."}

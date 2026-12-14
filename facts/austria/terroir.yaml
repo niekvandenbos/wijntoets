@@ -25,7 +25,7 @@ edges:
   - {id: at-soil-kamptal, type: Terroir, roles: {area: kamptal, factor: [loess, gravel, red-sandstone, terraces]},
      explanation: "Het Kamptal combineert löss, kiezel en rode zandsteen, en heeft terraswijngaarden met grotere hoogteverschillen dan het Kremstal."}
   - {id: at-cause-kamptal, type: Causation, roles: {cause: warmer-drier-climate, effect: more-powerful-wines, context: kamptal},
-     misconceptions: ["Een koeler en natter klimaat dan in het Kremstal.", "Meer regen in de zomer."], explanation: "Omdat het in het Kamptal wat warmer en droger is dan in het Kremstal, worden de wijnen er krachtiger."}
+     misconceptions: [cool-climate, summer-rain], explanation: "Omdat het in het Kamptal wat warmer en droger is dan in het Kremstal, worden de wijnen er krachtiger."}
 
   # --- Wachau ---
   - {id: at-soil-wachau, type: Terroir, roles: {area: wachau, factor: [granite, gneiss, steep-slopes, terraces, south-facing]},

@@ -7,6 +7,23 @@ places:
   southern-hemisphere: {name: zuidelijk halfrond, kind: zone, article: het, preposition: op}
 
 factors:
+  # wrong causes (misconceptions): one statement each
+  summer-rain: {kind: climate, name: veel regen in de zomer}
+  harvest-rain: {kind: weather, name: regen tijdens de oogst}
+  high-rainfall: {kind: climate, name: veel regen}
+  cool-nights: {kind: climate, name: koele nachten}
+  warm-nights: {kind: climate, name: warme nachten}
+  cold-current: {kind: sea, name: koude zeestroom voor de kust, article: een}
+  warm-current: {kind: sea, name: warme zeestroom langs de kust, article: een}
+  tropical-climate: {kind: climate, name: tropisch klimaat, article: een}
+  strong-wind: {kind: climate, name: harde wind}
+  mild-winters: {kind: climate, name: zachte winters}
+  humid-sea-wind: {kind: climate, name: vochtige zeewind, article: een}
+  inland: {kind: location, name: ligging diep in het binnenland, article: een}
+  valley-floor: {kind: location, name: vlakke ligging in het rivierdal, article: een}
+  fertile-soil: {kind: soil_trait, name: vruchtbare bodem, article: een}
+  poor-soil: {kind: soil_trait, name: arme bodem, article: een}
+  bare-soil: {kind: soil_trait, name: kale grond tussen de rijen}
   # soils
   loess: {kind: soil, name: löss}
   gravel: {kind: soil, name: kiezel}
@@ -53,6 +70,6 @@ factors:
 edges:
   # general: no context, asked without a place
   - {id: cause-terraces-erosion, type: Causation, roles: {cause: terraces, effect: less-erosion},
-     misconceptions: ["Kale grond tussen de rijen", "Diep ploegen in de lengte van de helling"], explanation: "Terrassen maken het mogelijk steile hellingen te beplanten en houden de grond vast, zodat regen die niet wegspoelt."}
+     misconceptions: [bare-soil, ploughing-downhill], explanation: "Terrassen maken het mogelijk steile hellingen te beplanten en houden de grond vast, zodat regen die niet wegspoelt."}
   - {id: hemispheres, type: ZoneSet, roles: {area: world, zone: [northern-hemisphere, southern-hemisphere]}, closed: true,
      explanation: "De evenaar verdeelt de wereld in een noordelijk en een zuidelijk halfrond; daar vallen de seizoenen een half jaar uit elkaar."}

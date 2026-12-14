@@ -13,7 +13,7 @@ edges:
   - {id: es-cause-priorat-1, type: Causation, roles: {cause: llicorella, effect: little-water, context: priorat},
      distractors: [stores-rainwater, autumn-mist], explanation: "De arme, steenachtige llicorella houdt weinig water vast."}
   - {id: es-cause-priorat-2, type: Causation, roles: {cause: little-water, effect: concentrated-grapes, context: priorat},
-     distractors: [noble-rot, high-training], misconceptions: ["Een zware kleibodem die veel water vasthoudt.", "Koele lucht van de Atlantische Oceaan."], explanation: "Met weinig water geven de stokken een kleine oogst van geconcentreerde druiven."}
+     distractors: [noble-rot, high-training], misconceptions: [clay, atlantic-coast], explanation: "Met weinig water geven de stokken een kleine oogst van geconcentreerde druiven."}
 
   # --- Somontano ---
   - {id: es-location-somontano, type: Terroir, roles: {area: somontano, factor: pyrenees-foothills},

@@ -1,6 +1,8 @@
 # Italië: landscape, climate, causes and effects. The edges that use them live in the region folders.
 
 factors:
+  # wrong causes (misconceptions): one statement each
+  early-ripening-nebbiolo: {kind: trait, name: vroege rijping van nebbiolo, article: de}
   alps: {kind: mountains, name: Alpen, article: de}
   apennines: {kind: mountains, name: Apennijnen, article: de}
   adriatic-sea: {kind: sea, name: Adriatische Zee, article: de}

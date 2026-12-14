@@ -20,7 +20,7 @@ SET_SIZE = 3                 # members shown in a set option (fewer when the fac
 
 type Members = tuple[str, ...]   # a set option, members sorted
 type Row = tuple[str, str]       # a table row: (left, right)
-type Misconception = tuple[str, ...]   # ("misconception", text), or the right values sorted
+type Misconception = tuple[str, ...]   # ("misconception", node key), or the right values sorted
 type Order = tuple[str, ...]     # the steps in this order
 
 
@@ -164,16 +164,16 @@ def _fair_row(ctx: Generator, t: Template, a: str, b: str, used: set[str], file:
 
 def as_misconceptions(ctx: Generator, d: Draft[str], edge: Edge) -> Draft[Misconception] | None:
     """Answer: all right values as one option ("Een ligging recht op het zuiden en grote temperatuurverschillen").
-    Wrong options: only the fact's misconceptions (wrong causes from other facts can be physically true as well);
-    skipped with fewer than N_DISTRACTORS."""
-    texts: set[Misconception] = {("misconception", s.rstrip(".")) for s in edge.misconceptions}
+    Wrong options: only the fact's misconceptions (wrong causes from other facts can be physically true as well), nodes
+    shown by name like the answer; skipped with fewer than N_DISTRACTORS."""
+    texts: set[Misconception] = {("misconception", k) for k in edge.misconceptions}
     if len(texts) < N_DISTRACTORS:
         return None
 
     def label(c: Misconception) -> str:
-        """A misconception's text, or the right values joined."""
+        """A misconception's name, or the right values joined."""
         if c[0] == "misconception":
-            return c[1]
+            return cap(ctx.words.the(c[1]))
         return cap(join([ctx.words.the(k) for k in c]))
 
     def pick(qid: str, ans: Misconception, cands: list[Misconception], file: str) -> list[Misconception]:

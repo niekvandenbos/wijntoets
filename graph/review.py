@@ -126,7 +126,7 @@ def unused(graph: Graph) -> list[Finding]:
     """In-scope nodes of a country that no fact or field uses: a typo'd key elsewhere, or a fact still to write.
     Shared files are skipped (the book's grape list is there before every country is written); places (see
     place-gap), levels and defined terms (they get definition questions) are fine on their own."""
-    used = {k for e in graph.edges.values() for ks in e.roles.values() for k in ks}
+    used = {k for e in graph.edges.values() for ks in (*e.roles.values(), e.misconceptions) for k in ks}
     for node in graph.nodes.values():
         for _, keys, _ in refs(node):
             used.update(keys)

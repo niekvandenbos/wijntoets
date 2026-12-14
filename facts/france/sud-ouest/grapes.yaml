@@ -44,4 +44,4 @@ edges:
 
   # --- causes ---
   - {id: fr-cause-bergerac-bordeaux, type: Causation, in_scope: false, roles: {cause: next-to-bordeaux, effect: bordeaux-style, context: bergerac},
-     misconceptions: ["Een ligging aan de Middellandse Zee, met grenache", "Indeling volgens het klassement van 1855"], explanation: "Bergerac ligt naast Bordeaux en gebruikt dezelfde druiven, merlot en cabernet; daardoor lijken de wijnen op Bordeaux."}
+     explanation: "Bergerac ligt naast Bordeaux en gebruikt dezelfde druiven, merlot en cabernet; daardoor lijken de wijnen op Bordeaux."}

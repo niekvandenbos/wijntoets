@@ -43,9 +43,10 @@ def test_misconceptions_form_needs_two(tmp_path):
     gen = Generator(graph)
     edge = graph.edges["wl-soil-kalkberg"]
     assert as_misconceptions(gen, draft(answers=["leisteen"]), edge) is None
-    told = edge.model_copy(update={"misconceptions": ("Door de wind.", "Door de regen.")})
+    told = edge.model_copy(update={"misconceptions": ("klei", "zand")})
     made_draft = as_misconceptions(gen, draft(answers=["leisteen"]), told)
     assert made_draft is not None
     made = gen.build(made_draft)
     assert made is not None
-    assert {d.text for d in made[1].distractors} == {"Door de wind", "Door de regen"}
+    assert {d.text for d in made[1].distractors} == {"Klei", "Zand"}   # shown by name, like the answer
+

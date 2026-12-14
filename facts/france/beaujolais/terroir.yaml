@@ -16,4 +16,4 @@ edges:
   - {id: fr-cause-beaujolais-fruity, type: Causation, roles: {cause: maceration-carbonique, effect: fruity, context: beaujolais},
      exam_term: "3a.3", explanation: "Hele trossen beginnen in koolzuurgas van binnenuit te gisten; dat geeft een wijn met veel fruit."}
   - {id: fr-cause-beaujolais-young, type: Causation, roles: {cause: low-tannin, effect: drink-young, context: beaujolais},
-     misconceptions: ["Veel restsuiker", "Lange houtrijping"], explanation: "Met weinig tannine heeft de wijn weinig houvast om te rijpen; het fruit is op zijn best als hij jong is."}
+     misconceptions: [residual-sugar, new-oak-ageing], explanation: "Met weinig tannine heeft de wijn weinig houvast om te rijpen; het fruit is op zijn best als hij jong is."}

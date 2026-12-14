@@ -20,13 +20,13 @@ enter this repo or its history: `../data/bank.json`, `../index.html`, `ingest/`,
 
 - Code, identifiers, file and folder names, YAML keys and field names, docstrings, comments, README and
   developer docs are in English.
-- Content is in Dutch: the text inside facts (display names, `definition`, `explanation`, `misconceptions`),
+- Content is in Dutch: the text inside facts (display names, `definition`, `explanation`),
   generated questions, and everything the site shows to users.
 
 ## Decisions
 
 - Only graph-generated questions; no question with origin = bank. Free text (`explanation`, `definition`,
-  `misconceptions`) must be our own wording, checked against the private bank and book extracts before publishing.
+  display names) must be our own wording, checked against the private bank and book extracts before publishing.
 - Question ID = question kind (a `key` per template, a fixed name per structural generator) + the node keys or
   edge IDs it is about. Anchors only, never chosen options or list positions. Node keys and edge IDs are
   permanent; fix spelling via `name:`, real renames go in `facts/_renamed.yaml`.
@@ -103,7 +103,9 @@ a country or region holds for its areas; a colour is only wrong for an area (or 
 one colour (Sancerre makes red and white, so rosé is unknown there); relative climates (`Factor.relative: true`, "wat warmer ...") are never
 options; a style never appears next to its part or whole (wit and droge witte wijn, zoet and edelzoet); label terms
 for the same sweetness (demi-sec, halbtrocken, feinherb) are never wrong definitions for each other; cause options
-are the fact's misconceptions only (skipped with fewer than 2); hand-picked
+are the fact's misconceptions only (skipped with fewer than 2): `misconceptions:` lists node keys, one statement
+each so a wrong cause reads like the answer (new ones go in the shared files when generic), and a statement fact
+fills its own sentence with them; hand-picked
 `distractors:` are ranked; NOT answers prefer values of several places; place options come from the same country
 when there are enough; islands are left out of north/south, which compares places of one kind only; no NOT form for
 location; wrong pair rows never use an area containing or inside another one in the question; north/south only with
