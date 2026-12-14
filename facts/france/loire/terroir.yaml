@@ -12,6 +12,6 @@ edges:
   - {id: fr-cause-pays-nantais-acidity, type: Causation, roles: {cause: cool-maritime-climate, effect: high-acidity, context: pays-nantais},
      misconceptions: ["Warme, droge zomers", "Laat geoogste, overrijpe druiven"], explanation: "Door het koele zeeklimaat houden de druiven veel zuur, zodat de wijnen fris zijn."}
   - {id: fr-cause-loire-cabernet-franc, type: Causation, roles: {cause: early-ripening-cabernet-franc, effect: cabernet-franc-preferred, context: loire},
-     misconceptions: ["Grindbodems die warmte vasthouden", "Meer tannine in cabernet franc"], explanation: "Cabernet franc rijpt eerder dan cabernet sauvignon en past daardoor beter bij het koelere klimaat van de Loire."}
+     misconceptions: ["Cabernet franc die later rijpt dan cabernet sauvignon", "Cabernet franc die meer tannine geeft dan cabernet sauvignon"], explanation: "Cabernet franc rijpt eerder dan cabernet sauvignon en past daardoor beter bij het koelere klimaat van de Loire."}
   - {id: fr-location-vouvray, type: Terroir, roles: {area: vouvray, factor: near-tours},
      explanation: "Vouvray ligt in de Touraine, net ten oosten van de stad Tours."}

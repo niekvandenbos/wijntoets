@@ -17,7 +17,7 @@ edges:
 
   # --- Victoria ---
   - {id: au-climate-yarra-valley, type: Terroir, roles: {area: yarra-valley, factor: cool-climate}, explanation: "De Yarra Valley heeft een koel klimaat."}
-  - {id: au-cause-yarra-valley, type: Causation, roles: {cause: cool-climate, effect: later-harvest, context: yarra-valley}, misconceptions: ["Een vruchtbaardere bodem", "Strengere wetten"], explanation: "In het koele klimaat rijpen de druiven trager, dus de oogst valt later dan in de warme Barossa Valley."}
+  - {id: au-cause-yarra-valley, type: Causation, roles: {cause: cool-climate, effect: later-harvest, context: yarra-valley}, misconceptions: ["Een vruchtbaardere bodem", "Een warm, droog klimaat"], explanation: "In het koele klimaat rijpen de druiven trager, dus de oogst valt later dan in de warme Barossa Valley."}
 
   # --- Western Australia ---
   - {id: au-cause-margaret-river, type: Causation, roles: {cause: ocean-nearby, effect: moderate-climate, context: margaret-river}, misconceptions: ["Een hoge ligging in de bergen", "Een ligging diep in het binnenland"], explanation: "Margaret River ligt vlak bij de oceaan, die de temperaturen gematigd houdt."}

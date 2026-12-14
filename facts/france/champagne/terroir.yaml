@@ -12,4 +12,4 @@ edges:
   - {id: fr-cause-champagne-acidity, type: Causation, roles: {cause: cool-climate, effect: high-acidity, context: champagne},
      misconceptions: ["Warm klimaat", "Houtrijping van de basiswijn"], explanation: "In het koele klimaat rijpen de druiven maar net, dus de basiswijnen houden veel zuur."}
   - {id: fr-cause-champagne-house-style, type: Causation, roles: {cause: reserve-wines, effect: constant-house-style, context: champagne},
-     misconceptions: ["Elk jaar hetzelfde weer", "Elk jaar op dezelfde datum oogsten"], explanation: "Met reservewijn uit eerdere jaren vangt een huis de verschillen tussen oogstjaren op."}
+     misconceptions: ["Een vaste oogstdatum", "Druiven uit één enkele wijngaard"], explanation: "Met reservewijn uit eerdere jaren vangt een huis de verschillen tussen oogstjaren op."}

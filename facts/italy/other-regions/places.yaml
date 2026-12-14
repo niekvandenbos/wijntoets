@@ -32,8 +32,8 @@ edges:
      explanation: "Lagrein en schiava zijn de eigen blauwe druiven van Alto Adige."}
   - {id: it-terroir-alto-adige, type: Terroir, roles: {area: alto-adige, factor: [alps, day-night-range]}, distractors: [steppe-climate, autumn-mist],
      explanation: "Alto Adige ligt in de Alpen, tegen Oostenrijk aan, met warme dagen en koele nachten."}
-  - {id: it-cause-alto-adige, type: Causation, roles: {cause: day-night-range, effect: complex-aromas-fine-acidity, context: alto-adige},
-     misconceptions: ["De koele wind van de Adriatische Zee.", "Een heet, vlak klimaat zonder koele nachten."], explanation: "Warme dagen laten de druiven rijpen, koele nachten houden het zuur vast: de wijnen zijn aromatisch en fris."}
+  - {id: it-cause-alto-adige, type: Causation, roles: {cause: day-night-range, effect: [complex-aromas, fresh-acidity], context: alto-adige},
+     misconceptions: ["De koele wind van de Adriatische Zee.", "Een heet, vlak klimaat zonder koele nachten."], explanation: "Warme dagen laten de druiven rijpen en koele nachten vertragen dat: de aroma's ontwikkelen zich rustig en het zuur blijft bewaard."}
 
   # --- Lombardije ---
   - {id: it-grapes-franciacorta, type: GrapeSet, roles: {area: franciacorta, grape: [chardonnay, pinot-blanc, pinot-noir]},

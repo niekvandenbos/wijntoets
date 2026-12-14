@@ -10,7 +10,7 @@ factors:
   low-disease-pressure: {kind: trait, name: weinig kans op schimmelziekten}
   full-ripe-wines: {kind: trait, name: "volle, rijpe wijnen met veel alcohol"}
   late-ripening-nebbiolo: {kind: trait, name: late rijping van nebbiolo, article: de}
-  late-harvest: {kind: moment, name: late oogst (vaak pas in oktober), article: een}
+  late-harvest: {kind: moment, name: oogst die vaak pas in oktober valt, article: een}
   acid-tannin-nebbiolo: {kind: trait, name: hoge zuurgraad en stevige tannine van nebbiolo, article: de}
   long-ageing: {kind: trait, name: lange bewaarpotentie, article: een}
   tank-second-fermentation: {kind: method, name: tweede gisting in een tank, article: de}

@@ -30,4 +30,4 @@ edges:
   - {id: cl-cause-own-roots, type: Causation, roles: {cause: phylloxera-free, effect: own-rooted-vines, context: chile},
      misconceptions: ["Amerikaanse onderstammen zijn er verboden", "De bodems zijn te arm voor enten"], explanation: "Zonder druifluis hoeven de stokken niet op een Amerikaanse onderstam te worden geënt; veel staan op eigen wortel."}
   - {id: cl-cause-snowmelt, type: Causation, roles: {cause: andes-snowmelt, effect: irrigation-water, context: chile},
-     misconceptions: ["Veel regen in de zomer", "Grondwater uit de Atacamawoestijn"], explanation: "In het droge Chili komt het irrigatiewater grotendeels van smeltende sneeuw uit de Andes."}
+     misconceptions: ["Ontzilt zeewater uit de Stille Oceaan", "Grondwater uit de Atacamawoestijn"], explanation: "In het droge Chili komt het irrigatiewater grotendeels van smeltende sneeuw uit de Andes."}
