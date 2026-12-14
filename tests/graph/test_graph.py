@@ -99,3 +99,10 @@ def test_typed_lookups_and_edge_indexes(tmp_path):
 def test_graph_from_nodes_and_edges_validates():
     with pytest.raises(ValueError, match="unknown key"):
         Graph({}, {"e": GrapeSet(id="e", explanation="x", area=("nowhere",), grape=("g",))})
+
+
+def test_a_misconception_slug_must_name_a_node(tmp_path):
+    cause = {"id": "wl-cause", "type": "Causation", "roles": {"cause": "graniet", "effect": "klei"},
+             "explanation": "Uitleg.", "misconceptions": ["zand", "basalt"]}
+    with pytest.raises(ValueError, match="unknown key 'basalt'"):
+        world(tmp_path, [cause])

@@ -20,6 +20,10 @@ concepts:
   oxidation: {kind: wine_fault, name: oxidatie, definition: "Zuurstof tast de wijn aan: de kleur wordt bruiner en de frisse fruitaroma's verdwijnen."}
 
 factors:
+  # wrong causes (misconceptions): one statement each
+  residual-sugar: {kind: trait, name: veel restsuiker}
+  added-sugar: {kind: method, name: suiker toevoegen bij de gisting}
+  short-fermentation: {kind: method, name: korte gisting, article: een}
   sugar-to-alcohol: {kind: effect, article: de, name: omzetting van suiker in alcohol en koolzuurgas}
   softer-acidity: {kind: effect, name: zachter zuur}
   no-tartrate-crystals: {kind: effect, name: geen wijnsteenkristallen in de fles}

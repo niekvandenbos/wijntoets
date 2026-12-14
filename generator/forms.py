@@ -20,23 +20,23 @@ SET_SIZE = 3                 # members shown in a set option (fewer when the fac
 
 type Members = tuple[str, ...]   # a set option, members sorted
 type Row = tuple[str, str]       # a table row: (left, right)
-type Misconception = tuple[str, ...]   # ("misconception", text), or the right values sorted
+type Misconception = tuple[str, ...]   # ("misconception", node key), or the right values sorted
 type Order = tuple[str, ...]     # the steps in this order
 
 
 def as_set(ctx: Generator, d: Draft[str], all_wrong: bool = False, areas: Sequence[str] = ()
            ) -> Draft[Members] | None:
-    """Answer: SET_SIZE members of the fact. Each wrong set keeps one different true member, shares one wrong
-    member with the other wrong set and fills up with its own wrong members ({A, B}: {A, w} and {B, w}). Then every
-    option holds members that appear equally often, so counting members gives nothing away (one-swap sets do:
-    the answer is exactly the members seen twice). all_wrong: the wrong sets hold only wrong members, no overlap."""
-    members = d.answers
+    """Answer: SET_SIZE members of the fact. Both wrong sets keep the same true members but one and each adds its own
+    wrong member ({A, B}: {A, x} and {A, y}). Counting members gives nothing away (one-swap sets with different true
+    members do: the answer is exactly the members seen twice), and no single wrong member rules out both wrong sets
+    (a wrong member shared by both does). all_wrong: the wrong sets hold only wrong members, no overlap."""
+    members, member_why = d.answers, d.why
     if len(members) < 2:
         return None
     size = min(len(members), SET_SIZE)
     wrong = _set_wrong(ctx, d, all_wrong, areas)
     answers = [tuple(sorted(c)) for c in combinations(sorted(members), size)]
-    keep = 0 if all_wrong else 1   # true members per wrong set
+    keep = 0 if all_wrong else size - 1   # true members per wrong set
 
     def pool(ans: Members) -> list[Members]:
         """Every wrong set for this answer: `keep` of its members plus wrong members."""
@@ -48,15 +48,14 @@ def as_set(ctx: Generator, d: Draft[str], all_wrong: bool = False, areas: Sequen
         if all_wrong:
             out = [rank[:size], rank[size:2 * size]]
         else:
-            t1, t2 = sorted(ans, key=lambda k: digest(qid, k))[:2]
-            shared, rest = rank[:1], rank[1:]
-            out = [[t1, *shared, *rest[:size - 2]], [t2, *shared, *rest[size - 2:2 * size - 4]]]
+            core = sorted(ans, key=lambda k: digest(qid, k))[:keep]
+            out = [[*core, w] for w in rank[:N_DISTRACTORS]]
         sets = [tuple(sorted(c)) for c in out if len(c) == size]
-        return sets if all(c in cands for c in sets) else []
+        return sets if len(sets) == N_DISTRACTORS and all(c in cands for c in sets) else []
 
     def why(c: Members) -> str:
-        """Why a set is wrong: what its first wrong member belongs to."""
-        return ctx.words.why(next(x for x in c if x not in members))
+        """Why a set is wrong: the draft's own reason for its first wrong member, else what it belongs to."""
+        return (member_why or ctx.words.why)(next(x for x in c if x not in members))
 
     return d.with_options(answers, pool, ctx.words.names, why, pick=pick, together=True)
 
@@ -98,13 +97,15 @@ def as_pair(ctx: Generator, d: Draft[str], edge: Edge, t: Template) -> Draft[Row
                 if a != ans[0] and b != ans[1] and not ctx.truth.linked(left_role, t.ask, a, b)]
 
     def pick(qid: str, ans: Row, cands: list[Row], file: str) -> list[Row]:
-        """Rows from the same country first, each left and right used once in the question."""
+        """Rows from the same country first (area and value: a foreign row next to a local answer gives it away),
+        each left and right used once in the question."""
         out: list[Row] = []
         used = {ans[0], ans[1]}
-        for a, b in sorted(cands, key=lambda c: (not ctx.truth.in_country(c[0], file), digest(qid, *c))):
+        local = ctx.truth.in_country
+        for a, b in sorted(cands, key=lambda c: (not local(c[0], file), not local(c[1], file), digest(qid, *c))):
             if len(out) == N_DISTRACTORS:
                 break
-            if _fair_row(ctx, t, a, b, used):
+            if _fair_row(ctx, t, a, b, used, file):
                 out.append((a, b))
                 used |= {a, b}
         return out[:N_DISTRACTORS]
@@ -148,29 +149,31 @@ def _pair_answers(ctx: Generator, t: Template, edge: Edge, left_role: str) -> li
     return answers
 
 
-def _fair_row(ctx: Generator, t: Template, a: str, b: str, used: set[str]) -> bool:
+def _fair_row(ctx: Generator, t: Template, a: str, b: str, used: set[str], file: str) -> bool:
     """A wrong row may join the question: its left and right are new, and its left doesn't contain or lie in a place
     already used (Niederösterreich next to the Kremstal shares its facts)."""
     if a in used or b in used:
         return False
     if t.factor_kind is FactorKind.SOIL and (not ctx.truth.absence_fair([a]) or not ctx.truth.outliers([a], [b], None)):
         return False   # a big region's soils are never all listed; a soil from next door may grow here too
+    if ctx.truth.in_country(b, file) and not ctx.truth.outliers([a], [b], None):
+        return False   # a value of this country is only wrong for an area when the facts place it far from there
     places = [x for x in used if isinstance(ctx.g.nodes[x], Place)]
     return not any(ctx.truth.related(a, x) or ctx.truth.related(x, a) for x in places)
 
 
 def as_misconceptions(ctx: Generator, d: Draft[str], edge: Edge) -> Draft[Misconception] | None:
     """Answer: all right values as one option ("Een ligging recht op het zuiden en grote temperatuurverschillen").
-    Wrong options: only the fact's misconceptions (wrong causes from other facts can be physically true as well);
-    skipped with fewer than N_DISTRACTORS."""
-    texts: set[Misconception] = {("misconception", s.rstrip(".")) for s in edge.misconceptions}
+    Wrong options: only the fact's misconceptions (wrong causes from other facts can be physically true as well), nodes
+    shown by name like the answer; skipped with fewer than N_DISTRACTORS."""
+    texts: set[Misconception] = {("misconception", k) for k in edge.misconceptions}
     if len(texts) < N_DISTRACTORS:
         return None
 
     def label(c: Misconception) -> str:
-        """A misconception's text, or the right values joined."""
+        """A misconception's name, or the right values joined."""
         if c[0] == "misconception":
-            return c[1]
+            return cap(ctx.words.the(c[1]))
         return cap(join([ctx.words.the(k) for k in c]))
 
     def pick(qid: str, ans: Misconception, cands: list[Misconception], file: str) -> list[Misconception]:
@@ -179,7 +182,7 @@ def as_misconceptions(ctx: Generator, d: Draft[str], edge: Edge) -> Draft[Miscon
 
     def why(c: Misconception) -> str:
         """Every wrong option is a misconception."""
-        return "Dit is een veelgemaakte denkfout."
+        return "Dit is niet goed."
 
     return d.with_options([tuple(sorted(d.answers))], list(texts), label, why, pick=pick)
 

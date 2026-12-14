@@ -43,9 +43,13 @@ def _same_sort(a: Node, c: Node) -> bool:
     if isinstance(a, (Place, Factor, Concept)) and isinstance(c, (Place, Factor, Concept)):
         return c.kind == a.kind
     if isinstance(a, Style) and isinstance(c, Style):
-        if a.color is None:   # a sweetness level or "sparkling": compare like with like
-            return (c.color, c.sweetness is None, c.sparkling) == (None, a.sweetness is None, a.sparkling)
-        return c.color is not None and c.sparkling == a.sparkling   # wines with a colour: rood, droge witte wijn
+        if a.color is None and (a.sparkling or a.fortified):   # a wine type: other wines, never a bare sweetness
+            return c.sparkling or c.fortified or (c.color is not None and c.sweetness is None)
+        if a.color is None:   # a sweetness level: compare like with like
+            return (c.color, c.sparkling or c.fortified, c.sweetness is None) == (None, False, a.sweetness is None)
+        if c.color is None:   # a wine type without colour (mousserende wijn) reads as a wine too, next to rode wijn
+            return a.sweetness is None and not a.sparkling and c.sweetness is None and (c.sparkling or c.fortified)
+        return c.sparkling == a.sparkling   # wines with a colour: rode wijn, droge witte wijn
     if isinstance(a, Level) and isinstance(c, Level):
         return c.classification == a.classification
     if isinstance(a, Aroma) and isinstance(c, Aroma):   # aromas, not the groups or categories of the wheel
@@ -118,7 +122,24 @@ class Ranker:
         out = sorted(fair, key=lambda c: self._score(qid, answer, c, file))
         if isinstance(a, Style):
             out = self._without_nested(answer, out)
+        if isinstance(a, Grape):
+            out = self._spread(out)
         return out
+
+    def _spread(self, ranked: list[str]) -> list[str]:
+        """Wrong grapes from different places: two from one area (xarel·lo and parellada) point at the odd one out,
+        so a grape sharing a place with a better ranked one moves back."""
+        first: list[str] = []
+        later: list[str] = []
+        seen: set[str] = set()
+        for c in ranked:
+            places = self.truth.places_of.get(c, set())
+            if places & seen:
+                later.append(c)
+            else:
+                first.append(c)
+                seen |= places
+        return first + later
 
     def _variant(self, taken: set[str], c: str) -> bool:
         """c shares a name with the answer (taken: its names) or is spelled nearly the same."""

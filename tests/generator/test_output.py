@@ -32,9 +32,10 @@ def test_region_folder_writes_nested_questions_file(tmp_path):
 
 
 def test_shared_terroir_fact_lands_in_its_topic_file(tmp_path):
-    facts = {"factors": {"terrassen": {"kind": "location"}, "erosie": {"name": "minder erosie", "kind": "trait"}},
+    facts = {"factors": {"terrassen": {"kind": "location"}, "erosie": {"name": "minder erosie", "kind": "trait"},
+                         "wind": {"kind": "climate"}, "zon": {"kind": "climate"}},
              "edges": [edge("cause-terrassen", "Causation", {"cause": "terrassen", "effect": "erosie"},
-                            misconceptions=["Door de wind.", "Door de zon."])]}
+                            misconceptions=["wind", "zon"])]}
     write_facts(tmp_path / "facts", {"_terroir.yaml": facts})
     write(Generator(world(tmp_path / "facts")).all(), tmp_path / "out")
     lines = (tmp_path / "out" / "general" / "terroir.jsonl").read_text(encoding="utf-8").splitlines()

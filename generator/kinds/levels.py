@@ -46,11 +46,7 @@ def _ladder(ctx: Generator, cls: str, ranked: list[Level]) -> Iterator[Draft[str
 
     def lower(k: str) -> str:
         """A wrong option for the highest is a lower level."""
-        return f"{cap(words.name(k))} is een lagere trap dan {words.name(top)}."
-
-    def step(k: str) -> str:
-        """Where a level sits on the ladder."""
-        return f"{cap(words.name(k))} is trap {g.get(k, Level).rank} van {len(ranked)}."
+        return f"{cap(words.name(k))} staat lager dan {words.name(top)}."
 
     yield Draft(id=f"highest:{cls}", kind="highest", file=g.questions_file(cls),
                 text=f"Wat is de hoogste trap van {words.the(cls)}?", answers=[top], wrong=keys,
@@ -59,21 +55,31 @@ def _ladder(ctx: Generator, cls: str, ranked: list[Level]) -> Iterator[Draft[str
                               text=f"In welke regel staan de trappen van {words.the(cls)} van laag naar hoog?",
                               answers=[], wrong=[], explanation=order, nodes=[cls, *keys], exam_term=LABELS), keys)
     for below, level in zip(ranked, ranked[1:], strict=False):   # the level directly below
-        # one wrong level above and one further below: only-above options would give the lowest one away
-        up = [lv.key for lv in ranked if _rank(lv) > _rank(level)] or [level.key]
+        # one wrong level above and one further below: only-above options would give the lowest one away; below the
+        # top both come from further below
+        up = [lv.key for lv in ranked if _rank(lv) > _rank(level)]
         down = [lv.key for lv in ranked if _rank(lv) < _rank(below)]
-        if not down:
+        if not down or len(up + down) < N_DISTRACTORS:
             continue
 
         def pick(qid: str, answer: str, cands: list[str], file: str,
                  up: list[str] = up, down: list[str] = down) -> list[str]:
-            """One option from above and one from further below, each the first by digest."""
+            """One option from above and one from further below, each the first by digest (two from below when
+            nothing is above)."""
             sides = [[k for k in ks if k in cands] for ks in (up, down)]
+            if not sides[0]:
+                return sorted(sides[1], key=lambda k: digest(qid, k))[:N_DISTRACTORS]
             return [min(side, key=lambda k: digest(qid, k)) for side in sides if side]
 
+        def step(k: str, below: Level = below) -> str:
+            """Where a wrong level sits next to the answer."""
+            where = "hoger" if _rank(g.get(k, Level)) > _rank(below) else "lager"
+            return f"{cap(words.name(k))} staat {where} dan {below.name}."
+
         yield Draft(id=f"below:{level.key}", kind="below", file=g.questions_file(level.key),
-                    text=f"Welke trap komt direct onder {level.name}?", answers=[below.key], wrong=up + down,
-                    explanation=order, nodes=[cls, level.key, below.key], exam_term=LABELS, why=step, pick=pick)
+                    text=f"Wat komt in {words.the(cls)} direct onder {level.name}?", answers=[below.key],
+                    wrong=up + down, explanation=order, nodes=[cls, level.key, below.key], exam_term=LABELS, why=step,
+                    pick=pick)
 
 
 def sequences(ctx: Generator) -> Iterator[Draft[Order]]:

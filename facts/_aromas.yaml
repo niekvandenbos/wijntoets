@@ -165,6 +165,6 @@ edges:
 
   # aromas from winemaking and ageing (secondary and tertiary aromas)
   - {id: aroma-cause-lees-ageing, type: Causation, roles: {cause: lees-ageing, effect: [brioche, yeast-bread]}, exam_term: 6a.3,
-     distractors: [leather, mushroom], misconceptions: ["De rijping op nieuw eikenhout", "De koele gisting in roestvrijstalen tanks"], explanation: "Tijdens de rijping op de gist vallen de dode gistcellen uiteen; dat geeft de wijn tonen van brioche en brooddeeg."}
+     distractors: [leather, mushroom], misconceptions: [new-oak-ageing, steel-tank], explanation: "Tijdens de rijping op de gist vallen de dode gistcellen uiteen; dat geeft de wijn tonen van brioche en brooddeeg."}
   - {id: aroma-cause-bottle-ageing, type: Causation, roles: {cause: bottle-ageing, effect: [leather, tobacco, mushroom]}, exam_term: 6a.3,
-     distractors: [banana, cherry-candy], misconceptions: ["De rijping op de gist", "De koele gisting in roestvrijstalen tanks"], explanation: "Na lange rijping op fles maakt het frisse fruit plaats voor tertiaire aroma's zoals leer, tabak en paddenstoelen."}
+     distractors: [banana, cherry-candy], misconceptions: [lees-ageing, steel-tank], explanation: "Na lange rijping op fles maakt het frisse fruit plaats voor tertiaire aroma's zoals leer, tabak en paddenstoelen."}

@@ -6,13 +6,13 @@ concepts:
 
 levels:
   fr-bourgogne-regional: {name: regionale AOP, classification: fr-bourgogne-pyramid, rank: 1,
-                          definition: "De druiven mogen uit de hele Bourgogne komen."}
+                          definition: "Wijn van druiven uit de hele Bourgogne."}
   fr-bourgogne-subregional: {name: AOP van een deelgebied, classification: fr-bourgogne-pyramid, rank: 2,
                              definition: "Wijn uit één deel van de Bourgogne, zoals de Côte de Nuits."}
   fr-bourgogne-village: {name: gemeentelijke AOP, classification: fr-bourgogne-pyramid, rank: 3,
                          definition: "Wijn uit diverse wijngaarden binnen één gemeente."}
   fr-bourgogne-premier-cru: {name: premier cru, classification: fr-bourgogne-pyramid, rank: 4,
-                             definition: "Wijn uit een geklasseerde wijngaard binnen een gemeente; de naam van die gemeente staat op het etiket."}
+                             definition: "Wijn uit een geklasseerde wijngaard binnen een gemeente."}
   fr-bourgogne-grand-cru: {name: grand cru, classification: fr-bourgogne-pyramid, rank: 5,
                            definition: "Wijn uit een van de allerbeste wijngaarden, die een eigen AOP heeft."}
   fr-petit-chablis: {name: Petit Chablis, classification: fr-chablis-pyramid, rank: 1}

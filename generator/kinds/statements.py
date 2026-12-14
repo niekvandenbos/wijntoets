@@ -86,9 +86,9 @@ def _sentences(ctx: Generator, area: str, facts: list[Fact]) -> _Sentences:
             key = (t.kind, edge.id, w)
             out.add(key, say(w), edge)
             out.false.append(key)
-        for i, text in enumerate(edge.misconceptions):
+        for i, k in enumerate(edge.misconceptions):   # the fact's own sentence with a hand-picked wrong value
             key = ("misconception", edge.id, str(i))
-            out.add(key, cap(text), edge)
+            out.add(key, say(k), edge)
             out.false.insert(0, key)
     return out
 

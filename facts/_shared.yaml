@@ -1,10 +1,10 @@
 # Nodes used by several countries. Only what is needed; grows with each country.
 # Keys are ASCII slugs; `name` holds the display text when it differs.
 styles:
-  white: {name: wit, color: white}
-  red: {name: rood, color: red}
+  white: {name: witte wijn, color: white}
+  red: {name: rode wijn, color: red}
   rose: {name: rosé, color: rose}
-  sparkling: {name: mousserend, sparkling: true}
+  sparkling: {name: mousserende wijn, sparkling: true}
   # sweetness levels, and colour + sweetness combinations built from them
   dry: {name: droog, sweetness: dry}
   off-dry: {name: halfdroog, sweetness: off_dry}
@@ -15,7 +15,7 @@ styles:
   white-noble-sweet: {name: edelzoete witte wijn, color: white, sweetness: noble_sweet, components: [white, noble-sweet]}
   # --- added for italy ---
   # licht mousserend (frizzante) is its own style, not a component of sparkling: the two must stay apart
-  semi-sparkling: {name: licht mousserend, sparkling: true}
+  semi-sparkling: {name: licht mousserende wijn, sparkling: true}
   red-dry: {name: droge rode wijn, color: red, sweetness: dry, components: [red, dry]}
   red-sweet: {name: zoete rode wijn, color: red, sweetness: sweet, components: [red, sweet]}
   red-semi-sparkling: {name: licht mousserende rode wijn, color: red, sparkling: true, components: [red, semi-sparkling]}
@@ -24,7 +24,7 @@ styles:
   # --- added for spain ---
   fortified: {name: versterkte wijn, fortified: true}
   # --- added for france ---
-  sweet-fortified: {name: versterkte zoete wijn, sweetness: sweet, fortified: true, components: [sweet]}
+  sweet-fortified: {name: versterkte zoete wijn, sweetness: sweet, fortified: true, components: [sweet, fortified]}
 
 # Grapes from the SDEN book: white first, then red, each alphabetical.
 # Names used in only some countries (shiraz, garnacha, ...) go in that country's `synonyms:` section.
@@ -103,10 +103,10 @@ factors:
   most-prestigious: {kind: reputation, name: wijngebied met het meeste aanzien}
   most-important: {kind: reputation, name: belangrijkste deelgebied}
   more-powerful-wines: {kind: trait, name: krachtiger wijnstijl, article: een}
-  complex-aromas-fine-acidity: {kind: trait, name: "rijke, rijpe aroma's met fijn zuur"}
+  complex-aromas: {kind: trait, name: "rijke, rijpe aroma's"}
   # --- added for south-africa, usa, australia, chile, argentina, new-zealand, china, brazil, uruguay ---
   irrigation-needed: {kind: trait, name: behoefte aan irrigatie, article: de}
   old-bush-vines: {kind: trait, name: wijngebied met oude struikstokken (bush vines), article: een}
-  fresh-acidity: {kind: trait, name: behoud van fris zuur}
+  fresh-acidity: {kind: trait, name: behoud van fris zuur, similar: [high-acidity, lively-acidity]}
   rot-risk: {kind: trait, name: kans op schimmel en rot, article: een}
   largest-production: {kind: reputation, name: gebied met de grootste wijnproductie}

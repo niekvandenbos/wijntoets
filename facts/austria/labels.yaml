@@ -48,7 +48,7 @@ concepts:
     name: predicaten
     definition: "Welk predicaat een wijn krijgt, hangt af van het mostgewicht van de druiven."
   ried: {kind: designation, name: Ried, definition: "Een afzonderlijke wijngaard met een eigen naam."}
-  dac: {kind: designation, name: DAC, definition: "Districtus Austriae Controllatus: de herkomst is gegarandeerd en de wijn volgt regels die het typische karakter van de streek bewaken."}
+  dac: {kind: designation, name: DAC, definition: "Districtus Austriae Controllatus: wijn met de typische stijl van zijn streek."}
   trocken: {kind: label_term, name: Trocken, definition: "Droog: hoeveel suiker de wet toestaat, verschilt met het zuurgehalte van de wijn."}
   halbtrocken: {kind: label_term, name: Halbtrocken, definition: "Halfdroog: hoeveel suiker de wet toestaat, verschilt met het zuurgehalte van de wijn."}
 

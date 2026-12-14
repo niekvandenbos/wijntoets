@@ -25,7 +25,7 @@ edges:
   - {id: at-soil-kamptal, type: Terroir, roles: {area: kamptal, factor: [loess, gravel, red-sandstone, terraces]},
      explanation: "Het Kamptal combineert löss, kiezel en rode zandsteen, en heeft terraswijngaarden met grotere hoogteverschillen dan het Kremstal."}
   - {id: at-cause-kamptal, type: Causation, roles: {cause: warmer-drier-climate, effect: more-powerful-wines, context: kamptal},
-     misconceptions: ["Een koeler en natter klimaat dan in het Kremstal.", "Meer regen in de zomer."], explanation: "Omdat het in het Kamptal wat warmer en droger is dan in het Kremstal, worden de wijnen er krachtiger."}
+     misconceptions: [cool-climate, summer-rain], explanation: "Omdat het in het Kamptal wat warmer en droger is dan in het Kremstal, worden de wijnen er krachtiger."}
 
   # --- Wachau ---
   - {id: at-soil-wachau, type: Terroir, roles: {area: wachau, factor: [granite, gneiss, steep-slopes, terraces, south-facing]},
@@ -35,8 +35,10 @@ edges:
      explanation: "Geen Oostenrijks wijngebied heeft zo'n hoog aanzien als de Wachau."}
   - {id: at-cause-wachau-climate-1, type: Causation, roles: {cause: cool-air-waldviertel, effect: day-night-range, context: wachau}, in_scope: false,
      explanation: "'s Nachts daalt koele lucht uit het Waldviertel af naar het Donaudal."}
-  - {id: at-cause-wachau-climate-2, type: Causation, roles: {cause: [south-facing, day-night-range], effect: complex-aromas-fine-acidity, context: wachau},
-     explanation: "Overdag warmt de zon de wijngaarden op en 's nachts koelen ze af; daardoor krijgen de wijnen rijke, rijpe aroma's met een fijn zuur."}
+  - {id: at-cause-wachau-climate-2, type: Causation, roles: {cause: [south-facing, day-night-range], effect: complex-aromas, context: wachau},
+     explanation: "Overdag warmt de zon de wijngaarden op die recht op het zuiden liggen; zo rijpen de druiven goed en krijgen de wijnen rijke aroma's."}
+  - {id: at-cause-wachau-acidity, type: Causation, roles: {cause: day-night-range, effect: fresh-acidity, context: wachau},
+     explanation: "De koele nachten in het Donaudal remmen de rijping, zodat de druiven hun zuur vasthouden."}
 
   # --- Burgenland ---
   - {id: at-climate-burgenland, type: Terroir, roles: {area: burgenland, factor: [warm-climate, steppe-climate]},

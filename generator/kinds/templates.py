@@ -60,6 +60,7 @@ class Template:
     unique: str | None = None         # reverse questions: only when the node(s) in this role belong to no other place
                                       # in any fact (welschriesling: Neusiedlersee and Steiermark, so not asked)
     all_wrong: bool = False           # set: wrong options hold no true member (a partly right soil set reads as right)
+    main: bool = False                # one: only the first listed value is the answer (Hermitage: rood, not wit)
     aroma_text: str | None = None     # text when every effect is an aroma ("gevolg van macération carbonique: banaan"
                                       # reads oddly)
 
@@ -96,7 +97,7 @@ TEMPLATES = (
     Template("crossing", Crossing, "parent", "Welke druif is een van de ouders van {child}?", exam_term=GRAPES),
     Template("grape-style", GrapeStyle, "style", "Welke wijn wordt van {grape} gemaakt?", exam_term=GRAPES),
     Template("area-style", AreaStyle, "style", "Welke wijn is typisch voor {area}?",
-             statement="{ask} is typisch voor {area}."),
+             statement="{ask} is typisch voor {area}.", main=True),
     Template("production", Production, "method", "Hoe wordt {style_wine} {in_area} vaak gemaakt?",
              needs=("area", "style"), exam_term=MAKING),
     Template("eu-category", EuCategory, "eu", "Onder welke EU-categorie valt {level}?", exam_term=LABELS),
@@ -184,6 +185,9 @@ def _from_edge(ctx: Generator, t: Template, edge: Edge) -> Iterator[TemplateDraf
         return
     right = truth.same_claim(edge, t.ask, given) if t.superlative else truth.also_correct(edge, t.ask, given)
     exclude = right | truth.similar(right)
+    if t.superlative and "area" in given:   # a grape that also grows here reads as right next to the flagship
+        exclude |= {k for e in g.of_type(GrapeSet) if set(e.roles.get("area", ())) & set(given["area"])
+                    for k in e.roles["grape"]}
     if t.unique and _elsewhere(ctx, t.unique, given[t.unique], members):
         return   # a reverse question is only fair when the given node has one place
     if t.single and len(members) > 1:
@@ -197,7 +201,7 @@ def _from_edge(ctx: Generator, t: Template, edge: Edge) -> Iterator[TemplateDraf
     if (t.form == "not" or t.all_wrong) and t.factor_kind is FactorKind.SOIL and not truth.absence_fair(areas):
         return   # absence of a soil is only fair for a small area
     if t.form == "not":
-        yield _not_form(ctx, t, base, edge, members, right, exclude, areas)
+        yield _not_form(ctx, t, base, edge, members, exclude, areas)
     elif t.form == "whole":
         yield as_misconceptions(ctx, base, edge)
     elif t.form == "set":
@@ -217,7 +221,7 @@ def _members(ctx: Generator, t: Template, edge: Edge) -> list[str]:
         named = any(ws & words.words(*words.all_names(k)) for ws in wine_words)
         if g.nodes[k].in_scope and t.of_kind(g.nodes[k]) and not named:
             members.append(k)
-    return members
+    return members[:1] if t.main else members
 
 
 def _base(ctx: Generator, t: Template, edge: Edge, members: list[str], given: dict[str, tuple[str, ...]],
@@ -264,25 +268,40 @@ def _pool(ctx: Generator, t: Template, edge: Edge, aromas: bool, file: str, excl
             return all(isinstance(g.nodes[k], Aroma) for k in e.roles.get("effect", ()))
         return g.questions_file(e.id) == file
 
+    def sorts(e: Edge, role: str) -> set[tuple[str, object]]:
+        """The sorts of an edge's nodes in a role (a soil, a climate, a disease, ...)."""
+        return {(type(g.nodes[k]).__name__, getattr(g.nodes[k], "kind", None)) for k in e.roles.get(role, ())}
+
     keys: list[str] = []
+    near: list[str] = []   # like effects of like causes: a soil's effect next to other soil effects
     for e in g.of_type(type(edge)):
         if not e.in_scope or (general(edge) and not (general(e) and like(e))):
             continue
         keys.extend(e.roles.get(t.pool_role, ()))
-    pool = list(dict.fromkeys(keys))
-    return pool if len(set(pool) - exclude) >= N_DISTRACTORS else None
+        if t.pool_role == "effect" and sorts(e, "cause") & sorts(edge, "cause"):
+            near.extend(k for k in e.roles["effect"] if sorts(e, "effect") & sorts(edge, "effect"))
+    for pool in (list(dict.fromkeys(near)), list(dict.fromkeys(keys))):
+        if len(set(pool) - exclude) >= N_DISTRACTORS:
+            return pool
+    return None
 
 
-def _not_form(ctx: Generator, t: Template, base: Draft[str], edge: Edge, members: list[str], right: set[str],
+def _not_form(ctx: Generator, t: Template, base: Draft[str], edge: Edge, members: list[str],
               exclude: set[str], areas: tuple[str, ...]) -> Draft[str] | None:
-    """NOT: the answer is a value placed clearly elsewhere, the wrong options are values stated here or in a related
-    place."""
+    """NOT: the answer is a value placed clearly elsewhere, the wrong options are values the facts state for this
+    place or a region around it ("klopt wel"); values that are merely not wrong here, and relative climates, are
+    never options."""
     g, words, truth = ctx.g, ctx.words, ctx.truth
+    here = {a for area in areas for a in (area, *g.ancestors(area))}
     stated = []
-    for k in right:
-        node = g.nodes[k]
-        if isinstance(node, Factor) and node.kind is t.factor_kind and node.in_scope:
-            stated.append(k)
+    for e in g.of_type(type(edge)):
+        if not e.in_scope or not here & set(e.roles.get("area", ())):
+            continue
+        for k in e.roles.get(t.ask, ()):
+            node = g.nodes[k]
+            if (isinstance(node, Factor) and node.kind is t.factor_kind and node.in_scope and not node.relative
+                    and k not in stated):
+                stated.append(k)
     if len(members) < 2 or len(stated) < N_DISTRACTORS:
         return None
     where = join([words.the(k) for k in areas])

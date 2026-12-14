@@ -32,8 +32,8 @@ edges:
      explanation: "Lagrein en schiava zijn de eigen blauwe druiven van Alto Adige."}
   - {id: it-terroir-alto-adige, type: Terroir, roles: {area: alto-adige, factor: [alps, day-night-range]}, distractors: [steppe-climate, autumn-mist],
      explanation: "Alto Adige ligt in de Alpen, tegen Oostenrijk aan, met warme dagen en koele nachten."}
-  - {id: it-cause-alto-adige, type: Causation, roles: {cause: day-night-range, effect: complex-aromas-fine-acidity, context: alto-adige},
-     misconceptions: ["De koele wind van de Adriatische Zee.", "Een heet, vlak klimaat zonder koele nachten."], explanation: "Warme dagen laten de druiven rijpen, koele nachten houden het zuur vast: de wijnen zijn aromatisch en fris."}
+  - {id: it-cause-alto-adige, type: Causation, roles: {cause: day-night-range, effect: [complex-aromas, fresh-acidity], context: alto-adige},
+     misconceptions: [adriatic-sea, warm-climate], explanation: "Warme dagen laten de druiven rijpen en koele nachten vertragen dat: de aroma's ontwikkelen zich rustig en het zuur blijft bewaard."}
 
   # --- Lombardije ---
   - {id: it-grapes-franciacorta, type: GrapeSet, roles: {area: franciacorta, grape: [chardonnay, pinot-blanc, pinot-noir]},
@@ -89,7 +89,7 @@ edges:
   - {id: it-climate-puglia, type: Terroir, roles: {area: puglia, factor: warm-climate},
      explanation: "Puglia, de hak van de Italiaanse laars, heeft een warm en zonnig mediterraan klimaat."}
   - {id: it-cause-puglia, type: Causation, roles: {cause: warm-climate, effect: full-ripe-wines, context: puglia},
-     misconceptions: ["Een koel en regenachtig klimaat.", "Een vochtig bergklimaat met veel mist."], explanation: "Door veel zon en warmte rijpen de druiven in Puglia goed: de rode wijnen worden vol en rijk aan alcohol."}
+     misconceptions: [cool-climate, humid-climate], explanation: "Door veel zon en warmte rijpen de druiven in Puglia goed: de rode wijnen worden vol en rijk aan alcohol."}
 
   # --- Sicilië ---
   - {id: it-grapes-sicilia, type: GrapeSet, roles: {area: sicilia, grape: [nero-davola, nerello-mascalese, grillo, sangiovese]},
@@ -97,7 +97,7 @@ edges:
   - {id: it-climate-sicilia, type: Terroir, roles: {area: sicilia, factor: drought-and-wind},
      explanation: "Sicilië is droog en winderig."}
   - {id: it-cause-sicilia, type: Causation, roles: {cause: drought-and-wind, effect: low-disease-pressure, context: sicilia},
-     misconceptions: ["Een hoge luchtvochtigheid.", "Veel regen die de sporen van het blad spoelt."], explanation: "Droogte en wind houden het blad droog, zodat meeldauw weinig kans krijgt; biologisch telen is er daardoor relatief makkelijk."}
+     misconceptions: [humid-climate, high-rainfall], explanation: "Droogte en wind houden het blad droog, zodat meeldauw weinig kans krijgt; biologisch telen is er daardoor relatief makkelijk."}
   - {id: it-soil-etna, type: Terroir, roles: {area: etna, factor: volcanic},
      explanation: "De wijngaarden op de hellingen van de Etna staan op vulkanische bodem."}
 

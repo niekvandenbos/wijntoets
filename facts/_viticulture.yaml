@@ -4,6 +4,7 @@ concepts:
   # diseases and pests
   fungal-diseases: {kind: group, name: schimmelziekten, article: de, closed: true}
   pests: {kind: group, name: plagen, article: de, closed: true}
+  sour-rot: {kind: disease, name: zuurrot}
   downy-mildew:
     kind: disease
     group: fungal-diseases
@@ -43,6 +44,18 @@ concepts:
   winter-pruning: {kind: viticulture, name: wintersnoei, definition: "Het hout terugsnoeien tijdens de winterrust; zo bepaalt de wijnboer hoeveel knoppen, en dus trossen, er komen."}
 
 factors:
+  # wrong causes (misconceptions): one statement each
+  fast-ripening: {kind: trait, name: snelle rijping, article: een}
+  late-ripening: {kind: trait, name: late rijping, article: een}
+  thick-skin: {kind: trait, name: dikke schil, article: een}
+  high-yield: {kind: viticulture, name: hoge opbrengst per stok, article: een}
+  high-density: {kind: viticulture, name: hoge plantdichtheid, article: een}
+  machine-harvest: {kind: viticulture, name: machinale oogst}
+  single-vineyard: {kind: viticulture, name: druiven uit één wijngaard}
+  mixed-planting: {kind: viticulture, name: verschillende druivenrassen door elkaar}
+  insecticides: {kind: viticulture, name: bestrijding met insecticiden}
+  ploughing-downhill: {kind: viticulture, name: ploegen in de lengte van de helling}
+  rabbits: {kind: viticulture, name: vraat door konijnen}
   warm-humid-weather: {kind: weather, name: "warm, vochtig weer"}
   spring-frost: {kind: weather, name: voorjaarsvorst}
   damaged-buds: {kind: effect, name: beschadigde knoppen en jonge scheuten}
@@ -53,7 +66,7 @@ factors:
 
 edges:
   - {id: vt-cause-humid-diseases, type: Causation, roles: {cause: warm-humid-weather, effect: [downy-mildew, oidium, grey-rot]},
-     exam_term: 2b.3, misconceptions: ["Strenge vorst in de winter", "Een droge, zonnige zomer"], explanation: "Schimmels groeien het best als het warm en vochtig is; dan slaan valse meeldauw, oïdium en grijze rot toe."}
+     exam_term: 2b.3, misconceptions: [harsh-winters, warm-dry-summers], explanation: "Schimmels groeien het best als het warm en vochtig is; dan slaan valse meeldauw, oïdium en grijze rot toe."}
   - {id: vt-cause-phylloxera, type: Causation, roles: {cause: phylloxera, effect: root-damage}, exam_term: 2b.3,
      explanation: "Phylloxera is een luis die de wortels van Europese wijnstokken aantast, waardoor de stok afsterft. Daarom ent men ze op Amerikaanse onderstammen."}
   - {id: vt-cause-spring-frost, type: Causation, roles: {cause: spring-frost, effect: damaged-buds}, exam_term: 2b.3,

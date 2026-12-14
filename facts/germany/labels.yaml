@@ -56,7 +56,7 @@ concepts:
   lieblich: {kind: label_term, name: Lieblich, definition: "Een etiketterm voor wijn die duidelijk zoet smaakt."}
   sekt: {kind: label_term, name: Sekt, definition: "Duitse mousserende wijn, vaak in de tank gemaakt en zonder nadere herkomst."}
   deutscher-sekt: {kind: label_term, name: Deutscher Sekt, definition: "Mousserende wijn waarvan de basiswijn uit Duitse druiven is gemaakt."}
-  winzersekt: {kind: label_term, name: Winzersekt, definition: "Mousserende kwaliteitswijn van de wijnboer zelf, gemaakt volgens de traditionele methode, vaak van riesling."}
+  winzersekt: {kind: label_term, name: Winzersekt, definition: "Mousserende wijn van de wijnboer zelf, volgens de traditionele methode."}
   bocksbeutel: {kind: bottle, name: Bocksbeutel, definition: "De platte, bolle fles waarin wijn uit Franken traditioneel wordt gebotteld."}
 
 edges:

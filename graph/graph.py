@@ -88,6 +88,8 @@ class Graph:
             self._validate_refs(node, self._where(node.key))
         for edge in self.edges.values():
             self._validate_refs(edge, self._where(edge.id))
+            for key in edge.misconceptions:   # wrong causes are nodes too: one statement each, named like the answer
+                self._check(f"{self._where(edge.id)}.misconceptions", key, (Node,))
         for node in self.nodes.values():   # after the refs: these rules look up the nodes a node points at
             self._validate_node(node)
         self._validate_zones()

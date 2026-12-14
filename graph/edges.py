@@ -20,7 +20,7 @@ class Edge(Model):
     exam_term: str | None = None
     date_sensitive: bool = False
     distractors: tuple[str, ...] = ()
-    misconceptions: tuple[str, ...] = ()
+    misconceptions: tuple[str, ...] = ()   # node keys of hand-picked wrong values (causes); not a role
     in_scope: bool = True
 
     ROLE_TYPES: ClassVar[dict[str, tuple[type, ...]]] = {}   # role -> allowed node classes

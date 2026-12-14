@@ -24,7 +24,9 @@ def test_set_form_on_a_small_graph(tmp_path):
     q = made[1]
     assert q.answer == "Alba en bianca"
     kept = [split(d.text) & {"alba", "bianca"} for d in q.distractors]
-    assert all(len(k) == 1 for k in kept) and kept[0] != kept[1]   # each wrong set keeps a different true member
+    added = [split(d.text) - {"alba", "bianca"} for d in q.distractors]
+    assert len(kept[0]) == 1 and kept[0] == kept[1]   # both wrong sets keep the same true member
+    assert all(len(a) == 1 for a in added) and not added[0] & added[1]   # each adds its own wrong member
 
 
 def test_order_form_swaps_neighbours(tmp_path):
@@ -41,9 +43,10 @@ def test_misconceptions_form_needs_two(tmp_path):
     gen = Generator(graph)
     edge = graph.edges["wl-soil-kalkberg"]
     assert as_misconceptions(gen, draft(answers=["leisteen"]), edge) is None
-    told = edge.model_copy(update={"misconceptions": ("Door de wind.", "Door de regen.")})
+    told = edge.model_copy(update={"misconceptions": ("klei", "zand")})
     made_draft = as_misconceptions(gen, draft(answers=["leisteen"]), told)
     assert made_draft is not None
     made = gen.build(made_draft)
     assert made is not None
-    assert {d.text for d in made[1].distractors} == {"Door de wind", "Door de regen"}
+    assert {d.text for d in made[1].distractors} == {"Klei", "Zand"}   # shown by name, like the answer
+

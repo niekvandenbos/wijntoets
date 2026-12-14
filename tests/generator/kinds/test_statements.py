@@ -2,13 +2,13 @@ import pytest
 
 from tests.conftest import edge, generate, world, wrong
 
-MISCONCEPTION = "In de Kalkberg groeit vooral tinta."
+MISCONCEPTION = "In de Kalkberg wordt veel tinta verbouwd."   # the fact's sentence with its hand-picked wrong grape
 
 
 @pytest.fixture(scope="module")
 def made(tmp_path_factory) -> dict[str, dict]:
     edges = [edge("wl-grapes-kalkberg", "GrapeSet", {"area": "kalkberg", "grape": "alba"},
-                  misconceptions=[MISCONCEPTION]),
+                  misconceptions=["tinta"]),
              edge("wl-style-kalkberg", "AreaStyle", {"area": "kalkberg", "style": "white"})]
     return generate(world(tmp_path_factory.mktemp("facts"), edges), "statement")
 

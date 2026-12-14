@@ -105,7 +105,7 @@ def _zone_set(ctx: Generator, s: ZoneSet, zone_of: dict[str, dict[str, ZoneMembe
         texts = " ".join(dict.fromkeys(inside[a].explanation for a in inside))
         yield as_set(ctx, Draft(id=f"zone-all:{z}", kind="zone-all", file=file,
                                 text=f"Welke gebieden {words.in_(area)} liggen {words.in_(z)}?", answers=list(inside),
-                                wrong=outside, explanation=texts, nodes=nodes))
+                                wrong=outside, explanation=texts, nodes=nodes, why=say))
 
 
 def _zone(ctx: Generator, s: ZoneSet, z: str, a: str, e: ZoneMember) -> Draft[str]:

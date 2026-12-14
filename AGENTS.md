@@ -20,13 +20,13 @@ enter this repo or its history: `../data/bank.json`, `../index.html`, `ingest/`,
 
 - Code, identifiers, file and folder names, YAML keys and field names, docstrings, comments, README and
   developer docs are in English.
-- Content is in Dutch: the text inside facts (display names, `definition`, `explanation`, `misconceptions`),
+- Content is in Dutch: the text inside facts (display names, `definition`, `explanation`),
   generated questions, and everything the site shows to users.
 
 ## Decisions
 
 - Only graph-generated questions; no question with origin = bank. Free text (`explanation`, `definition`,
-  `misconceptions`) must be our own wording, checked against the private bank and book extracts before publishing.
+  display names) must be our own wording, checked against the private bank and book extracts before publishing.
 - Question ID = question kind (a `key` per template, a fixed name per structural generator) + the node keys or
   edge IDs it is about. Anchors only, never chosen options or list positions. Node keys and edge IDs are
   permanent; fix spelling via `name:`, real renames go in `facts/_renamed.yaml`.
@@ -90,11 +90,13 @@ and `kinds/` (one module per topic, listed in `kinds.KINDS`). A new kind is one 
 asked role, form", else a function in `kinds/` yielding Drafts, plus a test. Every question is
 single-answer with 3 options (answer + 2 distractors), like the exam. An option is a node, a set, a table row
 "gebied – druif", a statement ("Welke bewering over X is juist?"), an order, or the wrong value in a NOT question ("Welke bodem hoort NIET bij de Wachau?").
-Fairness rules: a wrong set keeps one different true member and shares one wrong member with the other wrong set, so
-counting members gives nothing away (soil sets: only wrong members); a terroir fact listing several values of one kind
+Fairness rules: both wrong sets keep the same true members but one and each adds its own wrong member, so counting
+members gives nothing away and no single wrong member rules out both (soil sets: only wrong members); a terroir fact listing several values of one kind
 gets NOT and set questions instead of "which one"; reverse questions (grape → area) only when the grape belongs to no
 other place in any fact; effects further down a cause chain (and causes further up), other effects of the same cause
-anywhere, and every cause and effect of a fact about the same or a related place count as right; `within` claims take wrong options from inside that place. Unstated
+anywhere, and every cause and effect of a fact about the same or a related place count as right; `within` claims take wrong options from inside that place. A NOT question's wrong options are values the facts state for the place or a region around it
+(never a merely unknown value or a relative climate); "typisch voor" asks only an area's first listed style; the two
+wrong grapes of a question come from different places; a superlative (flagship) never offers a grape grown there. Unstated
 is not false: a NOT answer must be placed clearly elsewhere by the facts (≥ 100 km away), and soil absence (NOT,
 all-wrong soil sets, wrong soil rows and statements) is only asked for subregions and appellations without areas of
 their own (not for a district like the Médoc); grapes of the whole country are never wrong for one of its areas; a
@@ -103,7 +105,9 @@ a country or region holds for its areas; a colour is only wrong for an area (or 
 one colour (Sancerre makes red and white, so rosé is unknown there); relative climates (`Factor.relative: true`, "wat warmer ...") are never
 options; a style never appears next to its part or whole (wit and droge witte wijn, zoet and edelzoet); label terms
 for the same sweetness (demi-sec, halbtrocken, feinherb) are never wrong definitions for each other; cause options
-are the fact's misconceptions only (skipped with fewer than 2); hand-picked
+are the fact's misconceptions only (skipped with fewer than 2): `misconceptions:` lists node keys, one statement
+each so a wrong cause reads like the answer (new ones go in the shared files when generic), and a statement fact
+fills its own sentence with them; hand-picked
 `distractors:` are ranked; NOT answers prefer values of several places; place options come from the same country
 when there are enough; islands are left out of north/south, which compares places of one kind only; no NOT form for
 location; wrong pair rows never use an area containing or inside another one in the question; north/south only with

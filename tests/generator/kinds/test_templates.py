@@ -74,11 +74,10 @@ def test_pair_rows_are_wrong_facts(made):
 def test_hand_picked_distractors_and_misconceptions_go_first(tmp_path):
     edges = [edge("wl-flagship", "Flagship", {"area": "hoogland", "grape": "alba"}, distractors=["bianca"]),
              edge("wl-cause", "Causation", {"cause": "meer", "effect": "mist", "context": "kalkberg"},
-                  misconceptions=["Door de zure grond.", "Door de droge wind."])]
+                  misconceptions=["klei", "zand"])]
     qs = generate(world(tmp_path, edges, factors={"meer": {"kind": "location"}, "mist": {"kind": "climate"}}))
     assert "Bianca" in wrong(qs["flagship:wl-flagship"])   # same country: never picked without the hand
-    # only misconceptions, without their period (the answer has none either)
-    assert wrong(qs["cause:wl-cause"]) == {"Door de zure grond", "Door de droge wind"}
+    assert wrong(qs["cause:wl-cause"]) == {"Klei", "Zand"}   # only misconceptions, by name like the answer
 
 
 def test_styles_count_with_their_parts(tmp_path):
@@ -110,7 +109,7 @@ TERROIR = {
                 "wind": {"kind": "climate"}, "drogere-druiven": {"name": "drogere druiven", "kind": "trait"},
                 "zon": {"kind": "climate"}, "rijpere-druiven": {"name": "rijpere druiven", "kind": "trait"}},
     "edges": [edge("cause-terrassen", "Causation", {"cause": "terrassen", "effect": "minder-erosie"},
-                   misconceptions=["Door de wind.", "Door de zon."]),
+                   misconceptions=["wind", "zon"]),
               edge("cause-wind", "Causation", {"cause": "wind", "effect": "drogere-druiven"}),
               edge("cause-zon", "Causation", {"cause": "zon", "effect": "rijpere-druiven"})],
 }
@@ -134,7 +133,7 @@ WINEMAKING = {
     "aromas": {"vanille": {"depth": 3}, "fris-fruit": {"name": "fris fruit", "depth": 3}, "peer": {"depth": 3}},
     "edges": [edge("wm-remedy-oxidatie", "Remedy", {"problem": "oxidatie", "remedy": ["sulfiet", "gas"]}),
               edge("wm-cause-eik", "Causation", {"cause": "eik", "effect": "vanille"},
-                   misconceptions=["Door de koude gisting.", "Door de rijping op staal."]),
+                   misconceptions=["kou", "staal"]),
               edge("wm-cause-staal", "Causation", {"cause": "staal", "effect": "fris-fruit"}),
               edge("wm-cause-kou", "Causation", {"cause": "kou", "effect": "peer"})],
 }

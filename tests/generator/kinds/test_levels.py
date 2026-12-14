@@ -37,13 +37,16 @@ def made(tmp_path_factory) -> dict[str, dict]:
 def test_ladder_highest_order_and_below(made):
     highest = made["highest:wl-klassen"]
     assert highest["answer"] == "Grand Cru"
-    assert all("lagere trap" in d["explanation"] for d in highest["distractors"])
+    assert all("staat lager dan Grand Cru" in d["explanation"] for d in highest["distractors"])
     order = made["order:wl-klassen"]
     assert order["answer"] == "Landwijn, Kwaliteitswijn, Premier Cru, Grand Cru"
     assert all(sorted(d["text"].split(", ")) == sorted(LEVELS.values()) for d in order["distractors"])
     q = made["below:wl-c"]
     assert q["answer"] == "Kwaliteitswijn" and wrong(q) == {"Grand Cru", "Landwijn"}   # one above, one further below
     assert "below:wl-b" not in made   # nothing further below the answer: only-above options give it away
+    top = made["below:wl-d"]   # nothing above the top: both wrong options from further below, never the top itself
+    assert top["answer"] == "Premier Cru" and wrong(top) == {"Kwaliteitswijn", "Landwijn"}
+    assert "Wat komt in" in top["question"] and "trap" not in top["question"]
 
 
 def test_steps_of_a_process_in_order(made):
