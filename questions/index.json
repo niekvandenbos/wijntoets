@@ -1090,7 +1090,7 @@
   "area-style:it-style-orvieto": "a29e9fd9",
   "area-style:it-style-trebbiano-dabruzzo": "cdc1efa5",
   "area-style:it-style-verdicchio": "61a41aa6",
-  "cause-effect:it-cause-alto-adige": "57c94f41",
+  "cause-effect:it-cause-alto-adige": "97d9e757",
   "cause-effect:it-cause-puglia": "e2161656",
   "cause-effect:it-cause-sicilia": "b7ddf245",
   "cause:it-cause-alto-adige": "5b7ce3ee",
@@ -1303,7 +1303,7 @@
  },
  "new-zealand": {
   "aroma:nz-aroma-marlborough": "a3311754",
-  "cause-effect:nz-cause-marlborough": "ac4bb479",
+  "cause-effect:nz-cause-marlborough": "3d275424",
   "cause:nz-cause-marlborough": "acfa3dcf",
   "claim-within:nz-location-central-otago": "4981505e",
   "contains-all:south-island": "89104e1b",
