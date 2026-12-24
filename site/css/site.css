@@ -366,6 +366,8 @@ body.full-height .site-footer { padding: 4px 20px; }  /* the page never scrolls 
 }
 .overview button.answered { background: var(--wine-light); color: var(--wine); border-color: var(--wine-light); }
 .overview button.current { border-color: var(--wine); box-shadow: inset 0 0 0 1px var(--wine); color: var(--wine); }
+/* fixed width (em, so bold does not change it): a ticking timer must not re-wrap the session bar */
+#timer { display: inline-block; min-width: 3em; text-align: right; font-variant-numeric: tabular-nums; }
 #timer.low { color: var(--wrong); font-weight: 700; }
 @media (hover: none) { .key-hint { display: none; } }
 
