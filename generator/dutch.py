@@ -119,8 +119,6 @@ class Words:
         grown = self._grown(key)
         if isinstance(node, Grape) and grown:
             return f"{cap(node.name)} wordt veel verbouwd {join([self.in_(k) for k in grown[:3]])}."
-        if isinstance(node, Place) and grown:
-            return f"{cap(self.in_(key))} wordt veel {join([self.name(k) for k in grown[:3]])} verbouwd."
         if isinstance(node, Place) and node.located_in:
             return f"{cap(self.the(key))} ligt in {self.the(node.located_in)}."
         if isinstance(node, (Grape, Wine, Level, Concept)) and node.definition:
@@ -131,6 +129,14 @@ class Words:
             adjective = GRAPE_ADJ.get(node.style, "")   # a style key: only white, red and rose have one
             return f"{cap(node.name)} is een {adjective} druif die hier niet bij hoort.".replace("  ", " ")
         return f"{cap(node.name)} hoort hier niet bij."
+
+    def why_grapes(self, key: str) -> str:
+        """Why an area is a wrong option in a question about grapes: what it does grow (other questions about areas are
+        about where they lie, so `why` says that)."""
+        grown = self._grown(key)
+        if not grown:
+            return self.why(key)
+        return f"{cap(self.in_(key))} wordt veel {join([self.name(k) for k in grown[:3]])} verbouwd."
 
     def _grown(self, key: str) -> list[str]:
         """For a grape the areas that grow much of it, for a place the grapes it grows much of (no countries), in fact

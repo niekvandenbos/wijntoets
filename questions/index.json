@@ -693,10 +693,10 @@
  "france/provence-corsica": {
   "contains:provence": "a4ce6cb9",
   "grape-set-all:fr-grapes-bandol": "febdfc94",
-  "grape-set-all:fr-grapes-corsica": "74405d5c",
+  "grape-set-all:fr-grapes-corsica": "fac4782d",
   "grape-set-all:fr-grapes-cotes-de-provence": "d278be4b",
   "grape-set:fr-grapes-bandol": "0d915228",
-  "grape-set:fr-grapes-corsica": "a8b11a19",
+  "grape-set:fr-grapes-corsica": "c16d5344",
   "grape-set:fr-grapes-cotes-de-provence": "e1cf78ca",
   "located-in:bandol": "4c176012",
   "most-planted:fr-most-planted-bandol": "64c28298",

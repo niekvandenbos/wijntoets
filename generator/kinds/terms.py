@@ -77,8 +77,13 @@ def _synonym(ctx: Generator, grape: Grape, syn: Synonym, where: str) -> Iterator
                 text=f"Hoe heet {grape.name} {words.in_(where)}?", answers=[grape.key], wrong=others,
                 explanation=explanation, nodes=[grape.key, where], label=local.__getitem__, why=why,
                 exam_term=GRAPES)
+    def what(k: str) -> str:
+        """What the wrong grape is: its definition tells welschriesling from riesling better than where it grows."""
+        other = g.get(k, Grape)
+        return f"{cap(other.name)}: {other.definition}" if other.definition else words.why(k)
+
     yield Draft(id=f"synonym-of:{grape.key}:{where}", kind="synonym-of", file=g.questions_file(where),
                 text=f"Welke druif heet {words.in_(where)} {syn.name}?", answers=[grape.key],
-                wrong=[x.key for x in same], explanation=explanation, nodes=[grape.key, where],
+                wrong=[x.key for x in same], explanation=explanation, nodes=[grape.key, where], why=what,
                 exam_term=GRAPES,
                 label=words.name)   # the local name in the question is the point, no leak

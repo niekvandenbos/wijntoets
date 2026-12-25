@@ -182,6 +182,8 @@ def _from_edge(ctx: Generator, t: Template, edge: Edge) -> Iterator[TemplateDraf
     base = _base(ctx, t, edge, members, given, aromas)
     if t.edge is LabelTerm:   # "Roséwijn" next to "Rode wijn" and "Witte wijn"
         base = replace(base, label=lambda k: "Roséwijn" if k == "rose" else ctx.words.name(k))
+    if t.kind == "grape-area":
+        base = replace(base, why=ctx.words.why_grapes)
     if t.form == "pair":   # rows take the template's exam term, not the fact's
         yield as_pair(ctx, replace(base, exam_term=t.exam_term, date_sensitive=False), edge, t)
         return
