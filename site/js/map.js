@@ -36,9 +36,9 @@ function setUp(box) {
 
   function draw() {
     const zoom = base[2] / view[2];
-    // names and dots keep their size on screen
-    const unit = view[2] / map.clientWidth;
     map.setAttribute('viewBox', view.join(' '));
+    // names and dots keep their size on screen; a tall country is fitted by height, so ask the SVG for its scale
+    const unit = 1 / map.getScreenCTM().a;
     for (const dot of map.querySelectorAll('.dot')) {
       dot.setAttribute('transform', `translate(${dot.dataset.x} ${dot.dataset.y}) scale(${unit})`);
       dot.style.display = replaced(dot.dataset, zoom) ? 'none' : 'inline';
