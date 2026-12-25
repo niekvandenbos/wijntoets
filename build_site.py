@@ -24,6 +24,8 @@ import socketserver
 from typing import Any
 
 import view
+from graph.graph import Graph
+from pages import pages as study_pages
 
 ROOT = pathlib.Path(__file__).parent
 SITE = ROOT / "site"
@@ -34,14 +36,13 @@ PARTIALS = SITE / "partials"
 SITE_URL = "https://wijntoets.nl"
 
 
-def render(page: pathlib.Path) -> str:
+def render(name: str, html: str) -> str:
     """The page with the shared header (its own nav link marked current) and footer filled in."""
     header = (PARTIALS / "header.html").read_text(encoding="utf-8")
-    header = header.replace(f'<a href="{page.name}"', f'<a href="{page.name}" aria-current="page"')
+    header = header.replace(f'<a href="{name}"', f'<a href="{name}" aria-current="page"')
     footer = (PARTIALS / "footer.html").read_text(encoding="utf-8")
-    html = page.read_text(encoding="utf-8")
-    if not _noindex(page):
-        path = "" if page.stem == "index" else page.stem
+    if not _noindex(html):
+        path = _url_path(name)
         canonical = f'  <link rel="canonical" href="{SITE_URL}/{path}">\n'
         html = html.replace('  <link rel="icon"', canonical + '  <link rel="icon"', 1)
     return html.replace("  <!-- header -->\n", header).replace("  <!-- footer -->\n", footer)
@@ -75,17 +76,22 @@ def _page_order(page: pathlib.Path) -> tuple[bool, str]:
     return page.stem != "index", page.stem
 
 
-def _noindex(page: pathlib.Path) -> bool:
+def _url_path(name: str) -> str:
+    """The clean URL path of a page file."""
+    return "" if name == "index.html" else name.removesuffix(".html")
+
+
+def _noindex(html: str) -> bool:
     """True when the page asks search engines to stay away (it is then left out of the sitemap too)."""
-    return "noindex" in page.read_text(encoding="utf-8")
+    return "noindex" in html
 
 
-def sitemap(pages: list[pathlib.Path]) -> str:
+def sitemap(pages: dict[str, str]) -> str:
     """sitemap.xml listing the pages by their clean URL (the host redirects /x.html to /x)."""
     urls = []
-    for page in filter(lambda p: not _noindex(p), pages):
-        path = "" if page.stem == "index" else page.stem
-        urls.append(f"  <url><loc>{SITE_URL}/{path}</loc></url>\n")
+    for name, html in pages.items():
+        if not _noindex(html):
+            urls.append(f"  <url><loc>{SITE_URL}/{_url_path(name)}</loc></url>\n")
     return ('<?xml version="1.0" encoding="UTF-8"?>\n'
             '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
             f"{''.join(urls)}</urlset>\n")
@@ -96,9 +102,10 @@ def build() -> pathlib.Path:
     graph = view.build(FACTS, QUESTIONS, public=True)
     shutil.rmtree(OUT, ignore_errors=True)
     shutil.copytree(SITE, OUT, ignore=shutil.ignore_patterns("partials"))
-    pages = sorted(SITE.glob("*.html"), key=_page_order)
-    for page in pages:
-        (OUT / page.name).write_text(render(page), encoding="utf-8")
+    pages = {page.name: page.read_text(encoding="utf-8") for page in sorted(SITE.glob("*.html"), key=_page_order)}
+    pages |= study_pages(Graph.load(FACTS), QUESTIONS)
+    for name, html in pages.items():
+        (OUT / name).write_text(render(name, html), encoding="utf-8")
     (OUT / "sitemap.xml").write_text(sitemap(pages), encoding="utf-8")
     (OUT / "js" / "config.js").write_text(config(), encoding="utf-8")
     header_lines = [f"  {name}: {value}\n" for name, value in headers().items()]
@@ -109,11 +116,12 @@ def build() -> pathlib.Path:
 
 
 class DevHandler(http.server.SimpleHTTPRequestHandler):
-    """Serves site/, with /questions/ from questions/ and /viewer.html from the public viewer build it was given
-    (bind it with functools.partial)."""
+    """Serves site/, with /questions/ from questions/, and the public viewer build and study pages it was given
+    (bind them with functools.partial)."""
 
-    def __init__(self, *a: Any, viewer: pathlib.Path, **kw: Any) -> None:
+    def __init__(self, *a: Any, viewer: pathlib.Path, study: dict[str, str], **kw: Any) -> None:
         self.viewer = viewer   # set first: the base __init__ already handles the request
+        self.study = study
         super().__init__(*a, **kw)
 
     def translate_path(self, path: str) -> str:
@@ -129,12 +137,15 @@ class DevHandler(http.server.SimpleHTTPRequestHandler):
         """js/config.js from the environment, pages with header and footer filled in, other files as they are."""
         if self.path.split("?")[0] == "/js/config.js":
             return self.send(config().encode("utf-8"), "text/javascript; charset=utf-8")
+        name = self.path.split("?")[0].lstrip("/")
+        if name in self.study:
+            return self.send(render(name, self.study[name]).encode("utf-8"), "text/html; charset=utf-8")
         path = pathlib.Path(self.translate_path(self.path))
         if path.is_dir():
             path /= "index.html"
         if path.suffix != ".html" or path.parent != SITE or not path.exists():
             return super().do_GET()
-        self.send(render(path).encode("utf-8"), "text/html; charset=utf-8")
+        self.send(render(path.name, path.read_text(encoding="utf-8")).encode("utf-8"), "text/html; charset=utf-8")
 
     def end_headers(self) -> None:
         """Add the security headers to every response."""
@@ -161,7 +172,8 @@ def main() -> None:
         print(f"wrote {build()}")
         return
     viewer = view.build(FACTS, QUESTIONS, public=True)
-    handler = functools.partial(DevHandler, directory=str(SITE), viewer=viewer)
+    study = study_pages(Graph.load(FACTS), QUESTIONS)
+    handler = functools.partial(DevHandler, directory=str(SITE), viewer=viewer, study=study)
     socketserver.TCPServer.allow_reuse_address = True  # restart right away on the same port
     with socketserver.TCPServer(("127.0.0.1", args.port), handler) as server:
         print(f"http://localhost:{args.port}  (Ctrl+C to stop)")
