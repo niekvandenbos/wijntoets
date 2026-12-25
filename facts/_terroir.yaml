@@ -61,7 +61,7 @@ factors:
   humid-climate: {kind: climate, name: vochtig klimaat}
   harsh-winters: {kind: climate, name: strenge winters, similar: [continental-climate, steppe-climate]}
   rain-shadow: {kind: location, name: regenschaduw van een gebergte, article: de}
-  less-erosion: {kind: trait, name: minder erosie}
+  less-erosion: {kind: health, name: minder erosie}
   north-facing: {kind: location, name: ligging op het noorden, article: een}
   douro-river: {kind: river, name: Douro (Duero), article: de}
   atlantic-coast: {kind: location, name: ligging aan de Atlantische kust, article: een}

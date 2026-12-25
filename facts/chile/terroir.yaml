@@ -8,13 +8,13 @@ factors:
   desert-groundwater: {kind: trait, name: grondwater uit de woestijn}
   humboldt-current: {kind: climate, name: koude Humboldtstroom, article: de}
   coastal-range: {kind: location, name: Kustketen, article: de}
-  warmer-than-coast: {kind: trait, name: hogere temperatuur dan aan de kust, article: een}
-  few-fungal-diseases: {kind: trait, name: weinig schimmelziekten}
+  warmer-than-coast: {kind: site, name: hogere temperatuur dan aan de kust, article: een}
+  few-fungal-diseases: {kind: health, name: weinig schimmelziekten}
   geographic-isolation: {kind: location, name: geïsoleerde ligging, article: een}
-  phylloxera-free: {kind: trait, name: vrijwel geen phylloxera}
-  own-rooted-vines: {kind: trait, name: stokken op eigen wortel}
+  phylloxera-free: {kind: health, name: vrijwel geen phylloxera}
+  own-rooted-vines: {kind: work, name: stokken op eigen wortel}
   andes-snowmelt: {kind: climate, name: smeltwater uit de Andes, article: het}
-  irrigation-water: {kind: trait, name: water voor irrigatie in een droog klimaat}
+  irrigation-water: {kind: site, name: water voor irrigatie in een droog klimaat}
 
 edges:
   # --- zones ---

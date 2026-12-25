@@ -1,14 +1,14 @@
 # Bordeaux: soils, banks, causes.
 
 factors:
-  cabernet-on-gravel: {kind: trait, name: vooral cabernet sauvignon in de wijngaarden}
+  cabernet-on-gravel: {kind: grape_choice, name: vooral cabernet sauvignon in de wijngaarden}
   uneven-noble-rot: {kind: trait, name: ongelijkmatig optredende edelrot}
-  several-picking-rounds: {kind: trait, name: oogst in meerdere plukrondes}
-  concentrated-sweet-wine: {kind: trait, name: geconcentreerde zoete wijn}
+  several-picking-rounds: {kind: work, name: oogst in meerdere plukrondes}
+  concentrated-sweet-wine: {kind: wine, name: geconcentreerde zoete wijn}
   cabernet-tannin-acidity: {kind: trait, name: veel tannine en zuur uit cabernet sauvignon}
-  ageing-potential: {kind: trait, name: groot bewaarpotentieel, article: een}
+  ageing-potential: {kind: wine, name: groot bewaarpotentieel, article: een}
   merlot-in-blend: {kind: trait, name: merlot in de assemblage}
-  rounder-wine: {kind: trait, name: rondere en zachtere wijn}
+  rounder-wine: {kind: wine, name: rondere en zachtere wijn}
   near-libourne: {kind: location, name: ligging rond de stad Libourne, article: een}
   upstream-medoc: {kind: location, name: "ligging stroomopwaarts, in het zuidelijke deel van de Médoc", article: een}
   no-chateau-classification: {kind: reputation, name: topgebied zonder officiële classificatie van châteaus}

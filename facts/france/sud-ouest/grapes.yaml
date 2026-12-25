@@ -11,7 +11,7 @@ synonyms:
 
 factors:
   next-to-bordeaux: {kind: position, name: "ligging naast Bordeaux, met dezelfde druiven"}
-  bordeaux-style: {kind: trait, name: wijnen in de stijl van Bordeaux}
+  bordeaux-style: {kind: wine, name: wijnen in de stijl van Bordeaux}
 
 edges:
   # --- grapes ---

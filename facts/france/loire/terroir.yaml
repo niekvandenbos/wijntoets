@@ -6,7 +6,8 @@ factors:
   tannic-cabernet-franc: {kind: trait, name: cabernet franc met meer tannine dan cabernet sauvignon}
   cool-maritime-climate: {kind: climate, name: koel zeeklimaat, article: een, similar: [cool-climate]}
   early-ripening-cabernet-franc: {kind: trait, name: cabernet franc die eerder rijpt dan cabernet sauvignon}
-  cabernet-franc-preferred: {kind: trait, name: voorkeur voor het telen van cabernet franc boven cabernet sauvignon}
+  cabernet-franc-preferred: {kind: grape_choice, name: voorkeur voor het telen van cabernet franc boven cabernet sauvignon}
+  cabernet-sauvignon-preferred: {kind: grape_choice, name: voorkeur voor het telen van cabernet sauvignon boven cabernet franc, in_scope: false}
   near-tours: {kind: location, name: ligging bij de stad Tours, article: een}
 
 edges:
@@ -16,5 +17,8 @@ edges:
      misconceptions: [warm-dry-summers, later-harvest], explanation: "Door het koele zeeklimaat houden de druiven veel zuur, zodat de wijnen fris zijn."}
   - {id: fr-cause-loire-cabernet-franc, type: Causation, roles: {cause: early-ripening-cabernet-franc, effect: cabernet-franc-preferred, context: loire},
      misconceptions: [late-ripening-cabernet-franc, tannic-cabernet-franc], explanation: "Cabernet franc rijpt eerder dan cabernet sauvignon en past daardoor beter bij het koelere klimaat van de Loire."}
+  - {id: fr-cause-loire-cool, type: Causation, roles: {cause: cool-climate, effect: cabernet-franc-preferred, context: loire},
+     distractors: [cabernet-sauvignon-preferred, cabernet-on-gravel],
+     explanation: "In het koelere klimaat van de Loire wordt cabernet franc beter rijp dan de later rijpende cabernet sauvignon."}
   - {id: fr-location-vouvray, type: Terroir, roles: {area: vouvray, factor: near-tours},
      explanation: "Vouvray ligt in de Touraine, net ten oosten van de stad Tours."}

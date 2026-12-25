@@ -1,7 +1,7 @@
 # China: climate and causes.
 
 factors:
-  winter-damage: {kind: trait, name: doodgevroren stokken}
+  winter-damage: {kind: health, name: doodgevroren stokken}
   burying-vines: {kind: vineyard_term, name: ingraven van de stokken, article: het}
 
 edges:

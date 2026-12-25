@@ -2,7 +2,7 @@
 
 factors:
   cool-sea-breeze: {kind: climate, name: koele zeewind van de oceaan, article: de, similar: [cool-climate]}
-  fresher-lighter-wines: {kind: trait, name: frissere wijn met minder alcohol, article: een}
+  fresher-lighter-wines: {kind: wine, name: frissere wijn met minder alcohol, article: een}
   near-cape-town: {kind: location, name: ligging vlak bij Kaapstad, article: een}
 
 edges:

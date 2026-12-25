@@ -94,7 +94,7 @@ grapes:
 factors:
   danube: {kind: river, name: Donau, article: de}
   noble-rot: {kind: trait, name: edelrot}
-  high-acidity: {kind: trait, name: veel zuur in de druiven}
+  high-acidity: {kind: fruit, name: veel zuur in de druiven}
   # generic traits of wines, used in Claim and Causation edges
   single-variety: {kind: trait, name: wijn van één druivensoort}
   blends: {kind: trait, name: mengelingen van druiven}
@@ -102,11 +102,11 @@ factors:
   versatile: {kind: reputation, name: veelzijdig wijngebied, article: een}
   most-prestigious: {kind: reputation, name: wijngebied met het meeste aanzien}
   most-important: {kind: reputation, name: belangrijkste deelgebied}
-  more-powerful-wines: {kind: trait, name: krachtiger wijnstijl, article: een}
-  complex-aromas: {kind: trait, name: "rijke, rijpe aroma's"}
+  more-powerful-wines: {kind: wine, name: krachtiger wijnstijl, article: een}
+  complex-aromas: {kind: wine, name: "rijke, rijpe aroma's"}
   # --- added for south-africa, usa, australia, chile, argentina, new-zealand, china, brazil, uruguay ---
-  irrigation-needed: {kind: trait, name: behoefte aan irrigatie, article: de}
+  irrigation-needed: {kind: work, name: behoefte aan irrigatie, article: de}
   old-bush-vines: {kind: trait, name: wijngebied met oude struikstokken (bush vines), article: een}
-  fresh-acidity: {kind: trait, name: behoud van fris zuur, similar: [high-acidity, lively-acidity]}
-  rot-risk: {kind: trait, name: kans op schimmel en rot, article: een}
+  fresh-acidity: {kind: wine, name: behoud van fris zuur, similar: [high-acidity, lively-acidity]}
+  rot-risk: {kind: health, name: kans op schimmel en rot, article: een}
   largest-production: {kind: reputation, name: gebied met de grootste wijnproductie}

@@ -2,8 +2,8 @@
 
 factors:
   good-drainage: {kind: soil_trait, name: goede afwatering}
-  much-sun: {kind: trait, name: veel zon}
-  ripe-grapes: {kind: trait, name: volledig rijpe druiven}
+  much-sun: {kind: site, name: veel zon}
+  ripe-grapes: {kind: fruit, name: volledig rijpe druiven}
   dordogne: {kind: river, name: Dordogne, article: de}
   garonne: {kind: river, name: Garonne, article: de}
   lot: {kind: river, name: Lot, article: de}

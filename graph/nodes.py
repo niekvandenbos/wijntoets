@@ -55,6 +55,13 @@ class FactorKind(StrEnum):
 
     CLIMATE = "climate"
     EFFECT = "effect"
+    # what a cause leads to, split so a wrong effect is one of the same sort as the answer
+    FRUIT = "fruit"                  # how the grapes come out (ripe, much sugar)
+    GRAPE_CHOICE = "grape_choice"    # which grape is planted
+    HEALTH = "health"                # disease, pests, damage
+    SITE = "site"                    # conditions in the vineyard (sun, drainage, water)
+    WINE = "wine"                    # character of the wine
+    WORK = "work"                    # what the grower does (harvest, nets, irrigation)
     LOCATION = "location"
     METHOD = "method"
     MOMENT = "moment"

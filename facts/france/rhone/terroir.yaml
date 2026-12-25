@@ -3,7 +3,7 @@
 factors:
   mistral: {kind: climate, name: mistral, article: de}
   galets: {kind: soil, name: grote ronde kiezels (galets), similar: [gravel]}
-  warmth-at-night: {kind: trait, name: warmte die 's nachts weer vrijkomt}
+  warmth-at-night: {kind: site, name: warmte die 's nachts weer vrijkomt}
 
 edges:
   - {id: fr-wind-rhone, type: Terroir, roles: {area: rhone, factor: mistral},

@@ -3,7 +3,7 @@
 factors:
   ocean-nearby: {kind: location, name: oceaan dichtbij, article: de}
   moderate-climate: {kind: climate, name: gematigd klimaat, article: een}
-  later-harvest: {kind: trait, name: latere oogst, article: een}
+  later-harvest: {kind: work, name: latere oogst, article: een}
   coolest-area: {kind: reputation, name: koelste wijngebied}
 
 edges:

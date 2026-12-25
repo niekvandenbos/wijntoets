@@ -2,7 +2,7 @@
 
 factors:
   fungus-resistant: {kind: trait, name: rassen die weinig vatbaar zijn voor schimmelziekten}
-  less-spraying: {kind: trait, name: minder spuiten in de wijngaard}
+  less-spraying: {kind: work, name: minder spuiten in de wijngaard}
 
 edges:
   - {id: nl-cause-resistant, type: Causation, roles: {cause: fungus-resistant, effect: less-spraying, context: netherlands},

@@ -1,12 +1,12 @@
 # Verenigde Staten: climate, causes and claims.
 
 factors:
-  consistent-vintages: {kind: trait, name: weinig verschil tussen de oogstjaren}
+  consistent-vintages: {kind: wine, name: weinig verschil tussen de oogstjaren}
   pacific-fog: {kind: climate, name: ochtendmist van de Stille Oceaan, article: de}
   bay-fog: {kind: climate, name: mist en koele wind van de baai van San Francisco, article: de}
-  cooler-south: {kind: trait, name: koeler zuidelijk deel, article: een, similar: [cool-climate]}
-  high-sugar: {kind: trait, name: veel suiker in de druiven}
-  high-alcohol-wine: {kind: trait, name: wijn met veel alcohol, article: een}
+  cooler-south: {kind: site, name: koeler zuidelijk deel, article: een, similar: [cool-climate]}
+  high-sugar: {kind: fruit, name: veel suiker in de druiven}
+  high-alcohol-wine: {kind: wine, name: wijn met veel alcohol, article: een}
 
 edges:
   # --- California ---

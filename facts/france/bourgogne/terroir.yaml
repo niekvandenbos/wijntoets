@@ -2,10 +2,10 @@
 
 factors:
   northern-location: {kind: position, name: noordelijke ligging, article: een}
-  mineral-style: {kind: trait, name: mineralige stijl, article: een}
+  mineral-style: {kind: wine, name: mineralige stijl, article: een}
   mid-slope: {kind: position, name: ligging halverwege de helling, article: een}
   early-ripening-pinot: {kind: trait, name: vroege rijping van pinot noir}
-  ripens-in-cool-climate: {kind: trait, name: pinot noir die goed past bij een koel klimaat}
+  ripens-in-cool-climate: {kind: grape_choice, name: pinot noir die goed past bij een koel klimaat}
 
 edges:
   - {id: fr-soil-chablis, type: Terroir, roles: {area: chablis, factor: limestone},
@@ -20,5 +20,8 @@ edges:
      misconceptions: [fertile-soil, low-lying], explanation: "De grand crus van de Côte d'Or liggen halverwege de helling: daar loopt het water goed weg en vangen de stokken de meeste zon."}
   - {id: fr-cause-cote-d-or-ripe, type: Causation, roles: {cause: [good-drainage, much-sun], effect: ripe-grapes, context: cote-d-or},
      explanation: "Halverwege de helling loopt het water goed weg en krijgen de wijnstokken de meeste zon."}
+  - {id: fr-cause-bourgogne-cool, type: Causation, roles: {cause: cool-climate, effect: ripens-in-cool-climate, context: bourgogne},
+     distractors: [cabernet-sauvignon-preferred, cabernet-on-gravel],
+     explanation: "De Bourgogne heeft een kort, koel groeiseizoen; de vroeg rijpende pinot noir haalt daarin toch zijn rijpheid."}
   - {id: fr-cause-pinot-cool, type: Causation, roles: {cause: early-ripening-pinot, effect: ripens-in-cool-climate, context: bourgogne},
      exam_term: "1.3", misconceptions: [late-ripening, thick-skin], explanation: "Pinot noir rijpt vroeg en wordt daardoor ook in het korte, koele seizoen van de Bourgogne rijp."}

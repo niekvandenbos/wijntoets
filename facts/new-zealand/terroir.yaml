@@ -2,7 +2,7 @@
 
 factors:
   inland-south: {kind: reputation, name: wijngebied landinwaarts in het zuiden}
-  aroma-retention: {kind: trait, name: "behoud van aroma's in de druiven", similar: [complex-aromas]}
+  aroma-retention: {kind: wine, name: "behoud van aroma's in de druiven", similar: [complex-aromas]}
 
 edges:
   - {id: nz-climate-central-otago, type: Terroir, roles: {area: central-otago, factor: continental-climate}, distractors: [mediterranean-climate, humid-climate], explanation: "Central Otago ligt landinwaarts en kent warme zomers, koude winters en grote verschillen tussen dag en nacht."}

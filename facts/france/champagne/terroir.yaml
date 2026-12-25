@@ -4,7 +4,7 @@ factors:
   # wrong causes (misconceptions): one statement each
   fixed-harvest-date: {kind: moment, name: vaste oogstdatum, article: een}
   reserve-wines: {kind: method, name: reservewijn uit eerdere jaren bijmengen}
-  constant-house-style: {kind: trait, name: elk jaar dezelfde huisstijl}
+  constant-house-style: {kind: wine, name: elk jaar dezelfde huisstijl}
 
 edges:
   - {id: fr-soil-champagne, type: Terroir, roles: {area: champagne, factor: limestone},

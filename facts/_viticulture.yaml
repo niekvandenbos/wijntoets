@@ -62,7 +62,7 @@ factors:
   root-damage: {kind: effect, name: aangetaste wortels}
   sun-on-grapes: {kind: effect, name: meer zon en lucht rond de trossen}
   # moved from france/rhone (mistral): now also a general effect
-  less-rot: {kind: trait, name: minder kans op rot en schimmel}
+  less-rot: {kind: health, name: minder kans op rot en schimmel}
 
 edges:
   - {id: vt-cause-humid-diseases, type: Causation, roles: {cause: warm-humid-weather, effect: [downy-mildew, oidium, grey-rot]},
