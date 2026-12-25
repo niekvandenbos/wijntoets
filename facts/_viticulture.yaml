@@ -2,8 +2,8 @@
 # Causes here hold everywhere: no `context` place.
 concepts:
   # diseases and pests
-  fungal-diseases: {kind: group, name: schimmelziekten, article: de, closed: true, question: "Wat is een schimmelziekte?"}
-  pests: {kind: group, name: plagen, article: de, closed: true, question: "Wat is een plaag?"}
+  fungal-diseases: {kind: group, name: schimmelziekten, article: de, closed: true, question: "Welke is een schimmelziekte?"}
+  pests: {kind: group, name: plagen, article: de, closed: true, question: "Welke is een plaag?"}
   sour-rot: {kind: disease, name: zuurrot}
   downy-mildew:
     kind: disease
