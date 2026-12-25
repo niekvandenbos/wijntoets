@@ -1,8 +1,8 @@
 // Zoom and pan for the SVG map on a study page: wheel or pinch to zoom, drag to move. Zooming in shows the names of
-// smaller areas (pages.py sets data-tier) and an overview map with a frame around what is shown.
+// smaller areas, whose dots are there from the start, (pages.py sets data-tier) and an overview map with a frame around what is shown.
 
 export const MAX_ZOOM = 20;
-// zoom factor from which areas of a tier show (1 = region, 2 = subregion, 3 = appellation or village)
+// zoom factor from which areas of a tier are named (1 = region, 2 = subregion, 3 = appellation or village)
 export const SHOW_FROM = { 1: 1, 2: 2.5, 3: 6 };
 
 /** The view [x, y, width, height] after zooming `factor` around the point (px, py), kept inside the whole map. */
@@ -17,10 +17,14 @@ export function zoomAt([x, y, width, height], px, py, factor, [bx, by, bw, bh]) 
   ];
 }
 
-/** Whether an area shows at this zoom. One with finer areas inside (data-group) makes way for them. */
-export function shown({ tier, group }, zoom) {
-  if (zoom < SHOW_FROM[tier]) return false;
-  return group === undefined || zoom < (SHOW_FROM[Number(tier) + 1] ?? Infinity);
+/** An area with finer areas inside (data-group) makes way for them once those are named. */
+export function replaced({ tier, group }, zoom) {
+  return group !== undefined && zoom >= (SHOW_FROM[Number(tier) + 1] ?? Infinity);
+}
+
+/** Whether an area's name shows at this zoom. */
+export function named(data, zoom) {
+  return zoom >= SHOW_FROM[data.tier] && !replaced(data, zoom);
 }
 
 function setUp(box) {
@@ -37,10 +41,10 @@ function setUp(box) {
     map.setAttribute('viewBox', view.join(' '));
     for (const dot of map.querySelectorAll('.dot')) {
       dot.setAttribute('transform', `translate(${dot.dataset.x} ${dot.dataset.y}) scale(${unit})`);
-      dot.style.display = shown(dot.dataset, zoom) ? 'inline' : 'none';
+      dot.style.display = replaced(dot.dataset, zoom) ? 'none' : 'inline';
     }
     for (const name of map.querySelectorAll('text')) {
-      name.style.display = shown(name.dataset, zoom) ? 'inline' : 'none';
+      name.style.display = named(name.dataset, zoom) ? 'inline' : 'none';
       name.style.fontSize = `${13 * unit}px`;
       name.style.strokeWidth = `${3 * unit}px`;
       name.setAttribute('x', Number(name.dataset.x) + 8 * unit);

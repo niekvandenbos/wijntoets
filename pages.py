@@ -175,7 +175,7 @@ def _map(graph: Graph, country: Place, rings: Rings) -> str:
         tier = tiers[place.key]
         hidden = "" if tier == 1 else ' style="display:none"'
         data = f'data-x="{x}" data-y="{y}" data-tier="{tier}"' + (" data-group" if place.key in replaced else "")
-        dots += (f'<path class="dot" d="{ICONS[tier][0]}" transform="translate({x} {y})" {data}{hidden}>'
+        dots += (f'<path class="dot" d="{ICONS[tier][0]}" transform="translate({x} {y})" {data}>'
                  f"<title>{escape(place.name)}</title></path>"
                  f'<text x="{x + 8}" y="{y + 4}" {data}{hidden}>{escape(place.name)}</text>')
     legend = "".join(f'<li><svg viewBox="-6 -6 12 12" aria-hidden="true"><path d="{ICONS[tier][0]}"/></svg>'
