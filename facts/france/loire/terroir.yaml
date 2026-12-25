@@ -6,7 +6,7 @@ factors:
   tannic-cabernet-franc: {kind: trait, name: cabernet franc met meer tannine dan cabernet sauvignon}
   cool-maritime-climate: {kind: climate, name: koel zeeklimaat, article: een, similar: [cool-climate]}
   early-ripening-cabernet-franc: {kind: trait, name: cabernet franc die eerder rijpt dan cabernet sauvignon}
-  cabernet-franc-preferred: {kind: trait, name: voorkeur voor cabernet franc boven cabernet sauvignon}
+  cabernet-franc-preferred: {kind: trait, name: voorkeur voor het telen van cabernet franc boven cabernet sauvignon}
   near-tours: {kind: location, name: ligging bij de stad Tours, article: een}
 
 edges:

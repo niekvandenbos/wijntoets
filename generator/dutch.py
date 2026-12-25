@@ -3,6 +3,7 @@ wrong option."""
 import re
 from collections.abc import Iterable
 
+from graph.edges import GrapeSet
 from graph.graph import Graph, country_folder
 from graph.nodes import Concept, Grape, Level, Place, PlaceKind, Wine
 
@@ -114,17 +115,39 @@ class Words:
     def why(self, key: str) -> str:
         """Why a node is a wrong option here: what it does belong to."""
         node = self.g.nodes[key]
+        partners = self._partners(key)
+        grown = self._grown(key)
+        if isinstance(node, Grape) and grown:
+            return f"{cap(node.name)} wordt veel verbouwd {join([self.in_(k) for k in grown[:3]])}."
         if isinstance(node, Place) and node.located_in:
             return f"{cap(self.the(key))} ligt in {self.the(node.located_in)}."
         if isinstance(node, (Grape, Wine, Level, Concept)) and node.definition:
             return f"{cap(node.name)}: {node.definition}"
-        partners = self._partners(key)
         if partners:
             return f"{cap(node.name)} hoort bij {join([self.name(k) for k in partners[:3]])}."
         if isinstance(node, Grape) and node.style:
             adjective = GRAPE_ADJ.get(node.style, "")   # a style key: only white, red and rose have one
             return f"{cap(node.name)} is een {adjective} druif die hier niet bij hoort.".replace("  ", " ")
         return f"{cap(node.name)} hoort hier niet bij."
+
+    def why_grapes(self, key: str) -> str:
+        """Why an area is a wrong option in a question about grapes: what it does grow (other questions about areas are
+        about where they lie, so `why` says that)."""
+        grown = self._grown(key)
+        if not grown:
+            return self.why(key)
+        return f"{cap(self.in_(key))} wordt veel {join([self.name(k) for k in grown[:3]])} verbouwd."
+
+    def _grown(self, key: str) -> list[str]:
+        """For a grape the areas that grow much of it, for a place the grapes it grows much of (no countries), in fact
+        order without repeats."""
+        place = isinstance(self.g.nodes[key], Place)
+        found: list[str] = []
+        for e in self.g.of_type(GrapeSet):
+            if e.in_scope and key in e.roles["area" if place else "grape"]:
+                found += [k for k in e.roles["grape" if place else "area"] if k not in found
+                          and not (isinstance(self.g.nodes[k], Place) and self.g.place(k).kind is PlaceKind.COUNTRY)]
+        return found
 
     def _partners(self, key: str) -> list[str]:
         """What a node belongs to, in fact order without repeats: the places it shares an in-scope fact with (not

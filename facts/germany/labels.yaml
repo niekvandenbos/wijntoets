@@ -42,7 +42,12 @@ concepts:
     kind: classification
     article: de
     name: Duitse predicaten
-    definition: "De rijpheidstrappen van een Duitse Prädikatswein, van Kabinett tot Trockenbeerenauslese."
+    question: "Wat zijn de 'Duitse predicaten'?"
+    distractors: [de-origin-steps, de-vineyard-steps]
+    definition: "De rijpheidstrappen van een Prädikatswein, van Kabinett tot Trockenbeerenauslese."
+  # only wrong options of the predicates question: no country in them, so none gives the answer away
+  de-origin-steps: {kind: classification, name: een herkomstindeling, in_scope: false, definition: "De herkomstniveaus van een wijn, van een groot gebied tot één enkele wijngaard."}
+  de-vineyard-steps: {kind: classification, name: een wijngaardindeling, in_scope: false, definition: "De kwaliteitsniveaus van wijngaarden, van gewone wijngaard tot topwijngaard."}
   de-origin-levels: {kind: classification, article: de, name: Duitse herkomstniveaus}
   de-vdp-classification: {kind: classification, article: de, name: VDP-classificatie}
   vdp: {kind: organisation, name: VDP, definition: "Een Duitse vereniging van vooraanstaande wijnhuizen met een eigen kwaliteitspiramide."}

@@ -75,13 +75,19 @@ test('newest keeps per question the entry with the most answers', () => {
   assert.deepEqual(newest(server, local), { a: server.a, b: local.b, c: local.c });
 });
 
-const { family, spreadFamilies } = await import('../site/js/questions.js');
+const { family, spreadFamilies, subject } = await import('../site/js/questions.js');
 
 test('a family is the anchor of the ID', () => {
   assert.equal(family('contains:niederoesterreich'), 'niederoesterreich');
   assert.equal(family('contains-all:niederoesterreich'), 'niederoesterreich');
   assert.equal(family('synonym-of:muscat:italy'), 'muscat');
   assert.equal(family('chain:at-cause-a+at-cause-b'), 'at-cause-a');
+});
+
+test('facts about one area share a subject', () => {
+  for (const id of ['pair-grape:es-grapes-priorat', 'cause:es-cause-priorat-2', 'statement:priorat']) {
+    assert.equal(subject(id), 'priorat');
+  }
 });
 
 test('spreadFamilies puts one question per family first, siblings after', () => {

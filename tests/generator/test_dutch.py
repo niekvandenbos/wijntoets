@@ -30,4 +30,4 @@ def test_named_and_topic(tmp_path):
 def test_why_says_what_a_wrong_option_belongs_to(tmp_path):
     words = Words(world(tmp_path))
     assert words.why("kalkberg") == "De Kalkberg ligt in het Hoogland."
-    assert words.why("ferra") == "Ferra hoort bij Kustgebied."
+    assert words.why("ferra") == "Ferra wordt veel verbouwd in het Kustgebied."

@@ -276,7 +276,8 @@ function card(q,showKind){const r=ratings[q.id]||{},st=state(q);
  const meta=PUBLIC?[esc(q.topic),q.exam_term&&esc(TERMS[q.exam_term]||q.exam_term),nodes&&'in de graaf: '+nodes].filter(Boolean).join(' · ')
   :(()=>{const extra=[q.topic&&'onderwerp: '+q.topic,q.exam_term&&'examenterm: '+q.exam_term,q.date_sensitive&&'datumgevoelig'].filter(Boolean).map(esc).join(' · ');
    return `${showKind?esc(q.kind)+' · ':''}<code>${esc(q.id)}</code> v${esc(q.version)} · ${esc(q.country)} · ${nodes}${extra?' · '+extra:''}`})();
- return `<div class="q ${DEV&&(st==='good'||st==='bad')?st:''}" data-id="${esc(q.id)}"><div><b>${esc(q.question)}</b>
+ const about=q.kind.startsWith('pair-')?` <span class=dx>(${esc(q.answer.split(' – ')[0])})</span>`:'';   // pair questions share one text: name the area
+ return `<div class="q ${DEV&&(st==='good'||st==='bad')?st:''}" data-id="${esc(q.id)}"><div><b>${esc(q.question)}</b>${about}
   ${DEV&&st==='changed'?'<span class=badge>gewijzigd na oordeel</span>':''}<ol type=A>${opts}</ol>
   <div class=ex>${esc(q.explanation)}</div>
   <div class=meta>${meta}</div>${PUBLIC?'<button class=report type=button>Meld een fout</button><div class=rep hidden></div>':''}</div>

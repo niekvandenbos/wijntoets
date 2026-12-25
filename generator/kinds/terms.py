@@ -23,8 +23,16 @@ def definitions(ctx: Generator) -> Iterator[Draft[str]]:
     for n in defined:
         # label terms for one sweetness (demi-sec, halbtrocken, feinherb) mean the same: never wrong for each other
         same = {d.key for d in defined if sweetness.get(d.key, set()) & sweetness.get(n.key, set())}
+        asked = f"Wat betekent '{n.name}'?"
+        wrong = [d.key for d in defined]
+        if isinstance(n, Concept):
+            if n.distractors:   # may be out of scope: written only to be a wrong option
+                wrong = list(n.distractors)
+                definition |= {k: g.get(k, Concept).definition or "" for k in wrong}
+            same |= set(n.similar)
+            asked = n.question or asked
         yield Draft(id=f"definition:{n.key}", kind="definition", file=g.questions_file(n.key),
-                    text=f"Wat betekent '{n.name}'?", answers=[n.key], exclude=same, wrong=[d.key for d in defined],
+                    text=asked, answers=[n.key], exclude=same, wrong=wrong,
                     explanation=f"{n.name}: {n.definition}", nodes=[n.key], label=definition.__getitem__,
                     why=lambda k: f"Dat is {words.name(k)}.", avoid=(n.name,), exam_term=term_of(g, n.key))
 
@@ -73,8 +81,13 @@ def _synonym(ctx: Generator, grape: Grape, syn: Synonym, where: str) -> Iterator
                 text=f"Hoe heet {grape.name} {words.in_(where)}?", answers=[grape.key], wrong=others,
                 explanation=explanation, nodes=[grape.key, where], label=local.__getitem__, why=why,
                 exam_term=GRAPES)
+    def what(k: str) -> str:
+        """What the wrong grape is: its definition tells welschriesling from riesling better than where it grows."""
+        other = g.get(k, Grape)
+        return f"{cap(other.name)}: {other.definition}" if other.definition else words.why(k)
+
     yield Draft(id=f"synonym-of:{grape.key}:{where}", kind="synonym-of", file=g.questions_file(where),
                 text=f"Welke druif heet {words.in_(where)} {syn.name}?", answers=[grape.key],
-                wrong=[x.key for x in same], explanation=explanation, nodes=[grape.key, where],
+                wrong=[x.key for x in same], explanation=explanation, nodes=[grape.key, where], why=what,
                 exam_term=GRAPES,
                 label=words.name)   # the local name in the question is the point, no leak

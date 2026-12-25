@@ -4,6 +4,7 @@ concepts:
   sur-lie:
     kind: method
     name: sur lie
+    similar: [traditional-method]
     definition: "De wijn blijft na de gisting een tijd op zijn gistresten liggen voordat hij gebotteld wordt."
 
 synonyms:
