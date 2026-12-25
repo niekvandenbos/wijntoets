@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import pathlib
 import re
 import unicodedata
@@ -25,7 +26,12 @@ GROUPS: tuple[tuple[str, tuple[type[e.Edge], ...]], ...] = (
     ("Druiven", (e.GrapeSet, e.MostPlanted, e.Flagship)),
 )
 
+# country key -> outline rings of [lon, lat], from Natural Earth (maps/README.md)
+OUTLINES = pathlib.Path(__file__).parent / "maps" / "countries.json"
+MAP_WIDTH = 600
+
 Question = dict[str, Any]
+Rings = list[list[list[float]]]
 
 
 def slug(text: str) -> str:
@@ -126,6 +132,40 @@ def _page(title: str, description: str, heading: str, body: str) -> str:
 """
 
 
+def _map(graph: Graph, country: Place, rings: Rings) -> str:
+    """An SVG of the country with a dot per wine area; regions are named, smaller areas show their name on hover."""
+    areas = [(p, p.lon, p.lat) for p in graph.descendants(country.key)
+             if p.in_scope and p.kind is not PlaceKind.ZONE and p.lon is not None and p.lat is not None]
+    if not areas:
+        return ""
+    west, east = min(a[1] for a in areas), max(a[1] for a in areas)
+    south, north = min(a[2] for a in areas), max(a[2] for a in areas)
+    # only the outline parts near the wine areas: no French Guiana or Alaska
+    near = [r for r in rings
+            if min(x for x, _ in r) <= east + 5 and max(x for x, _ in r) >= west - 5
+            and min(y for _, y in r) <= north + 5 and max(y for _, y in r) >= south - 5]
+    lons = [x for r in near for x, _ in r] + [a[1] for a in areas]
+    lats = [y for r in near for _, y in r] + [a[2] for a in areas]
+    squeeze = math.cos(math.radians((min(lats) + max(lats)) / 2))
+    scale = MAP_WIDTH / max((max(lons) - min(lons)) * squeeze, max(lats) - min(lats))
+
+    def at(lon: float, lat: float) -> tuple[float, float]:
+        return round((lon - min(lons)) * squeeze * scale, 1), round((max(lats) - lat) * scale, 1)
+
+    outline = "".join("M" + "L".join(f"{x} {y}" for x, y in (at(lon, lat) for lon, lat in r)) + "Z" for r in near)
+    dots = ""
+    for place, lon, lat in sorted(areas, key=lambda a: a[0].located_in == country.key):
+        x, y = at(lon, lat)
+        region = place.located_in == country.key
+        dots += f'<circle cx="{x}" cy="{y}" r="{5 if region else 3}"><title>{escape(place.name)}</title></circle>'
+        if region:
+            dots += f'<text x="{x + 8}" y="{y + 4}">{escape(place.name)}</text>'
+    width, height = at(max(lons), min(lats))
+    return (f'<svg class="map" viewBox="-10 -10 {width + 110:.0f} {height + 20:.0f}" role="img" '
+            f'aria-label="Kaart van de wijngebieden van {escape(country.name)}">'
+            f'<path d="{outline}"/>{dots}</svg>\n')
+
+
 def _country_body(graph: Graph, country: Place, questions: list[Question]) -> str:
     """One section for the country as a whole and one per region that has questions."""
     regions = {p.name: p.key for p in graph.children(country.key)}
@@ -192,6 +232,7 @@ def pages(graph: Graph, folder: pathlib.Path) -> dict[str, str]:
     by_file = {path.relative_to(folder).with_suffix("").as_posix():
                [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line]
                for path in sorted(folder.rglob("*.jsonl"))}
+    outlines: dict[str, Rings] = json.loads(OUTLINES.read_text(encoding="utf-8"))
     out: dict[str, str] = {}
     countries: list[tuple[str, str]] = []
     everything = [q for group in by_file.values() for q in group]
@@ -203,7 +244,8 @@ def pages(graph: Graph, folder: pathlib.Path) -> dict[str, str]:
         out[file] = _page(
             f"Wijnbrevet oefenvragen {country.name}",
             f"Belangrijke feiten en gratis oefenvragen over de wijnen van {country.name} voor het Wijnbrevet (SDEN 3).",
-            f"Wijn uit {country.name}: feiten en oefenvragen", _country_body(graph, country, questions))
+            f"Wijn uit {country.name}: feiten en oefenvragen",
+            _map(graph, country, outlines[country.key]) + _country_body(graph, country, questions))
         countries.append((country.name, file))
     topics: list[tuple[str, str]] = []
     for source, (key, name, _) in GENERAL_TOPICS.items():

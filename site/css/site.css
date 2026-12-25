@@ -388,3 +388,7 @@ input.field { min-width: min(280px, 100%); }
 .example summary { cursor: pointer; margin-bottom: 12px; color: var(--wine); }
 dt { font-weight: 600; margin-top: 10px; }
 dd { margin: 0; }
+.map { display: block; max-width: 100%; max-height: 480px; margin: 0 auto 24px; }
+.map path { fill: var(--wine-light); stroke: var(--line); }
+.map circle { fill: var(--wine); }
+.map text { font-size: 14px; fill: var(--text); paint-order: stroke; stroke: #fff; stroke-width: 3px; }
