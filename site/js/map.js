@@ -1,5 +1,6 @@
 // Zoom and pan for the SVG map on a study page: wheel or pinch to zoom, drag to move. Zooming in shows the names of
-// smaller areas, whose dots are there from the start, (pages.py sets data-tier) and an overview map with a frame around what is shown.
+// smaller areas, whose dots are there from the start (pages.py sets data-tier), and an overview map with a frame around
+// what is shown. A region's map (data-all) starts on that region, names everything in it and zooms no further out.
 
 export const MAX_ZOOM = 20;
 // zoom factor from which areas of a tier are named (1 = region, 2 = subregion, 3 = appellation or village)
@@ -27,31 +28,65 @@ export function named(data, zoom) {
   return zoom >= SHOW_FROM[data.tier] && !replaced(data, zoom);
 }
 
+// label positions to try, in heights of the label from its dot: right, left, above, below, then further up and down
+const SPOTS = [['r', 0], ['l', 0], ['c', -1], ['c', 1], ['r', -1], ['r', 1], ['l', -1], ['l', 1], ['r', -2], ['r', 2],
+  ['l', -2], ['l', 2], ['c', -2], ['c', 2]];
+
+/**
+ * Where to put each name so that it covers no other name or dot. All sizes in screen pixels: a label is its dot
+ * {x, y} with the name's {width, height}; `dots` are the points to keep free. Earlier labels choose first; one with
+ * no free spot stays at the right of its dot. Returns per label the left edge and vertical middle of its name.
+ */
+export function placeLabels(labels, dots, gap = 8) {
+  const taken = dots.map(({ x, y }) => [x - 5, y - 5, x + 5, y + 5]);
+  const free = (a) => taken.every((b) => a[2] <= b[0] || a[0] >= b[2] || a[3] <= b[1] || a[1] >= b[3]);
+  return labels.map(({ x, y, width, height }) => {
+    const boxes = SPOTS.map(([side, rows]) => {
+      const left = { r: x + gap, l: x - gap - width, c: x - width / 2 }[side];
+      const middle = y + rows * height;
+      return [left, middle - height / 2, left + width, middle + height / 2];
+    });
+    const box = boxes.find(free) ?? boxes[0];
+    taken.push(box);
+    return { left: box[0], middle: (box[1] + box[3]) / 2 };
+  });
+}
+
 function setUp(box) {
   const map = box.querySelector('.map');
   const mini = box.querySelector('.minimap');
   const frame = mini.querySelector('rect');
   const base = map.getAttribute('viewBox').split(' ').map(Number);
+  const full = mini.getAttribute('viewBox').split(' ').map(Number);
+  const all = box.dataset.all !== undefined;
   let view = base;
 
   function draw() {
-    const zoom = base[2] / view[2];
+    // the zoom compared to the whole country, so a region's map shows the same as that part of the country map
+    const zoom = full[2] / view[2];
     map.setAttribute('viewBox', view.join(' '));
     // names and dots keep their size on screen; a tall country is fitted by height, so ask the SVG for its scale
     const unit = 1 / map.getScreenCTM().a;
     for (const dot of map.querySelectorAll('.dot')) {
       dot.setAttribute('transform', `translate(${dot.dataset.x} ${dot.dataset.y}) scale(${unit})`);
-      dot.style.display = replaced(dot.dataset, zoom) ? 'none' : 'inline';
+      dot.style.display = !all && replaced(dot.dataset, zoom) ? 'none' : 'inline';
     }
-    for (const name of map.querySelectorAll('text')) {
-      name.style.display = named(name.dataset, zoom) ? 'inline' : 'none';
+    const names = [...map.querySelectorAll('text')].filter((name) => {
+      const visible = all || named(name.dataset, zoom);
+      name.style.display = visible ? 'inline' : 'none';
       name.style.fontSize = `${13 * unit}px`;
       name.style.strokeWidth = `${3 * unit}px`;
-      name.setAttribute('x', Number(name.dataset.x) + 8 * unit);
-      name.setAttribute('y', Number(name.dataset.y) + 4 * unit);
-    }
-    const zoomed = zoom > 1.01;
-    mini.style.display = zoomed ? 'block' : 'none';
+      return visible;
+    }).sort((a, b) => a.dataset.tier - b.dataset.tier);
+    const px = (element) => ({ x: element.dataset.x / unit, y: element.dataset.y / unit });
+    const dots = [...map.querySelectorAll('.dot')].filter((dot) => dot.style.display !== 'none').map(px);
+    const labels = names.map((name) => ({ ...px(name), width: name.getComputedTextLength() / unit, height: 14 }));
+    placeLabels(labels, dots).forEach(({ left, middle }, i) => {
+      names[i].setAttribute('x', left * unit);
+      names[i].setAttribute('y', (middle + 4.5) * unit);
+    });
+    const zoomed = view[2] < base[2] / 1.01;
+    mini.style.display = zoom > 1.01 ? 'block' : 'none';
     // zoomed out, one finger still scrolls the page
     map.style.touchAction = zoomed ? 'none' : 'pan-y';
     ['x', 'y', 'width', 'height'].forEach((key, i) => frame.setAttribute(key, view[i]));

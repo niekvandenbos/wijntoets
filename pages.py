@@ -143,12 +143,33 @@ def _tier(graph: Graph, place: Place) -> int:
     return 3 if place.kind in (PlaceKind.APPELLATION, PlaceKind.MUNICIPALITY) else 2
 
 
-def _map(graph: Graph, country: Place, rings: Rings) -> str:
-    """An SVG of the country with a dot per wine area; regions are named, smaller areas show their name on hover."""
+def _box(points: list[tuple[float, float]]) -> str:
+    """A 3:2 viewBox around the points with a 10% margin on each side."""
+    xs, ys = [x for x, _ in points], [y for _, y in points]
+    width = max((max(xs) - min(xs)) * 1.2, (max(ys) - min(ys)) * 1.2 * 1.5, MAP_WIDTH / 40)
+    left, top = (min(xs) + max(xs) - width) / 2, (min(ys) + max(ys) - width / 1.5) / 2
+    return f"{left:.1f} {top:.1f} {width:.1f} {width / 1.5:.1f}"
+
+
+def _map_box(box: str, full: str, label: str, land: str, dots: str, region: bool = False) -> str:
+    """One map with its overview map and buttons; box is what it shows at first and at most."""
+    extra = " data-all" if region else ""
+    return f"""<div class="map-box"{extra}>
+<svg class="map" viewBox="{box}" role="img" aria-label="{label}">{land}{dots}</svg>
+<svg class="minimap" viewBox="{full}" aria-hidden="true"><use href="#outline"/><rect/></svg>
+<div class="map-buttons" hidden><button type="button" data-zoom="1.6" aria-label="Inzoomen">+</button>
+<button type="button" data-zoom="0.625" aria-label="Uitzoomen">−</button>
+<button type="button" data-zoom="0.001" aria-label="Hele kaart">⤢</button></div>
+</div>
+"""
+
+
+def _maps(graph: Graph, country: Place, rings: Rings) -> tuple[str, dict[str, str]]:
+    """The SVG map of a country with a dot per wine area, and per region key a map of just that region."""
     areas = [(p, p.lon, p.lat) for p in graph.descendants(country.key)
              if p.in_scope and p.kind is not PlaceKind.ZONE and p.lon is not None and p.lat is not None]
     if not areas:
-        return ""
+        return "", {}
     west, east = min(a[1] for a in areas), max(a[1] for a in areas)
     south, north = min(a[2] for a in areas), max(a[2] for a in areas)
     # only the outline parts near the wine areas: no French Guiana or Alaska
@@ -168,35 +189,39 @@ def _map(graph: Graph, country: Place, rings: Rings) -> str:
     # areas with a finer kind of area drawn inside them make way for those when zoomed in
     replaced = {key for child, tier in tiers.items() for key in graph.ancestors(child)
                 if key in tiers and tiers[key] < tier}
-    dots = ""
-    # regions last, so they are drawn on top; map.js decides by data-tier what to show
-    for place, lon, lat in sorted(areas, key=lambda a: -tiers[a[0].key]):
-        x, y = at(lon, lat)
-        tier = tiers[place.key]
-        hidden = "" if tier == 1 else ' style="display:none"'
-        data = f'data-x="{x}" data-y="{y}" data-tier="{tier}"' + (" data-group" if place.key in replaced else "")
-        dots += (f'<path class="dot" d="{ICONS[tier][0]}" transform="translate({x} {y})" {data}>'
-                 f"<title>{escape(place.name)}</title></path>"
-                 f'<text x="{x + 8}" y="{y + 4}" {data}{hidden}>{escape(place.name)}</text>')
+
+    def dots(shown: list[tuple[Place, float, float]]) -> str:
+        out = ""
+        # regions last, so they are drawn on top; map.js decides by data-tier what to show
+        for place, lon, lat in sorted(shown, key=lambda a: -tiers[a[0].key]):
+            x, y = at(lon, lat)
+            tier = tiers[place.key]
+            hidden = "" if tier == 1 else ' style="display:none"'
+            data = f'data-x="{x}" data-y="{y}" data-tier="{tier}"' + (" data-group" if place.key in replaced else "")
+            out += (f'<path class="dot" d="{ICONS[tier][0]}" transform="translate({x} {y})" {data}>'
+                    f"<title>{escape(place.name)}</title></path>"
+                    f'<text x="{x + 8}" y="{y + 4}" {data}{hidden}>{escape(place.name)}</text>')
+        return out
+
+    width, height = at(max(lons), min(lats))
+    full = f"-10 -10 {width + 110:.0f} {height + 20:.0f}"
     legend = "".join(f'<li><svg viewBox="-6 -6 12 12" aria-hidden="true"><path d="{ICONS[tier][0]}"/></svg>'
                      f"{ICONS[tier][1]}</li>" for tier in sorted(set(tiers.values())))
-    width, height = at(max(lons), min(lats))
-    box = f"-10 -10 {width + 110:.0f} {height + 20:.0f}"
-    label = f"Kaart van de wijngebieden van {escape(country.name)}"
-    return f"""<div class="map-box">
-<svg class="map" viewBox="{box}" role="img" aria-label="{label}">
-<path class="land" id="outline" d="{outline}"/>{dots}</svg>
-<svg class="minimap" viewBox="{box}" aria-hidden="true"><use href="#outline"/><rect/></svg>
-<div class="map-buttons" hidden><button type="button" data-zoom="1.6" aria-label="Inzoomen">+</button>
-<button type="button" data-zoom="0.625" aria-label="Uitzoomen">−</button>
-<button type="button" data-zoom="0.001" aria-label="Hele kaart">⤢</button></div>
-</div>
-<ul class="map-legend">{legend}</ul>
-<script type="module" src="js/map.js"></script>
-"""
+    land = f'<path class="land" id="outline" d="{outline}"/>'
+    overview = _map_box(full, full, f"Kaart van de wijngebieden van {escape(country.name)}", land, dots(areas))
+    overview += f'<ul class="map-legend">{legend}</ul>\n<script type="module" src="js/map.js"></script>\n'
+    regions: dict[str, str] = {}
+    for region in graph.children(country.key):
+        keys = {p.key for p in graph.descendants(region.key)}
+        inside = [a for a in areas if a[0].key in keys]
+        if inside:
+            regions[region.key] = _map_box(
+                _box([at(lon, lat) for _, lon, lat in inside]), full, f"Kaart van {escape(region.name)}",
+                '<use href="#outline" class="land-copy"/>', dots(inside), region=True)
+    return overview, regions
 
 
-def _country_body(graph: Graph, country: Place, questions: list[Question]) -> str:
+def _country_body(graph: Graph, country: Place, questions: list[Question], maps: dict[str, str]) -> str:
     """One section for the country as a whole and one per region that has questions."""
     regions = {p.name: p.key for p in graph.children(country.key)}
     by_region: dict[str, list[Question]] = {}
@@ -211,7 +236,7 @@ def _country_body(graph: Graph, country: Place, questions: list[Question]) -> st
         inside = {key, *(p.key for p in graph.descendants(key))}
         local = [x for x in mine if inside.intersection(x.node_keys)]
         used.update(x.id for x in local)
-        sections.append(f"<h2>{escape(name)}</h2>\n{_area(graph, graph.place(key), local)}"
+        sections.append(f"<h2>{escape(name)}</h2>\n{maps.get(key, '')}{_area(graph, graph.place(key), local)}"
                         f"<h3>Voorbeeldvragen</h3>\n{_examples(by_region[name], EXAMPLES)}")
     rest = [q for name, group in by_region.items() if name not in regions for q in group]
     apart = frozenset(regions[n] for n in by_region if n in regions)
@@ -271,11 +296,12 @@ def pages(graph: Graph, folder: pathlib.Path) -> dict[str, str]:
         if len(questions) < MIN_QUESTIONS:
             continue
         file = f"oefenvragen-{slug(country.name)}.html"
+        overview, region_maps = _maps(graph, country, outlines[country.key])
         out[file] = _page(
             f"Wijnbrevet oefenvragen {country.name}",
             f"Belangrijke feiten en gratis oefenvragen over de wijnen van {country.name} voor het Wijnbrevet (SDEN 3).",
             f"Wijn uit {country.name}: feiten en oefenvragen",
-            _map(graph, country, outlines[country.key]) + _country_body(graph, country, questions))
+            overview + _country_body(graph, country, questions, region_maps))
         countries.append((country.name, file))
     topics: list[tuple[str, str]] = []
     for source, (key, name, _) in GENERAL_TOPICS.items():

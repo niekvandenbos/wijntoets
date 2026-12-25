@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-const { MAX_ZOOM, named, replaced, zoomAt } = await import('../site/js/map.js');
+const { MAX_ZOOM, named, placeLabels, replaced, zoomAt } = await import('../site/js/map.js');
 
 const base = [0, 0, 600, 400];
 
@@ -23,4 +23,12 @@ test('areas are named from their tier\'s zoom and make way for finer areas insid
   assert.equal(named({ tier: '1', group: '' }, 2), true);
   assert.equal(replaced({ tier: '1', group: '' }, 3), true);
   assert.equal(named({ tier: '1' }, 20), true);
+});
+
+test('names that would cover each other or a dot move aside', () => {
+  const dot = { x: 100, y: 100 };
+  const label = { ...dot, width: 50, height: 14 };
+  const [first, second] = placeLabels([label, label], [dot]);
+  assert.deepEqual(first, { left: 108, middle: 100 });
+  assert.deepEqual(second, { left: 42, middle: 100 });
 });
