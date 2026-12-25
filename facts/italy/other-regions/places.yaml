@@ -89,7 +89,7 @@ edges:
   - {id: it-climate-puglia, type: Terroir, roles: {area: puglia, factor: warm-climate},
      explanation: "Puglia, de hak van de Italiaanse laars, heeft een warm en zonnig mediterraan klimaat."}
   - {id: it-cause-puglia, type: Causation, roles: {cause: warm-climate, effect: full-ripe-wines, context: puglia},
-     misconceptions: [cool-climate, humid-climate], explanation: "Door veel zon en warmte rijpen de druiven in Puglia goed: de rode wijnen worden vol en rijk aan alcohol."}
+     misconceptions: [cool-climate, humid-climate], distractors: [fresher-lighter-wines, sweet-low-alcohol], explanation: "Door veel zon en warmte rijpen de druiven in Puglia goed: de rode wijnen worden vol en rijk aan alcohol."}
 
   # --- Sicilië ---
   - {id: it-grapes-sicilia, type: GrapeSet, roles: {area: sicilia, grape: [nero-davola, nerello-mascalese, grillo, sangiovese]},

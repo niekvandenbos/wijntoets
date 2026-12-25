@@ -3,7 +3,7 @@
 factors:
   # wrong causes (misconceptions): one statement each
   fixed-harvest-date: {kind: moment, name: vaste oogstdatum, article: een}
-  reserve-wines: {kind: method, name: reservewijn uit eerdere jaren bijmengen}
+  reserve-wines: {kind: method, name: bijmengen van reservewijn uit eerdere jaren, article: het}
   constant-house-style: {kind: wine, name: elk jaar dezelfde huisstijl}
 
 edges:

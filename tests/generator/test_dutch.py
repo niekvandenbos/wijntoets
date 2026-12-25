@@ -1,5 +1,5 @@
 from generator.dutch import Words, cap, dutch, join
-from tests.conftest import world
+from tests.conftest import edge, world
 
 
 def test_cap_join_and_numbers():
@@ -31,3 +31,26 @@ def test_why_says_what_a_wrong_option_belongs_to(tmp_path):
     words = Words(world(tmp_path))
     assert words.why("kalkberg") == "De Kalkberg ligt in het Hoogland."
     assert words.why("ferra") == "Ferra wordt veel verbouwd in het Kustgebied."
+
+
+def test_why_effect_names_the_cause_and_agrees_with_the_number(tmp_path):
+    graph = world(tmp_path,
+                  factors={"rot": {"kind": "trait", "name": "edelrot"},
+                           "zoet": {"kind": "wine", "name": "zoete wijn"},
+                           "druiven": {"kind": "fruit", "name": "rijpe druiven", "plural": True},
+                           "niets": {"kind": "wine", "name": "bittere wijn", "in_scope": False,
+                                     "reason": "Niets wordt bitter."}},
+                  edges=[{"id": "wl-cause-rot", "type": "Causation",
+                          "roles": {"cause": "rot", "effect": ["zoet", "druiven"]}, "explanation": "Rot."}])
+    words = Words(graph)
+    assert words.why_effect("zoet") == "Zoete wijn is een gevolg van edelrot."
+    assert words.why_effect("druiven") == "Rijpe druiven zijn een gevolg van edelrot."
+    assert words.why_effect("niets") == "Niets wordt bitter."
+
+
+def test_why_effect_names_the_place_of_a_local_fact(tmp_path):
+    graph = world(tmp_path, factors={"rot": {"kind": "trait", "name": "edelrot"},
+                                     "zoet": {"kind": "wine", "name": "zoete wijn"}},
+                  edges=[edge("wl-cause-rot", "Causation",
+                              {"cause": "rot", "effect": "zoet", "context": "kalkberg"})])
+    assert Words(graph).why_effect("zoet") == "In de Kalkberg is zoete wijn een gevolg van edelrot."

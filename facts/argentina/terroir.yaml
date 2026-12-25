@@ -3,7 +3,7 @@
 factors:
   east-of-andes: {kind: location, name: ligging aan de oostelijke voet van de Andes, article: een}
   summer-hail: {kind: climate, name: hagelbuien in de zomer}
-  hail-nets: {kind: work, name: netten boven de wijngaarden}
+  hail-nets: {kind: work, name: netten boven de wijngaarden, plural: true}
 
 edges:
   - {id: ar-largest-mendoza, type: Claim, roles: {subject: mendoza, trait: largest-production, within: argentina}, explanation: "Mendoza is veruit het grootste wijngebied van Argentinië."}

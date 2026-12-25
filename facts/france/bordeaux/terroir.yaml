@@ -2,9 +2,14 @@
 
 factors:
   cabernet-on-gravel: {kind: grape_choice, name: vooral cabernet sauvignon in de wijngaarden}
+  # wrong options only
+  semillon-mostly: {kind: grape_choice, name: vooral sémillon in de wijngaarden, in_scope: false, reason: "Sémillon is een witte druif; op de grindbodems van de Médoc staat vooral cabernet sauvignon."}
+  cabernet-franc-mostly: {kind: grape_choice, name: vooral cabernet franc in de wijngaarden, in_scope: false, reason: "De warme grindbodems van de Médoc passen vooral bij de laat rijpende cabernet sauvignon."}
   uneven-noble-rot: {kind: trait, name: ongelijkmatig optredende edelrot}
   several-picking-rounds: {kind: work, name: oogst in meerdere plukrondes}
   concentrated-sweet-wine: {kind: wine, name: geconcentreerde zoete wijn}
+  dry-tart-wine: {kind: wine, name: "strakke, droge witte wijn", article: een, in_scope: false, reason: "Edelrot concentreert de suiker; dat geeft geen strakke, droge wijn."}
+  single-machine-harvest: {kind: work, name: oogst in één keer met de machine, article: een, in_scope: false, reason: "Edelrot slaat niet overal tegelijk toe, dus er wordt in meerdere rondes geplukt."}
   cabernet-tannin-acidity: {kind: trait, name: veel tannine en zuur uit cabernet sauvignon}
   ageing-potential: {kind: wine, name: groot bewaarpotentieel, article: een}
   merlot-in-blend: {kind: trait, name: merlot in de assemblage}
@@ -39,15 +44,15 @@ edges:
 
   # --- causes ---
   - {id: fr-cause-medoc-gravel, type: Causation, roles: {cause: gravel, effect: cabernet-on-gravel, context: medoc},
-     misconceptions: [clay, limestone], explanation: "Cabernet sauvignon rijpt laat en heeft baat bij de warme, goed afwaterende grindbodems van de Médoc."}
+     misconceptions: [clay, limestone], distractors: [cabernet-franc-mostly, semillon-mostly], explanation: "Cabernet sauvignon rijpt laat en heeft baat bij de warme, goed afwaterende grindbodems van de Médoc."}
   - {id: fr-cause-medoc-ageing, type: Causation, roles: {cause: cabernet-tannin-acidity, effect: ageing-potential, context: medoc},
-     misconceptions: [merlot-in-blend, high-sugar], explanation: "Cabernet sauvignon geeft veel tannine en zuur, en daardoor kunnen de rode wijnen uit de Médoc lang rijpen."}
+     misconceptions: [merlot-in-blend, high-sugar], distractors: [drink-young, fresher-lighter-wines], explanation: "Cabernet sauvignon geeft veel tannine en zuur, en daardoor kunnen de rode wijnen uit de Médoc lang rijpen."}
   - {id: fr-cause-bordeaux-merlot, type: Causation, roles: {cause: merlot-in-blend, effect: rounder-wine, context: bordeaux},
-     misconceptions: [cabernet-tannin-acidity, steel-tank], explanation: "Merlot maakt een rode Bordeaux met veel cabernet sauvignon ronder en zachter."}
+     misconceptions: [cabernet-tannin-acidity, steel-tank], distractors: [fresh-acidity, constant-house-style], explanation: "Merlot maakt een rode Bordeaux met veel cabernet sauvignon ronder en zachter."}
   - {id: fr-cause-sauternes-rounds, type: Causation, roles: {cause: uneven-noble-rot, effect: several-picking-rounds, context: sauternes},
-     misconceptions: [mixed-planting, machine-harvest], explanation: "Edelrot slaat niet overal tegelijk toe, dus de plukkers gaan meerdere keren door de wijngaard en kiezen telkens de aangetaste druiven."}
+     misconceptions: [mixed-planting, machine-harvest], distractors: [single-machine-harvest, hail-nets], explanation: "Edelrot slaat niet overal tegelijk toe, dus de plukkers gaan meerdere keren door de wijngaard en kiezen telkens de aangetaste druiven."}
   - {id: fr-cause-sauternes-noble-rot, type: Causation, roles: {cause: noble-rot, effect: concentrated-sweet-wine, context: sauternes},
-     misconceptions: [downy-mildew, oidium, sour-rot], explanation: "Edelrot (pourriture noble, Botrytis cinerea) laat de druiven indrogen, waardoor suiker en smaak geconcentreerd raken."}
+     misconceptions: [downy-mildew, oidium, sour-rot], distractors: [dry-tart-wine, fresh-fruity], explanation: "Edelrot (pourriture noble, Botrytis cinerea) laat de druiven indrogen, waardoor suiker en smaak geconcentreerd raken."}
   # --- rivers and location ---
   - {id: fr-river-entre-deux-mers, type: Terroir, roles: {area: entre-deux-mers, factor: [dordogne, garonne]},
      explanation: "Entre-Deux-Mers betekent 'tussen twee zeeën': het gebied ligt tussen de Dordogne en de Garonne."}

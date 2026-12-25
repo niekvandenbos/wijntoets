@@ -2,7 +2,7 @@
 
 factors:
   ocean-nearby: {kind: location, name: oceaan dichtbij, article: de}
-  moderate-climate: {kind: climate, name: gematigd klimaat, article: een}
+  moderate-climate: {kind: climate, name: gematigd klimaat, article: een, similar: [cool-climate]}
   later-harvest: {kind: work, name: latere oogst, article: een}
   coolest-area: {kind: reputation, name: koelste wijngebied}
 
@@ -12,7 +12,7 @@ edges:
 
   # --- South Australia ---
   - {id: au-climate-barossa-valley, type: Terroir, roles: {area: barossa-valley, factor: warm-climate}, explanation: "De Barossa Valley is een warm gebied."}
-  - {id: au-cause-barossa-valley, type: Causation, roles: {cause: warm-climate, effect: more-powerful-wines, context: barossa-valley}, misconceptions: [cool-nights, harvest-rain], explanation: "Door de warmte rijpen de druiven goed: Barossa-shiraz is vol en krachtig, met rijp donker fruit."}
+  - {id: au-cause-barossa-valley, type: Causation, roles: {cause: warm-climate, effect: more-powerful-wines, context: barossa-valley}, misconceptions: [cool-nights, harvest-rain], distractors: [fresher-lighter-wines, sweet-low-alcohol], explanation: "Door de warmte rijpen de druiven goed: Barossa-shiraz is vol en krachtig, met rijp donker fruit."}
   - {id: au-bush-vines-barossa-valley, type: Claim, roles: {subject: barossa-valley, trait: old-bush-vines}, distractors: [yarra-valley, margaret-river], explanation: "In de Barossa Valley staan oude struikstokken (bush vines) van shiraz en grenache."}
 
   # --- Victoria ---

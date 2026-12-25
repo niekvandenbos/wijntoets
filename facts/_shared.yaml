@@ -97,16 +97,16 @@ factors:
   high-acidity: {kind: fruit, name: veel zuur in de druiven}
   # generic traits of wines, used in Claim and Causation edges
   single-variety: {kind: trait, name: wijn van één druivensoort}
-  blends: {kind: trait, name: mengelingen van druiven}
+  blends: {kind: trait, name: mengelingen van druiven, plural: true}
   # reputation of an area, used in Claim edges (subject + trait, optionally `within` a place)
   versatile: {kind: reputation, name: veelzijdig wijngebied, article: een}
   most-prestigious: {kind: reputation, name: wijngebied met het meeste aanzien}
   most-important: {kind: reputation, name: belangrijkste deelgebied}
   more-powerful-wines: {kind: wine, name: krachtiger wijnstijl, article: een}
-  complex-aromas: {kind: wine, name: "rijke, rijpe aroma's"}
+  complex-aromas: {kind: wine, name: "rijke, rijpe aroma's", plural: true}
   # --- added for south-africa, usa, australia, chile, argentina, new-zealand, china, brazil, uruguay ---
   irrigation-needed: {kind: work, name: behoefte aan irrigatie, article: de}
   old-bush-vines: {kind: trait, name: wijngebied met oude struikstokken (bush vines), article: een}
-  fresh-acidity: {kind: wine, name: behoud van fris zuur, similar: [high-acidity, lively-acidity]}
+  fresh-acidity: {kind: wine, name: behoud van fris zuur, similar: [high-acidity, lively-acidity, complex-aromas]}
   rot-risk: {kind: health, name: kans op schimmel en rot, article: een}
   largest-production: {kind: reputation, name: gebied met de grootste wijnproductie}

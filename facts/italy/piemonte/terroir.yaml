@@ -3,7 +3,7 @@
 edges:
   # --- causes ---
   - {id: it-cause-barolo-ageing, type: Causation, roles: {cause: acid-tannin-nebbiolo, effect: long-ageing, context: barolo},
-     misconceptions: [softer-acidity, residual-sugar], explanation: "Veel zuur en stevige tannine conserveren de wijn, zodat Barolo jaren kan rijpen."}
+     misconceptions: [softer-acidity, residual-sugar], distractors: [drink-young, fresh-fruity], explanation: "Veel zuur en stevige tannine conserveren de wijn, zodat Barolo jaren kan rijpen."}
   - {id: it-cause-late-harvest, type: Causation, roles: {cause: late-ripening-nebbiolo, effect: late-harvest, context: piemonte},
      misconceptions: [early-ripening-nebbiolo, mild-winters], explanation: "Nebbiolo is laat rijp, dus in Piemonte wordt hij vaak pas in oktober geplukt."}
   - {id: it-cause-moscato-sweet, type: Causation, roles: {cause: arrested-fermentation, effect: sweet-low-alcohol, context: moscato-dasti},

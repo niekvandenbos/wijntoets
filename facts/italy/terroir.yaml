@@ -7,23 +7,28 @@ factors:
   apennines: {kind: mountains, name: Apennijnen, article: de}
   adriatic-sea: {kind: sea, name: Adriatische Zee, article: de}
   tyrrhenian-sea: {kind: sea, name: Tyrreense Zee, article: de}
-  mild-climate: {kind: climate, name: mild klimaat, article: een}
+  mild-climate: {kind: climate, name: mild klimaat, article: een, similar: [moderate-climate, cool-climate]}
   drought-and-wind: {kind: weather, name: droogte en wind}
-  low-disease-pressure: {kind: health, name: weinig kans op schimmelziekten}
-  full-ripe-wines: {kind: wine, name: "volle, rijpe wijnen met veel alcohol"}
+  low-disease-pressure: {kind: health, name: weinig kans op schimmelziekten, similar: [less-rot]}
+  full-ripe-wines: {kind: wine, name: "volle, rijpe wijnen met veel alcohol", plural: true, similar: [high-alcohol-wine, more-powerful-wines, ripe-full-reds]}
   late-ripening-nebbiolo: {kind: trait, name: late rijping van nebbiolo, article: de}
   late-harvest: {kind: moment, name: oogst die vaak pas in oktober valt, article: een}
   acid-tannin-nebbiolo: {kind: trait, name: hoge zuurgraad en stevige tannine van nebbiolo, article: de}
-  long-ageing: {kind: wine, name: lange bewaarpotentie, article: een}
+  long-ageing: {kind: wine, name: lange bewaarpotentie, article: een, similar: [ageing-potential]}
   tank-second-fermentation: {kind: method, name: tweede gisting in een tank, article: de}
-  little-yeast-air-contact: {kind: site, name: weinig contact met gist en lucht}
+  little-yeast-air-contact: {kind: trait, name: weinig contact met gist en lucht}
+  # wrong options only
+  long-yeast-contact: {kind: trait, name: lang contact met de gist, in_scope: false, reason: "Bij de tweede gisting in een tank is het contact met de gist juist kort."}
+  much-air-contact: {kind: trait, name: veel contact met zuurstof, in_scope: false, reason: "Een gesloten tank houdt de lucht juist buiten."}
   fresh-fruity: {kind: wine, name: "frisse, fruitige stijl", article: een}
   arrested-fermentation: {kind: method, name: vroegtijdig gestopte gisting, article: een}
   sweet-low-alcohol: {kind: wine, name: zoete wijn met weinig alcohol, article: een}
   refermentation-amarone-skins: {kind: method, name: nogmaals vergisten op de schillen van amarone, article: het}
-  more-body-colour: {kind: wine, name: "meer body, kleur en tannine"}
+  more-body-colour: {kind: wine, name: "meer body, kleur en tannine", plural: true}
   new-oak: {kind: method, name: rijping op nieuwe eikenhouten barriques, article: de}
-  vanilla-toast: {kind: trait, name: "aroma's van vanille, toast en kruiden"}
+  vanilla-toast: {kind: trait, name: "aroma's van vanille, toast en kruiden", plural: true}
+  banana-candy-aromas: {kind: trait, name: "aroma's van banaan en snoep", plural: true, in_scope: false, reason: "Aroma's van banaan en snoep komen van macération carbonique."}
+  petrol-aromas: {kind: trait, name: "aroma's van petroleum", plural: true, in_scope: false, reason: "Nieuw eikenhout geeft tonen van vanille, toast en kruiden, niet van petroleum."}
   long-mandatory-ageing: {kind: moment, name: verplichte rijping van jaren vóór de verkoop, article: een}
   foot-of-the-alps: {kind: location, name: ligging aan de voet van de Alpen, article: een}
   between-adriatic-and-ionian: {kind: location, name: ligging tussen de Adriatische en de Ionische Zee, article: een}

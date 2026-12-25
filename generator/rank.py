@@ -122,6 +122,8 @@ class Ranker:
         out = sorted(fair, key=lambda c: self._score(qid, answer, c, file))
         if isinstance(a, Style):
             out = self._without_nested(answer, out)
+        if isinstance(a, Factor):
+            out = self.without_similar(out)
         if isinstance(a, Grape):
             out = self._spread(out)
         return out
@@ -162,6 +164,14 @@ class Ranker:
         kept: list[str] = []
         for c in ranked:
             if not any(self.truth.nested(c, k) for k in [answer, *kept]):
+                kept.append(c)
+        return kept
+
+    def without_similar(self, ranked: list[str]) -> list[str]:
+        """No two wrong factors that read the same (Factor.similar): ruling out one rules out both."""
+        kept: list[str] = []
+        for c in ranked:
+            if not self.truth.similar([c]) & set(kept):
                 kept.append(c)
         return kept
 

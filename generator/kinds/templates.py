@@ -184,6 +184,8 @@ def _from_edge(ctx: Generator, t: Template, edge: Edge) -> Iterator[TemplateDraf
         base = replace(base, label=lambda k: "Roséwijn" if k == "rose" else ctx.words.name(k))
     if t.kind == "grape-area":
         base = replace(base, why=ctx.words.why_grapes)
+    if t.edge is Causation and t.ask == "effect":   # asked for a result, so say what a wrong one results from
+        base = replace(base, why=ctx.words.why_effect)
     if t.form == "pair":   # rows take the template's exam term, not the fact's
         yield as_pair(ctx, replace(base, exam_term=t.exam_term, date_sensitive=False), edge, t)
         return
@@ -348,6 +350,6 @@ def _one_form(ctx: Generator, base: Draft[str], edge: Edge, members: list[str], 
         """The valid hand-picked distractors, then the rest, each part best ranked first."""
         mine = rank.ranked(qid, answer, [x for x in hand if x in cands], file)
         rest = rank.ranked(qid, answer, [x for x in cands if x not in hand], file)
-        return (mine + rest)[:N_DISTRACTORS]
+        return rank.without_similar(mine + rest)[:N_DISTRACTORS]
 
     return replace(base, wrong=[*hand, *(pool or rank.pool(members[0]))], exclude=exclude, pick=hand_first)

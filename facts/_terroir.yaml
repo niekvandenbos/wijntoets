@@ -38,12 +38,12 @@ factors:
   slate: {kind: soil, name: leisteen}
   volcanic: {kind: soil, name: vulkanische bodem}
   # climate
-  continental-climate: {kind: climate, name: continentaal klimaat}
-  steppe-climate: {kind: climate, name: continentaal steppeklimaat, similar: [continental-climate]}
-  cool-climate: {kind: climate, name: koel klimaat}
-  warm-climate: {kind: climate, name: warm klimaat, article: een}
+  continental-climate: {kind: climate, name: continentaal klimaat, article: een, reason: "Een continentaal klimaat hoort bij gebieden ver van de zee, met hete zomers en koude winters."}
+  steppe-climate: {kind: climate, name: continentaal steppeklimaat, similar: [continental-climate], article: een}
+  cool-climate: {kind: climate, name: koel klimaat, article: een}
+  warm-climate: {kind: climate, name: warm klimaat, article: een, reason: "Een warm klimaat is het tegenovergestelde: hier wordt het juist koeler."}
   night-frost: {kind: climate, name: kans op vorst in de nacht}
-  day-night-range: {kind: climate, name: grote temperatuurverschillen tussen dag en nacht}
+  day-night-range: {kind: climate, name: grote temperatuurverschillen tussen dag en nacht, plural: true}
   autumn-mist: {kind: climate, name: herfstmist}
   # landscape
   shallow-lake: {kind: location, name: ondiep meer dichtbij, article: een}
@@ -55,10 +55,10 @@ factors:
   hills: {kind: location, name: heuvellandschap, similar: [rolling-slopes]}
   south-facing: {kind: location, name: ligging recht op het zuiden, article: een}
   # --- added for south-africa, usa, australia, chile, argentina, new-zealand, china, brazil, uruguay ---
-  mediterranean-climate: {kind: climate, name: mediterraan klimaat}
-  dry-climate: {kind: climate, name: droog klimaat, similar: [steppe-climate]}
+  mediterranean-climate: {kind: climate, name: mediterraan klimaat, article: een}
+  dry-climate: {kind: climate, name: droog klimaat, similar: [steppe-climate], article: een}
   warm-dry-summers: {kind: climate, name: "warme, droge zomers", similar: [dry-climate, warm-climate]}
-  humid-climate: {kind: climate, name: vochtig klimaat}
+  humid-climate: {kind: climate, name: vochtig klimaat, article: een, reason: "Een vochtig klimaat gaat over regen en vocht; hier gaat het om koelte."}
   harsh-winters: {kind: climate, name: strenge winters, similar: [continental-climate, steppe-climate]}
   rain-shadow: {kind: location, name: regenschaduw van een gebergte, article: de}
   less-erosion: {kind: health, name: minder erosie}

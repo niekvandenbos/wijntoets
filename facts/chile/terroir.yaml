@@ -9,12 +9,14 @@ factors:
   humboldt-current: {kind: climate, name: koude Humboldtstroom, article: de}
   coastal-range: {kind: location, name: Kustketen, article: de}
   warmer-than-coast: {kind: site, name: hogere temperatuur dan aan de kust, article: een}
-  few-fungal-diseases: {kind: health, name: weinig schimmelziekten}
+  # wrong option only
+  cooler-than-coast: {kind: site, name: koeler weer dan aan de kust, in_scope: false, reason: "De Kustketen houdt de koele zeelucht juist tegen."}
+  few-fungal-diseases: {kind: health, name: weinig schimmelziekten, similar: [low-disease-pressure, less-rot], plural: true}
   geographic-isolation: {kind: location, name: geïsoleerde ligging, article: een}
   phylloxera-free: {kind: health, name: vrijwel geen phylloxera}
-  own-rooted-vines: {kind: work, name: stokken op eigen wortel}
+  own-rooted-vines: {kind: work, name: stokken op eigen wortel, plural: true}
   andes-snowmelt: {kind: climate, name: smeltwater uit de Andes, article: het}
-  irrigation-water: {kind: site, name: water voor irrigatie in een droog klimaat}
+  irrigation-water: {kind: site, name: water voor irrigatie in een droog klimaat, similar: [survives-dry-summer]}
 
 edges:
   # --- zones ---
@@ -27,8 +29,8 @@ edges:
   - {id: cl-cause-fungal, type: Causation, roles: {cause: warm-dry-summers, effect: few-fungal-diseases, context: chile}, misconceptions: [limestone, fungus-resistant], explanation: "In de droge Chileense zomer hebben schimmelziekten weinig kans, waardoor biologisch werken er makkelijk is."}
 
   # --- zones: climate ---
-  - {id: cl-cause-costa, type: Causation, roles: {cause: humboldt-current, effect: cool-climate, context: costa}, misconceptions: [harvest-rain, high-elevation], explanation: "De koude Humboldtstroom en de ochtendmist houden de kustdalen koel; daar gedijen sauvignon blanc en chardonnay."}
-  - {id: cl-cause-entre-cordilleras, type: Causation, roles: {cause: coastal-range, effect: warmer-than-coast, context: entre-cordilleras}, misconceptions: [humboldt-current, andes-warm-air], explanation: "Entre Cordilleras ligt tussen de Kustketen en de Andes; de Kustketen houdt de koele zeelucht tegen, dus het is er warmer dan aan de kust."}
+  - {id: cl-cause-costa, type: Causation, roles: {cause: humboldt-current, effect: cool-climate, context: costa}, misconceptions: [harvest-rain, high-elevation], distractors: [warm-climate, continental-climate], explanation: "De koude Humboldtstroom en de ochtendmist houden de kustdalen koel; daar gedijen sauvignon blanc en chardonnay."}
+  - {id: cl-cause-entre-cordilleras, type: Causation, roles: {cause: coastal-range, effect: warmer-than-coast, context: entre-cordilleras}, misconceptions: [humboldt-current, andes-warm-air], distractors: [cooler-than-coast, good-drainage], explanation: "Entre Cordilleras ligt tussen de Kustketen en de Andes; de Kustketen houdt de koele zeelucht tegen, dus het is er warmer dan aan de kust."}
   # --- phylloxera and water ---
   - {id: cl-cause-phylloxera-free, type: Causation, roles: {cause: geographic-isolation, effect: phylloxera-free, context: chile},
      misconceptions: [insecticides, warm-dry-summers], explanation: "Woestijn in het noorden, de Andes in het oosten en de oceaan in het westen hebben de druifluis (phylloxera) buiten Chili gehouden."}

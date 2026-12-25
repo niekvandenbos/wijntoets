@@ -3,7 +3,10 @@
 factors:
   mistral: {kind: climate, name: mistral, article: de}
   galets: {kind: soil, name: grote ronde kiezels (galets), similar: [gravel]}
-  warmth-at-night: {kind: site, name: warmte die 's nachts weer vrijkomt}
+  warmth-at-night: {kind: site, name: warmte die 's nachts weer vrijkomt, similar: [heat-from-slate]}
+  # wrong options only
+  cool-at-night: {kind: site, name: "extra koelte in de nacht", in_scope: false, reason: "De stenen geven 's nachts juist warmte af."}
+  wind-shelter: {kind: site, name: beschutting tegen harde wind, in_scope: false, reason: "Stenen op de grond houden de wind niet tegen."}
 
 edges:
   - {id: fr-wind-rhone, type: Terroir, roles: {area: rhone, factor: mistral},
@@ -17,7 +20,7 @@ edges:
   - {id: fr-cause-rhone-mistral, type: Causation, roles: {cause: mistral, effect: less-rot, context: rhone}, distractors: [high-acidity, noble-rot],
      misconceptions: [humid-sea-wind, autumn-mist], explanation: "De droge mistral houdt druiven en bladeren droog, zodat rot en schimmel minder kans krijgen."}
   - {id: fr-cause-chateauneuf-galets, type: Causation, roles: {cause: galets, effect: warmth-at-night, context: chateauneuf-du-pape},
-     misconceptions: [limestone, clay], explanation: "De kiezels nemen overdag zonnewarmte op en geven die 's nachts weer af, wat de rijping helpt."}
+     misconceptions: [limestone, clay], distractors: [cool-at-night, wind-shelter], explanation: "De kiezels nemen overdag zonnewarmte op en geven die 's nachts weer af, wat de rijping helpt."}
   - {id: fr-rhone-left-bank, type: ZoneMember, roles: {zone: rhone-left-bank, area: [hermitage, crozes-hermitage]},
      explanation: "In de noordelijke Rhône liggen Hermitage en Crozes-Hermitage op de linkeroever (oostoever)."}
   - {id: fr-rhone-right-bank, type: ZoneMember, roles: {zone: rhone-right-bank, area: [cote-rotie, condrieu]},

@@ -112,11 +112,15 @@ class Generator:
         if old is None:
             return []
         kept = [candidates[x.text] for x in old.distractors if x.text in candidates][:N_DISTRACTORS]
-        if len(kept) > 1 and self.truth.nested(kept[0], kept[1]):
+        if len(kept) > 1 and self._clash(kept[1], kept[0]):
             kept = kept[:1]
         if d.together and len(kept) < N_DISTRACTORS:
             return []   # wrong options that only work as a pair: one invalid one re-picks both
         return kept
+
+    def _clash[O: Option](self, a: O, b: O) -> bool:
+        """Two wrong options that can't stand next to each other: one is part of the other, or they read the same."""
+        return self.truth.nested(a, b) or (isinstance(a, str) and b in self.truth.similar([a]))
 
     def _distractors[O: Option](self, d: Draft[O], answer: O, candidates: dict[str, O],
                                 old: Question | None) -> list[O]:
@@ -126,7 +130,7 @@ class Generator:
         if len(kept) >= N_DISTRACTORS:
             return kept
         rest = [c for c in candidates.values()
-                if c not in kept and not any(self.truth.nested(c, k) for k in kept)]
+                if c not in kept and not any(self._clash(c, k) for k in kept)]
         new = self._pick(d)(d.id, answer, rest, d.file)
         return kept + new[:N_DISTRACTORS - len(kept)]
 

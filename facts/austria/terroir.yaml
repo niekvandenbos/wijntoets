@@ -25,7 +25,7 @@ edges:
   - {id: at-soil-kamptal, type: Terroir, roles: {area: kamptal, factor: [loess, gravel, red-sandstone, terraces]},
      explanation: "Het Kamptal combineert löss, kiezel en rode zandsteen, en heeft terraswijngaarden met grotere hoogteverschillen dan het Kremstal."}
   - {id: at-cause-kamptal, type: Causation, roles: {cause: warmer-drier-climate, effect: more-powerful-wines, context: kamptal},
-     misconceptions: [cool-climate, summer-rain], explanation: "Omdat het in het Kamptal wat warmer en droger is dan in het Kremstal, worden de wijnen er krachtiger."}
+     misconceptions: [cool-climate, summer-rain], distractors: [fresher-lighter-wines, low-tannin], explanation: "Omdat het in het Kamptal wat warmer en droger is dan in het Kremstal, worden de wijnen er krachtiger."}
 
   # --- Wachau ---
   - {id: at-soil-wachau, type: Terroir, roles: {area: wachau, factor: [granite, gneiss, steep-slopes, terraces, south-facing]},
@@ -36,7 +36,7 @@ edges:
   - {id: at-cause-wachau-climate-1, type: Causation, roles: {cause: cool-air-waldviertel, effect: day-night-range, context: wachau}, in_scope: false,
      explanation: "'s Nachts daalt koele lucht uit het Waldviertel af naar het Donaudal."}
   - {id: at-cause-wachau-climate-2, type: Causation, roles: {cause: [south-facing, day-night-range], effect: complex-aromas, context: wachau},
-     explanation: "Overdag warmt de zon de wijngaarden op die recht op het zuiden liggen; zo rijpen de druiven goed en krijgen de wijnen rijke aroma's."}
+     distractors: [low-tannin, sweet-low-alcohol], explanation: "Overdag warmt de zon de wijngaarden op die recht op het zuiden liggen; zo rijpen de druiven goed en krijgen de wijnen rijke aroma's."}
   - {id: at-cause-wachau-acidity, type: Causation, roles: {cause: day-night-range, effect: fresh-acidity, context: wachau},
      explanation: "De koele nachten in het Donaudal remmen de rijping, zodat de druiven hun zuur vasthouden."}
 
@@ -48,7 +48,7 @@ edges:
   - {id: at-cause-neusiedlersee-1, type: Causation, roles: {cause: shallow-lake, effect: autumn-mist, context: neusiedlersee},
      explanation: "In het najaar hangt er mist boven het ondiepe meer."}
   - {id: at-cause-neusiedlersee-2, type: Causation, roles: {cause: autumn-mist, effect: noble-rot, context: neusiedlersee},
-     explanation: "Die mist werkt edelrot in de hand, waar edelzoete wijn van wordt gemaakt."}
+     distractors: [less-rot, winter-damage], explanation: "Die mist werkt edelrot in de hand, waar edelzoete wijn van wordt gemaakt."}
 
   # --- Steiermark ---
   - {id: at-terrain-steiermark, type: Terroir, roles: {area: steiermark, factor: [hills, cool-climate, high-elevation]},

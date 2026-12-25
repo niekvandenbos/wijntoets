@@ -3,6 +3,8 @@
 factors:
   cool-sea-breeze: {kind: climate, name: koele zeewind van de oceaan, article: de, similar: [cool-climate]}
   fresher-lighter-wines: {kind: wine, name: frissere wijn met minder alcohol, article: een}
+  # wrong option only
+  flat-wines: {kind: wine, name: vlakke wijn met weinig zuur, article: een, in_scope: false, reason: "Koelte bewaart juist het zuur in de druiven."}
   near-cape-town: {kind: location, name: ligging vlak bij Kaapstad, article: een}
 
 edges:
@@ -22,7 +24,7 @@ edges:
 
   # --- Cape South Coast ---
   - {id: za-cause-walker-bay-1, type: Causation, roles: {cause: cool-sea-breeze, effect: cool-climate, context: walker-bay},
-     misconceptions: [summer-rain, continental-climate], explanation: "De koele wind van de oceaan houdt het klimaat in Walker Bay koel."}
+     misconceptions: [summer-rain, continental-climate], distractors: [continental-climate, day-night-range], explanation: "De koele wind van de oceaan houdt het klimaat in Walker Bay koel."}
   - {id: za-cause-walker-bay-2, type: Causation, roles: {cause: cool-climate, effect: fresher-lighter-wines, context: walker-bay},
      misconceptions: [much-sun, fertile-soil], explanation: "In het koele klimaat rijpen de druiven trager en houden ze meer zuur en minder suiker; de wijn is frisser en lichter dan uit het warme Paarl."}
   - {id: za-terroir-elgin, type: Terroir, roles: {area: elgin, factor: [cool-climate, high-elevation]},
@@ -32,4 +34,4 @@ edges:
   - {id: za-location-constantia, type: Terroir, roles: {area: constantia, factor: near-cape-town},
      explanation: "Constantia ligt op de hellingen achter Kaapstad, vlak bij zee."}
   - {id: za-cause-north-facing, type: Causation, roles: {cause: north-facing, effect: much-sun, context: south-africa},
-     misconceptions: [south-facing, ocean-nearby], explanation: "Op het zuidelijk halfrond staat de zon in het noorden: hellingen op het noorden vangen er de meeste zon."}
+     misconceptions: [south-facing, ocean-nearby], distractors: [little-sun, good-drainage], explanation: "Op het zuidelijk halfrond staat de zon in het noorden: hellingen op het noorden vangen er de meeste zon."}

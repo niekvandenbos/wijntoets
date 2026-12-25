@@ -58,9 +58,9 @@ factors:
   rabbits: {kind: viticulture, name: vraat door konijnen}
   warm-humid-weather: {kind: weather, name: "warm, vochtig weer"}
   spring-frost: {kind: weather, name: voorjaarsvorst}
-  damaged-buds: {kind: effect, name: beschadigde knoppen en jonge scheuten}
-  root-damage: {kind: effect, name: aangetaste wortels}
-  sun-on-grapes: {kind: effect, name: meer zon en lucht rond de trossen}
+  damaged-buds: {kind: effect, name: beschadigde knoppen en jonge scheuten, plural: true}
+  root-damage: {kind: effect, name: aangetaste wortels, plural: true}
+  sun-on-grapes: {kind: effect, name: meer zon en lucht rond de trossen, plural: true}
   # moved from france/rhone (mistral): now also a general effect
   less-rot: {kind: health, name: minder kans op rot en schimmel}
 
