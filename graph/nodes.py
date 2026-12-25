@@ -179,6 +179,8 @@ class Concept(Node):
     question: str | None = None
     # Concepts whose definition also reads as right for this one: never a wrong option in its definition question
     similar: Annotated[Keys, RefTo("Concept", "Level")] = ()
+    # hand-picked wrong options for the definition question, when other definitions would give the answer away
+    distractors: Annotated[Keys, RefTo("Concept", "Level")] = ()
     # the process Concept this is a step of (traditional method)
     sequence: Annotated[Key, RefTo("Concept")] | None = None
     rank: int | None = None          # position of the step in its sequence

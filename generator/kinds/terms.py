@@ -24,11 +24,15 @@ def definitions(ctx: Generator) -> Iterator[Draft[str]]:
         # label terms for one sweetness (demi-sec, halbtrocken, feinherb) mean the same: never wrong for each other
         same = {d.key for d in defined if sweetness.get(d.key, set()) & sweetness.get(n.key, set())}
         asked = f"Wat betekent '{n.name}'?"
+        wrong = [d.key for d in defined]
         if isinstance(n, Concept):
+            if n.distractors:   # may be out of scope: written only to be a wrong option
+                wrong = list(n.distractors)
+                definition |= {k: g.get(k, Concept).definition or "" for k in wrong}
             same |= set(n.similar)
             asked = n.question or asked
         yield Draft(id=f"definition:{n.key}", kind="definition", file=g.questions_file(n.key),
-                    text=asked, answers=[n.key], exclude=same, wrong=[d.key for d in defined],
+                    text=asked, answers=[n.key], exclude=same, wrong=wrong,
                     explanation=f"{n.name}: {n.definition}", nodes=[n.key], label=definition.__getitem__,
                     why=lambda k: f"Dat is {words.name(k)}.", avoid=(n.name,), exam_term=term_of(g, n.key))
 
