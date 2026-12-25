@@ -74,7 +74,8 @@ enter this repo or its history: `../data/bank.json`, `../index.html`, `ingest/`,
 file into a `FactsFile` and `graph/graph.py` (`Graph`) checks those references across files and indexes the edges.
 `Factor.kind` and `Concept.kind` are enums (`FactorKind`, `ConceptKind`): a new kind is added there first. The YAML
 keeps roles under `roles:`; `edge.roles` gives the filled roles in declaration order. `GrapeSet` holds the important grapes of an area ("kenmerkend", "veel
-verbouwd", "aangeplant" are one relation); superlatives are `MostPlanted` and `Flagship`. `Factor.similar` lists
+verbouwd", "aangeplant" are one relation); superlatives are `MostPlanted` and `Flagship`. `Concept.question` replaces a generated question text that reads oddly, `Concept.similar` lists definitions that
+also read as right. `Factor.similar` lists
 factors that read as the same thing (heuvellandschap ~ glooiende hellingen); they never appear as a wrong option next
 to each other. `Place` carries `lat`, `lon`, `hectares`, `hectoliters` (None = not stated) and
 later `bbox`. Informal groupings (banks, north/middle/south) are `Place` nodes of kind `zone` linked via

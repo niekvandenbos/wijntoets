@@ -45,7 +45,8 @@ def _group(ctx: Generator, grp: str, mine: list[str], outside: list[str], group_
         """Where the answer belongs, then the members."""
         return f"{say(answer)} {explanation}"
 
-    yield Draft(id=f"group:{grp}", kind="group", file=file, text=f"Wat hoort bij {words.the(grp)}?", answers=mine,
+    asked = g.get(grp, Concept).question or f"Wat hoort bij {words.the(grp)}?"
+    yield Draft(id=f"group:{grp}", kind="group", file=file, text=asked, answers=mine,
                 wrong=outside, explanation=explanation, nodes=nodes, why=say, exam_term=exam_term)
     if not g.get(grp, Concept).closed or not outside:
         return

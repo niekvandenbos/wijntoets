@@ -3,7 +3,7 @@
 // the numbered overview jumps to any question.
 // Questions are drawn per part of the SDEN toetsmatrijs; the 6 tasting questions are left out.
 
-import { EXAM_TERMS, country, family, loadQuestions, options, shuffle } from './questions.js';
+import { EXAM_TERMS, country, loadQuestions, options, shuffle, subject } from './questions.js';
 import { el, onKeys, reviewCard, showQuestion } from './question-card.js';
 import { record } from './progress.js';
 import { startRound } from './backend.js';
@@ -24,6 +24,7 @@ const COUNTRY_GROUPS = [
   ['Zuid-Afrika', 2, ['Zuid-Afrika']],
   ['Australië, Nieuw-Zeeland en Azië', 1, ['Australië', 'Nieuw-Zeeland', 'China']],
 ];
+const GRAPE_KINDS = new Set(['grape-set', 'grape-set-all', 'grape-area', 'pair-grape', 'most-planted']);
 const OTHER_EUROPE = ['Overig Europa', 2];
 const TERM_COUNTS = { '1.3': 2, '2a.3': 2, '2b.3': 2, '2c.3': 2, '3a.3': 2, '3b.3': 2, '5a.3': 2, '5b.3': 1, '6b.3': 1 };
 const TOP_UP = 'Extra wijnlanden (andere onderwerpen hebben nog te weinig vragen)';
@@ -59,15 +60,23 @@ function parts() {
 }
 
 function draw() {
-  // one question per family, and per text: some kinds share one wording ("Welke combinatie van gebied en druif klopt?")
+  // one question per subject, and per text: some kinds share one wording ("Welke combinatie van gebied en druif klopt?")
   const used = new Set();
   const take = (candidates, n, part) => {
     const picked = [];
-    for (const question of shuffle(candidates)) {
-      if (picked.length === n) break;
-      if (used.has(question.question) || used.has(family(question.id))) continue;
-      used.add(question.question).add(family(question.id));
-      picked.push({ question, part, choices: options(question), picked: null, choice: null });
+    const kinds = new Map();
+    const shuffled = shuffle(candidates);
+    // first at most a third of a part per sort of question (France is mostly grape facts), then whatever is left
+    for (const cap of [Math.ceil(n / 3), n]) {
+      for (const question of shuffled) {
+        if (picked.length === n) break;
+        const sort = GRAPE_KINDS.has(question.kind) ? 'grapes' : question.kind;
+        if ((kinds.get(sort) ?? 0) >= cap) continue;
+        if (used.has(question.question) || used.has(subject(question.id))) continue;
+        used.add(question.question).add(subject(question.id));
+        kinds.set(sort, (kinds.get(sort) ?? 0) + 1);
+        picked.push({ question, part, choices: options(question), picked: null, choice: null });
+      }
     }
     return picked;
   };

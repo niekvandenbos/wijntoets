@@ -175,6 +175,10 @@ class Concept(Node):
     # a Concept of kind group this one belongs to (fungal diseases)
     group: Annotated[Key, RefTo("Concept")] | None = None
     closed: bool = False             # a group: its members are all listed, so NOT and "all of" questions are fair
+    # replaces the generated "Wat betekent X?" or "Wat hoort bij X?" when that reads oddly ("Wat is een plaag?")
+    question: str | None = None
+    # Concepts whose definition also reads as right for this one: never a wrong option in its definition question
+    similar: Annotated[Keys, RefTo("Concept", "Level")] = ()
     # the process Concept this is a step of (traditional method)
     sequence: Annotated[Key, RefTo("Concept")] | None = None
     rank: int | None = None          # position of the step in its sequence

@@ -42,6 +42,8 @@ concepts:
     kind: classification
     article: de
     name: Duitse predicaten
+    question: "Wat zijn de 'Duitse predicaten'?"
+    similar: [at-praedikate]
     definition: "De rijpheidstrappen van een Duitse Prädikatswein, van Kabinett tot Trockenbeerenauslese."
   de-origin-levels: {kind: classification, article: de, name: Duitse herkomstniveaus}
   de-vdp-classification: {kind: classification, article: de, name: VDP-classificatie}

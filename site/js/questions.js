@@ -42,6 +42,11 @@ export function family(id) {
   return id.slice(id.indexOf(':') + 1).split(':')[0].split('+')[0];
 }
 
+/** What a question is about, wider than its family: the Priorat's grapes, soil and causes share one subject. */
+export function subject(id) {
+  return family(id).replace(/^[a-z]{2}-(?:grapes|soil|cause|style)-/, '').replace(/-\d+$/, '');
+}
+
 /** The first question of each family, then the other ones, both in list order: a round only gets two questions of
  * one family when the selection has too few families. */
 export function spreadFamilies(list) {
