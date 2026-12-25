@@ -154,16 +154,30 @@ def _map(graph: Graph, country: Place, rings: Rings) -> str:
 
     outline = "".join("M" + "L".join(f"{x} {y}" for x, y in (at(lon, lat) for lon, lat in r)) + "Z" for r in near)
     dots = ""
-    for place, lon, lat in sorted(areas, key=lambda a: a[0].located_in == country.key):
+    parents = {key for p, _, _ in areas for key in graph.ancestors(p.key)}   # areas with smaller ones drawn inside
+    # regions last, so they are drawn on top; map.js reads data-depth to decide what to name
+    for place, lon, lat in sorted(areas, key=lambda a: -len(graph.ancestors(a[0].key))):
         x, y = at(lon, lat)
-        region = place.located_in == country.key
-        dots += f'<circle cx="{x}" cy="{y}" r="{5 if region else 3}"><title>{escape(place.name)}</title></circle>'
-        if region:
-            dots += f'<text x="{x + 8}" y="{y + 4}">{escape(place.name)}</text>'
+        # towns are named last: they sit in the middle of the areas named before them
+        depth = 3 if place.kind is PlaceKind.MUNICIPALITY else min(len(graph.ancestors(place.key)), 3)
+        hidden = "" if depth == 1 else ' style="display:none"'
+        data = f'data-depth="{depth}"' + (" data-group" if place.key in parents else "")
+        dots += (f'<circle cx="{x}" cy="{y}" r="{5 if depth == 1 else 3}" {data}>'
+                 f"<title>{escape(place.name)}</title></circle>"
+                 f'<text x="{x + 8}" y="{y + 4}" data-x="{x}" data-y="{y}" {data}{hidden}>'
+                 f"{escape(place.name)}</text>")
     width, height = at(max(lons), min(lats))
-    return (f'<svg class="map" viewBox="-10 -10 {width + 110:.0f} {height + 20:.0f}" role="img" '
-            f'aria-label="Kaart van de wijngebieden van {escape(country.name)}">'
-            f'<path d="{outline}"/>{dots}</svg>\n')
+    box = f"-10 -10 {width + 110:.0f} {height + 20:.0f}"
+    label = f"Kaart van de wijngebieden van {escape(country.name)}"
+    return f"""<div class="map-box">
+<svg class="map" viewBox="{box}" role="img" aria-label="{label}"><path id="outline" d="{outline}"/>{dots}</svg>
+<svg class="minimap" viewBox="{box}" aria-hidden="true"><use href="#outline"/><rect/></svg>
+<div class="map-buttons" hidden><button type="button" data-zoom="1.6" aria-label="Inzoomen">+</button>
+<button type="button" data-zoom="0.625" aria-label="Uitzoomen">−</button>
+<button type="button" data-zoom="0.001" aria-label="Hele kaart">⤢</button></div>
+</div>
+<script type="module" src="js/map.js"></script>
+"""
 
 
 def _country_body(graph: Graph, country: Place, questions: list[Question]) -> str:
