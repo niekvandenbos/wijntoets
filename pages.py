@@ -1,0 +1,185 @@
+"""Static study pages for search engines and readers: one per country and one per general topic, with facts from
+the graph and a few example questions, plus uitleg.html linking them all. build_site.py fills header and footer."""
+from __future__ import annotations
+
+import hashlib
+import json
+import pathlib
+import re
+import unicodedata
+from html import escape
+from typing import Any
+
+from graph import edges as e
+from graph.graph import GENERAL_TOPICS, Graph
+from graph.nodes import Grape, Place, PlaceKind
+
+MAX_FACTS = 8          # per region section
+MAX_TOPIC_FACTS = 25
+EXAMPLES = 3           # per region section
+MAX_TOPIC_EXAMPLES = 8
+MIN_QUESTIONS = 5      # a country with fewer is too thin for a page of its own
+# the facts that say most about a place come first; other types follow in the order of the facts
+FIRST = (e.Terroir, e.GrapeSet, e.MostPlanted, e.Flagship, e.Claim, e.Causation)
+
+Question = dict[str, Any]
+
+
+def slug(text: str) -> str:
+    """A lowercase ASCII file name part of a Dutch name."""
+    plain = unicodedata.normalize("NFKD", text.replace("'", "")).encode("ascii", "ignore").decode()
+    return re.sub(r"[^a-z0-9]+", "-", plain.lower()).strip("-")
+
+
+def _order(question: Question) -> str:
+    """A stable shuffle: the same questions on every build."""
+    return hashlib.sha1(question["id"].encode()).hexdigest()
+
+
+def pick(questions: list[Question], count: int) -> list[Question]:
+    """Up to count example questions, of different kinds while there are enough."""
+    ordered = sorted(questions, key=_order)
+    first = {q["kind"]: q for q in reversed(ordered)}
+    varied = sorted(first.values(), key=_order)
+    return (varied + [q for q in ordered if q not in varied])[:count]
+
+
+def _facts(edges: list[e.Edge], limit: int) -> str:
+    """The explanations of the in-scope edges as a list."""
+    ranked = sorted(edges, key=lambda x: FIRST.index(type(x)) if type(x) in FIRST else len(FIRST))
+    texts = list(dict.fromkeys(x.explanation for x in ranked if x.in_scope))[:limit]
+    if not texts:
+        return ""
+    return "<ul>\n" + "".join(f"<li>{escape(text)}</li>\n" for text in texts) + "</ul>\n"
+
+
+def _examples(questions: list[Question], count: int) -> str:
+    """Example questions with their options; the answer is folded away."""
+    out: list[str] = []
+    for q in pick(questions, count):
+        options = [q["answer"], *(d["text"] for d in q["distractors"])]
+        options.sort(key=lambda option: hashlib.sha1((q["id"] + option).encode()).hexdigest())
+        items = "".join(f"<li>{escape(option)}</li>" for option in options)
+        out.append(f'<div class="example">\n<p><strong>{escape(q["question"])}</strong></p>\n<ul>{items}</ul>\n'
+                   f'<details><summary>Antwoord</summary><p>{escape(q["answer"])}. {escape(q["explanation"])}</p>'
+                   "</details>\n</div>\n")
+    return "".join(out)
+
+
+def _page(title: str, description: str, heading: str, body: str) -> str:
+    """A whole page around a body, with the header and footer placeholders."""
+    return f"""<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{escape(title)} – wijntoets.nl</title>
+  <meta name="description" content="{escape(description)}">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+  <!-- header -->
+  <main>
+<h1>{escape(heading)}</h1>
+{body}<p><a href="oefenen.html">Oefen met alle vragen</a> ·
+  <a href="uitleg.html">Meer uitleg per land en onderwerp</a></p>
+  </main>
+  <!-- footer -->
+</body>
+</html>
+"""
+
+
+def _country_body(graph: Graph, country: Place, questions: list[Question]) -> str:
+    """One section for the country as a whole and one per region that has questions."""
+    regions = {p.name: p.key for p in graph.children(country.key)}
+    by_region: dict[str, list[Question]] = {}
+    for q in questions:
+        by_region.setdefault(q["topic"].partition(" – ")[2], []).append(q)
+    keys = {country.key, *(p.key for p in graph.descendants(country.key))}
+    mine = [x for x in graph.edges.values() if keys.intersection(x.node_keys)]
+    used: set[str] = set()
+    sections: list[str] = []
+    for name in sorted(n for n in by_region if n in regions):
+        key = regions[name]
+        inside = {key, *(p.key for p in graph.descendants(key))}
+        local = [x for x in mine if inside.intersection(x.node_keys)]
+        used.update(x.id for x in local)
+        sections.append(f"<h2>{escape(name)}</h2>\n{_facts(local, MAX_FACTS)}{_examples(by_region[name], EXAMPLES)}")
+    rest = [q for name, group in by_region.items() if name not in regions for q in group]
+    general = _facts([x for x in mine if x.id not in used], MAX_FACTS) + _examples(rest, EXAMPLES)
+    return f"<h2>{escape(country.name)} in het kort</h2>\n{general}" + "".join(sections)
+
+
+def _term(name: str, text: str) -> str:
+    """One entry of a definition list, the term capitalised."""
+    return f"<dt>{escape(name[:1].upper() + name[1:])}</dt><dd>{escape(text)}</dd>\n"
+
+
+def _grapes(graph: Graph) -> str:
+    """Per grape in scope the countries where the facts say it matters."""
+    rows: list[str] = []
+    for grape in sorted((g for g in graph.nodes_of(Grape) if g.in_scope), key=lambda g: g.name):
+        keys = [k for edge_type in (e.GrapeSet, e.MostPlanted, e.Flagship)
+                for x in graph.edges_of(grape.key, edge_type) if x.in_scope for k in x.node_keys]
+        codes = {graph.country_of(k) for k in keys if isinstance(graph.nodes[k], Place)}
+        if names := sorted(graph.nodes[code].name for code in codes if code):
+            rows.append(_term(grape.name, ", ".join(names)))
+    return f"<h2>Waar welke druif belangrijk is</h2>\n<dl>\n{''.join(rows)}</dl>\n"
+
+
+def _topic_body(graph: Graph, file: str, questions: list[Question]) -> str:
+    """Facts, terms and example questions of one shared facts file."""
+    facts = _facts([x for x in graph.edges.values() if graph.files.get(x.id) == file], MAX_TOPIC_FACTS)
+    terms = [(node.name, definition) for key, node in graph.nodes.items()
+             if graph.files.get(key) == file and node.in_scope
+             and (definition := getattr(node, "definition", None))]
+    glossary = "".join(_term(name, text) for name, text in sorted(terms))
+    body = f"<h2>Belangrijke feiten</h2>\n{facts}" if facts else ""
+    body += _grapes(graph) if file == "_shared.yaml" else ""
+    body += f"<h2>Begrippen</h2>\n<dl>\n{glossary}</dl>\n" if glossary else ""
+    return body + f"<h2>Voorbeeldvragen</h2>\n{_examples(questions, MAX_TOPIC_EXAMPLES)}"
+
+
+def _links(links: list[tuple[str, str]]) -> str:
+    """A list of links, sorted by name."""
+    items = "".join(f'<li><a href="{file}">{escape(name)}</a></li>\n' for name, file in sorted(links))
+    return f"<ul>\n{items}</ul>\n"
+
+
+def pages(graph: Graph, folder: pathlib.Path) -> dict[str, str]:
+    """File name -> HTML of every study page, from the facts and the questions in folder."""
+    by_file = {path.relative_to(folder).with_suffix("").as_posix():
+               [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line]
+               for path in sorted(folder.rglob("*.jsonl"))}
+    out: dict[str, str] = {}
+    countries: list[tuple[str, str]] = []
+    everything = [q for group in by_file.values() for q in group]
+    for country in (p for p in graph.nodes_of(Place) if p.kind is PlaceKind.COUNTRY):
+        questions = [q for q in everything if q["topic"].partition(" – ")[0] == country.name]
+        if len(questions) < MIN_QUESTIONS:
+            continue
+        file = f"oefenvragen-{slug(country.name)}.html"
+        out[file] = _page(
+            f"Wijnbrevet oefenvragen {country.name}",
+            f"Belangrijke feiten en gratis oefenvragen over de wijnen van {country.name} voor het Wijnbrevet (SDEN 3).",
+            f"Wijn uit {country.name}: feiten en oefenvragen", _country_body(graph, country, questions))
+        countries.append((country.name, file))
+    topics: list[tuple[str, str]] = []
+    for source, (key, name, _) in GENERAL_TOPICS.items():
+        questions = by_file.get(f"general/{key}", [])
+        if not questions:
+            continue
+        file = f"oefenvragen-{slug(name)}.html"
+        out[file] = _page(
+            f"Wijnbrevet oefenvragen {name.lower()}",
+            f"Belangrijke feiten, begrippen en gratis oefenvragen over {name.lower()} voor het Wijnbrevet (SDEN 3).",
+            f"{name}: feiten en oefenvragen", _topic_body(graph, source, questions))
+        topics.append((name, file))
+    out["uitleg.html"] = _page(
+        "Wijnbrevet uitleg per land en onderwerp",
+        "Feiten en oefenvragen voor het Wijnbrevet (SDEN 3), per wijnland en per onderwerp.",
+        "Uitleg per land en onderwerp",
+        f"<h2>Onderwerpen</h2>\n{_links(topics)}<h2>Wijnlanden</h2>\n{_links(countries)}")
+    return out

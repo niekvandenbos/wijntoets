@@ -44,4 +44,4 @@ ban-relative-imports = "all"
 [tool.pyright]
 venvPath = "."
 venv = ".venv"
-include = ["graph", "generator", "tests", "generate.py", "view.py", "build_site.py", "sync_questions.py"]
+include = ["graph", "generator", "tests", "generate.py", "view.py", "build_site.py", "pages.py", "sync_questions.py"]
