@@ -15,6 +15,8 @@ def test_pages() -> None:
     built = pages(Graph.load(build_site.FACTS), build_site.QUESTIONS)
     austria = built["oefenvragen-oostenrijk.html"]
     assert "<h2>Burgenland</h2>" in austria and 'class="example"' in austria
+    assert "46.000 hectare wijngaard" in austria and "<h3>Klimaat en bodem</h3>" in austria
+    assert austria.count("14.000 hectare") == 1 and "<h3>Wachau</h3>" in austria
     assert "<dt>Chardonnay</dt>" in built["oefenvragen-druiven.html"]
     assert "oefenvragen-aromas.html" in built
     assert all(f'href="{name}"' in built["uitleg.html"] for name in built if name != "uitleg.html")

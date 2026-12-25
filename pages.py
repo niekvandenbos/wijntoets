@@ -14,13 +14,16 @@ from graph import edges as e
 from graph.graph import GENERAL_TOPICS, Graph
 from graph.nodes import Grape, Place, PlaceKind
 
-MAX_FACTS = 8          # per region section
+MAX_FACTS = 8          # per group of facts
 MAX_TOPIC_FACTS = 25
 EXAMPLES = 3           # per region section
 MAX_TOPIC_EXAMPLES = 8
 MIN_QUESTIONS = 5      # a country with fewer is too thin for a page of its own
-# the facts that say most about a place come first; other types follow in the order of the facts
-FIRST = (e.Terroir, e.GrapeSet, e.MostPlanted, e.Flagship, e.Claim, e.Causation)
+# the facts of an area, in reading order; other edge types come last under "Verder"
+GROUPS: tuple[tuple[str, tuple[type[e.Edge], ...]], ...] = (
+    ("Klimaat en bodem", (e.Terroir, e.Causation)),
+    ("Druiven", (e.GrapeSet, e.MostPlanted, e.Flagship)),
+)
 
 Question = dict[str, Any]
 
@@ -44,9 +47,41 @@ def pick(questions: list[Question], count: int) -> list[Question]:
     return (varied + [q for q in ordered if q not in varied])[:count]
 
 
+def _group(edge: e.Edge) -> int:
+    """The index in GROUPS of an edge, len(GROUPS) for the rest."""
+    return next((i for i, (_, types) in enumerate(GROUPS) if isinstance(edge, types)), len(GROUPS))
+
+
+def _figures(place: Place) -> str:
+    """Area and yearly production, as far as the facts state them."""
+    stated = [(place.hectares, "hectare wijngaard"), (place.hectoliters, "hectoliter wijn per jaar")]
+    parts = [f"{number:,.0f} {unit}".replace(",", ".") for number, unit in stated if number]
+    return f"<p><strong>Cijfers:</strong> {' · '.join(parts)}</p>\n" if parts else ""
+
+
+def _area(graph: Graph, place: Place, edges: list[e.Edge], apart: frozenset[str] = frozenset()) -> str:
+    """The facts of an area by subject, then per area inside it the facts that are only about that one.
+    The areas in apart have a section of their own."""
+    inside = {child.key: {child.key, *(p.key for p in graph.descendants(child.key))}
+              for child in graph.children(place.key) if child.in_scope and child.key not in apart}
+    own: list[e.Edge] = []
+    per_child: dict[str, list[e.Edge]] = {key: [] for key in inside}
+    for x in edges:
+        touched = [key for key, keys in inside.items() if keys.intersection(x.node_keys)]
+        (per_child[touched[0]] if len(touched) == 1 and place.key not in x.node_keys else own).append(x)
+    out = _figures(place)
+    for i, title in enumerate([*(title for title, _ in GROUPS), "Verder"]):
+        if facts := _facts([x for x in own if _group(x) == i], MAX_FACTS):
+            out += f"<h3>{title}</h3>\n{facts}"
+    for child in graph.children(place.key):
+        if child.key in inside and (text := _figures(child) + _facts(per_child[child.key], MAX_FACTS)):
+            out += f"<h3>{escape(child.name)}</h3>\n{text}"
+    return out
+
+
 def _facts(edges: list[e.Edge], limit: int) -> str:
     """The explanations of the in-scope edges as a list."""
-    ranked = sorted(edges, key=lambda x: FIRST.index(type(x)) if type(x) in FIRST else len(FIRST))
+    ranked = sorted(edges, key=_group)
     texts = list(dict.fromkeys(x.explanation for x in ranked if x.in_scope))[:limit]
     if not texts:
         return ""
@@ -106,9 +141,13 @@ def _country_body(graph: Graph, country: Place, questions: list[Question]) -> st
         inside = {key, *(p.key for p in graph.descendants(key))}
         local = [x for x in mine if inside.intersection(x.node_keys)]
         used.update(x.id for x in local)
-        sections.append(f"<h2>{escape(name)}</h2>\n{_facts(local, MAX_FACTS)}{_examples(by_region[name], EXAMPLES)}")
+        sections.append(f"<h2>{escape(name)}</h2>\n{_area(graph, graph.place(key), local)}"
+                        f"<h3>Voorbeeldvragen</h3>\n{_examples(by_region[name], EXAMPLES)}")
     rest = [q for name, group in by_region.items() if name not in regions for q in group]
-    general = _facts([x for x in mine if x.id not in used], MAX_FACTS) + _examples(rest, EXAMPLES)
+    apart = frozenset(regions[n] for n in by_region if n in regions)
+    general = _area(graph, country, [x for x in mine if x.id not in used], apart)
+    if rest:
+        general += f"<h3>Voorbeeldvragen</h3>\n{_examples(rest, EXAMPLES)}"
     return f"<h2>{escape(country.name)} in het kort</h2>\n{general}" + "".join(sections)
 
 
