@@ -40,6 +40,10 @@ def render(page: pathlib.Path) -> str:
     header = header.replace(f'<a href="{page.name}"', f'<a href="{page.name}" aria-current="page"')
     footer = (PARTIALS / "footer.html").read_text(encoding="utf-8")
     html = page.read_text(encoding="utf-8")
+    if not _noindex(page):
+        path = "" if page.stem == "index" else page.stem
+        canonical = f'  <link rel="canonical" href="{SITE_URL}/{path}">\n'
+        html = html.replace('  <link rel="icon"', canonical + '  <link rel="icon"', 1)
     return html.replace("  <!-- header -->\n", header).replace("  <!-- footer -->\n", footer)
 
 
@@ -71,10 +75,15 @@ def _page_order(page: pathlib.Path) -> tuple[bool, str]:
     return page.stem != "index", page.stem
 
 
+def _noindex(page: pathlib.Path) -> bool:
+    """True when the page asks search engines to stay away (it is then left out of the sitemap too)."""
+    return "noindex" in page.read_text(encoding="utf-8")
+
+
 def sitemap(pages: list[pathlib.Path]) -> str:
     """sitemap.xml listing the pages by their clean URL (the host redirects /x.html to /x)."""
     urls = []
-    for page in pages:
+    for page in filter(lambda p: not _noindex(p), pages):
         path = "" if page.stem == "index" else page.stem
         urls.append(f"  <url><loc>{SITE_URL}/{path}</loc></url>\n")
     return ('<?xml version="1.0" encoding="UTF-8"?>\n'
