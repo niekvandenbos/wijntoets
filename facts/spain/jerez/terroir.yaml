@@ -2,8 +2,8 @@
 
 factors:
   albariza: {kind: soil, name: witte kalkrijke albariza-bodem, article: de, similar: [limestone]}
-  stores-rainwater: {kind: trait, name: opslag van regenwater in de bodem}
-  survives-dry-summer: {kind: trait, name: water voor de stokken in de droge zomer}
+  stores-rainwater: {kind: site, name: opslag van regenwater in de bodem, article: de}
+  survives-dry-summer: {kind: site, name: water voor de stokken in de droge zomer}
 
 edges:
   - {id: es-soil-jerez, type: Terroir, roles: {area: jerez, factor: limestone},

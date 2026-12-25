@@ -2,9 +2,9 @@
 
 factors:
   short-maceration: {kind: method, name: korte inweking van de schillen}
-  low-tannin: {kind: trait, name: weinig tannine}
-  fruity: {kind: trait, name: veel fruit}
-  drink-young: {kind: trait, name: jong te drinken}
+  low-tannin: {kind: wine, name: weinig tannine}
+  fruity: {kind: wine, name: veel fruit}
+  drink-young: {kind: wine, name: jong te drinken}
 
 edges:
   - {id: fr-soil-beaujolais-crus, type: Terroir, roles: {area: [fleurie, morgon, moulin-a-vent, saint-amour], factor: granite},

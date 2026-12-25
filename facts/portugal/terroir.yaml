@@ -3,7 +3,7 @@
 factors:
   atlantic-mediterranean-climate: {kind: climate, name: mediterraan klimaat met invloed van de Atlantische Oceaan, article: een}
   hot-dry-summers: {kind: climate, name: "warme, droge zomers"}
-  ripe-full-reds: {kind: trait, name: "rijpe, volle rode wijnen"}
+  ripe-full-reds: {kind: wine, name: "rijpe, volle rode wijnen", plural: true}
 
 edges:
   # --- Vinho Verde ---

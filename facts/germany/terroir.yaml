@@ -4,9 +4,9 @@ factors:
   main: {kind: river, name: Main, article: de}
   neckar: {kind: river, name: Neckar, article: de, in_scope: false}
   northern-limit: {kind: location, name: ligging aan de noordgrens van de wijnbouw, article: een}
-  heat-from-slate: {kind: trait, name: "warmte die de bodem overdag opslaat en 's nachts afgeeft"}
-  ripe-despite-cool: {kind: trait, name: goed rijpe druiven ondanks het koele klimaat}
-  lively-acidity: {kind: trait, name: levendig zuur in de riesling, article: een, similar: [high-acidity]}
+  heat-from-slate: {kind: site, name: "warmte die de bodem overdag opslaat en 's nachts afgeeft"}
+  ripe-despite-cool: {kind: fruit, name: goed rijpe druiven ondanks het koele klimaat, plural: true}
+  lively-acidity: {kind: wine, name: levendig zuur in de riesling, article: een, similar: [high-acidity]}
 
 edges:
   # --- Mosel ---
@@ -15,11 +15,11 @@ edges:
   - {id: de-climate-mosel, type: Terroir, roles: {area: mosel, factor: [cool-climate, northern-limit]},
      explanation: "De Mosel ligt koel, aan de noordgrens van waar wijnbouw mogelijk is."}
   - {id: de-cause-mosel-slate-1, type: Causation, roles: {cause: slate, effect: heat-from-slate, context: mosel},
-     misconceptions: [limestone, clay], explanation: "De donkere leisteen neemt overdag zonnewarmte op en straalt die 's nachts weer uit naar de stokken."}
+     misconceptions: [limestone, clay], distractors: [cool-at-night, wind-shelter], explanation: "De donkere leisteen neemt overdag zonnewarmte op en straalt die 's nachts weer uit naar de stokken."}
   - {id: de-cause-mosel-slate-2, type: Causation, roles: {cause: heat-from-slate, effect: ripe-despite-cool, context: mosel},
-     explanation: "Door die extra warmte worden de druiven in het koele Moseldal toch goed rijp."}
+     distractors: [unripe-grapes, aszu-berries], explanation: "Door die extra warmte worden de druiven in het koele Moseldal toch goed rijp."}
   - {id: de-cause-mosel-acidity, type: Causation, roles: {cause: northern-limit, effect: lively-acidity, context: mosel},
-     misconceptions: [warm-dry-summers, warm-climate], explanation: "Aan de koele noordgrens van de wijnbouw blijft er veel zuur in de druiven, dus Moselriesling heeft een levendig zuur."}
+     misconceptions: [warm-dry-summers, warm-climate], distractors: [flat-wines, high-alcohol-wine], explanation: "Aan de koele noordgrens van de wijnbouw blijft er veel zuur in de druiven, dus Moselriesling heeft een levendig zuur."}
 
   # --- other regions ---
   - {id: de-climate-baden, type: Terroir, roles: {area: baden, factor: warm-climate},

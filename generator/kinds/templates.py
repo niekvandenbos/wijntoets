@@ -184,6 +184,8 @@ def _from_edge(ctx: Generator, t: Template, edge: Edge) -> Iterator[TemplateDraf
         base = replace(base, label=lambda k: "Roséwijn" if k == "rose" else ctx.words.name(k))
     if t.kind == "grape-area":
         base = replace(base, why=ctx.words.why_grapes)
+    if t.edge is Causation and t.ask == "effect":   # asked for a result, so say what a wrong one results from
+        base = replace(base, why=ctx.words.why_effect)
     if t.form == "pair":   # rows take the template's exam term, not the fact's
         yield as_pair(ctx, replace(base, exam_term=t.exam_term, date_sensitive=False), edge, t)
         return
@@ -278,13 +280,17 @@ def _pool(ctx: Generator, t: Template, edge: Edge, aromas: bool, file: str, excl
 
     keys: list[str] = []
     near: list[str] = []   # like effects of like causes: a soil's effect next to other soil effects
+    alike: list[str] = []   # effects of the answer's sort, whatever caused them: a grape choice next to grape choices
     for e in g.of_type(type(edge)):
         if not e.in_scope or (general(edge) and not (general(e) and like(e))):
             continue
         keys.extend(e.roles.get(t.pool_role, ()))
-        if t.pool_role == "effect" and sorts(e, "cause") & sorts(edge, "cause"):
-            near.extend(k for k in e.roles["effect"] if sorts(e, "effect") & sorts(edge, "effect"))
-    for pool in (list(dict.fromkeys(near)), list(dict.fromkeys(keys))):
+        if t.pool_role == "effect":
+            same = [k for k in e.roles["effect"] if sorts(e, "effect") & sorts(edge, "effect")]
+            alike.extend(same)
+            if sorts(e, "cause") & sorts(edge, "cause"):
+                near.extend(same)
+    for pool in (list(dict.fromkeys(near)), list(dict.fromkeys(alike)), list(dict.fromkeys(keys))):
         if len(set(pool) - exclude) >= N_DISTRACTORS:
             return pool
     return None
@@ -344,6 +350,6 @@ def _one_form(ctx: Generator, base: Draft[str], edge: Edge, members: list[str], 
         """The valid hand-picked distractors, then the rest, each part best ranked first."""
         mine = rank.ranked(qid, answer, [x for x in hand if x in cands], file)
         rest = rank.ranked(qid, answer, [x for x in cands if x not in hand], file)
-        return (mine + rest)[:N_DISTRACTORS]
+        return rank.without_similar(mine + rest)[:N_DISTRACTORS]
 
     return replace(base, wrong=[*hand, *(pool or rank.pool(members[0]))], exclude=exclude, pick=hand_first)

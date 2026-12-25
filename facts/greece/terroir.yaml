@@ -2,10 +2,11 @@
 
 factors:
   wind-and-sun: {kind: climate, name: harde wind en felle zon}
-  basket-training: {kind: trait, name: wijnstokken laag in een mandvorm opgebonden}
+  basket-training: {kind: trait, name: wijnstokken laag in een mandvorm opgebonden, plural: true}
+  pergola-training: {kind: trait, name: wijnstokken hoog opgebonden aan een pergola, plural: true, in_scope: false, reason: "Aan een hoge pergola vangen de trossen juist meer wind; laag in een mand hangen ze beschut."}
 
 edges:
   - {id: gr-soil-santorini, type: Terroir, roles: {area: santorini, factor: volcanic},
      explanation: "Santorini is een vulkanisch eiland: de druiven groeien op vulkanische as en puimsteen."}
   - {id: gr-cause-santorini-basket, type: Causation, roles: {cause: wind-and-sun, effect: basket-training, context: santorini},
-     misconceptions: [machine-harvest, harsh-winters, high-density], explanation: "Op Santorini worden de stokken laag als een mand gevlochten, zodat de druiven beschut hangen tegen de harde wind en de felle zon."}
+     misconceptions: [machine-harvest, harsh-winters, high-density], distractors: [pergola-training, hail-nets], explanation: "Op Santorini worden de stokken laag als een mand gevlochten, zodat de druiven beschut hangen tegen de harde wind en de felle zon."}

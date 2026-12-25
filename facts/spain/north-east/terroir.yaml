@@ -2,8 +2,8 @@
 
 factors:
   llicorella: {kind: soil, name: arme llicorella-bodem, article: de, similar: [slate]}
-  little-water: {kind: trait, name: weinig water voor de wijnstokken}
-  concentrated-grapes: {kind: trait, name: "weinig, maar geconcentreerde druiven"}
+  little-water: {kind: site, name: weinig water voor de wijnstokken}
+  concentrated-grapes: {kind: fruit, name: "weinig, maar geconcentreerde druiven", plural: true}
   pyrenees-foothills: {kind: location, name: ligging aan de voet van de Pyreneeën, article: een}
 
 edges:

@@ -29,7 +29,7 @@ factors:
   no-tartrate-crystals: {kind: effect, name: geen wijnsteenkristallen in de fles}
   protection-oxidation: {kind: effect, name: bescherming tegen oxidatie}
   protection-microbes: {kind: effect, name: bescherming tegen bacteriën en wilde gisten}
-  colour-and-tannin: {kind: effect, name: kleur en tannine uit de schillen}
+  colour-and-tannin: {kind: effect, name: kleur en tannine uit de schillen, plural: true}
 
 edges:
   - {id: wm-cause-alcoholic-fermentation, type: Causation, roles: {cause: alcoholic-fermentation, effect: sugar-to-alcohol}, exam_term: 3a.3,

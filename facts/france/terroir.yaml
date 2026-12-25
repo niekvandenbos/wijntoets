@@ -2,8 +2,13 @@
 
 factors:
   good-drainage: {kind: soil_trait, name: goede afwatering}
-  much-sun: {kind: trait, name: veel zon}
-  ripe-grapes: {kind: trait, name: volledig rijpe druiven}
+  much-sun: {kind: site, name: veel zon}
+  # wrong option only
+  little-sun: {kind: site, name: weinig zon, in_scope: false, reason: "Op het zuidelijk halfrond staat de zon in het noorden, dus zulke hellingen krijgen juist veel zon."}
+  ripe-grapes: {kind: fruit, name: volledig rijpe druiven, plural: true, similar: [ripe-despite-cool, high-sugar]}
+  # wrong options only
+  unripe-grapes: {kind: fruit, name: onrijpe druiven, plural: true, in_scope: false, reason: "Bij onrijpe druiven is er weinig suiker opgebouwd; hier gaat het juist om meer rijpheid of suiker."}
+  watery-grapes: {kind: fruit, name: "grote, waterige bessen", plural: true, in_scope: false, reason: "Edelrot laat de bessen indrogen; ze worden dus niet groot en waterig."}
   dordogne: {kind: river, name: Dordogne, article: de}
   garonne: {kind: river, name: Garonne, article: de}
   lot: {kind: river, name: Lot, article: de}

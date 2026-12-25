@@ -3,9 +3,9 @@ wrong option."""
 import re
 from collections.abc import Iterable
 
-from graph.edges import GrapeSet
+from graph.edges import Causation, GrapeSet
 from graph.graph import Graph, country_folder
-from graph.nodes import Concept, Grape, Level, Place, PlaceKind, Wine
+from graph.nodes import Aroma, Concept, Factor, Grape, Level, Place, PlaceKind, Wine
 
 GRAPE_ADJ = {"white": "witte", "red": "blauwe", "rose": "roze"}
 WINE = {"white": "witte wijn", "red": "rode wijn", "rose": "rosé"}
@@ -123,12 +123,43 @@ class Words:
             return f"{cap(self.the(key))} ligt in {self.the(node.located_in)}."
         if isinstance(node, (Grape, Wine, Level, Concept)) and node.definition:
             return f"{cap(node.name)}: {node.definition}"
+        belongs = "horen" if self.plural(key) else "hoort"
         if partners:
-            return f"{cap(node.name)} hoort bij {join([self.name(k) for k in partners[:3]])}."
+            return f"{cap(node.name)} {belongs} bij {join([self.name(k) for k in partners[:3]])}."
         if isinstance(node, Grape) and node.style:
             adjective = GRAPE_ADJ.get(node.style, "")   # a style key: only white, red and rose have one
             return f"{cap(node.name)} is een {adjective} druif die hier niet bij hoort.".replace("  ", " ")
-        return f"{cap(node.name)} hoort hier niet bij."
+        return f"{cap(node.name)} {belongs} hier niet bij."
+
+    def why_effect(self, key: str) -> str:
+        """Why a wrong effect is wrong: what it is a result of according to the first fact that states it (one with an
+        absolute cause when there is one), in that fact's place: "In Sauternes is geconcentreerde zoete wijn een gevolg
+        van edelrot." An effect no fact states gives its own `reason`."""
+        node = self.g.nodes[key]
+        facts = [e for e in self.g.of_type(Causation) if e.in_scope and key in e.roles.get("effect", ())]
+        if not facts:
+            return node.reason if isinstance(node, Factor) and node.reason else self.why(key)
+
+        def relative(k: str) -> bool:
+            """Whether a cause only compares with its neighbours ("wat warmer en droger klimaat")."""
+            cause = self.g.nodes[k]
+            return isinstance(cause, Factor) and cause.relative
+
+        fact = min(facts, key=lambda e: any(relative(k) for k in e.roles["cause"]))
+        if isinstance(node, Aroma):
+            subject, verb = f"tonen van {node.name}", "zijn"
+        else:
+            subject, verb = self.the(key), "zijn" if self.plural(key) else "is"
+        causes = join([self.the(k) for k in fact.roles["cause"]])
+        context = fact.roles.get("context", ())
+        if context:
+            return f"{cap(join([self.in_(k) for k in context]))} {verb} {subject} een gevolg van {causes}."
+        return f"{cap(subject)} {verb} een gevolg van {causes}."
+
+    def plural(self, key: str) -> bool:
+        """Whether a node's name takes a plural verb (`Factor.plural`)."""
+        node = self.g.nodes[key]
+        return isinstance(node, Factor) and node.plural
 
     def why_grapes(self, key: str) -> str:
         """Why an area is a wrong option in a question about grapes: what it does grow (other questions about areas are

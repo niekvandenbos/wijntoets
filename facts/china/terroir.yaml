@@ -1,9 +1,9 @@
 # China: climate and causes.
 
 factors:
-  winter-damage: {kind: trait, name: doodgevroren stokken}
+  winter-damage: {kind: health, name: doodgevroren stokken, plural: true}
   burying-vines: {kind: vineyard_term, name: ingraven van de stokken, article: het}
 
 edges:
   - {id: cn-cause-winter-1, type: Causation, roles: {cause: harsh-winters, effect: winter-damage, context: china}, misconceptions: [spring-frost, summer-hail], explanation: "In het koude binnenland van China kan de winterkou zo streng zijn dat de stokken doodvriezen."}
-  - {id: cn-cause-winter-2, type: Causation, roles: {cause: winter-damage, effect: burying-vines, context: china}, misconceptions: [strong-wind, root-damage, rabbits], explanation: "Om ze te beschermen worden de stokken 's winters met grond bedekt; de aarde houdt de vorst buiten."}
+  - {id: cn-cause-winter-2, type: Causation, roles: {cause: winter-damage, effect: burying-vines, context: china}, misconceptions: [strong-wind, root-damage, rabbits], distractors: [hail-nets, later-harvest], explanation: "Om ze te beschermen worden de stokken 's winters met grond bedekt; de aarde houdt de vorst buiten."}

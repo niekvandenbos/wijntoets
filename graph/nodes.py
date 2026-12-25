@@ -55,6 +55,13 @@ class FactorKind(StrEnum):
 
     CLIMATE = "climate"
     EFFECT = "effect"
+    # what a cause leads to, split so a wrong effect is one of the same sort as the answer
+    FRUIT = "fruit"                  # how the grapes come out (ripe, much sugar)
+    GRAPE_CHOICE = "grape_choice"    # which grape is planted
+    HEALTH = "health"                # disease, pests, damage
+    SITE = "site"                    # conditions in the vineyard (sun, drainage, water)
+    WINE = "wine"                    # character of the wine
+    WORK = "work"                    # what the grower does (harvest, nets, irrigation)
     LOCATION = "location"
     METHOD = "method"
     MOMENT = "moment"
@@ -197,12 +204,13 @@ class Factor(Node):
     """A terroir factor or trait: climate, soil, location, ..."""
 
     kind: FactorKind
-    reason: str | None = None
+    reason: str | None = None   # why it is a wrong effect, for one no fact states (written wrong options)
     # only means something next to its own place ("wat warmer en droger klimaat"): never an option elsewhere
     relative: bool = False
     # Factors that read as (nearly) the same thing (heuvellandschap ~ glooiende hellingen): never a wrong option next
     # to this one. Symmetric; list it once.
     similar: Annotated[Keys, RefTo("Factor")] = ()
+    plural: bool = False   # the name is plural ("netten boven de wijngaarden"): "zijn", not "is"
 
 
 class Aroma(Node):

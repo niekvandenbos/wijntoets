@@ -42,7 +42,7 @@ edges:
      explanation: "Welschriesling levert droge, frisse en fruitige wijnen, maar ook edelzoete witte wijn."}
 
   # --- styles per area ---
-  - {id: at-single-variety-white, type: Claim, roles: {subject: austria, trait: single-variety, style: white}, distractors: [blends],
+  - {id: at-single-variety-white, type: Claim, roles: {subject: austria, trait: single-variety, style: white}, distractors: [blends, complex-aromas],
      explanation: "Meestal is een Oostenrijkse wijn van één druivensoort gemaakt, vooral bij wit."}
   - {id: at-style-niederoesterreich, type: AreaStyle, roles: {area: niederoesterreich, style: white},
      explanation: "Wit is de hoofdmoot in Niederösterreich."}

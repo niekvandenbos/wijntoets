@@ -1,8 +1,8 @@
 # Hongarije: causes.
 
 factors:
-  aszu-berries: {kind: trait, name: ingedroogde bessen met geconcentreerde suiker}
+  aszu-berries: {kind: fruit, name: ingedroogde bessen met geconcentreerde suiker, plural: true}
 
 edges:
   - {id: hu-cause-tokaj-aszu, type: Causation, roles: {cause: noble-rot, effect: aszu-berries, context: tokaj},
-     misconceptions: [downy-mildew, oidium], explanation: "Edelrot (Botrytis cinerea) laat de bessen indrogen, zodat suiker en smaak sterk geconcentreerd raken: de aszúbessen."}
+     misconceptions: [downy-mildew, oidium], distractors: [unripe-grapes, watery-grapes], explanation: "Edelrot (Botrytis cinerea) laat de bessen indrogen, zodat suiker en smaak sterk geconcentreerd raken: de aszúbessen."}

@@ -1,20 +1,23 @@
 # Verenigde Staten: climate, causes and claims.
 
 factors:
-  consistent-vintages: {kind: trait, name: weinig verschil tussen de oogstjaren}
+  consistent-vintages: {kind: wine, name: weinig verschil tussen de oogstjaren}
+  # wrong option only
+  uneven-vintages: {kind: wine, name: grote verschillen tussen de oogstjaren, plural: true, in_scope: false, reason: "Met elk jaar warme, droge zomers lijken de oogstjaren juist op elkaar."}
   pacific-fog: {kind: climate, name: ochtendmist van de Stille Oceaan, article: de}
   bay-fog: {kind: climate, name: mist en koele wind van de baai van San Francisco, article: de}
-  cooler-south: {kind: trait, name: koeler zuidelijk deel, article: een, similar: [cool-climate]}
-  high-sugar: {kind: trait, name: veel suiker in de druiven}
-  high-alcohol-wine: {kind: trait, name: wijn met veel alcohol, article: een}
+  cooler-south: {kind: site, name: koeler zuidelijk deel, article: een, similar: [cool-climate]}
+  warmer-south: {kind: site, name: warmer zuidelijk deel, article: een, in_scope: false, reason: "De mist en wind van de baai maken het zuiden juist koeler."}
+  high-sugar: {kind: fruit, name: veel suiker in de druiven}
+  high-alcohol-wine: {kind: wine, name: wijn met veel alcohol, article: een}
 
 edges:
   # --- California ---
   - {id: us-largest-california, type: Claim, roles: {subject: california, trait: largest-production, within: usa}, explanation: "Californië levert verreweg het meeste van de Amerikaanse wijn."}
   - {id: us-largest-central-valley, type: Claim, roles: {subject: central-valley, trait: largest-production, within: california}, explanation: "De warme, vlakke Central Valley maakt het grootste deel van de Californische wijn, vooral eenvoudige wijn."}
   - {id: us-climate-california, type: Terroir, roles: {area: california, factor: mediterranean-climate}, explanation: "Californië heeft een mediterraan klimaat met warme, droge zomers."}
-  - {id: us-cause-california-vintages, type: Causation, roles: {cause: mediterranean-climate, effect: consistent-vintages, context: california}, misconceptions: [summer-rain, tropical-climate], explanation: "Door het mediterrane klimaat rijpen de druiven in Californië bijna elk jaar goed, dus de oogstjaren verschillen weinig."}
-  - {id: us-cause-sonoma-fog, type: Causation, roles: {cause: pacific-fog, effect: fresh-acidity, context: sonoma}, misconceptions: [warm-nights, much-sun], explanation: "De ochtendmist van de koude Stille Oceaan houdt de druiven koel, zodat ze langzaam rijpen en hun zuur bewaren."}
+  - {id: us-cause-california-vintages, type: Causation, roles: {cause: mediterranean-climate, effect: consistent-vintages, context: california}, misconceptions: [summer-rain, tropical-climate], distractors: [uneven-vintages, rot-risk], explanation: "Door het mediterrane klimaat rijpen de druiven in Californië bijna elk jaar goed, dus de oogstjaren verschillen weinig."}
+  - {id: us-cause-sonoma-fog, type: Causation, roles: {cause: pacific-fog, effect: fresh-acidity, context: sonoma}, misconceptions: [warm-nights, much-sun], distractors: [flat-wines, more-powerful-wines], explanation: "De ochtendmist van de koude Stille Oceaan houdt de druiven koel, zodat ze langzaam rijpen en hun zuur bewaren."}
 
   # --- Washington State ---
   - {id: us-climate-washington-state, type: Terroir, roles: {area: washington-state, factor: [continental-climate, harsh-winters, dry-climate]}, explanation: "Het oosten van Washington State, waar de wijngaarden liggen, is droog en continentaal; strenge winters kunnen de wijnstokken beschadigen."}
@@ -23,10 +26,10 @@ edges:
   - {id: us-climate-oregon, type: Terroir, roles: {area: oregon, factor: cool-climate},
      explanation: "Oregon heeft een koel klimaat, dat goed past bij pinot noir."}
   - {id: us-cause-napa-bay, type: Causation, roles: {cause: bay-fog, effect: cooler-south, context: napa-valley},
-     misconceptions: [high-elevation, limestone], explanation: "Mist en wind van de baai koelen het zuiden van de Napa Valley af; naar het noorden toe wordt het warmer."}
+     misconceptions: [high-elevation, limestone], distractors: [warmer-south, good-drainage], explanation: "Mist en wind van de baai koelen het zuiden van de Napa Valley af; naar het noorden toe wordt het warmer."}
   - {id: us-cause-napa-south-acidity, type: Causation, roles: {cause: cooler-south, effect: fresh-acidity, context: napa-valley},
-     misconceptions: [much-sun, high-yield], explanation: "In het koelere zuiden van de Napa Valley rijpen de druiven langzamer en houden ze meer fris zuur."}
+     misconceptions: [much-sun, high-yield], distractors: [flat-wines, more-powerful-wines], explanation: "In het koelere zuiden van de Napa Valley rijpen de druiven langzamer en houden ze meer fris zuur."}
   - {id: us-cause-zinfandel-sugar, type: Causation, roles: {cause: much-sun, effect: high-sugar, context: california},
-     misconceptions: [cool-nights, harvest-rain], explanation: "Veel zon en warmte laten druiven als zinfandel veel suiker opbouwen."}
+     misconceptions: [cool-nights, harvest-rain], distractors: [unripe-grapes, high-acidity], explanation: "Veel zon en warmte laten druiven als zinfandel veel suiker opbouwen."}
   - {id: us-cause-zinfandel-alcohol, type: Causation, roles: {cause: high-sugar, effect: high-alcohol-wine, context: california},
      misconceptions: [new-oak-ageing, short-fermentation], explanation: "Hoe meer suiker in de most, hoe meer alcohol de gist ervan maakt; zinfandel uit Californië is daardoor vaak krachtig."}
