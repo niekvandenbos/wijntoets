@@ -29,6 +29,10 @@ GROUPS: tuple[tuple[str, tuple[type[e.Edge], ...]], ...] = (
 # country key -> outline rings of [lon, lat], from Natural Earth (maps/README.md)
 OUTLINES = pathlib.Path(__file__).parent / "maps" / "countries.json"
 MAP_WIDTH = 600
+# map icon and legend name per tier: a circle for a region, a diamond for a subregion, a square for an appellation
+ICONS = {1: ("M-5 0a5 5 0 1 0 10 0a5 5 0 1 0-10 0Z", "Streek"),
+         2: ("M0-5L5 0L0 5L-5 0Z", "Deelgebied"),
+         3: ("M-3-3H3V3H-3Z", "Appellatie of dorp")}
 
 Question = dict[str, Any]
 Rings = list[list[list[float]]]
@@ -132,6 +136,13 @@ def _page(title: str, description: str, heading: str, body: str) -> str:
 """
 
 
+def _tier(graph: Graph, place: Place) -> int:
+    """1 = a region right under its country, 3 = an appellation or village, 2 = what lies between."""
+    if len(graph.ancestors(place.key)) == 1:
+        return 1
+    return 3 if place.kind in (PlaceKind.APPELLATION, PlaceKind.MUNICIPALITY) else 2
+
+
 def _map(graph: Graph, country: Place, rings: Rings) -> str:
     """An SVG of the country with a dot per wine area; regions are named, smaller areas show their name on hover."""
     areas = [(p, p.lon, p.lat) for p in graph.descendants(country.key)
@@ -153,29 +164,34 @@ def _map(graph: Graph, country: Place, rings: Rings) -> str:
         return round((lon - min(lons)) * squeeze * scale, 1), round((max(lats) - lat) * scale, 1)
 
     outline = "".join("M" + "L".join(f"{x} {y}" for x, y in (at(lon, lat) for lon, lat in r)) + "Z" for r in near)
+    tiers = {place.key: _tier(graph, place) for place, _, _ in areas}
+    # areas with a finer kind of area drawn inside them make way for those when zoomed in
+    replaced = {key for child, tier in tiers.items() for key in graph.ancestors(child)
+                if key in tiers and tiers[key] < tier}
     dots = ""
-    parents = {key for p, _, _ in areas for key in graph.ancestors(p.key)}   # areas with smaller ones drawn inside
-    # regions last, so they are drawn on top; map.js reads data-depth to decide what to name
-    for place, lon, lat in sorted(areas, key=lambda a: -len(graph.ancestors(a[0].key))):
+    # regions last, so they are drawn on top; map.js decides by data-tier what to show
+    for place, lon, lat in sorted(areas, key=lambda a: -tiers[a[0].key]):
         x, y = at(lon, lat)
-        # towns are named last: they sit in the middle of the areas named before them
-        depth = 3 if place.kind is PlaceKind.MUNICIPALITY else min(len(graph.ancestors(place.key)), 3)
-        hidden = "" if depth == 1 else ' style="display:none"'
-        data = f'data-depth="{depth}"' + (" data-group" if place.key in parents else "")
-        dots += (f'<circle cx="{x}" cy="{y}" r="{5 if depth == 1 else 3}" {data}>'
-                 f"<title>{escape(place.name)}</title></circle>"
-                 f'<text x="{x + 8}" y="{y + 4}" data-x="{x}" data-y="{y}" {data}{hidden}>'
-                 f"{escape(place.name)}</text>")
+        tier = tiers[place.key]
+        hidden = "" if tier == 1 else ' style="display:none"'
+        data = f'data-x="{x}" data-y="{y}" data-tier="{tier}"' + (" data-group" if place.key in replaced else "")
+        dots += (f'<path class="dot" d="{ICONS[tier][0]}" transform="translate({x} {y})" {data}{hidden}>'
+                 f"<title>{escape(place.name)}</title></path>"
+                 f'<text x="{x + 8}" y="{y + 4}" {data}{hidden}>{escape(place.name)}</text>')
+    legend = "".join(f'<li><svg viewBox="-6 -6 12 12" aria-hidden="true"><path d="{ICONS[tier][0]}"/></svg>'
+                     f"{ICONS[tier][1]}</li>" for tier in sorted(set(tiers.values())))
     width, height = at(max(lons), min(lats))
     box = f"-10 -10 {width + 110:.0f} {height + 20:.0f}"
     label = f"Kaart van de wijngebieden van {escape(country.name)}"
     return f"""<div class="map-box">
-<svg class="map" viewBox="{box}" role="img" aria-label="{label}"><path id="outline" d="{outline}"/>{dots}</svg>
+<svg class="map" viewBox="{box}" role="img" aria-label="{label}">
+<path class="land" id="outline" d="{outline}"/>{dots}</svg>
 <svg class="minimap" viewBox="{box}" aria-hidden="true"><use href="#outline"/><rect/></svg>
 <div class="map-buttons" hidden><button type="button" data-zoom="1.6" aria-label="Inzoomen">+</button>
 <button type="button" data-zoom="0.625" aria-label="Uitzoomen">−</button>
 <button type="button" data-zoom="0.001" aria-label="Hele kaart">⤢</button></div>
 </div>
+<ul class="map-legend">{legend}</ul>
 <script type="module" src="js/map.js"></script>
 """
 

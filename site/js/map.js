@@ -1,9 +1,9 @@
 // Zoom and pan for the SVG map on a study page: wheel or pinch to zoom, drag to move. Zooming in shows the names of
-// smaller areas (pages.py sets data-depth) and an overview map with a frame around what is shown.
+// smaller areas (pages.py sets data-tier) and an overview map with a frame around what is shown.
 
 export const MAX_ZOOM = 20;
-// zoom factor from which areas of this depth (1 = region, 2 = subregion, 3+ = appellation) get their name
-export const NAME_FROM = { 2: 3, 3: 7 };
+// zoom factor from which areas of a tier show (1 = region, 2 = subregion, 3 = appellation or village)
+export const SHOW_FROM = { 1: 1, 2: 2.5, 3: 6 };
 
 /** The view [x, y, width, height] after zooming `factor` around the point (px, py), kept inside the whole map. */
 export function zoomAt([x, y, width, height], px, py, factor, [bx, by, bw, bh]) {
@@ -17,9 +17,10 @@ export function zoomAt([x, y, width, height], px, py, factor, [bx, by, bw, bh]) 
   ];
 }
 
-/** True when an area's dot makes way for the named areas inside it (data-group: it has some). */
-export function replaced({ depth, group }, zoom) {
-  return group !== undefined && zoom >= (NAME_FROM[Number(depth) + 1] ?? Infinity);
+/** Whether an area shows at this zoom. One with finer areas inside (data-group) makes way for them. */
+export function shown({ tier, group }, zoom) {
+  if (zoom < SHOW_FROM[tier]) return false;
+  return group === undefined || zoom < (SHOW_FROM[Number(tier) + 1] ?? Infinity);
 }
 
 function setUp(box) {
@@ -34,13 +35,12 @@ function setUp(box) {
     // names and dots keep their size on screen
     const unit = view[2] / map.clientWidth;
     map.setAttribute('viewBox', view.join(' '));
-    for (const dot of map.querySelectorAll('circle')) {
-      dot.setAttribute('r', (dot.dataset.depth === '1' ? 5 : 3.5) * unit);
-      dot.style.display = replaced(dot.dataset, zoom) ? 'none' : 'inline';
+    for (const dot of map.querySelectorAll('.dot')) {
+      dot.setAttribute('transform', `translate(${dot.dataset.x} ${dot.dataset.y}) scale(${unit})`);
+      dot.style.display = shown(dot.dataset, zoom) ? 'inline' : 'none';
     }
     for (const name of map.querySelectorAll('text')) {
-      const named = zoom >= (NAME_FROM[name.dataset.depth] ?? 1) && !replaced(name.dataset, zoom);
-      name.style.display = named ? 'inline' : 'none';
+      name.style.display = shown(name.dataset, zoom) ? 'inline' : 'none';
       name.style.fontSize = `${13 * unit}px`;
       name.style.strokeWidth = `${3 * unit}px`;
       name.setAttribute('x', Number(name.dataset.x) + 8 * unit);

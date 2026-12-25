@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-const { MAX_ZOOM, replaced, zoomAt } = await import('../site/js/map.js');
+const { MAX_ZOOM, shown, zoomAt } = await import('../site/js/map.js');
 
 const base = [0, 0, 600, 400];
 
@@ -16,8 +16,10 @@ test('the view stays inside the map and between the zoom limits', () => {
   assert.deepEqual(zoomAt([-50, 900, 300, 200], 0, 0, 1, base), [0, 200, 300, 200]);
 });
 
-test('an area makes way for the areas inside it once those are named', () => {
-  assert.equal(replaced({ depth: '1', group: '' }, 2), false);
-  assert.equal(replaced({ depth: '1', group: '' }, 3), true);
-  assert.equal(replaced({ depth: '1' }, 20), false);
+test('areas show from their tier\'s zoom and make way for finer areas inside them', () => {
+  assert.equal(shown({ tier: '3' }, 2), false);
+  assert.equal(shown({ tier: '3' }, 6), true);
+  assert.equal(shown({ tier: '1', group: '' }, 2), true);
+  assert.equal(shown({ tier: '1', group: '' }, 3), false);
+  assert.equal(shown({ tier: '1' }, 20), true);
 });
