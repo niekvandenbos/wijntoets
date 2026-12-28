@@ -93,7 +93,8 @@ def _graph_link(key: str) -> str:
     """A "⋯" toggle (no JS needed) that opens a link to a node in the graph viewer (graaf.html#graaf/<key>);
     site/js/study.js adds the report button to the same panel."""
     return (' <details class="more"><summary aria-label="Meer opties" title="Meer opties">⋯</summary>'
-            f'<a class="graph-link" href="graaf.html#graaf/{escape(key)}">In de graaf bekijken</a></details>')
+            f'<span class="popup"><a class="graph-link" href="graaf.html#graaf/{escape(key)}">In de graaf bekijken</a>'
+            "</span></details>")
 
 
 def _facts(edges: list[e.Edge], limit: int) -> str:

@@ -404,9 +404,16 @@ dd { margin: 0; }
   background: #fff; font-size: 1.1rem; cursor: pointer; }
 
 /* study pages: a "⋯" per fact or heading opens the graph link and the report button */
-details.more { display: inline-block; vertical-align: baseline; font-size: 0.85rem; font-weight: 400; }
+details.more { display: inline-block; position: relative; vertical-align: baseline; font-size: 0.85rem; font-weight: 400; }
 details.more > summary { display: inline; cursor: pointer; list-style: none; color: var(--muted); padding: 0 0.4em; opacity: 0.5; }
 details.more > summary::-webkit-details-marker { display: none; }
 details.more > summary:hover, details.more[open] > summary, details.more > summary:focus-visible { opacity: 1; }
-details.more > .graph-link { display: block; color: var(--muted); margin-top: 4px; }
-details.more > .report-row { margin-top: 4px; }
+/* the open panel floats under the ⋯ and pushes nothing; study.js adds the close button and closes it on outside click */
+details.more > .popup { position: absolute; z-index: 5; top: 1.6em; left: 0; width: min(280px, 80vw); padding: 12px 14px;
+  background: #fff; border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 6px 24px rgba(0, 0, 0, 0.15);
+  text-align: left; line-height: 1.4; }
+details.more > .popup.right { left: auto; right: 0; }
+.popup .graph-link { display: block; color: var(--wine); margin: 0 24px 8px 0; }
+.popup .report-row { margin: 0; }
+.popup .more-close { position: absolute; top: 4px; right: 6px; border: 0; background: none; font-size: 1.2rem;
+  line-height: 1; color: var(--muted); cursor: pointer; }

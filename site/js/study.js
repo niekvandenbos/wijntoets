@@ -1,9 +1,25 @@
-// Study pages: adds a "Meld een fout" button (inside its ⋯ panel when it has one) to every fact, definition and example question (pages.py marks them
-// with data-report = question|node|edge and data-id).
+// Study pages: every ⋯ (details.more, made by pages.py) opens a popup with the graph link and, here, a
+// "Meld een fout" button and a close button. pages.py marks facts, definitions and examples with
+// data-report = question|node|edge and data-id.
 
-import { reportButton } from './question-card.js';
+import { reportButton, el } from './question-card.js';
 
 document.querySelectorAll('[data-report]').forEach((item) => {
   const { report, id, version } = item.dataset;
-  (item.querySelector(':scope > .more') ?? item).append(reportButton({ id, version }, report));
+  const popup = item.querySelector(':scope > .more > .popup');
+  (popup ?? item).append(reportButton({ id, version }, report));
 });
+
+const panels = [...document.querySelectorAll('details.more')];
+panels.forEach((panel) => {
+  const popup = panel.querySelector('.popup');
+  popup.prepend(el('button', { className: 'more-close', type: 'button', ariaLabel: 'Sluiten', onclick: () => { panel.open = false; } }, '×'));
+  panel.addEventListener('toggle', () => {
+    if (!panel.open) return;
+    panels.filter((other) => other !== panel).forEach((other) => { other.open = false; });
+    popup.classList.toggle('right', panel.getBoundingClientRect().left + 290 > innerWidth);
+  });
+});
+// click outside the open popup or Escape closes it
+document.addEventListener('click', (event) => panels.forEach((panel) => { if (!panel.contains(event.target)) panel.open = false; }));
+document.addEventListener('keydown', (event) => { if (event.key === 'Escape') panels.forEach((panel) => { panel.open = false; }); });
