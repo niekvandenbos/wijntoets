@@ -22,4 +22,6 @@ def test_pages() -> None:
     assert "<dt>Chardonnay</dt>" in built["oefenvragen-druiven.html"]
     assert "oefenvragen-aromas.html" in built
     assert all(f'href="{name}"' in built["uitleg.html"] for name in built if name != "uitleg.html")
+    assert all(f'href="{name}"' in built["uitleg.html"] for name in ("wijnbrevet.html", "vragen.html", "graaf.html"))
+    assert 'href="uitleg.html" aria-current="true"' in build_site.render("oefenvragen-oostenrijk.html", austria)
     assert "https://wijntoets.nl/oefenvragen-oostenrijk<" in build_site.sitemap(built)

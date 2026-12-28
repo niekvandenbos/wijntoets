@@ -153,7 +153,8 @@ Private exam notes (never commit): `docs/private/sden-exam.md`.
   renders a question. Questions sharing the anchor in their ID form a family (`questions.family`): a round or exam
   takes one per family while it can, and smart practice keeps a question back for 3 days after a sibling was answered. One script per page (`oefenen.js`, `examen.js`, `voortgang.js`, `account.js`); `onKeys()` in `question-card.js` handles A/B/C and the arrow keys.
 - Header and footer live once in `site/partials/`; pages hold `<!-- header -->` and `<!-- footer -->`, filled in by
-  `build_site.py` (build and `--serve`), which also marks the current nav link.
+  `build_site.py` (build and `--serve`), which also marks the current nav link (study pages and the
+  exam page count as Leren, whose hub is `uitleg.html`).
 - `pages.py` generates the study pages at build time (`oefenvragen-<land|onderwerp>.html` and `uitleg.html`): edge
   explanations, definitions, example questions and an SVG map per country (outlines in `maps/countries.json`; `js/map.js` zooms it).
   Nothing generated to commit.

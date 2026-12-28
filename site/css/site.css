@@ -100,7 +100,7 @@ h2 { font-size: 1.3rem; line-height: 1.3; }
 .menu-button:hover { border-color: var(--wine); color: var(--wine); }
 
 /* narrow: the links fold into a dropdown under the header, opened with the Menu button */
-@media (max-width: 880px) {
+@media (max-width: 640px) {
   .site-header { flex-wrap: nowrap; }
   .site-header .account-link { margin-left: auto; }
   .menu-button { display: inline-flex; }
@@ -124,7 +124,7 @@ h2 { font-size: 1.3rem; line-height: 1.3; }
 }
 .site-header nav a { color: var(--text); text-decoration: none; }
 .site-header nav a:hover,
-.site-header nav a[aria-current="page"] { color: var(--wine); text-decoration: underline; text-underline-offset: 4px; }
+.site-header nav a[aria-current] { color: var(--wine); text-decoration: underline; text-underline-offset: 4px; }
 
 /* ---- footer: after main, so only seen at the bottom of the page ---- */
 
@@ -173,12 +173,12 @@ h2 { font-size: 1.3rem; line-height: 1.3; }
 
 .cards {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 14px;
   margin: 28px 0;
 }
 
-@media (max-width: 500px) { .cards { grid-template-columns: 1fr; } }
+@media (max-width: 700px) { .cards { grid-template-columns: 1fr; } }
 
 .card-link {
   display: block;
@@ -383,6 +383,9 @@ input.field { min-width: min(280px, 100%); }
 .mini-graph { display: block; width: 100%; height: 260px; border: 1px solid var(--line); border-radius: 8px; }
 
 /* ---- study pages ---- */
+
+.crumb { margin: 0; font-size: 0.9rem; }
+.links { columns: 8rem; line-height: 2; }
 
 .example { margin: 16px 0; padding: 4px 16px; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; }
 .example summary { cursor: pointer; margin-bottom: 12px; color: var(--wine); }
