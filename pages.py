@@ -85,17 +85,26 @@ def _area(graph: Graph, place: Place, edges: list[e.Edge], apart: frozenset[str]
             out += f"<h3>{title}</h3>\n{facts}"
     for child in graph.children(place.key):
         if child.key in inside and (text := _figures(child) + _facts(per_child[child.key], MAX_FACTS)):
-            out += f"<h3>{escape(child.name)}</h3>\n{text}"
+            out += f"<h3>{escape(child.name)}{_graph_link(child.key)}</h3>\n{text}"
     return out
 
 
+def _graph_link(key: str, label: str = "In de graaf") -> str:
+    """A small link to a node in the graph viewer (graaf.html#graaf/<key>)."""
+    return f' <a class="graph-link" href="graaf.html#graaf/{escape(key)}">{label}</a>'
+
+
 def _facts(edges: list[e.Edge], limit: int) -> str:
-    """The explanations of the in-scope edges as a list."""
+    """The explanations of the in-scope edges as a list; each fact links to its first node in the graph and
+    carries its edge ID so site/js/study.js can add a report button."""
     ranked = sorted(edges, key=_group)
-    texts = list(dict.fromkeys(x.explanation for x in ranked if x.in_scope))[:limit]
-    if not texts:
+    first = {x.explanation: x for x in reversed(ranked) if x.in_scope}
+    facts = [first[text] for text in dict.fromkeys(x.explanation for x in ranked if x.in_scope)][:limit]
+    if not facts:
         return ""
-    return "<ul>\n" + "".join(f"<li>{escape(text)}</li>\n" for text in texts) + "</ul>\n"
+    return "<ul>\n" + "".join(
+        f'<li data-report="edge" data-id="{escape(x.id)}">{escape(x.explanation)}{_graph_link(x.node_keys[0])}</li>\n'
+        for x in facts) + "</ul>\n"
 
 
 def _examples(questions: list[Question], count: int) -> str:
@@ -105,7 +114,8 @@ def _examples(questions: list[Question], count: int) -> str:
         options = [q["answer"], *(d["text"] for d in q["distractors"])]
         options.sort(key=lambda option: hashlib.sha1((q["id"] + option).encode()).hexdigest())
         items = "".join(f"<li>{escape(option)}</li>" for option in options)
-        out.append(f'<div class="example">\n<p><strong>{escape(q["question"])}</strong></p>\n<ul>{items}</ul>\n'
+        mark = f'data-report="question" data-id="{escape(q["id"])}" data-version="{q["version"]}"'
+        out.append(f'<div class="example" {mark}>\n<p><strong>{escape(q["question"])}</strong></p>\n<ul>{items}</ul>\n'
                    f'<details><summary>Antwoord</summary><p>{escape(q["answer"])}. {escape(q["explanation"])}</p>'
                    "</details>\n</div>\n")
     return "".join(out)
@@ -131,6 +141,7 @@ def _page(title: str, description: str, heading: str, body: str) -> str:
   <a href="uitleg.html">Meer uitleg per land en onderwerp</a></p>
   </main>
   <!-- footer -->
+  <script type="module" src="js/study.js"></script>
 </body>
 </html>
 """
@@ -236,7 +247,8 @@ def _country_body(graph: Graph, country: Place, questions: list[Question], maps:
         inside = {key, *(p.key for p in graph.descendants(key))}
         local = [x for x in mine if inside.intersection(x.node_keys)]
         used.update(x.id for x in local)
-        sections.append(f"<h2>{escape(name)}</h2>\n{maps.get(key, '')}{_area(graph, graph.place(key), local)}"
+        sections.append(f"<h2>{escape(name)}{_graph_link(key)}</h2>\n{maps.get(key, '')}"
+                        f"{_area(graph, graph.place(key), local)}"
                         f"<h3>Voorbeeldvragen</h3>\n{_examples(by_region[name], EXAMPLES)}")
     rest = [q for name, group in by_region.items() if name not in regions for q in group]
     apart = frozenset(regions[n] for n in by_region if n in regions)
@@ -246,9 +258,10 @@ def _country_body(graph: Graph, country: Place, questions: list[Question], maps:
     return f"<h2>{escape(country.name)} in het kort</h2>\n{general}" + "".join(sections)
 
 
-def _term(name: str, text: str) -> str:
-    """One entry of a definition list, the term capitalised."""
-    return f"<dt>{escape(name[:1].upper() + name[1:])}</dt><dd>{escape(text)}</dd>\n"
+def _term(key: str, name: str, text: str, report: bool = False) -> str:
+    """One entry of a definition list, the term capitalised and linked to its node; report adds a report button."""
+    mark = f' data-report="node" data-id="{escape(key)}"' if report else ""
+    return f"<dt>{escape(name[:1].upper() + name[1:])}{_graph_link(key)}</dt><dd{mark}>{escape(text)}</dd>\n"
 
 
 def _grapes(graph: Graph) -> str:
@@ -259,17 +272,17 @@ def _grapes(graph: Graph) -> str:
                 for x in graph.edges_of(grape.key, edge_type) if x.in_scope for k in x.node_keys]
         codes = {graph.country_of(k) for k in keys if isinstance(graph.nodes[k], Place)}
         if names := sorted(graph.nodes[code].name for code in codes if code):
-            rows.append(_term(grape.name, ", ".join(names)))
+            rows.append(_term(grape.key, grape.name, ", ".join(names)))
     return f"<h2>Waar welke druif belangrijk is</h2>\n<dl>\n{''.join(rows)}</dl>\n"
 
 
 def _topic_body(graph: Graph, file: str, questions: list[Question]) -> str:
     """Facts, terms and example questions of one shared facts file."""
     facts = _facts([x for x in graph.edges.values() if graph.files.get(x.id) == file], MAX_TOPIC_FACTS)
-    terms = [(node.name, definition) for key, node in graph.nodes.items()
+    terms = [(key, node.name, definition) for key, node in graph.nodes.items()
              if graph.files.get(key) == file and node.in_scope
              and (definition := getattr(node, "definition", None))]
-    glossary = "".join(_term(name, text) for name, text in sorted(terms))
+    glossary = "".join(_term(key, name, text, report=True) for key, name, text in sorted(terms, key=lambda t: t[1]))
     body = f"<h2>Belangrijke feiten</h2>\n{facts}" if facts else ""
     body += _grapes(graph) if file == "_shared.yaml" else ""
     body += f"<h2>Begrippen</h2>\n<dl>\n{glossary}</dl>\n" if glossary else ""

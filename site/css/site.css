@@ -402,3 +402,13 @@ dd { margin: 0; }
 .map-buttons { position: absolute; top: 0; right: 0; display: flex; flex-direction: column; gap: 4px; }
 .map-buttons button { width: 32px; height: 32px; border: 1px solid var(--line); border-radius: var(--radius);
   background: #fff; font-size: 1.1rem; cursor: pointer; }
+
+/* study pages: graph links and report buttons stay quiet until the fact is hovered or focused (always shown on touch) */
+.graph-link { font-size: 0.8rem; font-weight: 400; color: var(--muted); }
+li[data-report] > .report-row, dd[data-report] > .report-row { display: inline; margin: 0 0 0 0.5em; }
+li[data-report] > .report-form, dd[data-report] > .report-form { display: grid; margin-top: 6px; }
+@media (hover: hover) {
+  li:not(:hover):not(:focus-within) > .graph-link, h2:not(:hover):not(:focus-within) > .graph-link,
+  h3:not(:hover):not(:focus-within) > .graph-link, dt:not(:hover):not(:focus-within) > .graph-link,
+  [data-report]:not(:hover):not(:focus-within) .report-row > .report { opacity: 0; }
+}
