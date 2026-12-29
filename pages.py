@@ -10,6 +10,7 @@ import re
 import unicodedata
 from html import escape
 from typing import Any
+from urllib.parse import quote
 
 from graph import edges as e
 from graph.graph import GENERAL_TOPICS, Graph
@@ -124,10 +125,10 @@ def _examples(questions: list[Question], count: int) -> str:
     return "".join(out)
 
 
-def _page(title: str, description: str, heading: str, body: str, hub: bool = False) -> str:
+def _page(title: str, description: str, heading: str, body: str, hub: bool = False,
+          practise: str = '<p><a href="oefenen.html">Oefen met alle vragen</a></p>') -> str:
     """A whole page around a body, with the header and footer placeholders; every page but the hub links back to it."""
     crumb = "" if hub else '<p class="crumb"><a href="uitleg.html">← Leren</a></p>\n'
-    practise = "" if hub else '<p><a href="oefenen.html">Oefen met alle vragen</a></p>'
     return f"""<!DOCTYPE html>
 <html lang="nl">
 <head>
@@ -236,8 +237,10 @@ def _maps(graph: Graph, country: Place, rings: Rings) -> tuple[str, dict[str, st
     return overview, regions
 
 
-def _country_body(graph: Graph, country: Place, questions: list[Question], maps: dict[str, str]) -> str:
-    """One section for the country as a whole and one per region that has questions."""
+def _country_body(graph: Graph, country: Place, questions: list[Question], overview: str,
+                  maps: dict[str, str]) -> str:
+    """A practice button, links to the regions, the country map and one section for the country as a whole and one
+    per region that has questions."""
     regions = {p.name: p.key for p in graph.children(country.key)}
     by_region: dict[str, list[Question]] = {}
     for q in questions:
@@ -251,7 +254,7 @@ def _country_body(graph: Graph, country: Place, questions: list[Question], maps:
         inside = {key, *(p.key for p in graph.descendants(key))}
         local = [x for x in mine if inside.intersection(x.node_keys)]
         used.update(x.id for x in local)
-        sections.append(f"<h2>{escape(name)}{_graph_link(key)}</h2>\n{maps.get(key, '')}"
+        sections.append(f"<h2 id=\"{slug(name)}\">{escape(name)}{_graph_link(key)}</h2>\n{maps.get(key, '')}"
                         f"{_area(graph, graph.place(key), local)}"
                         f"<h3>Voorbeeldvragen</h3>\n{_examples(by_region[name], EXAMPLES)}")
     rest = [q for name, group in by_region.items() if name not in regions for q in group]
@@ -259,7 +262,12 @@ def _country_body(graph: Graph, country: Place, questions: list[Question], maps:
     general = _area(graph, country, [x for x in mine if x.id not in used], apart)
     if rest:
         general += f"<h3>Voorbeeldvragen</h3>\n{_examples(rest, EXAMPLES)}"
-    return f"<h2>{escape(country.name)} in het kort</h2>\n{general}" + "".join(sections)
+    practise = (f'<p><a class="button" href="oefenen.html?land={quote(country.name)}">'
+                f"Oefen vragen over {escape(country.name)}</a></p>\n")
+    jumps = "".join(f'<li><a href="#{slug(n)}">{escape(n)}</a></li>\n' for n in sorted(by_region) if n in regions)
+    jump_list = f'<nav aria-label="Streken"><ul class="links">\n{jumps}</ul></nav>\n' if jumps else ""
+    return (f"{practise}{jump_list}{overview}<h2>{escape(country.name)} in het kort</h2>\n{general}"
+            f"{''.join(sections)}{practise}")
 
 
 def _term(key: str, name: str, text: str, report: bool = False) -> str:
@@ -318,7 +326,7 @@ def pages(graph: Graph, folder: pathlib.Path) -> dict[str, str]:
             f"Wijnbrevet oefenvragen {country.name}",
             f"Belangrijke feiten en gratis oefenvragen over de wijnen van {country.name} voor het Wijnbrevet (SDEN 3).",
             f"Wijn uit {country.name}: feiten en oefenvragen",
-            overview + _country_body(graph, country, questions, region_maps))
+            _country_body(graph, country, questions, overview, region_maps), practise="")
         countries.append((country.name, file))
     topics: list[tuple[str, str]] = []
     for source, (key, name, _) in GENERAL_TOPICS.items():
@@ -346,5 +354,5 @@ def pages(graph: Graph, folder: pathlib.Path) -> dict[str, str]:
 <li><a href="vragen.html">Alle vragen</a>: elke oefenvraag met antwoord, per land of onderwerp</li>
 <li><a href="graaf.html">Graaf</a>: alle feiten als netwerk van streken, druiven en bodems</li>
 </ul>
-''', hub=True)
+''', hub=True, practise="")
     return out

@@ -243,6 +243,9 @@ async function init() {
   }
   const saved = savedFilters();
   const counts = countBy(questions, country);
+  // a study page links here with ?land=: that country only, all its topics
+  const land = new URLSearchParams(location.search).get('land');
+  if (land in counts) Object.assign(saved, { countriesOff: Object.keys(counts).filter((c) => c !== land), termsOff: [], region: ALL });
   fillChoices(countryList, uniqueSorted(Object.keys(counts)).map((c) => [c, `${c} (${counts[c]})`]), saved.countriesOff);
   const present = new Set(questions.map((q) => q.exam_term));
   fillChoices(termList, Object.entries(EXAM_TERMS).filter(([code]) => present.has(code)), saved.termsOff);
