@@ -32,3 +32,11 @@ test('names that would cover each other or a dot move aside', () => {
   assert.deepEqual(first, { left: 108, middle: 100 });
   assert.deepEqual(second, { left: 42, middle: 100 });
 });
+
+test('names keep off the buttons and inside the map', () => {
+  const label = { x: 100, y: 100, width: 50, height: 14 };
+  const [beyond] = placeLabels([label], [], [], [0, 130]);
+  assert.deepEqual(beyond, { left: 42, middle: 100 });
+  const [under] = placeLabels([label], [], [[140, 90, 170, 110]]);
+  assert.deepEqual(under, { left: 42, middle: 100 });
+});
