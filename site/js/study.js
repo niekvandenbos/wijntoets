@@ -20,6 +20,6 @@ panels.forEach((panel) => {
     popup.classList.toggle('right', panel.getBoundingClientRect().left + 290 > innerWidth);
   });
 });
-// click outside the open popup or Escape closes it
-document.addEventListener('click', (event) => panels.forEach((panel) => { if (!panel.contains(event.target)) panel.open = false; }));
+// click outside the open popup or Escape closes it; composedPath, because a clicked button may already be replaced
+document.addEventListener('click', (event) => panels.forEach((panel) => { if (!event.composedPath().includes(panel)) panel.open = false; }));
 document.addEventListener('keydown', (event) => { if (event.key === 'Escape') panels.forEach((panel) => { panel.open = false; }); });
