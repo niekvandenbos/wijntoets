@@ -124,8 +124,10 @@ def _examples(questions: list[Question], count: int) -> str:
     return "".join(out)
 
 
-def _page(title: str, description: str, heading: str, body: str) -> str:
-    """A whole page around a body, with the header and footer placeholders."""
+def _page(title: str, description: str, heading: str, body: str, hub: bool = False) -> str:
+    """A whole page around a body, with the header and footer placeholders; every page but the hub links back to it."""
+    crumb = "" if hub else '<p class="crumb"><a href="uitleg.html">← Leren</a></p>\n'
+    practise = "" if hub else '<p><a href="oefenen.html">Oefen met alle vragen</a></p>'
     return f"""<!DOCTYPE html>
 <html lang="nl">
 <head>
@@ -139,9 +141,8 @@ def _page(title: str, description: str, heading: str, body: str) -> str:
 <body>
   <!-- header -->
   <main>
-<h1>{escape(heading)}</h1>
-{body}<p><a href="oefenen.html">Oefen met alle vragen</a> ·
-  <a href="uitleg.html">Meer uitleg per land en onderwerp</a></p>
+{crumb}<h1>{escape(heading)}</h1>
+{body}{practise}
   </main>
   <!-- footer -->
   <script type="module" src="js/study.js"></script>
@@ -295,7 +296,7 @@ def _topic_body(graph: Graph, file: str, questions: list[Question]) -> str:
 def _links(links: list[tuple[str, str]]) -> str:
     """A list of links, sorted by name."""
     items = "".join(f'<li><a href="{file}">{escape(name)}</a></li>\n' for name, file in sorted(links))
-    return f"<ul>\n{items}</ul>\n"
+    return f'<ul class="links">\n{items}</ul>\n'
 
 
 def pages(graph: Graph, folder: pathlib.Path) -> dict[str, str]:
@@ -333,6 +334,17 @@ def pages(graph: Graph, folder: pathlib.Path) -> dict[str, str]:
     out["uitleg.html"] = _page(
         "Wijnbrevet uitleg per land en onderwerp",
         "Feiten en oefenvragen voor het Wijnbrevet (SDEN 3), per wijnland en per onderwerp.",
-        "Uitleg per land en onderwerp",
-        f"<h2>Onderwerpen</h2>\n{_links(topics)}<h2>Wijnlanden</h2>\n{_links(countries)}")
+        "Leren voor het Wijnbrevet",
+        '''<a class="card-link" href="wijnbrevet.html"><h2>Over het examen</h2>
+<p>Hoe het SDEN 3 examen werkt en welke toetstermen er zijn.</p></a>
+'''
+        f"<h2>Per land</h2>\n{_links(countries)}<h2>Per onderwerp</h2>\n{_links(topics)}"
+        '''<h2>Meer</h2>
+<ul>
+<li><a href="oefenen.html">Oefenen met alle vragen</a>: kies een land, streek of onderwerp en krijg meteen uitleg</li>
+<li><a href="examen.html">Oefenexamen</a>: 54 theorievragen, verdeeld zoals op het echte examen</li>
+<li><a href="vragen.html">Alle vragen</a>: elke oefenvraag met antwoord, per land of onderwerp</li>
+<li><a href="graaf.html">Graaf</a>: alle feiten als netwerk van streken, druiven en bodems</li>
+</ul>
+''', hub=True)
     return out

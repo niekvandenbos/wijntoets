@@ -37,9 +37,12 @@ SITE_URL = "https://wijntoets.nl"
 
 
 def render(name: str, html: str) -> str:
-    """The page with the shared header (its own nav link marked current) and footer filled in."""
+    """The page with the shared header (its own or its section's nav link marked current) and footer filled in."""
     header = (PARTIALS / "header.html").read_text(encoding="utf-8")
-    header = header.replace(f'<a href="{name}"', f'<a href="{name}" aria-current="page"')
+    if name == "wijnbrevet.html" or name.startswith("oefenvragen-"):
+        header = header.replace('<a href="uitleg.html"', '<a href="uitleg.html" aria-current="true"')
+    else:
+        header = header.replace(f'<a href="{name}"', f'<a href="{name}" aria-current="page"')
     footer = (PARTIALS / "footer.html").read_text(encoding="utf-8")
     if not _noindex(html):
         path = _url_path(name)

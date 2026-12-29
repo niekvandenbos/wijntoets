@@ -17,7 +17,9 @@ panels.forEach((panel) => {
   panel.addEventListener('toggle', () => {
     if (!panel.open) return;
     panels.filter((other) => other !== panel).forEach((other) => { other.open = false; });
-    popup.classList.toggle('right', panel.getBoundingClientRect().left + 290 > innerWidth);
+    // shift left as far as it sticks out; not innerWidth, which phones widen to fit the overflow
+    popup.style.left = '0px';
+    popup.style.left = `${Math.min(0, document.documentElement.clientWidth - 8 - popup.getBoundingClientRect().right)}px`;
   });
 });
 // click outside the open popup or Escape closes it; composedPath, because a clicked button may already be replaced
