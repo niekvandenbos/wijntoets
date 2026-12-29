@@ -81,18 +81,19 @@ export function sentence(text) {
   return /[.!?]$/.test(text) ? text : `${text}.`;
 }
 
-/** "Meld een fout": a small form that stores the report with the question's id and version (backend.report). */
-export function reportButton(question) {
+/** "Meld een fout": a small form that stores the report with the target's id (and for a question its version);
+ * `target` is a question, or {id} with type 'node' or 'edge' (backend.report). */
+export function reportButton(target, type = 'question') {
   const githubLink = () => el('a', { href: 'https://github.com/niekvandenbos/wijntoets/issues' }, 'GitHub');
   const row = el('div', { className: 'report-row' });
-  const button = el('button', { className: 'link report', type: 'button', dataset: { id: question.id } }, 'Meld een fout');
+  const button = el('button', { className: 'link report', type: 'button', dataset: { id: target.id } }, 'Meld een fout');
   button.onclick = () => {
     if (!enabled) {
       row.replaceChildren(el('span', { className: 'report-note' }, 'Melden kan hier niet. Meld de fout op ', githubLink(), '.'));
       return;
     }
     const text = el('textarea', { className: 'field', required: true, maxLength: 2000,
-      placeholder: 'Wat klopt er niet? Een bron helpt.', ariaLabel: 'Wat klopt er niet aan deze vraag?' });
+      placeholder: 'Wat klopt er niet? Een bron helpt.', ariaLabel: 'Wat klopt er niet?' });
     const note = el('span', { className: 'report-note', role: 'status' });
     const send = el('button', { className: 'button secondary', type: 'submit' }, 'Verstuur');
     const form = el('form', { className: 'report-form' }, text, el('p', { className: 'actions' }, send, note));
@@ -100,7 +101,7 @@ export function reportButton(question) {
       event.preventDefault();
       send.disabled = true;
       try {
-        await report('question', question.id, question.version, text.value.trim());
+        await report(type, target.id, target.version ?? null, text.value.trim());
         row.replaceChildren(el('span', { className: 'report-note' }, 'Bedankt, je melding is verstuurd.'));
       } catch (error) {
         note.replaceChildren(reportError(error), ' ', el('a', { href: 'account.html' }, 'Inloggen'), ' · of meld het op ', githubLink(), '.');

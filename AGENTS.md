@@ -156,7 +156,9 @@ Private exam notes (never commit): `docs/private/sden-exam.md`.
   `build_site.py` (build and `--serve`), which also marks the current nav link.
 - `pages.py` generates the study pages at build time (`oefenvragen-<land|onderwerp>.html` and `uitleg.html`): edge
   explanations, definitions, example questions and an SVG map per country (outlines in `maps/countries.json`; `js/map.js` zooms it).
-  Nothing generated to commit.
+  Facts, definitions and examples carry `data-report` (edge, node, question) and `data-id`; `js/study.js` adds the
+  report button (`reportButton` in `question-card.js`, same `report` function, target type edge/node/question) and
+  headings and facts link to `graaf.html#graaf/<node key>`. Nothing generated to commit.
 - `uv run python build_site.py [--serve]` builds `build/site/` (with `sitemap.xml` listing every `site/*.html`); the graph page (`graaf.html`) and the question list (`vragen.html`) show the viewer in an iframe below the site header; framed there, the viewer hides its own tabs and a switch loads the other page. The site uses `view.build(public=True)` (`build/viewer.html`): no editor, Dutch side panel, rating tools only with `?dev=1`; `view.py` stays the local editor.
 - Hosting is a Cloudflare Worker with static assets (`wrangler.jsonc`), deployed only by `.github/workflows/deploy.yml`.
 
