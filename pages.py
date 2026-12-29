@@ -341,12 +341,10 @@ def pages(graph: Graph, folder: pathlib.Path) -> dict[str, str]:
         f"<h2>Per land</h2>\n{_links(countries)}<h2>Per onderwerp</h2>\n{_links(topics)}"
         '''<h2>Meer</h2>
 <ul>
+<li><a href="oefenen.html">Oefenen met alle vragen</a>: kies een land, streek of onderwerp en krijg meteen uitleg</li>
+<li><a href="examen.html">Oefenexamen</a>: 54 theorievragen, verdeeld zoals op het echte examen</li>
 <li><a href="vragen.html">Alle vragen</a>: elke oefenvraag met antwoord, per land of onderwerp</li>
 <li><a href="graaf.html">Graaf</a>: alle feiten als netwerk van streken, druiven en bodems</li>
 </ul>
-<a class="card-link" href="oefenen.html"><h2>Oefenen met alle vragen</h2>
-<p>Kies een land, streek of onderwerp en krijg na elke vraag meteen uitleg.</p></a>
-<a class="card-link" href="examen.html"><h2>Oefenexamen</h2>
-<p>Maak 54 theorievragen, verdeeld zoals op het echte examen, en zie je score.</p></a>
 ''', hub=True)
     return out
