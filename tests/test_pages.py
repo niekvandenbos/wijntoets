@@ -15,11 +15,13 @@ def test_pages() -> None:
     built = pages(Graph.load(build_site.FACTS), build_site.QUESTIONS)
     austria = built["oefenvragen-oostenrijk.html"]
     assert 'href="graaf.html#graaf/burgenland"' in austria and 'class="example"' in austria
-    assert "<h2>Burgenland <details" in austria
+    assert '<h2 id="burgenland">Burgenland <details' in austria
     assert 'aria-label="Kaart van Niederösterreich"' in austria
     assert '<svg class="map"' in austria and "<title>Wachau</title>" in austria
     assert "46.000 hectare wijngaard" in austria and "<h3>Klimaat en bodem</h3>" in austria
     assert austria.count("14.000 hectare") == 1 and "<h3>Wachau <details" in austria
+    assert 'href="oefenen.html?land=Oostenrijk"' in austria
+    assert '<a href="#burgenland">' in austria and '<h2 id="burgenland">' in austria
     assert "<dt>Chardonnay <details" in built["oefenvragen-druiven.html"]
     assert 'data-report="edge" data-id="at-' in austria and 'data-report="question" data-id="' in austria
     assert 'src="js/study.js"' in austria
