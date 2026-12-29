@@ -36,19 +36,20 @@ const SPOTS = [['r', 0], ['l', 0], ['c', -1], ['c', 1], ['r', -1], ['r', 1], ['l
  * Where to put each name so that it covers no other name or dot. All sizes in screen pixels: a label is its dot
  * {x, y} with the name's {width, height}; `dots` are the points to keep free, `blocked` other boxes [left, top,
  * right, bottom] such as the buttons, and `edges` the left and right of the map. Earlier labels choose first; one with
- * no free spot stays at the right of its dot. Returns per label the left edge and vertical middle of its name.
+ * no free spot may cover a name or dot, but still stays readable: inside the map and off the blocked boxes.
+ * Returns per label the left edge and vertical middle of its name.
  */
 export function placeLabels(labels, dots, blocked = [], [min, max] = [-Infinity, Infinity], gap = 8) {
-  const taken = [...blocked, ...dots.map(({ x, y }) => [x - 5, y - 5, x + 5, y + 5])];
-  const free = (a) => a[0] >= min && a[2] <= max
-    && taken.every((b) => a[2] <= b[0] || a[0] >= b[2] || a[3] <= b[1] || a[1] >= b[3]);
+  const taken = dots.map(({ x, y }) => [x - 5, y - 5, x + 5, y + 5]);
+  const apart = (a, others) => others.every((b) => a[2] <= b[0] || a[0] >= b[2] || a[3] <= b[1] || a[1] >= b[3]);
+  const readable = (a) => a[0] >= min && a[2] <= max && apart(a, blocked);
   return labels.map(({ x, y, width, height }) => {
     const boxes = SPOTS.map(([side, rows]) => {
       const left = { r: x + gap, l: x - gap - width, c: x - width / 2 }[side];
       const middle = y + rows * height;
       return [left, middle - height / 2, left + width, middle + height / 2];
     });
-    const box = boxes.find(free) ?? boxes[0];
+    const box = boxes.find((a) => readable(a) && apart(a, taken)) ?? boxes.find(readable) ?? boxes[0];
     taken.push(box);
     return { left: box[0], middle: (box[1] + box[3]) / 2 };
   });
