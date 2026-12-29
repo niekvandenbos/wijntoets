@@ -114,6 +114,7 @@ def _examples(questions: list[Question], count: int) -> str:
 def _page(title: str, description: str, heading: str, body: str, hub: bool = False) -> str:
     """A whole page around a body, with the header and footer placeholders; every page but the hub links back to it."""
     crumb = "" if hub else '<p class="crumb"><a href="uitleg.html">← Leren</a></p>\n'
+    practise = "" if hub else '<p><a href="oefenen.html">Oefen met alle vragen</a></p>'
     return f"""<!DOCTYPE html>
 <html lang="nl">
 <head>
@@ -128,7 +129,7 @@ def _page(title: str, description: str, heading: str, body: str, hub: bool = Fal
   <!-- header -->
   <main>
 {crumb}<h1>{escape(heading)}</h1>
-{body}<p><a href="oefenen.html">Oefen met alle vragen</a></p>
+{body}{practise}
   </main>
   <!-- footer -->
 </body>
@@ -327,5 +328,9 @@ def pages(graph: Graph, folder: pathlib.Path) -> dict[str, str]:
 <li><a href="vragen.html">Alle vragen</a>: elke oefenvraag met antwoord, per land of onderwerp</li>
 <li><a href="graaf.html">Graaf</a>: alle feiten als netwerk van streken, druiven en bodems</li>
 </ul>
+<a class="card-link" href="oefenen.html"><h2>Oefenen met alle vragen</h2>
+<p>Kies een land, streek of onderwerp en krijg na elke vraag meteen uitleg.</p></a>
+<a class="card-link" href="examen.html"><h2>Oefenexamen</h2>
+<p>Maak 54 theorievragen, verdeeld zoals op het echte examen, en zie je score.</p></a>
 ''', hub=True)
     return out
