@@ -416,7 +416,6 @@ details.more > summary:hover, details.more[open] > summary, details.more > summa
 details.more > .popup { position: absolute; z-index: 5; top: 1.6em; left: 0; width: min(280px, 80vw); padding: 12px 14px;
   background: #fff; border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 6px 24px rgba(0, 0, 0, 0.15);
   text-align: left; line-height: 1.4; }
-details.more > .popup.right { left: auto; right: 0; }
 .popup .graph-link { display: block; color: var(--wine); margin: 0 24px 8px 0; }
 .popup .report-row { margin: 0; }
 .popup .more-close { position: absolute; top: 4px; right: 6px; border: 0; background: none; font-size: 1.2rem;
